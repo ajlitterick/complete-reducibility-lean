@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
-# Copy the library sources from the shared Lean project where they are developed and checked
-# into this repository. Usage: bash sync.sh [path-to-workbench]
+# Copy the library sources into this repository from the shared Lean project where they are
+# developed and checked. There the modules are called `Workbench.CompleteReducibility.*`; here the
+# `Workbench.` prefix is removed, so the modules are `CompleteReducibility.*`.
+# Usage: bash sync.sh [path-to-workbench]
 set -euo pipefail
 W="${1:-$HOME/claude-compute/lean/workbench}"
 here="$(cd "$(dirname "$0")" && pwd)"
-mkdir -p "$here/Workbench"
-rsync -a --delete --include='*/' --include='*.lean' --exclude='*' \
-  "$W/Workbench/CompleteReducibility/" "$here/Workbench/CompleteReducibility/"
-cp "$W/Workbench/CompleteReducibility.lean" "$here/Workbench/CompleteReducibility.lean"
-cp "$W/lean-toolchain" "$W/lake-manifest.json" "$here/"
+rm -rf "$here/CompleteReducibility" "$here/CompleteReducibility.lean" "$here/Workbench"
+mkdir -p "$here/CompleteReducibility"
+rsync -a --exclude='*Scratch*' --include='*/' --include='*.lean' --exclude='*' \
+  "$W/Workbench/CompleteReducibility/" "$here/CompleteReducibility/"
+cp "$W/Workbench/CompleteReducibility.lean" "$here/CompleteReducibility.lean"
+find "$here/CompleteReducibility" "$here/CompleteReducibility.lean" -name '*.lean' -print0 |
+  xargs -0 sed -i -e 's#Workbench\.CompleteReducibility#CompleteReducibility#g' \
+                  -e 's#Workbench/CompleteReducibility#CompleteReducibility#g'
+cp "$W/lean-toolchain" "$here/lean-toolchain"
+sed 's/"name": "workbench"/"name": "completeReducibility"/' "$W/lake-manifest.json" \
+  > "$here/lake-manifest.json"
+if grep -rn 'Workbench' "$here/CompleteReducibility" "$here/CompleteReducibility.lean"; then
+  echo "sync.sh: leftover 'Workbench' references (listed above)" >&2
+  exit 1
+fi

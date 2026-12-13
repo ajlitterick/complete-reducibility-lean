@@ -1,11 +1,11 @@
 import Mathlib.RepresentationTheory.Semisimple
-import Workbench.CompleteReducibility.RelativeCR
-import Workbench.CompleteReducibility.Frobenius
+import CompleteReducibility.RelativeCR
+import CompleteReducibility.Frobenius
 
 /-!
 # Bridges from library-local notions to Mathlib
 
-Several notions in `Workbench.CompleteReducibility` were defined from scratch although Mathlib has them. This
+Several notions in `CompleteReducibility` were defined from scratch although Mathlib has them. This
 file proves that they agree, so that results can be stated and used in Mathlib's vocabulary.
 
 | Library notion | Mathlib notion | Bridge |

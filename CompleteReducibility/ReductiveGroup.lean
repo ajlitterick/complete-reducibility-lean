@@ -1,9 +1,9 @@
-import Workbench.CompleteReducibility.Linear
+import CompleteReducibility.Linear
 
 /-!
 # Unipotent and reductive group schemes over a field
 
-`Workbench.CompleteReducibility.Reductive` contains root-datum combinatorics and R-parabolic subgroups but no
+`CompleteReducibility.Reductive` contains root-datum combinatorics and R-parabolic subgroups but no
 definition of a reductive group. This file supplies one, phrased with Mathlib's
 `AlgebraicGeometry.Smooth`, `AlgebraicGeometry.GeometricallyConnected`,
 `AlgebraicGeometry.IsAffine` and `AlgebraicGeometry.IsClosedImmersion`.
@@ -17,7 +17,7 @@ definition of a reductive group. This file supplies one, phrased with Mathlib's
   reductive.
 
 The only example proved reductive is `GL_n` over a field (`isReductive_GLScheme` in
-`Workbench.CompleteReducibility.GLReductive.Main`).
+`CompleteReducibility.GLReductive.Main`).
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

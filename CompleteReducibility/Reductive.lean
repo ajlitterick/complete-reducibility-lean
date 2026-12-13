@@ -1,5 +1,5 @@
 import Mathlib.LinearAlgebra.RootSystem.Defs
-import Workbench.CompleteReducibility.Dynamic
+import CompleteReducibility.Dynamic
 
 /-!
 # Tables of bad/good/torsion primes, root subsets, and R-parabolic / R-Levi subgroups

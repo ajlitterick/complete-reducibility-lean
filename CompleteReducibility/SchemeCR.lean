@@ -1,6 +1,6 @@
-import Workbench.CompleteReducibility.DynamicScheme
-import Workbench.CompleteReducibility.SubgroupOrder
-import Workbench.CompleteReducibility.RelativeCR
+import CompleteReducibility.DynamicScheme
+import CompleteReducibility.SubgroupOrder
+import CompleteReducibility.RelativeCR
 
 /-!
 # Complete reducibility for closed subgroup schemes
@@ -12,8 +12,8 @@ bases it is the wrong notion.
 
 Here `H` is a closed subgroup scheme of the affine group scheme `G = Spec A`, the dynamic
 subgroups are the closed subgroup schemes `dynamicParabolicScheme`, `dynamicLeviScheme`,
-`dynamicUnipotentScheme` of `Workbench.CompleteReducibility.DynamicScheme`, and containment is
-containment of closed subschemes (`Workbench.CompleteReducibility.SubgroupOrder`).
+`dynamicUnipotentScheme` of `CompleteReducibility.DynamicScheme`, and containment is
+containment of closed subschemes (`CompleteReducibility.SubgroupOrder`).
 
 ## Definitions (all in the namespace `ClosedSubgroupScheme`)
 

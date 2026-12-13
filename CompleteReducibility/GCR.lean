@@ -1,4 +1,4 @@
-import Workbench.CompleteReducibility.Reductive
+import CompleteReducibility.Reductive
 
 /-!
 # `G`-complete reducibility via R-parabolic subgroups, and the case of `GL_n`
@@ -75,7 +75,7 @@ a subgroup `H ≤ G(R)` satisfies it if whenever `c ∈ S` and `H ≤ P_G(c)`, t
 
 This is not the published definition of relative complete reducibility: `S` and `K` are
 unrelated here. The published definition (Attenborough–Bate–Gruchot–Litterick–Röhrle,
-Definition 2.1) is `IsRelativelyGCompletelyReducible` in `Workbench.CompleteReducibility.RelativeCR`. With
+Definition 2.1) is `IsRelativelyGCompletelyReducible` in `CompleteReducibility.RelativeCR`. With
 `S = Y(K)` and `K` the points of a closed subgroup scheme, the present condition is the one in
 their Lemma 2.6(ii); it implies the published one
 (`isRelativelyGCompletelyReducible_of_unipotent_conj`), and the converse is Lemma 2.6(ii) for

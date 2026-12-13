@@ -1,4 +1,4 @@
-import Workbench.CompleteReducibility.Linear
+import CompleteReducibility.Linear
 
 /-!
 # Smoothness and reducedness

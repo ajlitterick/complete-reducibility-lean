@@ -1,6 +1,6 @@
-import Workbench.CompleteReducibility.Diagonalizable
-import Workbench.CompleteReducibility.LieAlgebra
-import Workbench.CompleteReducibility.Representations
+import CompleteReducibility.Diagonalizable
+import CompleteReducibility.LieAlgebra
+import CompleteReducibility.Representations
 
 /-!
 # The dynamic definition of `P_G(c)`, `L_G(c)`, `U_G(c)`

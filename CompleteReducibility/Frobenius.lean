@@ -1,4 +1,4 @@
-import Workbench.CompleteReducibility.Reductive
+import CompleteReducibility.Reductive
 
 /-!
 # Frobenius endomorphisms, fixed points `G^σ`, and abstract Lang-map lemmas

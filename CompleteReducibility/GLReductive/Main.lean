@@ -1,14 +1,14 @@
-import Workbench.CompleteReducibility.ReductiveGroup
-import Workbench.CompleteReducibility.GLReductive.Points
-import Workbench.CompleteReducibility.GLReductive.Smooth
-import Workbench.CompleteReducibility.GLReductive.NormalUnipotent
-import Workbench.CompleteReducibility.GLReductive.UnipotentPowers
+import CompleteReducibility.ReductiveGroup
+import CompleteReducibility.GLReductive.Points
+import CompleteReducibility.GLReductive.Smooth
+import CompleteReducibility.GLReductive.NormalUnipotent
+import CompleteReducibility.GLReductive.UnipotentPowers
 
 /-!
 # `GL_n` is reductive
 
 `isReductive_GLScheme`: for every field `K` and finite type `n`, the group scheme `GL_n` over
-`K` is reductive in the sense of `Workbench.CompleteReducibility.ReductiveGroup`: it is affine and smooth, and
+`K` is reductive in the sense of `CompleteReducibility.ReductiveGroup`: it is affine and smooth, and
 every smooth normal unipotent closed subgroup scheme `U` of its geometric fibre is trivial.
 (Connectedness of `U` is not needed.)
 

@@ -1,4 +1,4 @@
-import Workbench.CompleteReducibility.Linear
+import CompleteReducibility.Linear
 import Mathlib.Algebra.Group.ForwardDiff
 import Mathlib.LinearAlgebra.Matrix.CharP
 

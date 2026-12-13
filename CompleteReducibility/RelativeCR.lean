@@ -1,5 +1,5 @@
-import Workbench.CompleteReducibility.GCR
-import Workbench.CompleteReducibility.ReductiveGroup
+import CompleteReducibility.GCR
+import CompleteReducibility.ReductiveGroup
 
 /-!
 # Relative complete reducibility (Definition 2.1 of Attenborough–Bate–Gruchot–Litterick–Röhrle)
@@ -41,7 +41,7 @@ and `P_λ`, `L_λ` are always the R-parabolic and R-Levi subgroups *of `G`*.
 * `LeviConjugacy`, `isRelativelyGCompletelyReducible_iff_unipotentConjCondition`: Lemma 2.6(ii)
   is proved assuming conjugacy of R-Levi subgroups (BMR Corollary 6.7 and BMRT Lemma 3.3(i)),
   which is stated as a hypothesis because the library has no theory of maximal tori.
-* In `Workbench.CompleteReducibility.MathlibBridge`:
+* In `CompleteReducibility.MathlibBridge`:
   `GL.isRelativelyGCompletelyReducible_top_iff_isSemisimpleRepresentation`: for `K = G = GL_n`
   the notion is semisimplicity of `K^n` as an `H`-representation, in Mathlib's sense.
 

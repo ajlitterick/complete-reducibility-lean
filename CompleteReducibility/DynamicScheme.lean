@@ -1,6 +1,6 @@
-import Workbench.CompleteReducibility.Dynamic
-import Workbench.CompleteReducibility.Subgroup
-import Workbench.CompleteReducibility.Reductive
+import CompleteReducibility.Dynamic
+import CompleteReducibility.Subgroup
+import CompleteReducibility.Reductive
 
 /-!
 # The dynamic subgroups `P_G(c)`, `L_G(c)`, `U_G(c)` as closed subgroup schemes

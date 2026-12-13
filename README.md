@@ -6,8 +6,8 @@ formalising results on `G`-complete reducibility (Serre; Bate–Martin–Röhrle
 *On relative complete reducibility*, Q. J. Math. 71 (2020)).
 
 - **Lean / Mathlib:** `v4.37.0-rc1` (see `lean-toolchain`, `lake-manifest.json`).
-- **Size:** 23 modules, about 12,600 lines, under `Workbench/CompleteReducibility/`, with barrel
-  file `Workbench/CompleteReducibility.lean`.
+- **Size:** 26 modules, about 15,000 lines, under `CompleteReducibility/`, with barrel file
+  `CompleteReducibility.lean`.
 - **Status:** the library builds with no errors and no `sorry`. The theorems listed under
   "Main results" depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 - **Not done:** the library does not yet suffice to state the main theorems of the papers it is
@@ -20,20 +20,22 @@ statement is checked by Lean; the proofs have not all been read by a human.
 
 ```bash
 lake exe cache get   # fetch Mathlib's compiled files
-lake build Workbench.CompleteReducibility
+lake build CompleteReducibility
 ```
 
 To use the library:
 
 ```lean
-import Workbench.CompleteReducibility
+import CompleteReducibility
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.GroupScheme
 open scoped MonoidalCategory MonObj   -- needed for the group structure on points
 ```
 
-The module prefix `Workbench` is historical: the sources are developed inside a shared Lean
-project of that name.
+The sources are developed inside a shared Lean project, where the modules carry an extra
+`Workbench.` prefix; `sync.sh` copies them here and removes the prefix. The tree in this
+repository has been compiled file by file against the pinned Mathlib, but `lake build` has not
+been run in a fresh clone.
 
 ## Conventions
 
@@ -63,6 +65,9 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 | `GCR` | `G`-complete reducibility and `G`-irreducibility for subgroups of `G(R)`; for `GL_n` over a field, equivalence with complete reducibility of the natural module. |
 | `RelativeCR` | Relative `G`-complete reducibility and irreducibility with respect to a closed subgroup scheme `K`, for subgroups of `G(R)`. |
 | `SchemeCR` | The same four notions for closed subgroup schemes `H`, with comparison theorems to the versions on points. |
+| `CommutingCocharacters` | Lemma 6.2(i) of Bate–Martin–Röhrle for two cocharacters of a commutative closed subgroup scheme. |
+| `MaximalTorus` | Split-torus and maximal-torus subgroup schemes; root subgroups and roots relative to a torus; the diagonal torus of `GL_m` and its elementary root subgroups. |
+| `BMRLemma62` | Statements (not proofs) of Lemma 6.2(ii), (iii) of Bate–Martin–Röhrle and of conjugacy of maximal tori. |
 | `MathlibBridge` | Agreement of library notions with Mathlib's (`IsSemisimpleRepresentation`, `IsSemisimpleModule`, pointwise conjugation). |
 | `Frobenius` | Frobenius of a Hopf algebra over a base with `r^p = r`; abstract lemmas on fixed points assuming surjectivity of the Lang map. |
 
@@ -74,6 +79,15 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
   `dynamicLeviScheme_pointsSubgroup`, `dynamicUnipotentScheme_pointsSubgroup`): over any
   commutative ring `R`, the `R`-points of the schemes `P_λ`, `L_λ`, `U_λ` are the subgroups
   defined by limits.
+- **Lemma 6.2(i) of Bate–Martin–Röhrle** (`exists_nat_forall_lemma_6_2`): for cocharacters `λ`,
+  `μ` of a commutative closed subgroup scheme of an affine group scheme of finite type over any
+  commutative ring, for all large `m`: `P_{mλ+μ} = P_μ(L_λ) ⋉ U_λ`, `L_{mλ+μ} = L_λ ∩ L_μ`,
+  `P_{mλ+μ} ⊆ P_λ` and `U_λ ⊆ U_{mλ+μ}`; the Levi statement and the inclusions also hold for the
+  subgroup schemes. The proof is by weights on the coordinate ring.
+- **The diagonal torus of `GL_m`** is a split torus over any commutative ring
+  (`isSplitTorus_diagTorus`), a maximal split torus over an algebraically closed field
+  (`isMaximalSplitTorus_diagTorus`), and `ε_i − ε_j` (`i ≠ j`) are roots, with the elementary
+  subgroups as root subgroups (`isRoot_diagTorus`).
 - **Rational points detect containment** (`ClosedSubgroupScheme.le_ofHopfIdeal_iff_pointsSubgroup_le`).
 - **Scheme and point versions agree** (`ClosedSubgroupScheme.isRelativelyGCompletelyReducible_iff_pointsSubgroup`
   and three analogues): over an algebraically closed field, for `H` reduced of finite type, under
@@ -101,9 +115,19 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 
 ## Limitations
 
-- **Structure theory is missing.** There are no maximal tori, Borel subgroups, root subgroups or
-  root data attached to a group scheme, and no classification. `IsReductive` is verified only for
-  `GL_n`.
+- **Structure theory is mostly missing.** Maximal tori and root subgroups are defined, and
+  checked on `GL_m`, but nothing general is proved about them: no existence or conjugacy of
+  maximal tori, no Borel subgroups, no root datum attached to a group scheme, no classification.
+  Roots are defined by existence of a root subgroup, which is the usual notion only for reductive
+  groups; it is not shown that `ε_i − ε_j` are all the roots of `GL_m`. Maximality of the diagonal
+  torus is proved among split tori; that every torus over an algebraically closed field is split
+  is not proved. `IsReductive` is verified only for `GL_n`.
+- **Lemma 6.2(ii), (iii) of Bate–Martin–Röhrle are stated, not proved** (`BMR.Lemma62ii`,
+  `BMR.Lemma62iii`). Their proofs need conjugacy of maximal tori in connected groups (Borel 11.3,
+  stated as `BMR.MaximalToriConjugateInParabolics`), which goes through Borel subgroups and the
+  Borel fixed point theorem, and connectedness of unipotent groups normalised by a torus
+  (Borel 14.4). The clause of (iii) about `R_u(P ∩ Q)` is not stated, because there is no
+  unipotent radical of a general subgroup.
 - **Conjugacy of R-Levi subgroups is a hypothesis.** `LeviConjugacy` is Corollary 6.7 of
   Bate–Martin–Röhrle (Invent. Math. 161 (2005)) combined with Lemma 3.3(i) of
   Bate–Martin–Röhrle–Tange (Math. Z. 269 (2011)). Their proofs use conjugacy of maximal tori and

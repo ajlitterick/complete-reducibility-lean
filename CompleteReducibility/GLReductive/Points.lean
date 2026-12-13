@@ -1,4 +1,4 @@
-import Workbench.CompleteReducibility.LieAlgebra
+import CompleteReducibility.LieAlgebra
 
 /-!
 # Points of group schemes mapping to `GL_n`, as matrices
