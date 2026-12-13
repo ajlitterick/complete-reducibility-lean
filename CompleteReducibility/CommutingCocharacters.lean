@@ -35,7 +35,7 @@ For a single `m₀` (depending on `T`, `c`, `d`), every `m ≥ m₀` satisfies:
 * `exists_nat_forall_dynamicParabolic_eq`: `P_{ν_m} = (P_μ ∩ L_λ) · R_u(P_λ)` on `R`-points; the
   product is semidirect, `L_λ ∩ R_u(P_λ) = 1` and `R_u(P_λ)` is normal in `P_λ`
   (`dynamicLevi_inf_dynamicUnipotent`, `dynamicUnipotent_normal_in_parabolic`).
-* `exists_nat_forall_lemma_6_2`: all of the above with the same `m₀`.
+* `exists_nat_forall_lemma_6_2_i`: all of the above with the same `m₀`.
 
 ## Method
 
@@ -81,7 +81,8 @@ variable (R : Type u) [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
 element of the convolution group `WithConv (A →ₐ[R] B)`. It is a monoid homomorphism in `u`. -/
 noncomputable def cEval (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
     (B : Type u) [CommRing B] [Algebra R B] : Bˣ →* WithConv (A →ₐ[R] B) :=
-  (affinePointsEquiv (R := R) (A := A) (T := B)).symm.toMonoidHom.comp (Cocharacter.evalPoints R c B)
+  (affinePointsEquiv (R := R) (A := A) (T := B)).symm.toMonoidHom.comp
+    (Cocharacter.evalPoints R c B)
 
 /-- `c(u)` is the pushforward along `T 1 ↦ u` of the comorphism of `c`. -/
 lemma cEval_eq_convPost (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
@@ -213,21 +214,23 @@ lemma swapTwo_varIn :
     Units.map ((swapTwo (R := R) (A := A) : GmHopf (GmHopf A) →ₐ[R] GmHopf (GmHopf A)) :
       GmHopf (GmHopf A) →* GmHopf (GmHopf A)) (varIn R A) = varOut A := by
   apply Units.ext
-  change swapTwo (R := R) (AddMonoidAlgebra.single (0 : ℤ) (AddMonoidAlgebra.single (1 : ℤ) (1 : A))) =
+  change swapTwo (R := R)
+      (AddMonoidAlgebra.single (0 : ℤ) (AddMonoidAlgebra.single (1 : ℤ) (1 : A))) =
     AddMonoidAlgebra.single (1 : ℤ) (1 : GmHopf A)
   rw [swapTwo_single]
   rfl
 
 lemma convPost_swapTwo_idTwo :
-    convPost R A (swapTwo (R := R) (A := A) : GmHopf (GmHopf A) →ₐ[R] GmHopf (GmHopf A)) (idTwo R A) =
-      idTwo R A := by
+    convPost R A (swapTwo (R := R) (A := A) : GmHopf (GmHopf A) →ₐ[R] GmHopf (GmHopf A))
+      (idTwo R A) = idTwo R A := by
   rw [idTwo, convPost_comp]
   have : (swapTwo (R := R) (A := A) : GmHopf (GmHopf A) →ₐ[R] GmHopf (GmHopf A)).comp
       ((laurentConst R (GmHopf A)).comp (laurentConst R A)) =
       (laurentConst R (GmHopf A)).comp (laurentConst R A) := by
     apply AlgHom.ext
     intro a
-    change swapTwo (R := R) (AddMonoidAlgebra.single (0 : ℤ) (AddMonoidAlgebra.single (0 : ℤ) a)) = _
+    change swapTwo (R := R)
+      (AddMonoidAlgebra.single (0 : ℤ) (AddMonoidAlgebra.single (0 : ℤ) a)) = _
     rw [swapTwo_single]
     rfl
   rw [this]
@@ -257,8 +260,8 @@ lemma dynCoeff_comm (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
   rw [swapTwo_coeff, twoOrbit_coeff, twoOrbit_coeff] at h
   exact h
 
-/-- The specialisation of `A[s^±][t^±]` to `A[u^±]` sending the outer variable `t` to `u ^ m` and the
-inner variable `s` to `u`. It turns `c(t) d(s)` into `c(u) ^ m d(u)`. -/
+/-- The specialisation of `A[s^±][t^±]` to `A[u^±]` sending the outer variable `t` to `u ^ m` and
+the inner variable `s` to `u`. It turns `c(t) d(s)` into `c(u) ^ m d(u)`. -/
 noncomputable def specTwo (m : ℕ) : GmHopf (GmHopf A) →ₐ[R] GmHopf A :=
   (GmHopf.evalUnit (GmHopf A) ((GmHopf.TUnit A) ^ m)).restrictScalars R
 
@@ -430,7 +433,8 @@ lemma sum_dynCoeff (a : A) :
 
 /-- The counit kills all `γ_n a` with `n ≠ 0`, and `ε (γ₀ a) = ε a`. -/
 lemma counit_dynCoeff (n : ℤ) (a : A) :
-    Coalgebra.counit (R := R) (dynCoeff R c n a) = if n = 0 then Coalgebra.counit (R := R) a else 0 := by
+    Coalgebra.counit (R := R) (dynCoeff R c n a) =
+      if n = 0 then Coalgebra.counit (R := R) a else 0 := by
   have h := orbitHom_coeff R R c (1 : WithConv (A →ₐ[R] R)) a n
   have h1 : (orbitHom R R c (1 : WithConv (A →ₐ[R] R))) = 1 := map_one _
   rw [h1] at h
@@ -475,7 +479,8 @@ lemma mulMem_dynCoeff : DynMulMem (fun n => dynCoeff R c n (A := A)) := by
   · exact Ideal.mul_mem_left _ _ h1
 
 /-- The bi-indexed coefficient operators `π (i, j) = γ^d_j ∘ γ^c_i`. -/
-noncomputable def biCoeff (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (p : ℤ × ℤ) (a : A) : A :=
+noncomputable def biCoeff (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (p : ℤ × ℤ)
+    (a : A) : A :=
   dynCoeff R d p.2 (dynCoeff R c p.1 a)
 
 /-- The family `γ^d_j γ^c_i` is multiplicative in the sense of `DynMulMem`. -/
@@ -545,7 +550,8 @@ lemma arith_unique (m M : ℕ) (hm : 2 * M < m) (i i' j j' : ℤ) (hj : j.natAbs
     have e : (m : ℤ) * (i - i') = m * i - m * i' := by ring
     omega
 
-/-- Arithmetic helper: for `m > M`, `m i + j < 0` with `|j| ≤ M` forces `(i, j)` to be lexicographically negative. -/
+/-- Arithmetic helper: for `m > M`, `m i + j < 0` with `|j| ≤ M` forces `(i, j)` to be
+lexicographically negative. -/
 lemma arith_neg (m M : ℕ) (hm : M < m) (i j : ℤ) (hj : j.natAbs ≤ M)
     (h : (m : ℤ) * i + j < 0) : i < 0 ∨ (i = 0 ∧ j < 0) := by
   rcases lt_trichotomy i 0 with hi | hi | hi
@@ -665,7 +671,8 @@ lemma exists_biBounded (S : Finset A) : ∃ M : ℕ, BiBounded R c d S M := by
     have := twoOrbit_coeff c d x i j
     rw [h0] at this
     simpa [biCoeff] using this.symm
-  refine le_trans ?_ (Finset.le_sup (f := fun x => ((twoOrbit c d).ofConv x).coeff.support.sup fun i =>
+  refine le_trans ?_ (Finset.le_sup
+    (f := fun x => ((twoOrbit c d).ofConv x).coeff.support.sup fun i =>
     (((twoOrbit c d).ofConv x).coeff i).coeff.support.sup Int.natAbs) hx)
   refine le_trans ?_ (Finset.le_sup (f := fun i =>
     (((twoOrbit c d).ofConv x).coeff i).coeff.support.sup Int.natAbs) hi)
@@ -865,7 +872,8 @@ theorem dynamicLeviIdeal_eq_sup {m : ℕ} (hn : IsComb R c d nu m) {S : Finset A
       have hi : i ≠ 0 := fun h => hp (by simp [h])
       have h1 : dynCoeff R c i a ∈ dynamicLeviIdeal R A c := dynCoeff_mem_levi c hi a
       have h2 := sub_dynCoeff_zero_mem_levi d (dynCoeff R c i a)
-      have : biCoeff R c d (i, 0) a = dynCoeff R c i a - (dynCoeff R c i a - dynCoeff R d 0 (dynCoeff R c i a)) := by
+      have : biCoeff R c d (i, 0) a =
+          dynCoeff R c i a - (dynCoeff R c i a - dynCoeff R d 0 (dynCoeff R c i a)) := by
         unfold biCoeff; ring
       rw [this]
       exact Ideal.sub_mem _ (Ideal.mem_sup_left h1) (Ideal.mem_sup_right h2)
@@ -1005,7 +1013,8 @@ section Torus
 variable {R : Type u} [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
   (T : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) [IsCommMonObj T.carrier]
 
-/-- The points `(e₁ + e₂)(u)` are the products of the points `e₁(u)` and `e₂(u)`, in a commutative group scheme. -/
+/-- The points `(e₁ + e₂)(u)` are the products of the points `e₁(u)` and `e₂(u)`, in a commutative
+group scheme. -/
 lemma evalPoints_add (e₁ e₂ : Cocharacter R T.carrier) (B : Type u) [CommRing B] [Algebra R B]
     (u : Bˣ) :
     Cocharacter.evalPoints R (e₁ + e₂) B u =
@@ -1088,7 +1097,8 @@ section PointsNu
 variable {R : Type u} [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
   {c d nu : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))}
 
-/-- A point lies in `P(ν)` iff it kills all `γ^d_j γ^c_i a` with `(i, j)` lexicographically negative. -/
+/-- A point lies in `P(ν)` iff it kills all `γ^d_j γ^c_i a` with `(i, j)` lexicographically
+negative. -/
 lemma mem_parSubgroup_nu_iff {m : ℕ} (hn : IsComb R c d nu m) {S : Finset A}
     (hS : Algebra.adjoin R (S : Set A) = ⊤) {M : ℕ} (hB : BiBounded R c d S M) (hm : 2 * M < m)
     (g : WithConv (A →ₐ[R] R)) :
@@ -1285,7 +1295,8 @@ theorem exists_nat_forall_dynamicParabolicIdeal_le :
 /-- `P_{mλ+μ} ≤ P_λ` and `R_u(P_λ) ≤ R_u(P_{mλ+μ})` on `R`-points. -/
 theorem exists_nat_forall_dynamicParabolic_le :
     ∃ m₀ : ℕ, ∀ m ≥ m₀,
-      dynamicParabolic R A (T.cocharacter R (m • c + d)) ≤ dynamicParabolic R A (T.cocharacter R c) ∧
+      dynamicParabolic R A (T.cocharacter R (m • c + d)) ≤
+          dynamicParabolic R A (T.cocharacter R c) ∧
         dynamicUnipotent R A (T.cocharacter R c) ≤
           dynamicUnipotent R A (T.cocharacter R (m • c + d)) := by
   obtain ⟨S, M, hS, hB⟩ := exists_generators_biBounded T c d
@@ -1345,12 +1356,14 @@ theorem exists_nat_forall_dynamicScheme_le :
   · exact (ClosedSubgroupScheme.ofHopfIdeal_le_ofHopfIdeal_iff _ _).mpr
       (hLeq ▸ le_sup_right)
 
-/-- Bate–Martin–Röhrle, Lemma 6.2, with a single `m₀` for all statements: for all `m ≥ m₀`,
+/-- Bate–Martin–Röhrle, Lemma 6.2(i), with a single `m₀` for all statements: for all `m ≥ m₀`,
 * `I_L(mλ+μ) = I_L(λ) + I_L(μ)` and `L_{mλ+μ} = L_λ ∩ L_μ` on `R`-points;
 * `I_P(λ) ≤ I_P(mλ+μ)` and `I_U(mλ+μ) ≤ I_U(λ)`, and the corresponding inclusions of `R`-points;
 * `p ∈ P_{mλ+μ}` iff `p ∈ P_λ` and its limit along `λ` lies in `P_μ`;
-* `P_{mλ+μ} = (P_μ ∩ L_λ) · R_u(P_λ)` on `R`-points. -/
-theorem exists_nat_forall_lemma_6_2 :
+* `P_{mλ+μ} = (P_μ ∩ L_λ) · R_u(P_λ)` on `R`-points (as the subgroup generated by the two factors).
+
+Parts (ii) and (iii) of the lemma are not proved in this library. -/
+theorem exists_nat_forall_lemma_6_2_i :
     ∃ m₀ : ℕ, ∀ m ≥ m₀,
       (dynamicLeviIdeal R A (T.cocharacter R (m • c + d)) =
         dynamicLeviIdeal R A (T.cocharacter R c) ⊔ dynamicLeviIdeal R A (T.cocharacter R d)) ∧
@@ -1360,7 +1373,8 @@ theorem exists_nat_forall_lemma_6_2 :
           dynamicParabolicIdeal R A (T.cocharacter R (m • c + d)) ∧
         dynamicUnipotentIdeal R A (T.cocharacter R (m • c + d)) ≤
           dynamicUnipotentIdeal R A (T.cocharacter R c)) ∧
-      (dynamicParabolic R A (T.cocharacter R (m • c + d)) ≤ dynamicParabolic R A (T.cocharacter R c) ∧
+      (dynamicParabolic R A (T.cocharacter R (m • c + d)) ≤
+          dynamicParabolic R A (T.cocharacter R c) ∧
         dynamicUnipotent R A (T.cocharacter R c) ≤
           dynamicUnipotent R A (T.cocharacter R (m • c + d))) ∧
       (∀ p : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R),

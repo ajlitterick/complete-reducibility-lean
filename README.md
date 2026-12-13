@@ -79,7 +79,7 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
   `dynamicLeviScheme_pointsSubgroup`, `dynamicUnipotentScheme_pointsSubgroup`): over any
   commutative ring `R`, the `R`-points of the schemes `P_λ`, `L_λ`, `U_λ` are the subgroups
   defined by limits.
-- **Lemma 6.2(i) of Bate–Martin–Röhrle** (`exists_nat_forall_lemma_6_2`): for cocharacters `λ`,
+- **Lemma 6.2(i) of Bate–Martin–Röhrle** (`exists_nat_forall_lemma_6_2_i`): for cocharacters `λ`,
   `μ` of a commutative closed subgroup scheme of an affine group scheme of finite type over any
   commutative ring, for all large `m`: `P_{mλ+μ} = P_μ(L_λ) ⋉ U_λ`, `L_{mλ+μ} = L_λ ∩ L_μ`,
   `P_{mλ+μ} ⊆ P_λ` and `U_λ ⊆ U_{mλ+μ}`; the Levi statement and the inclusions also hold for the
@@ -146,3 +146,7 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 - **One global instance** is added in `DynamicScheme`: `convGroupGen`, a low-priority copy of
   Mathlib's convolution group on `A →ₐ[R] T` for an arbitrary commutative `R`-algebra `T`
   (Mathlib's instance asks for a bialgebra structure on `T` that its proof does not use).
+
+## Licence
+
+Released under the Apache License 2.0 (see `LICENSE`), the licence used by Lean and Mathlib.

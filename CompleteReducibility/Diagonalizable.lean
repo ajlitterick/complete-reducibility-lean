@@ -1,7 +1,3 @@
-/-
-Copyright (c) 2026 Alastair Litterick, Antigravity. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import CompleteReducibility.Linear
 import Mathlib.RingTheory.HopfAlgebra.GroupLike
 import Mathlib.RingTheory.HopfAlgebra.TensorProduct

@@ -1,7 +1,3 @@
-/-
-Copyright (c) 2026 Alastair Litterick, Antigravity. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import Mathlib.AlgebraicGeometry.Group.Affine
 import Mathlib.AlgebraicGeometry.Group.Smooth
 import Mathlib.AlgebraicGeometry.Group.Abelian
