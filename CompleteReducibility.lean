@@ -20,6 +20,34 @@ import CompleteReducibility.SchemeCR
 import CompleteReducibility.CommutingCocharacters
 import CompleteReducibility.MaximalTorus
 import CompleteReducibility.BMRLemma62
+import CompleteReducibility.IdentityComponent
+import CompleteReducibility.Dimension
+import CompleteReducibility.JordanKolchin
+import CompleteReducibility.ToriRigidity
+import CompleteReducibility.DynamicSmooth
+import CompleteReducibility.DynamicCell
+import CompleteReducibility.ChevalleyQuotient
+import CompleteReducibility.BorelFixedPoint
+import CompleteReducibility.SolvableTori
+import CompleteReducibility.BorelConjugacy
+import CompleteReducibility.Structure.Luna
+import CompleteReducibility.Structure.Radical
+import CompleteReducibility.Structure.LeviTorus
+import CompleteReducibility.Structure.Roots
+import CompleteReducibility.Structure.TorusCent
+import CompleteReducibility.Structure.Regular
+import CompleteReducibility.Structure.RankOne
+import CompleteReducibility.Structure.ReflectionParabolic
+import CompleteReducibility.Structure.LeviWeyl
+import CompleteReducibility.Structure.Reflections
+import CompleteReducibility.Structure.LeviParabolic
+import CompleteReducibility.Structure.NilpotentH1
+import CompleteReducibility.Structure.TwistedCover
+import CompleteReducibility.Structure.SemisimpleAut
+import CompleteReducibility.Structure.FixedRadical
+import CompleteReducibility.Structure.InvariantEigenReps
+import CompleteReducibility.Structure.CentralizerE
+import CompleteReducibility.Structure.ParabolicsReduced
 
 /-!
 # Group schemes and `G`-complete reducibility (`CompleteReducibility`)
@@ -112,4 +140,39 @@ below say what each file actually contains.
   `GL_n`, `SL_n`; and abstract group-theory lemmas about the fixed subgroup `G^σ`, the Lang map and
   twisted conjugacy classes, in which surjectivity of the Lang map is a hypothesis. The Lang–Steinberg
   theorem itself is not proved.
+* `CompleteReducibility.IdentityComponent`: linearisation, the Nullstellensatz for `k`-points, Zariski closure and the identity
+  component, over an algebraically closed field (as are all modules below).
+* `CompleteReducibility.Dimension`: dimension, constructibility of images, closed images and fibre dimension.
+* `CompleteReducibility.JordanKolchin`: Jordan decomposition in `G(k)`, Kolchin's theorem and the unipotent radical.
+* `CompleteReducibility.ToriRigidity`: tori and diagonalisable groups, centralisers, normalisers, the centre, and
+  rigidity of tori.
+* `CompleteReducibility.DynamicSmooth`: smoothness of reduced groups, of `P_G(c)`, `L_G(c)`, `U_G(c)` and of
+  centralisers of diagonalisable subgroups.
+* `CompleteReducibility.DynamicCell`: the open cell; connectedness of `P_G(c)`, `L_G(c)`, `U_G(c)` and of
+  centralisers of tori.
+* `CompleteReducibility.ChevalleyQuotient`: subgroups as line stabilisers, affine quotients by normal subgroups.
+* `CompleteReducibility.BorelFixedPoint`: the Borel fixed point theorem and the Lie–Kolchin theorem.
+* `CompleteReducibility.SolvableTori`: maximal tori of connected solvable groups.
+* `CompleteReducibility.BorelConjugacy`: Borel subgroups; conjugacy of Borel subgroups and of maximal tori; every
+  semisimple element lies in a maximal torus.
+* `CompleteReducibility.Structure.Luna`: for `G` connected reductive, `C_G(T) = T` and `Z(G) ⊆ T`; a point in every maximal
+  torus of a connected group is central.
+* `CompleteReducibility.Structure.Radical`: the radical; for `G` reductive it is the identity component of the centre, a torus.
+* `CompleteReducibility.Structure.LeviTorus`: maximal tori of Levi subgroups, the Weyl group, `X(T)` and `Y(T)`.
+* `CompleteReducibility.Structure.Roots`: weights of a torus on the Lie algebra; the roots.
+* `CompleteReducibility.Structure.TorusCent`: centralisers of tori and Levi subgroups are connected reductive.
+* `CompleteReducibility.Structure.Regular`: the Borel subgroups containing `T` are the `P_G(c)` for regular `c`.
+* `CompleteReducibility.Structure.RankOne`: root spaces are one-dimensional.
+* `CompleteReducibility.Structure.ReflectionParabolic`: parabolic subgroups of a reflection group acting on a lattice.
+* `CompleteReducibility.Structure.LeviWeyl`: Levi subgroups and Weyl groups, given the reflection formula.
+* `CompleteReducibility.Structure.Reflections`: the reflection formula for every root.
+* `CompleteReducibility.Structure.LeviParabolic`: the order isomorphism from Levi subgroups containing `T` to parabolic
+  subgroups of the Weyl group.
+* `CompleteReducibility.Structure.NilpotentH1`: vanishing of `H¹` of a cyclic group in a uniquely `n`-divisible nilpotent group.
+* `CompleteReducibility.Structure.TwistedCover`: a twisted covering theorem (a case of Steinberg 1968, 7.2).
+* `CompleteReducibility.Structure.SemisimpleAut`: stable Borel subgroups and tori for automorphisms of order prime to `char k`.
+* `CompleteReducibility.Structure.FixedRadical`: the unipotent radical of `(G^σ)°` and stable Borel subgroups.
+* `CompleteReducibility.Structure.InvariantEigenReps`: `(G^σ)°` is reductive.
+* `CompleteReducibility.Structure.CentralizerE`: `C_G(E)°` is reductive for `E` finite abelian of order prime to `char k`.
+* `CompleteReducibility.Structure.ParabolicsReduced`: the schemes `P_G(c)` are reduced.
 -/

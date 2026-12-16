@@ -6,14 +6,14 @@ formalising results on `G`-complete reducibility (Serre; Bate–Martin–Röhrle
 *On relative complete reducibility*, Q. J. Math. 71 (2020)).
 
 - **Lean / Mathlib:** `v4.37.0-rc1` (see `lean-toolchain`, `lake-manifest.json`).
-- **Size:** 26 modules, about 15,000 lines, under `CompleteReducibility/`, with barrel file
+- **Size:** 54 modules, about 78,000 lines, under `CompleteReducibility/`, with barrel file
   `CompleteReducibility.lean`.
 - **Status:** the library builds with no errors and no `sorry`. The theorems listed under
   "Main results" depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 - **Not done:** the library does not yet suffice to state the main theorems of the papers it is
   aimed at. See "Limitations".
 
-The code was written by AI agents (Claude) under the direction of Alastair Litterick. Every
+The code was written by AI agents (Claude and Gemini) under the direction of Alastair Litterick. Every
 statement is checked by Lean; the proofs have not all been read by a human.
 
 ## Building
@@ -32,10 +32,10 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.GroupScheme
 open scoped MonoidalCategory MonObj   -- needed for the group structure on points
 ```
 
-The sources are developed inside a shared Lean project, where the modules carry an extra
-`Workbench.` prefix; `sync.sh` copies them here and removes the prefix. The tree in this
-repository has been compiled file by file against the pinned Mathlib, but `lake build` has not
-been run in a fresh clone.
+The sources are developed inside a shared Lean project, where the modules have
+other names (`Workbench.CompleteReducibility.*` and `Workbench.CRTori.*`); `sync.sh` copies them here
+and renames them. The tree in this
+repository has been built from scratch with the commands above.
 
 ## Conventions
 
@@ -71,7 +71,60 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 | `MathlibBridge` | Agreement of library notions with Mathlib's (`IsSemisimpleRepresentation`, `IsSemisimpleModule`, pointwise conjugation). |
 | `Frobenius` | Frobenius of a Hopf algebra over a base with `r^p = r`; abstract lemmas on fixed points assuming surjectivity of the Lang map. |
 
+Structure theory over an algebraically closed field:
+
+| Module | Contents |
+|---|---|
+| `IdentityComponent`, `Dimension` | Nullstellensatz for points, closures, the identity component; dimension, closed images, fibre dimension. |
+| `JordanKolchin` | Jordan decomposition in `G(k)`, Kolchin's theorem, the unipotent radical. |
+| `ToriRigidity` | Tori and diagonalisable groups; centralisers, normalisers, the centre; rigidity of tori. |
+| `DynamicSmooth`, `DynamicCell` | Smoothness and connectedness of `P_G(λ)`, `L_G(λ)`, `U_G(λ)` and of centralisers of tori; the open cell. |
+| `ChevalleyQuotient` | Subgroups as stabilisers of lines; affine quotients by normal subgroups. |
+| `BorelFixedPoint`, `SolvableTori` | The Borel fixed point theorem, Lie–Kolchin, maximal tori of connected solvable groups. |
+| `BorelConjugacy` | Borel subgroups; conjugacy of Borel subgroups and of maximal tori; semisimple elements lie in maximal tori. |
+| `Structure/Luna`, `Structure/Radical` | Centralisers of maximal tori, the centre, and the radical. |
+| `Structure/TorusCent`, `Structure/Regular` | Centralisers of tori are reductive; the Borel subgroups containing `T` are the `P_G(λ)` for regular `λ`. |
+| `Structure/LeviTorus`, `Structure/Roots`, `Structure/RankOne`, `Structure/Reflections` | The Weyl group, `X(T)` and `Y(T)`, the roots, one-dimensional root spaces, and the reflection attached to each root. |
+| `Structure/ReflectionParabolic`, `Structure/LeviWeyl`, `Structure/LeviParabolic` | Levi subgroups containing `T` and parabolic subgroups of the Weyl group. |
+| `Structure/NilpotentH1`, `Structure/TwistedCover`, `Structure/SemisimpleAut`, `Structure/FixedRadical`, `Structure/InvariantEigenReps`, `Structure/CentralizerE` | Fixed points of automorphisms of order prime to the characteristic, and centralisers of finite abelian subgroups. |
+| `Structure/ParabolicsReduced` | The schemes `P_G(λ)` are reduced. |
+
 ## Main results
+
+### Structure theory
+
+Here `k` is an algebraically closed field and `G = Spec A` is a connected affine algebraic group
+over `k`, that is, `A` is a commutative Hopf algebra of finite type over `k` and a domain. Closed
+subgroups are given by Hopf ideals of `A`.
+
+- **Maximal tori are conjugate** under `G(k)` (`maximalTori_conjugate`,
+  `maximalTori_conjugate_closedSubgroupScheme`).
+- **Every semisimple element of `G(k)` lies in a maximal torus**
+  (`exists_maximalTorus_mem_of_isSemisimple`).
+- **Maximal tori are self-centralising in reductive groups**
+  (`centralizerIdeal_maximalTorus_eq_self`): `C_G(T) = T` as subgroup schemes.
+- **Centralisers of finite abelian subgroups**
+  (`isReductive_centralizer_identityComponent_of_finite`,
+  `isReductive_centralizer_of_elementaryAbelian`): if `G` is reductive and `E` is a finite abelian
+  subgroup of `G(k)` of order prime to `char k`, then `C_G(E)°` is reductive. `E` is not assumed to
+  lie in a torus. More generally `(G^Γ)°` is reductive for a finite abelian group `Γ` of order
+  prime to `char k` acting on `G` (`isReductive_fixedPoints_action`).
+- **The centre and maximal tori:** an element of `G(k)` in every maximal torus is central
+  (`mem_center_of_forall_maximalTorus_mem`). For `G` reductive the centre is contained in every
+  maximal torus as a subgroup scheme (`centerScheme_le_maximalTorus`), and an element of `G(k)` is
+  central if and only if it lies in every maximal torus (`center_kPoints_eq_iInter_maximalTori`).
+- **Levi subgroups and the Weyl group** (`leviParabolicOrderIso`): for `G` reductive with maximal
+  torus `T` and `W = N_G(T)/T`, the map `L ↦ N_L(T)/T` is an isomorphism of ordered sets from the
+  Levi subgroups containing `T` to the parabolic subgroups of `W`. Two such Levi subgroups are
+  conjugate in `G` if and only if their images are conjugate in `W`
+  (`isLeviIdeal_conj_iff_leviWeyl_conj`).
+- **The radical of a reductive group** is the reduced identity component of its centre, and is a
+  torus (`radicalIdeal_eq_identityComponent_center`, `radical_isTorus_and_le_centerScheme`).
+- **Roots:** root spaces are one-dimensional (`finrank_pdWeightSpace_eq_one_of_mem_rootSet`), the
+  only roots proportional to `α` are `±α` (`eq_or_eq_neg_of_mem_rootSet_of_zsmul_eq'`), and every
+  root has a reflection in `W` (`hasReflections`).
+
+### Complete reducibility and dynamic subgroups
 
 - **`GL_n` is reductive** (`isReductive_GLScheme`): over any field, `GL_n` is affine, smooth, and
   every smooth normal unipotent closed subgroup scheme of its geometric fibre is trivial.
@@ -91,7 +144,8 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 - **Rational points detect containment** (`ClosedSubgroupScheme.le_ofHopfIdeal_iff_pointsSubgroup_le`).
 - **Scheme and point versions agree** (`ClosedSubgroupScheme.isRelativelyGCompletelyReducible_iff_pointsSubgroup`
   and three analogues): over an algebraically closed field, for `H` reduced of finite type, under
-  the hypothesis `DynamicParabolicsReduced` for the two complete-reducibility statements.
+  the hypothesis `DynamicParabolicsReduced` for the two complete-reducibility statements. This
+  hypothesis holds for `G` reduced of finite type (`dynamicParabolicsReduced_of_isReduced`).
 - **Relative complete reducibility with respect to `G` is `G`-complete reducibility**
   (`isRelativelyGCompletelyReducible_top_iff`), and relative complete reducibility is invariant
   under conjugation by points of `K` (`isRelativelyGCompletelyReducible_conj_iff`).
@@ -104,6 +158,10 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 
 ## Definitions that involve a choice
 
+- A *Levi subgroup* is a subgroup `L_G(λ)` for a cocharacter `λ` of `G` (`IsLeviIdeal`).
+- A *parabolic subgroup* of `W` is a subgroup generated by the reflections in a subset of the simple
+  roots for some choice of positive roots. Equivalently it is the stabiliser in `W` of an element
+  of `Y(T)`.
 - `IsReductive K G`: `G` is affine and smooth over the field `K`, and every smooth connected normal
   unipotent closed subgroup scheme of `G` over the algebraic closure is trivial. `G` is not
   required to be connected, as in Bate–Martin–Röhrle.
@@ -115,26 +173,22 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 
 ## Limitations
 
-- **Structure theory is mostly missing.** Maximal tori and root subgroups are defined, and
-  checked on `GL_m`, but nothing general is proved about them: no existence or conjugacy of
-  maximal tori, no Borel subgroups, no root datum attached to a group scheme, no classification.
-  Roots are defined by existence of a root subgroup, which is the usual notion only for reductive
-  groups; it is not shown that `ε_i − ε_j` are all the roots of `GL_m`. Maximality of the diagonal
-  torus is proved among split tori; that every torus over an algebraically closed field is split
-  is not proved. `IsReductive` is verified only for `GL_n`.
+- **Structure theory is partial.** It is restricted to algebraically closed fields, and most of it
+  to connected groups. There are no root subgroups for the roots of a general reductive group, no
+  Mathlib `RootDatum` attached to a group scheme, no Bruhat decomposition and no classification.
+  The roots of `Structure/Roots` are weights on the Lie algebra; the roots of `MaximalTorus` are
+  defined by existence of a root subgroup, and the two notions are not compared. `GL_n` is the only
+  group for which `IsReductive` is verified directly.
 - **Lemma 6.2(ii), (iii) of Bate–Martin–Röhrle are stated, not proved** (`BMR.Lemma62ii`,
-  `BMR.Lemma62iii`). Their proofs need conjugacy of maximal tori in connected groups (Borel 11.3,
-  stated as `BMR.MaximalToriConjugateInParabolics`), which goes through Borel subgroups and the
-  Borel fixed point theorem, and connectedness of unipotent groups normalised by a torus
-  (Borel 14.4). The clause of (iii) about `R_u(P ∩ Q)` is not stated, because there is no
+  `BMR.Lemma62iii`). Conjugacy of maximal tori is now available for connected groups
+  (`maximalTori_conjugate`), but the form needed here (`BMR.MaximalToriConjugateInParabolics`) has
+  not been derived from it, and the argument also uses connectedness of unipotent groups normalised
+  by a torus (Borel 14.4). The clause of (iii) about `R_u(P ∩ Q)` is not stated, because there is no
   unipotent radical of a general subgroup.
 - **Conjugacy of R-Levi subgroups is a hypothesis.** `LeviConjugacy` is Corollary 6.7 of
   Bate–Martin–Röhrle (Invent. Math. 161 (2005)) combined with Lemma 3.3(i) of
-  Bate–Martin–Röhrle–Tange (Math. Z. 269 (2011)). Their proofs use conjugacy of maximal tori and
-  root subgroups, which are not available here or in Mathlib.
-- **Reducedness of `P_λ` is a hypothesis.** `DynamicParabolicsReduced` holds for smooth `G`
-  (Conrad–Gabber–Prasad, *Pseudo-reductive groups*, Proposition 2.1.8), but that is not
-  formalised. It is used only to pass from `P_λ(k) = P_ν(k)` to `P_λ = P_ν`.
+  Bate–Martin–Röhrle–Tange (Math. Z. 269 (2011)). It has not been derived from the structure
+  theory above.
 - **No geometric invariant theory.** The Hilbert–Mumford theorem, closed-orbit criteria and
   Kempf–Rousseau optimal cocharacters are absent, so the geometric characterisations of complete
   reducibility cannot be stated.

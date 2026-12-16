@@ -166,7 +166,8 @@ end Containment
 variable (k A) in
 /-- The hypothesis that every dynamic parabolic subgroup scheme `P_λ` of `G = Spec A` is reduced.
 For smooth `G` this holds, since `P_λ` is then smooth (Conrad–Gabber–Prasad, *Pseudo-reductive
-groups*, Proposition 2.1.8); that result is not formalised in this library. -/
+groups*, Proposition 2.1.8); over an algebraically closed field this is the instance
+`dynamicParabolicsReduced_of_isReduced` of `CompleteReducibility.Structure.ParabolicsReduced`. -/
 class DynamicParabolicsReduced : Prop where
   isReduced : ∀ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
     IsReduced (dynamicParabolicScheme k A c).carrier.left
