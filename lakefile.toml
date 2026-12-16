@@ -3,6 +3,9 @@ license = "Apache-2.0"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["CompleteReducibility"]
+# The modules here do not use the Lean module system, so do not warn when they import Mathlib: Lake
+# replays such warnings along every import path, which can make build logs very large.
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true
