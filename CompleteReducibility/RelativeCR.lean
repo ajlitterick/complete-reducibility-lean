@@ -305,8 +305,9 @@ hypotheses, `H` is relatively `G`-completely reducible with respect to `K` if an
 every `λ ∈ Y(K)` with `H ≤ P_λ` there is `u ∈ R_u(P_λ(K))` with `H ≤ L_{u·λ}`.
 
 `R_u(P_λ(K))` is rendered as `U_λ ∩ K(k)`, the points of `K` in the dynamic unipotent subgroup of
-`G`; identifying this with the unipotent radical of `P_λ(K)` is itself a fact about reductive
-`K`. The "if" direction is `isRelativelyGCompletelyReducible_of_unipotent_conj` and needs no
+`G`. For reductive `K` the two are equal (`dynamicUnipotent_inf_pointsSubgroup_eq_unipotentRadicalOfPoints`
+in `CompleteReducibility.Structure.UnipotentRadicalRelative`), and the statement with `R_u(P_λ(K))` is
+`isRelativelyGCompletelyReducible_iff_exists_mem_unipotentRadical` there. The "if" direction is `isRelativelyGCompletelyReducible_of_unipotent_conj` and needs no
 hypotheses. -/
 def Lemma26iiStatement (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A]
     (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) : Prop :=

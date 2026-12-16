@@ -6,7 +6,7 @@ formalising results on `G`-complete reducibility (Serre; Bate–Martin–Röhrle
 *On relative complete reducibility*, Q. J. Math. 71 (2020)).
 
 - **Lean / Mathlib:** `v4.37.0-rc1` (see `lean-toolchain`, `lake-manifest.json`).
-- **Size:** 55 modules, about 79,000 lines, under `CompleteReducibility/`, with barrel file
+- **Size:** 59 modules, about 83,000 lines, under `CompleteReducibility/`, with barrel file
   `CompleteReducibility.lean`.
 - **Status:** the library builds with no errors and no `sorry`. The theorems listed under
   "Main results" depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
@@ -67,7 +67,7 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 | `SchemeCR` | The same four notions for closed subgroup schemes `H`, with comparison theorems to the versions on points. |
 | `CommutingCocharacters` | Lemma 6.2(i) of Bate–Martin–Röhrle for two cocharacters of a commutative closed subgroup scheme. |
 | `MaximalTorus` | Split-torus and maximal-torus subgroup schemes; root subgroups and roots relative to a torus; the diagonal torus of `GL_m` and its elementary root subgroups. |
-| `BMRLemma62` | Statements (not proofs) of Lemma 6.2(ii), (iii) of Bate–Martin–Röhrle and of conjugacy of maximal tori. |
+| `BMRLemma62` | Statements of Lemma 6.2(ii), (iii) of Bate–Martin–Röhrle and of conjugacy of maximal tori in `P_λ` (proved in `Structure/`). |
 | `MathlibBridge` | Agreement of library notions with Mathlib's (`IsSemisimpleRepresentation`, `IsSemisimpleModule`, pointwise conjugation). |
 | `Frobenius` | Frobenius of a Hopf algebra over a base with `r^p = r`; abstract lemmas on fixed points assuming surjectivity of the Lang map. |
 
@@ -89,6 +89,8 @@ Structure theory over an algebraically closed field:
 | `Structure/NilpotentH1`, `Structure/TwistedCover`, `Structure/SemisimpleAut`, `Structure/FixedRadical`, `Structure/InvariantEigenReps`, `Structure/CentralizerE` | Fixed points of automorphisms of order prime to the characteristic, and centralisers of finite abelian subgroups. |
 | `Structure/ParabolicsReduced` | The schemes `P_G(λ)` are reduced. |
 | `Structure/LeviConjugacy` | Conjugacy of R-Levi subgroups. |
+| `Structure/Lemma62`, `Structure/Lemma62ii` | Lemma 6.2 of Bate–Martin–Röhrle. |
+| `Structure/UnipotentRadicalParabolic`, `Structure/UnipotentRadicalRelative` | The unipotent radical of a closed subgroup of `G(k)`; the unipotent radicals of `P_λ`, of `P_λ(K)` and of `P_λ ∩ P_μ`. |
 
 ## Main results
 
@@ -155,10 +157,21 @@ subgroups are given by Hopf ideals of `A`.
   `λ, μ ∈ Y(K)` and `P_λ = P_μ`, then `L_{u·λ} = L_μ` for some `u ∈ U_λ ∩ K`. For `K = G`, any two
   R-Levi subgroups of an R-parabolic subgroup are conjugate under `U_λ`
   (`exists_dynamicUnipotent_dynamicLevi_conj_eq`). `K` is not assumed to be reductive.
-- **Lemma 2.6(ii) of the relative complete reducibility paper** (`lemma26iiStatement`,
-  `isRelativelyGCompletelyReducible_iff_unipotentConjCondition_of_isReductive`): `H` is relatively
-  `G`-completely reducible with respect to `K` if and only if, for every `λ ∈ Y(K)` with
-  `H ≤ P_λ`, there is `u ∈ U_λ ∩ K` with `H ≤ L_{u·λ}`.
+- **Unipotent radicals** (`unipotentRadicalOfPoints_dynamicParabolic`,
+  `dynamicUnipotent_inf_pointsSubgroup_eq_unipotentRadicalOfPoints`): over an algebraically closed
+  field, `R_u(P_λ) = U_λ` for `G` reductive, not necessarily connected. If `K` is a reductive closed
+  subgroup of an affine algebraic group `G` and `λ ∈ Y(K)`, then `R_u(P_λ(K)) = U_λ ∩ K`.
+- **Lemma 2.6(ii) of the relative complete reducibility paper**
+  (`isRelativelyGCompletelyReducible_iff_exists_mem_unipotentRadical`): for `G` and `K` reductive,
+  `H` is relatively `G`-completely reducible with respect to `K` if and only if, for every
+  `λ ∈ Y(K)` with `H ≤ P_λ`, there is `u ∈ R_u(P_λ(K))` with `H ≤ L_{u·λ}`. With `U_λ ∩ K` in place
+  of `R_u(P_λ(K))` this holds for every closed subgroup scheme `K` (`lemma26iiStatement`,
+  `isRelativelyGCompletelyReducible_iff_unipotentConjCondition_of_isReductive`).
+- **Lemma 6.2 of Bate–Martin–Röhrle**, over an algebraically closed field: part (i) when `λ(k*)` and
+  `μ(k*)` commute (`BMR.exists_lemma62i`); part (ii), that the R-parabolic subgroups contained in
+  `P_λ` are the groups `P_μ(L_λ) ⋉ U_λ` (`BMR.lemma62ii`, `G` reductive); part (iii), the
+  factorisation of `P ∩ Q` (`BMR.lemma62iii`, any affine algebraic group) and of `R_u(P ∩ Q)`
+  (`lemma62iii_unipotentRadical`, `G` reductive).
 - **`GL_n`-complete reducibility is semisimplicity** of the natural representation
   (`GL.isGCompletelyReducible_iff_isSemisimpleRepresentation`), over any field, with cocharacters
   defined over that field.
@@ -186,12 +199,6 @@ subgroups are given by Hopf ideals of `A`.
   The roots of `Structure/Roots` are weights on the Lie algebra; the roots of `MaximalTorus` are
   defined by existence of a root subgroup, and the two notions are not compared. `GL_n` is the only
   group for which `IsReductive` is verified directly.
-- **Lemma 6.2(ii), (iii) of Bate–Martin–Röhrle are stated, not proved** (`BMR.Lemma62ii`,
-  `BMR.Lemma62iii`). Conjugacy of maximal tori is now available for connected groups
-  (`maximalTori_conjugate`), but the form needed here (`BMR.MaximalToriConjugateInParabolics`) has
-  not been derived from it, and the argument also uses connectedness of unipotent groups normalised
-  by a torus (Borel 14.4). The clause of (iii) about `R_u(P ∩ Q)` is not stated, because there is no
-  unipotent radical of a general subgroup.
 - **No geometric invariant theory.** The Hilbert–Mumford theorem, closed-orbit criteria and
   Kempf–Rousseau optimal cocharacters are absent, so the geometric characterisations of complete
   reducibility cannot be stated.

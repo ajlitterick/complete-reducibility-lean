@@ -29,21 +29,19 @@ group scheme of finite type over any commutative ring (no reductivity, no field)
 commute" is expressed by taking both to be cocharacters of a commutative closed subgroup scheme.
 The proof is by weights on the coordinate ring, not by roots.
 
-**Parts (ii) and (iii) are stated here as propositions and are not proved.** With maximal tori
-now defined (`CompleteReducibility.MaximalTorus`) the statements can be written down,
-but the proofs in the paper use the following, none of which is available in this library or in
-Mathlib:
+**Parts (ii) and (iii) are stated here as propositions.** They are proved, over an algebraically
+closed field, in later files:
 
-* conjugacy of maximal tori in a connected linear algebraic group (Borel, *Linear algebraic
-  groups*, 11.3), stated below as `MaximalToriConjugateInParabolics`; its proof goes through Borel
-  subgroups, the Borel fixed point theorem and quotient varieties `G/B`;
-* for (ii), the inclusion `R_u(P) ⊆ R_u(P_μ)` when `P_μ ⊆ P`, a consequence of the structure
-  of parabolic subgroups of connected reductive groups;
-* for (iii), connectedness of a unipotent group normalised by a torus (Borel 14.4), which is
-  proved with root subgroups and the root system of `G`, and reductivity of `L ∩ M`.
+* (ii) for `G` reductive: `BMR.lemma62ii` in `CompleteReducibility.Structure.Lemma62ii`;
+* (iii), equation (6.3), for `G` of finite type: `BMR.lemma62iii` in `CompleteReducibility.Structure.Lemma62`;
+* (iii) with its last clause, about `R_u(P ∩ Q)`, for `G` reductive: `lemma62iii_unipotentRadical` in
+  `CompleteReducibility.Structure.UnipotentRadicalRelative`;
+* conjugacy of maximal tori in `P_λ`: `BMR.maximalToriConjugateInParabolics` in
+  `CompleteReducibility.Structure.Lemma62`, which also has (i) under the hypothesis that `λ(k*)` and `μ(k*)`
+  commute (`BMR.exists_lemma62i`).
 
-The last clause of (iii), about `R_u(P ∩ Q)`, is not stated: the library has no unipotent radical
-of a general subgroup.
+The subgroup `R_u(P_λ)` is written as the dynamic subgroup `U_λ`; for `G` reductive they are equal
+(`unipotentRadicalOfPoints_dynamicParabolic` in `CompleteReducibility.Structure.UnipotentRadicalParabolic`).
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -59,7 +57,7 @@ namespace BMR
 
 variable (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A]
 
-/-- **Conjugacy of maximal tori in R-parabolic subgroups** (not proved in this library): any two
+/-- **Conjugacy of maximal tori in R-parabolic subgroups** (see `maximalToriConjugateInParabolics`): any two
 maximal split tori of `G` contained in `P_λ` are conjugate by an element of `P_λ(k)`.
 
 For connected `P_λ` over an algebraically closed field this is Borel, *Linear algebraic groups*,
@@ -74,7 +72,7 @@ def MaximalToriConjugateInParabolics : Prop :=
     ∃ p ∈ dynamicParabolic k A c,
       conjSubgroup p (T.pointsSubgroup (baseSpec k)) = T'.pointsSubgroup (baseSpec k)
 
-/-- **Lemma 6.2(ii)** of Bate–Martin–Röhrle, as a proposition (not proved in this library): for
+/-- **Lemma 6.2(ii)** of Bate–Martin–Röhrle, as a proposition (proved as `lemma62ii`): for
 `λ ∈ Y(G)`, a subgroup `Q ≤ G(k)` is an R-parabolic subgroup contained in `P_λ` if and only if
 `Q = P_μ(L_λ) ⋉ R_u(P_λ)` for some cocharacter `μ` of `L_λ`.
 
@@ -88,8 +86,8 @@ def Lemma62ii : Prop :=
         Q = (dynamicParabolic k A ((dynamicLeviScheme k A c).cocharacter k d) ⊓
               dynamicLevi k A c) ⊔ dynamicUnipotent k A c
 
-/-- **Lemma 6.2(iii)** of Bate–Martin–Röhrle, equation (6.3), as a proposition (not proved in
-this library): if the R-Levi subgroups `L_λ` and `L_μ` both contain a maximal torus `T` of `G`,
+/-- **Lemma 6.2(iii)** of Bate–Martin–Röhrle, equation (6.3), as a proposition (proved as
+`lemma62iii`): if the R-Levi subgroups `L_λ` and `L_μ` both contain a maximal torus `T` of `G`,
 then every element of `P_λ ∩ P_μ` is a product of elements of
 `L_λ ∩ L_μ`, `L_λ ∩ R_u(P_μ)`, `R_u(P_λ) ∩ L_μ` and `R_u(P_λ) ∩ R_u(P_μ)`, in that order.
 (The reverse inclusion is clear.) -/

@@ -49,6 +49,10 @@ import CompleteReducibility.Structure.InvariantEigenReps
 import CompleteReducibility.Structure.CentralizerE
 import CompleteReducibility.Structure.ParabolicsReduced
 import CompleteReducibility.Structure.LeviConjugacy
+import CompleteReducibility.Structure.Lemma62
+import CompleteReducibility.Structure.Lemma62ii
+import CompleteReducibility.Structure.UnipotentRadicalParabolic
+import CompleteReducibility.Structure.UnipotentRadicalRelative
 
 /-!
 # Group schemes and `G`-complete reducibility (`CompleteReducibility`)
@@ -135,7 +139,8 @@ below say what each file actually contains.
   root subgroups and roots with respect to a torus; the diagonal torus of `GL_m` is a maximal
   split torus over an algebraically closed field, with the elementary root subgroups.
 * `CompleteReducibility.BMRLemma62`: statements of Lemma 6.2(ii), (iii) of
-  Bate–Martin–Röhrle and of conjugacy of maximal tori, as propositions (not proved).
+  Bate–Martin–Röhrle and of conjugacy of maximal tori, as propositions (proved in
+  `CompleteReducibility.Structure.Lemma62` and `CompleteReducibility.Structure.Lemma62ii`).
 * `CompleteReducibility.Frobenius`: the Frobenius endomorphism `a ↦ a^p` of a Hopf algebra
   (only over a base ring with `r^p = r` for all `r`, e.g. `𝔽_p`), the entrywise Frobenius of
   `GL_n`, `SL_n`; and abstract group-theory lemmas about the fixed subgroup `G^σ`, the Lang map and
@@ -178,4 +183,9 @@ below say what each file actually contains.
 * `CompleteReducibility.Structure.ParabolicsReduced`: the schemes `P_G(c)` are reduced.
 * `CompleteReducibility.Structure.LeviConjugacy`: conjugacy of R-Levi subgroups of a reductive group, possibly
   non-connected, and Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle.
+* `CompleteReducibility.Structure.Lemma62`, `CompleteReducibility.Structure.Lemma62ii`: Lemma 6.2 of Bate–Martin–Röhrle.
+* `CompleteReducibility.Structure.UnipotentRadicalParabolic`: the unipotent radical of a closed subgroup of `G(k)`;
+  `R_u(P_G(c)) = U_G(c)` for `G` reductive, possibly non-connected.
+* `CompleteReducibility.Structure.UnipotentRadicalRelative`: `R_u(P_c(K)) = U_c ∩ K` for `K` reductive, and the
+  unipotent radical of `P ∩ Q` (last clause of Lemma 6.2(iii)).
 -/
