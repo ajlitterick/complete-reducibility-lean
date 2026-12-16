@@ -48,6 +48,7 @@ import CompleteReducibility.Structure.FixedRadical
 import CompleteReducibility.Structure.InvariantEigenReps
 import CompleteReducibility.Structure.CentralizerE
 import CompleteReducibility.Structure.ParabolicsReduced
+import CompleteReducibility.Structure.LeviConjugacy
 
 /-!
 # Group schemes and `G`-complete reducibility (`CompleteReducibility`)
@@ -175,4 +176,6 @@ below say what each file actually contains.
 * `CompleteReducibility.Structure.InvariantEigenReps`: `(G^σ)°` is reductive.
 * `CompleteReducibility.Structure.CentralizerE`: `C_G(E)°` is reductive for `E` finite abelian of order prime to `char k`.
 * `CompleteReducibility.Structure.ParabolicsReduced`: the schemes `P_G(c)` are reduced.
+* `CompleteReducibility.Structure.LeviConjugacy`: conjugacy of R-Levi subgroups of a reductive group, possibly
+  non-connected, and Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle.
 -/

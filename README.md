@@ -6,7 +6,7 @@ formalising results on `G`-complete reducibility (Serre; Bate–Martin–Röhrle
 *On relative complete reducibility*, Q. J. Math. 71 (2020)).
 
 - **Lean / Mathlib:** `v4.37.0-rc1` (see `lean-toolchain`, `lake-manifest.json`).
-- **Size:** 54 modules, about 78,000 lines, under `CompleteReducibility/`, with barrel file
+- **Size:** 55 modules, about 79,000 lines, under `CompleteReducibility/`, with barrel file
   `CompleteReducibility.lean`.
 - **Status:** the library builds with no errors and no `sorry`. The theorems listed under
   "Main results" depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
@@ -88,6 +88,7 @@ Structure theory over an algebraically closed field:
 | `Structure/ReflectionParabolic`, `Structure/LeviWeyl`, `Structure/LeviParabolic` | Levi subgroups containing `T` and parabolic subgroups of the Weyl group. |
 | `Structure/NilpotentH1`, `Structure/TwistedCover`, `Structure/SemisimpleAut`, `Structure/FixedRadical`, `Structure/InvariantEigenReps`, `Structure/CentralizerE` | Fixed points of automorphisms of order prime to the characteristic, and centralisers of finite abelian subgroups. |
 | `Structure/ParabolicsReduced` | The schemes `P_G(λ)` are reduced. |
+| `Structure/LeviConjugacy` | Conjugacy of R-Levi subgroups. |
 
 ## Main results
 
@@ -149,9 +150,15 @@ subgroups are given by Hopf ideals of `A`.
 - **Relative complete reducibility with respect to `G` is `G`-complete reducibility**
   (`isRelativelyGCompletelyReducible_top_iff`), and relative complete reducibility is invariant
   under conjugation by points of `K` (`isRelativelyGCompletelyReducible_conj_iff`).
-- **Lemma 2.6(ii) of the relative complete reducibility paper**
-  (`isRelativelyGCompletelyReducible_iff_unipotentConjCondition`), assuming conjugacy of R-Levi
-  subgroups (`LeviConjugacy`); one direction is unconditional.
+- **Conjugacy of R-Levi subgroups** (`leviConjugacy_of_isReductive`): let `G` be reductive, not
+  necessarily connected, over an algebraically closed field, and `K` a closed subgroup scheme. If
+  `λ, μ ∈ Y(K)` and `P_λ = P_μ`, then `L_{u·λ} = L_μ` for some `u ∈ U_λ ∩ K`. For `K = G`, any two
+  R-Levi subgroups of an R-parabolic subgroup are conjugate under `U_λ`
+  (`exists_dynamicUnipotent_dynamicLevi_conj_eq`). `K` is not assumed to be reductive.
+- **Lemma 2.6(ii) of the relative complete reducibility paper** (`lemma26iiStatement`,
+  `isRelativelyGCompletelyReducible_iff_unipotentConjCondition_of_isReductive`): `H` is relatively
+  `G`-completely reducible with respect to `K` if and only if, for every `λ ∈ Y(K)` with
+  `H ≤ P_λ`, there is `u ∈ U_λ ∩ K` with `H ≤ L_{u·λ}`.
 - **`GL_n`-complete reducibility is semisimplicity** of the natural representation
   (`GL.isGCompletelyReducible_iff_isSemisimpleRepresentation`), over any field, with cocharacters
   defined over that field.
@@ -185,10 +192,6 @@ subgroups are given by Hopf ideals of `A`.
   not been derived from it, and the argument also uses connectedness of unipotent groups normalised
   by a torus (Borel 14.4). The clause of (iii) about `R_u(P ∩ Q)` is not stated, because there is no
   unipotent radical of a general subgroup.
-- **Conjugacy of R-Levi subgroups is a hypothesis.** `LeviConjugacy` is Corollary 6.7 of
-  Bate–Martin–Röhrle (Invent. Math. 161 (2005)) combined with Lemma 3.3(i) of
-  Bate–Martin–Röhrle–Tange (Math. Z. 269 (2011)). It has not been derived from the structure
-  theory above.
 - **No geometric invariant theory.** The Hilbert–Mumford theorem, closed-orbit criteria and
   Kempf–Rousseau optimal cocharacters are absent, so the geometric characterisations of complete
   reducibility cannot be stated.

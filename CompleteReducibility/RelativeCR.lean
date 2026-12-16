@@ -34,13 +34,14 @@ and `P_λ`, `L_λ` are always the R-parabolic and R-Levi subgroups *of `G`*.
   definitions").
 * `isRelativelyGCompletelyReducible_of_unipotent_conj`: the "if" direction of Lemma 2.6(ii):
   if for every `λ ∈ Y(K)` with `H ≤ P_λ` there is `u ∈ U_λ ∩ K` with `H ≤ L_{u·λ}`, then `H` is
-  relatively `G`-cr with respect to `K`. (The converse needs conjugacy of R-Levi subgroups of
-  `P_λ(K)` under `R_u(P_λ(K))` for reductive `K`, which is not available.)
+  relatively `G`-cr with respect to `K`. (The converse needs conjugacy of R-Levi subgroups; see below.)
 * `isRelativelyGCompletelyReducible_conj_iff`: invariance under conjugation by points of `K`.
-* `Lemma26iiStatement`: the full statement of Lemma 2.6(ii) as a `Prop` (not proved here).
+* `Lemma26iiStatement`: the full statement of Lemma 2.6(ii) as a `Prop`, proved as
+  `lemma26iiStatement` in `CompleteReducibility.Structure.LeviConjugacy`.
 * `LeviConjugacy`, `isRelativelyGCompletelyReducible_iff_unipotentConjCondition`: Lemma 2.6(ii)
   is proved assuming conjugacy of R-Levi subgroups (BMR Corollary 6.7 and BMRT Lemma 3.3(i)),
-  which is stated as a hypothesis because the library has no theory of maximal tori.
+  which is a hypothesis in this file. It is proved for `G` reductive over an algebraically closed
+  field in `CompleteReducibility.Structure.LeviConjugacy` (`leviConjugacy_of_isReductive`).
 * In `CompleteReducibility.MathlibBridge`:
   `GL.isRelativelyGCompletelyReducible_top_iff_isSemisimpleRepresentation`: for `K = G = GL_n`
   the notion is semisimplicity of `K^n` as an `H`-representation, in Mathlib's sense.
@@ -298,7 +299,8 @@ theorem isRelativelyGCompletelyReducible_of_unipotent_conj
   · rw [cocharacter_conj_point]
     exact hH
 
-/-- **Lemma 2.6(ii), full statement** (not proved in this library): under the standing
+/-- **Lemma 2.6(ii), full statement** (proved as `lemma26iiStatement` in
+`CompleteReducibility.Structure.LeviConjugacy`): under the standing
 hypotheses, `H` is relatively `G`-completely reducible with respect to `K` if and only if for
 every `λ ∈ Y(K)` with `H ≤ P_λ` there is `u ∈ R_u(P_λ(K))` with `H ≤ L_{u·λ}`.
 
@@ -314,8 +316,8 @@ def Lemma26iiStatement (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlg
         UnipotentConjCondition k A (Set.range (K.cocharacter k))
           (K.pointsSubgroup (baseSpec k)) H
 
-/-- **Conjugacy of R-Levi subgroups**, stated as a property of `K ≤ G` (not proved in this
-library): if `λ, ν ∈ Y(K)` and `P_λ = P_ν` in `G`, then some point `u` of `K` lying in
+/-- **Conjugacy of R-Levi subgroups**, stated as a property of `K ≤ G` (proved for
+`G` reductive over an algebraically closed field as `leviConjugacy_of_isReductive`): if `λ, ν ∈ Y(K)` and `P_λ = P_ν` in `G`, then some point `u` of `K` lying in
 `U_λ = R_u(P_λ)` satisfies `L_{u·λ} = L_ν`.
 
 For reductive `K ≤ G` over an algebraically closed field this is the combination of
@@ -326,10 +328,8 @@ For reductive `K ≤ G` over an algebraically closed field this is the combinati
   groups and Lie algebras*, Math. Z. 269 (2011), Lemma 3.3(i): if `u L_λ(K) u⁻¹ = L_ν(K)` then
   `u L_λ u⁻¹ = L_ν`.
 
-Both rest on conjugacy of maximal tori in `P_λ` and on BMR Corollary 6.5 (an R-parabolic subgroup
-has a unique R-Levi subgroup containing a given maximal torus), whose proof uses root subgroups
-(BMR Lemma 6.2(iii)). None of this structure theory is available here or in Mathlib, which is why
-the statement is a hypothesis. -/
+The proof in `CompleteReducibility.Structure.LeviConjugacy` is different: it uses conjugacy of maximal tori
+and the symmetry of the roots under negation, and does not need `K` to be reductive. -/
 def LeviConjugacy (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
     (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) : Prop :=
   ∀ c ν : Cocharacter R K.carrier,
