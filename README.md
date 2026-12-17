@@ -6,7 +6,7 @@ formalising results on `G`-complete reducibility (Serre; Bate–Martin–Röhrle
 *On relative complete reducibility*, Q. J. Math. 71 (2020)).
 
 - **Lean / Mathlib:** `v4.37.0-rc1` (see `lean-toolchain`, `lake-manifest.json`).
-- **Size:** 67 modules, about 106,000 lines, under `CompleteReducibility/`, with barrel file
+- **Size:** 70 modules, about 110,000 lines, under `CompleteReducibility/`, with barrel file
   `CompleteReducibility.lean`.
 - **Status:** the library builds with no errors and no `sorry`. The theorems listed under
   "Main results" depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
@@ -88,6 +88,8 @@ Structure theory over an algebraically closed field:
 | `Structure/ReflectionParabolic`, `Structure/LeviWeyl`, `Structure/LeviParabolic` | Levi subgroups containing `T` and parabolic subgroups of the Weyl group. |
 | `Structure/LeviNormalizer` | Normalisers of Levi subgroups: `N_G(L) = L·(N_G(L) ∩ N_G(T))`, `N_G(L)/L ≅ N_W(W_L)/W_L`, `N_G(L)° = L`, and inclusions of normalisers in terms of `W`. |
 | `Structure/VeryGoodCentralizers` | Very good primes and `p`-local subgroups: `p` does not divide the order of `Ω/X` for `G` or `[G,G]`, `Φ_E = Φ ∩ ℚΦ_E`, `C_G(E)` is a Levi subgroup for a finite `p`-subgroup `E ≤ T`, and `N_G(E) ≤ N_G(C_G(E))`. |
+| `Structure/LeviCentre` | Centres of Levi subgroups: `Z(L) = ⋂_{α∈Φ_L} ker α` with character group `X/ℤΦ_L`, the order of `Z(L)_p`, and `C_G(Z(L)_p) = L` for very good `p`. |
+| `Structure/CentreQuotient`, `Structure/CentreQuotientWeyl` | The quotient `G → G/Z(G)`: it is reductive; maximal tori, Levi subgroups and their normalisers correspond; the Weyl groups agree; very good primes for `G` are very good for `G/Z(G)`. |
 | `Structure/NilpotentH1`, `Structure/TwistedCover`, `Structure/SemisimpleAut`, `Structure/FixedRadical`, `Structure/InvariantEigenReps`, `Structure/CentralizerE` | Fixed points of automorphisms of order prime to the characteristic, and centralisers of finite abelian subgroups. |
 | `Structure/ParabolicsReduced` | The schemes `P_G(λ)` are reduced. |
 | `Structure/LeviConjugacy` | Conjugacy of R-Levi subgroups. |
@@ -187,6 +189,20 @@ subgroups are given by Hopf ideals of `A`.
   roots trivial on `E` satisfy `Φ_E = Φ ∩ ℚΦ_E`, then `C_G(E)°` is a Levi subgroup `C_G(λ)`. For `p`
   very good and `E ≤ T(k)` a finite `p`-subgroup, `C_G(E)` is a Levi subgroup containing `T`, it is
   proper iff `E` is non-central, and `N_G(E) ≤ N_G(C_G(E))`.
+- **Centres of Levi subgroups** (`subgroupCentre_killSubgroup_eq_torusKernel`, `torusKernelEquivHom`,
+  `natCard_centrePTorsion_eq_pow_finrank`, `eq_of_centrePTorsion_le_subgroupCentre`,
+  `centralizer_centrePTorsion_eq_killSubgroup_of_isVeryGood`): for a Levi subgroup `L ⊇ T` of a connected
+  reductive group `G`, `Z(L) = ⋂_{α∈Φ_L} ker α ≤ T`, whose group of points is `Hom(X/ℤΦ_L, kˣ)`; for a prime
+  `p ≠ char k`, `Z(L)_p` has `|Hom(X/ℤΦ_L, ℤ/p)|` elements, i.e. `p^r` with `r` the rank of `X/ℤΦ_L` when
+  `X/ℤΦ_L` has no `p`-torsion. If `p` is very good and `L ≠ G`, then `Z(L)_p ≠ 1` and `C_G(Z(L)_p) = L`.
+- **The quotient by the centre** (`exists_isCentreQuotient`, `IsCentreQuotient.isReductive`,
+  `IsCentreQuotient.isMaxTorusIdeal_pushIdeal`, `IsCentreQuotient.leviIdealEquiv`,
+  `IsCentreQuotient.map_leviNormalizer_pushIdeal`, `IsCentreQuotient.weylEquiv`,
+  `IsCentreQuotient.isVeryGoodCharGroup`): there is a surjective homomorphism `π : G → G'` with kernel `Z(G)`
+  on `k`-points, and any such `G'` is connected reductive; `π` maps maximal tori to maximal tori, gives a
+  bijection between Levi subgroups with `π⁻¹(π(L)) = L` and `π(N_G(L)) = N_{G'}(π(L))`, and an isomorphism of
+  Weyl groups. Roots of `G'` pull back to positive multiples of roots of `G` (only point-level data is used,
+  so `B_n` and `C_n` may be exchanged in characteristic 2), and a prime very good for `G` is very good for `G'`.
 
 ### Complete reducibility and dynamic subgroups
 

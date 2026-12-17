@@ -61,6 +61,9 @@ import CompleteReducibility.Structure.AffineWeyl
 import CompleteReducibility.Structure.SteinbergTorsion
 import CompleteReducibility.Structure.LeviNormalizer
 import CompleteReducibility.Structure.VeryGoodCentralizers
+import CompleteReducibility.Structure.LeviCentre
+import CompleteReducibility.Structure.CentreQuotient
+import CompleteReducibility.Structure.CentreQuotientWeyl
 
 /-!
 # Group schemes and `G`-complete reducibility (`CompleteReducibility`)
