@@ -6,7 +6,7 @@ formalising results on `G`-complete reducibility (Serre; Bate–Martin–Röhrle
 *On relative complete reducibility*, Q. J. Math. 71 (2020)).
 
 - **Lean / Mathlib:** `v4.37.0-rc1` (see `lean-toolchain`, `lake-manifest.json`).
-- **Size:** 59 modules, about 83,000 lines, under `CompleteReducibility/`, with barrel file
+- **Size:** 65 modules, about 104,000 lines, under `CompleteReducibility/`, with barrel file
   `CompleteReducibility.lean`.
 - **Status:** the library builds with no errors and no `sorry`. The theorems listed under
   "Main results" depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
@@ -91,6 +91,12 @@ Structure theory over an algebraically closed field:
 | `Structure/LeviConjugacy` | Conjugacy of R-Levi subgroups. |
 | `Structure/Lemma62`, `Structure/Lemma62ii` | Lemma 6.2 of Bate–Martin–Röhrle. |
 | `Structure/UnipotentRadicalParabolic`, `Structure/UnipotentRadicalRelative` | The unipotent radical of a closed subgroup of `G(k)`; the unipotent radicals of `P_λ`, of `P_λ(K)` and of `P_λ ∩ P_μ`. |
+| `Structure/DynkinClassification` | Classification of indecomposable finite Cartan matrices into canonical Dynkin types `A_n`–`G_2`, determinants, and highest root/coroot coefficients. |
+| `Structure/RootDatumBridge` | Mathlib `RootDatum` attached to a connected reductive group with maximal torus `T`; irreducible component decomposition and Cartan determinant bounds. |
+| `Structure/Herpel` | Borel–de Siebenthal theory for closed subsystems and Herpel's lemma on `p`-torsion of `X/ℤΨ` and `Y/ℤΨ^∨`. |
+| `Structure/CenterDerived` | The derived subgroup `[H, H]` of a connected reductive group and divisibility `|Z([H, H])| ∣ |X/ℤΦ|`. |
+| `Structure/AffineWeyl` | The extended affine Weyl group, alcoves, Steinberg's stabiliser theorem, and torsion-prime witnesses. |
+| `Structure/SteinbergTorsion` | Component-group injection for single-element semisimple centralisers and Steinberg's theorem on torsion primes. |
 
 ## Main results
 
@@ -126,6 +132,40 @@ subgroups are given by Hopf ideals of `A`.
 - **Roots:** root spaces are one-dimensional (`finrank_pdWeightSpace_eq_one_of_mem_rootSet`), the
   only roots proportional to `α` are `±α` (`eq_or_eq_neg_of_mem_rootSet_of_zsmul_eq'`), and every
   root has a reflection in `W` (`hasReflections`).
+- **Dynkin classification of finite Cartan matrices**
+  (`Matrix.IsFiniteCartan.existsUnique_canonical_type`, `rootPairing_existsUnique_canonical_type`):
+  every indecomposable finite Cartan matrix is permutation-equivalent to a unique canonical Dynkin
+  type (`A_n` with `n ≥ 1`, `B_n` with `n ≥ 2`, `C_n` with `n ≥ 3`, `D_n` with `n ≥ 4`, `G_2`,
+  `F_4`, `E_6`, `E_7`, `E_8`), with explicit determinants (`SimpleDynkinType.det_cartanMatrix`) and
+  characterisations of bad, torsion, and very good primes via highest root/coroot coefficients
+  (`isBadPrime_iff_exists_dvd_highestRootCoeff`,
+  `isTorsionPrime_iff_exists_dvd_highestCorootCoeff`,
+  `isVeryGoodChar_iff_isGoodChar_and_not_dvd_det`).
+- **Root datum of a reductive group** (`reductiveRootDatum`): every connected reductive group `G`
+  with maximal torus `T` carries a reduced Mathlib `RootDatum` on `(X(T), Y(T))`.
+- **Borel–de Siebenthal and Herpel's lemma** (`herpel_lemma_rootDatum`,
+  `herpel_lemma_coroot_rootDatum`, `herpel_lemma`, `herpel_lemma_coroot`): for any connected
+  reductive group `G` (or reduced `RootDatum`) and any prime `p` that is very good for `G`,
+  neither `X(T)/ℤΨ` nor `Y(T)/ℤΨ^∨` has `p`-torsion for any closed subsystem `Ψ ⊆ Φ`. More
+  precisely, `p` is not a torsion prime of `G` if and only if `Y(T)/ℤΨ^∨` has no `p`-torsion for
+  every closed subsystem `Ψ ⊆ Φ` (`not_isTorsionPrimeRootDatum_iff_no_closed_coroot_p_torsion`).
+- **Centre of the derived subgroup** (`derived_center_divisibility`,
+  `card_centerDerived_dvd_rootQuot_of_finite`, `card_centerDerived_dvd_det`,
+  `not_dvd_centerDerived_of_isVeryGood`): for a connected reductive group `H` with maximal torus
+  `T`, the derived subgroup `[H, H]` is connected semisimple, its centre `Z([H, H])(k)` is finite,
+  and `|Z([H, H])(k)|` divides the order of the torsion subgroup of `X(T)/ℤΦ` (hence divides
+  `|X(T)/ℤΦ|` when finite, and divides `|det C|`).
+- **Steinberg's theorem on torsion primes** (`steinberg_torsion_primes_tfae`,
+  `centralizer_component_injects_corootQuot`, `centralizer_connected_of_no_p_torsion`,
+  `finiteAbelianPSubgroup_contained_in_maxTorus_of_not_isTorsionPrime`,
+  `finiteAbelianPSubgroup_connected_centralizer_of_not_isTorsionPrime`,
+  `exists_finiteAbelianPSubgroup_not_in_maxTorus_of_isTorsionPrime`): for a connected reductive
+  group `G` over an algebraically closed field `k` and a prime `p ≠ char k`, the following are
+  equivalent: (1) `p` is not a torsion prime of `G`; (2) `Y(T)/ℤΨ^∨` has no `p`-torsion for every
+  closed subsystem `Ψ ⊆ Φ`; (3) every finite abelian `p`-subgroup of `G(k)` is contained in a
+  maximal torus; (4) every finite abelian `p`-subgroup of `G(k)` has connected centraliser. Also
+  instantiated for very good primes (`finiteAbelianPSubgroup_contained_in_maxTorus_of_isVeryGood`,
+  `finiteAbelianPSubgroup_connected_centralizer_of_isVeryGood`).
 
 ### Complete reducibility and dynamic subgroups
 
@@ -194,8 +234,10 @@ subgroups are given by Hopf ideals of `A`.
 ## Limitations
 
 - **Structure theory is partial.** It is restricted to algebraically closed fields, and most of it
-  to connected groups. There are no root subgroups for the roots of a general reductive group, no
-  Mathlib `RootDatum` attached to a group scheme, no Bruhat decomposition and no classification.
+  to connected groups. While a connected reductive group now carries a Mathlib `RootDatum` and
+  finite indecomposable Cartan matrices are classified, there are still no root subgroups for the
+  roots of a general reductive group, no Bruhat decomposition, and no existence/isomorphism
+  theorems for reductive groups from root data.
   The roots of `Structure/Roots` are weights on the Lie algebra; the roots of `MaximalTorus` are
   defined by existence of a root subgroup, and the two notions are not compared. `GL_n` is the only
   group for which `IsReductive` is verified directly.
