@@ -59,6 +59,7 @@ import CompleteReducibility.Structure.Herpel
 import CompleteReducibility.Structure.CenterDerived
 import CompleteReducibility.Structure.AffineWeyl
 import CompleteReducibility.Structure.SteinbergTorsion
+import CompleteReducibility.Structure.LeviNormalizer
 
 /-!
 # Group schemes and `G`-complete reducibility (`CompleteReducibility`)
