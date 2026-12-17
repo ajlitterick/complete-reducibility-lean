@@ -6,7 +6,7 @@ formalising results on `G`-complete reducibility (Serre; Bate–Martin–Röhrle
 *On relative complete reducibility*, Q. J. Math. 71 (2020)).
 
 - **Lean / Mathlib:** `v4.37.0-rc1` (see `lean-toolchain`, `lake-manifest.json`).
-- **Size:** 66 modules, about 105,000 lines, under `CompleteReducibility/`, with barrel file
+- **Size:** 67 modules, about 106,000 lines, under `CompleteReducibility/`, with barrel file
   `CompleteReducibility.lean`.
 - **Status:** the library builds with no errors and no `sorry`. The theorems listed under
   "Main results" depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
@@ -87,6 +87,7 @@ Structure theory over an algebraically closed field:
 | `Structure/LeviTorus`, `Structure/Roots`, `Structure/RankOne`, `Structure/Reflections` | The Weyl group, `X(T)` and `Y(T)`, the roots, one-dimensional root spaces, and the reflection attached to each root. |
 | `Structure/ReflectionParabolic`, `Structure/LeviWeyl`, `Structure/LeviParabolic` | Levi subgroups containing `T` and parabolic subgroups of the Weyl group. |
 | `Structure/LeviNormalizer` | Normalisers of Levi subgroups: `N_G(L) = L·(N_G(L) ∩ N_G(T))`, `N_G(L)/L ≅ N_W(W_L)/W_L`, `N_G(L)° = L`, and inclusions of normalisers in terms of `W`. |
+| `Structure/VeryGoodCentralizers` | Very good primes and `p`-local subgroups: `p` does not divide the order of `Ω/X` for `G` or `[G,G]`, `Φ_E = Φ ∩ ℚΦ_E`, `C_G(E)` is a Levi subgroup for a finite `p`-subgroup `E ≤ T`, and `N_G(E) ≤ N_G(C_G(E))`. |
 | `Structure/NilpotentH1`, `Structure/TwistedCover`, `Structure/SemisimpleAut`, `Structure/FixedRadical`, `Structure/InvariantEigenReps`, `Structure/CentralizerE` | Fixed points of automorphisms of order prime to the characteristic, and centralisers of finite abelian subgroups. |
 | `Structure/ParabolicsReduced` | The schemes `P_G(λ)` are reduced. |
 | `Structure/LeviConjugacy` | Conjugacy of R-Levi subgroups. |
@@ -177,6 +178,15 @@ subgroups are given by Hopf ideals of `A`.
   `L₁, L₂ ⊇ T`, `N_G(L₁) ≤ N_G(L₂)` iff `W_{L₁} ≤ W_{L₂}` and `N_W(W_{L₁}) ≤ N_W(W_{L₂})`, and
   `N_G(L₁)` lies in a conjugate of `N_G(L₂)` iff the same holds for `W_{L₁}` and some `W`-conjugate
   of `W_{L₂}`. Every Levi subgroup is conjugate to one containing `T`.
+- **Centralisers of `p`-subgroups for very good `p`** (`finite_fundamentalGroup_and_card_dvd_det`,
+  `not_dvd_fundamentalGroup_derived_of_isVeryGood`, `rootsTrivialOnClosed_of_isVeryGood`,
+  `isLeviIdeal_centralizerIdentityIdeal`, `mem_leviNormalizer_centralizerIdentityIdeal_of_mem_normalizer`,
+  `centralizer_isLevi_and_normalizer_le_of_isVeryGood`): for a root datum, `Ω/X` is finite of order
+  dividing the Cartan determinant (`RootDatumFundamentalGroup`); if `p` is very good for a connected
+  reductive group `G` then `p ∤ |Ω'/X(T')|` for a maximal torus `T'` of `[G,G]`. If `E ≤ T(k)` and the
+  roots trivial on `E` satisfy `Φ_E = Φ ∩ ℚΦ_E`, then `C_G(E)°` is a Levi subgroup `C_G(λ)`. For `p`
+  very good and `E ≤ T(k)` a finite `p`-subgroup, `C_G(E)` is a Levi subgroup containing `T`, it is
+  proper iff `E` is non-central, and `N_G(E) ≤ N_G(C_G(E))`.
 
 ### Complete reducibility and dynamic subgroups
 
