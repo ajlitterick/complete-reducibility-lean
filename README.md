@@ -1,13 +1,15 @@
 # complete-reducibility-lean
 
-A Lean 4 / Mathlib library on affine group schemes and complete reducibility, written towards
-formalising results on `G`-complete reducibility (Serre; Bate–Martin–Röhrle) and relative
-`G`-complete reducibility (Bate–Martin–Röhrle–Tange; Attenborough–Bate–Gruchot–Litterick–Röhrle,
-*On relative complete reducibility*, Q. J. Math. 71 (2020)).
+A Lean 4 / Mathlib library on affine group schemes, the structure theory of reductive groups, and
+complete reducibility. It is written towards formalising results on `G`-complete reducibility
+(Serre; Bate–Martin–Röhrle) and relative `G`-complete reducibility (Bate–Martin–Röhrle–Tange;
+Attenborough–Bate–Gruchot–Litterick–Röhrle, *On relative complete reducibility*, Q. J. Math. 71
+(2020)).
 
 - **Lean / Mathlib:** `v4.37.0-rc1` (see `lean-toolchain`, `lake-manifest.json`).
-- **Size:** 70 modules, about 110,000 lines, under `CompleteReducibility/`, with barrel file
-  `CompleteReducibility.lean`.
+- **Two libraries in one package:** `AlgGroups` (general theory, about 100,000 lines) and
+  `CompleteReducibility` (complete reducibility, built on `AlgGroups`), with barrel files
+  `AlgGroups.lean` and `CompleteReducibility.lean`. `import CompleteReducibility` imports everything.
 - **Status:** the library builds with no errors and no `sorry`. The theorems listed under
   "Main results" depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 - **Not done:** the library does not yet suffice to state the main theorems of the papers it is
@@ -20,22 +22,40 @@ statement is checked by Lean; the proofs have not all been read by a human.
 
 ```bash
 lake exe cache get   # fetch Mathlib's compiled files
-lake build CompleteReducibility
+lake build           # both libraries
 ```
 
 To use the library:
 
 ```lean
-import CompleteReducibility
+import AlgGroups              -- or import CompleteReducibility, or individual modules
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.GroupScheme
 open scoped MonoidalCategory MonObj   -- needed for the group structure on points
 ```
 
-The sources are developed inside a shared Lean project, where the modules have
-other names (`Workbench.CompleteReducibility.*` and `Workbench.CRTori.*`); `sync.sh` copies them here
-and renames them. The tree in this
-repository has been built from scratch with the commands above.
+## Layout and rules
+
+The library is organised in layers. A module may import only from its own layer or lower ones
+(`python3 scripts/check_layers.py` checks this):
+
+| Layer | Contents |
+|---|---|
+| `AlgGroups.Foundations` | group schemes over a base, base change, closed subgroup schemes, actions, `𝔾ₐ`, `𝔾ₘ`, `GL_n`, `SL_n`, diagonalisable groups, comodules, the tangent group, identity component, dimension, `IsReductive`, `GL_n` reductive |
+| `AlgGroups.RootData` | Dynkin types and prime tables, root subsets of a root datum, classification of finite Cartan matrices (imports Mathlib only) |
+| `AlgGroups.Structure` | everything else of the general theory; `Structure.Dynamic` holds the dynamic subgroups `P_λ`, `L_λ`, `U_λ`, R-parabolic and R-Levi subgroups |
+| `CompleteReducibility` | `G`-complete reducibility, relative and scheme-theoretic versions, comparisons with Mathlib |
+
+Further rules:
+- Declarations live in the namespace `AlgebraicGeometry.GroupScheme` whatever the module, so
+  moving a file between layers never renames a theorem.
+- Results quoted from the literature are **never** introduced with `axiom`. State them as named
+  propositions (in `CompleteReducibility.Cited` or next to their use) and take them as hypotheses,
+  so that every theorem shows which cited facts it depends on.
+- `Drafts/` holds unfinished files that are not built; `scripts/` holds checking tools.
+
+The library is developed in this repository. The shared Lean project on the author's machine
+`require`s it by path, so there is no copy of the sources elsewhere.
 
 ## Conventions
 
@@ -45,6 +65,8 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 `G(R)`. A cocharacter is a homomorphism `𝔾ₘ ⟶ G` over `R`.
 
 ## Modules
+
+### `AlgGroups.Foundations`
 
 | Module | Contents |
 |---|---|
@@ -56,51 +78,69 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 | `Linear` | `𝔾ₐ`, `𝔾ₘ`, `GL_n`, `SL_n`, upper unitriangular matrices, as Hopf algebras and group schemes over any commutative ring. |
 | `Diagonalizable` | Characters, cocharacters, `End(𝔾ₘ) ≃ ℤ`, split tori. |
 | `Representations` | Comodules, weight-space decomposition for `𝔾ₘ`, Jordan–Chevalley decomposition of automorphisms of a vector space over a perfect field. |
-| `LieAlgebra` | Dual numbers and the tangent group `ker(G(R[ε]) → G(R))` (group structure only; no bracket). |
-| `Dynamic` | `P_G(λ)`, `L_G(λ)`, `U_G(λ)` as subgroups of `G(R)`; limit map; `P = L ⋉ U`; `P_λ ∩ P_{-λ} = L_λ`; description of `P` and `L` for `GL_n`. |
-| `DynamicScheme` | `P_G(λ)`, `L_G(λ)`, `U_G(λ)` as closed subgroup schemes, cut out by explicit Hopf ideals; their `R`-points are the subgroups of `Dynamic`. |
-| `Reductive` | R-parabolic and R-Levi subgroups of `G(R)`; tables of bad and torsion primes; root subsets attached to a cocharacter of a `RootDatum` (combinatorial only). |
+| `LieAlgebra` | Dual numbers, the tangent group `ker(G(R[ε]) → G(R))` and point derivations (group structure only; no bracket). |
+| `IdentityComponent`, `Dimension` | Nullstellensatz for points, closures, the identity component; dimension, closed images, fibre dimension. |
 | `ReductiveGroup` | `IsUnipotent` and `IsReductive` for group schemes over a field. |
 | `GLReductive/` | `GL_n` is reductive over every field. |
-| `GCR` | `G`-complete reducibility and `G`-irreducibility for subgroups of `G(R)`; for `GL_n` over a field, equivalence with complete reducibility of the natural module. |
-| `RelativeCR` | Relative `G`-complete reducibility and irreducibility with respect to a closed subgroup scheme `K`, for subgroups of `G(R)`. |
-| `SchemeCR` | The same four notions for closed subgroup schemes `H`, with comparison theorems to the versions on points. |
-| `CommutingCocharacters` | Lemma 6.2(i) of Bate–Martin–Röhrle for two cocharacters of a commutative closed subgroup scheme. |
-| `MaximalTorus` | Split-torus and maximal-torus subgroup schemes; root subgroups and roots relative to a torus; the diagonal torus of `GL_m` and its elementary root subgroups. |
-| `BMRLemma62` | Statements of Lemma 6.2(ii), (iii) of Bate–Martin–Röhrle and of conjugacy of maximal tori in `P_λ` (proved in `Structure/`). |
-| `MathlibBridge` | Agreement of library notions with Mathlib's (`IsSemisimpleRepresentation`, `IsSemisimpleModule`, pointwise conjugation). |
-| `Frobenius` | Frobenius of a Hopf algebra over a base with `r^p = r`; abstract lemmas on fixed points assuming surjectivity of the Lang map. |
 
-Structure theory over an algebraically closed field:
+### `AlgGroups.RootData`
 
 | Module | Contents |
 |---|---|
-| `IdentityComponent`, `Dimension` | Nullstellensatz for points, closures, the identity component; dimension, closed images, fibre dimension. |
+| `PrimeTables` | `SimpleDynkinType`; tables of bad, good, very good and torsion primes (by cases); parabolic, Levi and unipotent root subsets of a `RootDatum` for a cocharacter. |
+| `DynkinClassification` | Classification of indecomposable finite Cartan matrices into canonical Dynkin types `A_n`–`G_2`, determinants, and highest root/coroot coefficients. |
+
+### `AlgGroups.Structure.Dynamic`
+
+| Module | Contents |
+|---|---|
+| `Dynamic` | `P_G(λ)`, `L_G(λ)`, `U_G(λ)` as subgroups of `G(R)`; limit map; `P = L ⋉ U`; `P_λ ∩ P_{-λ} = L_λ`; description of `P` and `L` for `GL_n`. |
+| `RParabolic` | R-parabolic and R-Levi subgroups of `G(R)`; cocharacters of a closed subgroup scheme; the statement `LeviConjugacy`. |
+| `DynamicScheme` | `P_G(λ)`, `L_G(λ)`, `U_G(λ)` as closed subgroup schemes, cut out by explicit Hopf ideals; their `R`-points are the subgroups of `Dynamic`. |
+| `SchemeContainment` | `L_λ, U_λ ≤ P_λ` as schemes; containment in `P_λ`, `L_λ`, `U_λ` detected on rational points; `DynamicParabolicsReduced`. |
+| `DynamicSmooth`, `DynamicCell` | Smoothness and connectedness of `P_G(λ)`, `L_G(λ)`, `U_G(λ)` and of centralisers of tori; the open cell; `Lie U_λ` is the sum of the positive weight spaces. |
+| `ParabolicsReduced` | The schemes `P_G(λ)` are reduced. |
+| `CommutingCocharacters` | Lemma 6.2(i) of Bate–Martin–Röhrle for two cocharacters of a commutative closed subgroup scheme. |
+
+### `AlgGroups.Structure` (over an algebraically closed field unless stated)
+
+| Module | Contents |
+|---|---|
+| `Frobenius` | Frobenius of a Hopf algebra over a base with `r^p = r`; abstract lemmas on fixed points assuming surjectivity of the Lang map. |
+| `MaximalTorus` | Split-torus and maximal-torus subgroup schemes; root subgroups and roots relative to a torus; the diagonal torus of `GL_m` and its elementary root subgroups. |
+| `BMRLemma62` | Statements of Lemma 6.2(ii), (iii) of Bate–Martin–Röhrle and of conjugacy of maximal tori in `P_λ` (proved in `Lemma62`, `Lemma62ii`). |
 | `JordanKolchin` | Jordan decomposition in `G(k)`, Kolchin's theorem, the unipotent radical. |
 | `ToriRigidity` | Tori and diagonalisable groups; centralisers, normalisers, the centre; rigidity of tori. |
-| `DynamicSmooth`, `DynamicCell` | Smoothness and connectedness of `P_G(λ)`, `L_G(λ)`, `U_G(λ)` and of centralisers of tori; the open cell. |
 | `ChevalleyQuotient` | Subgroups as stabilisers of lines; affine quotients by normal subgroups. |
 | `BorelFixedPoint`, `SolvableTori` | The Borel fixed point theorem, Lie–Kolchin, maximal tori of connected solvable groups. |
 | `BorelConjugacy` | Borel subgroups; conjugacy of Borel subgroups and of maximal tori; semisimple elements lie in maximal tori. |
-| `Structure/Luna`, `Structure/Radical` | Centralisers of maximal tori, the centre, and the radical. |
-| `Structure/TorusCent`, `Structure/Regular` | Centralisers of tori are reductive; the Borel subgroups containing `T` are the `P_G(λ)` for regular `λ`. |
-| `Structure/LeviTorus`, `Structure/Roots`, `Structure/RankOne`, `Structure/Reflections` | The Weyl group, `X(T)` and `Y(T)`, the roots, one-dimensional root spaces, and the reflection attached to each root. |
-| `Structure/ReflectionParabolic`, `Structure/LeviWeyl`, `Structure/LeviParabolic` | Levi subgroups containing `T` and parabolic subgroups of the Weyl group. |
-| `Structure/LeviNormalizer` | Normalisers of Levi subgroups: `N_G(L) = L·(N_G(L) ∩ N_G(T))`, `N_G(L)/L ≅ N_W(W_L)/W_L`, `N_G(L)° = L`, and inclusions of normalisers in terms of `W`. |
-| `Structure/VeryGoodCentralizers` | Very good primes and `p`-local subgroups: `p` does not divide the order of `Ω/X` for `G` or `[G,G]`, `Φ_E = Φ ∩ ℚΦ_E`, `C_G(E)` is a Levi subgroup for a finite `p`-subgroup `E ≤ T`, and `N_G(E) ≤ N_G(C_G(E))`. |
-| `Structure/LeviCentre` | Centres of Levi subgroups: `Z(L) = ⋂_{α∈Φ_L} ker α` with character group `X/ℤΦ_L`, the order of `Z(L)_p`, and `C_G(Z(L)_p) = L` for very good `p`. |
-| `Structure/CentreQuotient`, `Structure/CentreQuotientWeyl` | The quotient `G → G/Z(G)`: it is reductive; maximal tori, Levi subgroups and their normalisers correspond; the Weyl groups agree; very good primes for `G` are very good for `G/Z(G)`. |
-| `Structure/NilpotentH1`, `Structure/TwistedCover`, `Structure/SemisimpleAut`, `Structure/FixedRadical`, `Structure/InvariantEigenReps`, `Structure/CentralizerE` | Fixed points of automorphisms of order prime to the characteristic, and centralisers of finite abelian subgroups. |
-| `Structure/ParabolicsReduced` | The schemes `P_G(λ)` are reduced. |
-| `Structure/LeviConjugacy` | Conjugacy of R-Levi subgroups. |
-| `Structure/Lemma62`, `Structure/Lemma62ii` | Lemma 6.2 of Bate–Martin–Röhrle. |
-| `Structure/UnipotentRadicalParabolic`, `Structure/UnipotentRadicalRelative` | The unipotent radical of a closed subgroup of `G(k)`; the unipotent radicals of `P_λ`, of `P_λ(K)` and of `P_λ ∩ P_μ`. |
-| `Structure/DynkinClassification` | Classification of indecomposable finite Cartan matrices into canonical Dynkin types `A_n`–`G_2`, determinants, and highest root/coroot coefficients. |
-| `Structure/RootDatumBridge` | Mathlib `RootDatum` attached to a connected reductive group with maximal torus `T`; irreducible component decomposition and Cartan determinant bounds. |
-| `Structure/Herpel` | Borel–de Siebenthal theory for closed subsystems and Herpel's lemma on `p`-torsion of `X/ℤΨ` and `Y/ℤΨ^∨`. |
-| `Structure/CenterDerived` | The derived subgroup `[H, H]` of a connected reductive group and divisibility `|Z([H, H])| ∣ |X/ℤΦ|`. |
-| `Structure/AffineWeyl` | The extended affine Weyl group, alcoves, Steinberg's stabiliser theorem, and torsion-prime witnesses. |
-| `Structure/SteinbergTorsion` | Component-group injection for single-element semisimple centralisers and Steinberg's theorem on torsion primes. |
+| `Luna`, `Radical` | Centralisers of maximal tori, the centre, and the radical. |
+| `TorusCent`, `Regular` | Centralisers of tori are reductive; the Borel subgroups containing `T` are the `P_G(λ)` for regular `λ`. |
+| `LeviTorus`, `Roots`, `RankOne`, `Reflections` | The Weyl group, `X(T)` and `Y(T)`, the roots, one-dimensional root spaces, and the reflection attached to each root. |
+| `ReflectionParabolic`, `LeviWeyl`, `LeviParabolic` | Levi subgroups containing `T` and parabolic subgroups of the Weyl group. |
+| `LeviNormalizer` | Normalisers of Levi subgroups: `N_G(L) = L·(N_G(L) ∩ N_G(T))`, `N_G(L)/L ≅ N_W(W_L)/W_L`, `N_G(L)° = L`, and inclusions of normalisers in terms of `W`. |
+| `VeryGoodCentralizers` | Very good primes and `p`-local subgroups: `p` does not divide the order of `Ω/X` for `G` or `[G,G]`, `Φ_E = Φ ∩ ℚΦ_E`, `C_G(E)` is a Levi subgroup for a finite `p`-subgroup `E ≤ T`, and `N_G(E) ≤ N_G(C_G(E))`. |
+| `LeviCentre` | Centres of Levi subgroups: `Z(L) = ⋂_{α∈Φ_L} ker α` with character group `X/ℤΦ_L`, the order of `Z(L)_p`, and `C_G(Z(L)_p) = L` for very good `p`. |
+| `CentreQuotient`, `CentreQuotientWeyl` | The quotient `G → G/Z(G)`: it is reductive; maximal tori, Levi subgroups and their normalisers correspond; the Weyl groups agree; very good primes for `G` are very good for `G/Z(G)`. |
+| `NilpotentH1`, `TwistedCover`, `SemisimpleAut`, `FixedRadical`, `InvariantEigenReps`, `CentralizerE` | Fixed points of automorphisms of order prime to the characteristic, and centralisers of finite abelian subgroups. |
+| `LeviConjugacy` | Conjugacy of R-Levi subgroups. |
+| `Lemma62`, `Lemma62ii` | Lemma 6.2 of Bate–Martin–Röhrle. |
+| `UnipotentRadicalParabolic`, `UnipotentRadicalRelative` | The unipotent radical of a closed subgroup of `G(k)`; the unipotent radicals of `P_λ`, of `P_λ(K)` and of `P_λ ∩ P_μ`. |
+| `RootDatumBridge` | Mathlib `RootDatum` attached to a connected reductive group with maximal torus `T`; irreducible component decomposition and Cartan determinant bounds. |
+| `Herpel` | Borel–de Siebenthal theory for closed subsystems and Herpel's lemma on `p`-torsion of `X/ℤΨ` and `Y/ℤΨ^∨`. |
+| `CenterDerived` | The derived subgroup `[H, H]` of a connected reductive group and divisibility `|Z([H, H])| ∣ |X/ℤΦ|`. |
+| `AffineWeyl` | The extended affine Weyl group, alcoves, Steinberg's stabiliser theorem, and torsion-prime witnesses. |
+| `SteinbergTorsion` | Component-group injection for single-element semisimple centralisers and Steinberg's theorem on torsion primes. |
+
+### `CompleteReducibility`
+
+| Module | Contents |
+|---|---|
+| `GCR` | `G`-complete reducibility and `G`-irreducibility for subgroups of `G(R)`; for `GL_n` over a field, equivalence with complete reducibility of the natural module. |
+| `RelativeCR` | Relative `G`-complete reducibility and irreducibility with respect to a closed subgroup scheme `K`, for subgroups of `G(R)`. |
+| `SchemeCR` | The same four notions for closed subgroup schemes `H`, with comparison theorems to the versions on points. |
+| `LeviConjugacyCR`, `UnipotentRadicalCR` | Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle, with `U_λ ∩ K` and with `R_u(P_λ(K))`. |
+| `MathlibBridge` | Agreement of library notions with Mathlib's (`IsSemisimpleRepresentation`, `IsSemisimpleModule`, pointwise conjugation). |
 
 ## Main results
 
@@ -284,7 +324,7 @@ subgroups are given by Hopf ideals of `A`.
 - **No Lang–Steinberg theorem.** The lemmas in `Frobenius` take surjectivity of the Lang map as a
   hypothesis, and the Frobenius endomorphism is built only over bases with `r^p = r`.
 - **No Lie algebra.** `TangentGroup` has no bracket and no module structure.
-- **The prime tables in `Reductive` are definitions by cases**, not derived from root systems, and
+- **The prime tables in `AlgGroups.RootData.PrimeTables` are definitions by cases**, not derived from root systems, and
   give literal entries for degenerate ranks such as `B_1`.
 - **One global instance** is added in `DynamicScheme`: `convGroupGen`, a low-priority copy of
   Mathlib's convolution group on `A →ₐ[R] T` for an arbitrary commutative `R`-algebra `T`

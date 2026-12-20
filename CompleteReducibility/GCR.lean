@@ -1,4 +1,4 @@
-import CompleteReducibility.Reductive
+import AlgGroups.Structure.Dynamic.RParabolic
 
 /-!
 # `G`-complete reducibility via R-parabolic subgroups, and the case of `GL_n`
@@ -79,7 +79,7 @@ Definition 2.1) is `IsRelativelyGCompletelyReducible` in `CompleteReducibility.R
 `S = Y(K)` and `K` the points of a closed subgroup scheme, the present condition is the one in
 their Lemma 2.6(ii); it implies the published one
 (`isRelativelyGCompletelyReducible_of_unipotent_conj`), and the converse is Lemma 2.6(ii) for
-reductive `K` (`lemma26iiStatement` in `CompleteReducibility.Structure.LeviConjugacy`). -/
+reductive `K` (`lemma26iiStatement` in `AlgGroups.Structure.LeviConjugacy`). -/
 def UnipotentConjCondition
     (S : Set (Cocharacter R ((Spec ↧A).asOver (Spec ↧R))))
     (K H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=

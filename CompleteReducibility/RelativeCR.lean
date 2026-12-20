@@ -1,5 +1,5 @@
 import CompleteReducibility.GCR
-import CompleteReducibility.ReductiveGroup
+import AlgGroups.Foundations.ReductiveGroup
 
 /-!
 # Relative complete reducibility (Definition 2.1 of Attenborough–Bate–Gruchot–Litterick–Röhrle)
@@ -37,11 +37,11 @@ and `P_λ`, `L_λ` are always the R-parabolic and R-Levi subgroups *of `G`*.
   relatively `G`-cr with respect to `K`. (The converse needs conjugacy of R-Levi subgroups; see below.)
 * `isRelativelyGCompletelyReducible_conj_iff`: invariance under conjugation by points of `K`.
 * `Lemma26iiStatement`: the full statement of Lemma 2.6(ii) as a `Prop`, proved as
-  `lemma26iiStatement` in `CompleteReducibility.Structure.LeviConjugacy`.
+  `lemma26iiStatement` in `AlgGroups.Structure.LeviConjugacy`.
 * `LeviConjugacy`, `isRelativelyGCompletelyReducible_iff_unipotentConjCondition`: Lemma 2.6(ii)
   is proved assuming conjugacy of R-Levi subgroups (BMR Corollary 6.7 and BMRT Lemma 3.3(i)),
   which is a hypothesis in this file. It is proved for `G` reductive over an algebraically closed
-  field in `CompleteReducibility.Structure.LeviConjugacy` (`leviConjugacy_of_isReductive`).
+  field in `AlgGroups.Structure.LeviConjugacy` (`leviConjugacy_of_isReductive`).
 * In `CompleteReducibility.MathlibBridge`:
   `GL.isRelativelyGCompletelyReducible_top_iff_isSemisimpleRepresentation`: for `K = G = GL_n`
   the notion is semisimplicity of `K^n` as an `H`-representation, in Mathlib's sense.
@@ -64,93 +64,6 @@ namespace AlgebraicGeometry
 
 namespace GroupScheme
 
-/-! ### Conjugation and homomorphisms -/
-
-section ConjHom
-
-variable {S : Scheme.{u}}
-
-/-- A homomorphism of group schemes intertwines conjugation by a rational point `x` with
-conjugation by its image. -/
-lemma conjBy_comp_hom {G H : Over S} [GrpObj G] [GrpObj H] (φ : G ⟶ H) [IsMonHom φ]
-    (x : kPoints G) : conjBy x ≫ φ = φ ≫ conjBy (x ≫ φ) := by
-  rw [comp_conjBy]
-  have h : conjBy x = (CartesianMonoidalCategory.toUnit G ≫ x) * 𝟙 G *
-      (CartesianMonoidalCategory.toUnit G ≫ x)⁻¹ := by
-    have := comp_conjBy x (𝟙 G)
-    rwa [Category.id_comp] at this
-  rw [h]
-  change homPoints φ G _ = _
-  rw [map_mul, map_mul, map_inv]
-  simp [homPoints]
-
-/-- `conjSubgroup g H` is Mathlib's pointwise conjugate `MulAut.conj g • H`. -/
-lemma conjSubgroup_eq_smul {G : Type*} [Group G] (g : G) (H : Subgroup G) :
-    conjSubgroup g H = MulAut.conj g • H :=
-  rfl
-
-lemma conjSubgroup_mono {G : Type*} [Group G] (g : G) {H H' : Subgroup G} (h : H ≤ H') :
-    conjSubgroup g H ≤ conjSubgroup g H' :=
-  Subgroup.map_mono h
-
-lemma conjSubgroup_conjSubgroup_inv {G : Type*} [Group G] (g : G) (H : Subgroup G) :
-    conjSubgroup g (conjSubgroup g⁻¹ H) = H := by
-  ext x; simp [mem_conjSubgroup_iff, mul_assoc]
-
-lemma conjSubgroup_inv_conjSubgroup {G : Type*} [Group G] (g : G) (H : Subgroup G) :
-    conjSubgroup g⁻¹ (conjSubgroup g H) = H := by
-  ext x; simp [mem_conjSubgroup_iff, mul_assoc]
-
-end ConjHom
-
-/-! ### Cocharacters of a closed subgroup scheme -/
-
-section Cocharacters
-
-variable (R : Type u) [CommRing R]
-
-/-- The map `Y(K) → Y(G)` induced by the inclusion of a closed subgroup scheme `K ≤ G`. -/
-noncomputable def ClosedSubgroupScheme.cocharacter {G : Over (Spec ↧R)} [GrpObj G]
-    (K : ClosedSubgroupScheme G) (c : Cocharacter R K.carrier) : Cocharacter R G :=
-  Cocharacter.map R K.incl c
-
-@[simp]
-lemma ClosedSubgroupScheme.cocharacter_hom {G : Over (Spec ↧R)} [GrpObj G]
-    (K : ClosedSubgroupScheme G) (c : Cocharacter R K.carrier) :
-    (K.cocharacter R c).hom = c.hom ≫ K.incl :=
-  rfl
-
-/-- `Y(K) → Y(G)` is injective. -/
-lemma ClosedSubgroupScheme.cocharacter_injective {G : Over (Spec ↧R)} [GrpObj G]
-    (K : ClosedSubgroupScheme G) : Function.Injective (K.cocharacter R) := by
-  intro c₁ c₂ h
-  apply Cocharacter.ext
-  exact K.pointsHom_injective (Gm R) (congrArg Cocharacter.hom h)
-
-/-- For `K = G`, the map `Y(K) → Y(G)` is the identity. -/
-@[simp]
-lemma ClosedSubgroupScheme.top_cocharacter {G : Over (Spec ↧R)} [GrpObj G]
-    (c : Cocharacter R (ClosedSubgroupScheme.top G).carrier) :
-    (ClosedSubgroupScheme.top G).cocharacter R c = (c : Cocharacter R G) :=
-  Cocharacter.ext R (Category.comp_id c.hom)
-
-/-- `Y(K) → Y(G)` is equivariant for conjugation by points of `K`. -/
-lemma ClosedSubgroupScheme.cocharacter_conj {G : Over (Spec ↧R)} [GrpObj G]
-    (K : ClosedSubgroupScheme G) (x : kPoints K.carrier) (c : Cocharacter R K.carrier) :
-    K.cocharacter R (Cocharacter.conj R x c) = Cocharacter.conj R (x ≫ K.incl) (K.cocharacter R c) := by
-  apply Cocharacter.ext
-  change (c.hom ≫ conjBy x) ≫ K.incl = (c.hom ≫ K.incl) ≫ conjBy (x ≫ K.incl)
-  rw [Category.assoc, Category.assoc, conjBy_comp_hom]
-
-/-- The image in `Y(G)` of the trivial cocharacter of `K` is the trivial cocharacter of `G`. -/
-@[simp]
-lemma ClosedSubgroupScheme.cocharacter_trivial {G : Over (Spec ↧R)} [GrpObj G]
-    (K : ClosedSubgroupScheme G) :
-    K.cocharacter R (trivialCocharacter R K.carrier) = trivialCocharacter R G := by
-  apply Cocharacter.ext
-  exact map_one (homPoints K.incl (Gm R))
-
-end Cocharacters
 
 /-! ### Definition 2.1 -/
 
@@ -300,13 +213,13 @@ theorem isRelativelyGCompletelyReducible_of_unipotent_conj
     exact hH
 
 /-- **Lemma 2.6(ii), full statement** (proved as `lemma26iiStatement` in
-`CompleteReducibility.Structure.LeviConjugacy`): under the standing
+`AlgGroups.Structure.LeviConjugacy`): under the standing
 hypotheses, `H` is relatively `G`-completely reducible with respect to `K` if and only if for
 every `λ ∈ Y(K)` with `H ≤ P_λ` there is `u ∈ R_u(P_λ(K))` with `H ≤ L_{u·λ}`.
 
 `R_u(P_λ(K))` is rendered as `U_λ ∩ K(k)`, the points of `K` in the dynamic unipotent subgroup of
 `G`. For reductive `K` the two are equal (`dynamicUnipotent_inf_pointsSubgroup_eq_unipotentRadicalOfPoints`
-in `CompleteReducibility.Structure.UnipotentRadicalRelative`), and the statement with `R_u(P_λ(K))` is
+in `AlgGroups.Structure.UnipotentRadicalRelative`), and the statement with `R_u(P_λ(K))` is
 `isRelativelyGCompletelyReducible_iff_exists_mem_unipotentRadical` there. The "if" direction is `isRelativelyGCompletelyReducible_of_unipotent_conj` and needs no
 hypotheses. -/
 def Lemma26iiStatement (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A]
@@ -316,29 +229,6 @@ def Lemma26iiStatement (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlg
       IsRelativelyGCompletelyReducible k A K H ↔
         UnipotentConjCondition k A (Set.range (K.cocharacter k))
           (K.pointsSubgroup (baseSpec k)) H
-
-/-- **Conjugacy of R-Levi subgroups**, stated as a property of `K ≤ G` (proved for
-`G` reductive over an algebraically closed field as `leviConjugacy_of_isReductive`): if `λ, ν ∈ Y(K)` and `P_λ = P_ν` in `G`, then some point `u` of `K` lying in
-`U_λ = R_u(P_λ)` satisfies `L_{u·λ} = L_ν`.
-
-For reductive `K ≤ G` over an algebraically closed field this is the combination of
-* Bate–Martin–Röhrle, *A geometric approach to complete reducibility*, Invent. Math. 161 (2005),
-  Corollary 6.7, applied to `K`: R-Levi subgroups of the R-parabolic subgroup `P_λ(K)` are
-  `R_u(P_λ(K))`-conjugate; and
-* Bate–Martin–Röhrle–Tange, *Complete reducibility and conjugacy classes of tuples in algebraic
-  groups and Lie algebras*, Math. Z. 269 (2011), Lemma 3.3(i): if `u L_λ(K) u⁻¹ = L_ν(K)` then
-  `u L_λ u⁻¹ = L_ν`.
-
-The proof in `CompleteReducibility.Structure.LeviConjugacy` is different: it uses conjugacy of maximal tori
-and the symmetry of the roots under negation, and does not need `K` to be reductive. -/
-def LeviConjugacy (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) : Prop :=
-  ∀ c ν : Cocharacter R K.carrier,
-    dynamicParabolic R A (K.cocharacter R c) = dynamicParabolic R A (K.cocharacter R ν) →
-    ∃ x : Points K.carrier (baseSpec R),
-      x ≫ K.incl ∈ dynamicUnipotent R A (K.cocharacter R c) ∧
-      dynamicLevi R A (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ (x ≫ K.incl))
-        (K.cocharacter R c)) = dynamicLevi R A (K.cocharacter R ν)
 
 /-- **Lemma 2.6(ii), "only if" direction, assuming conjugacy of R-Levi subgroups.** -/
 theorem IsRelativelyGCompletelyReducible.unipotentConjCondition (hK : LeviConjugacy R A K)

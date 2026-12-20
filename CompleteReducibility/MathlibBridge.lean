@@ -1,6 +1,6 @@
 import Mathlib.RepresentationTheory.Semisimple
 import CompleteReducibility.RelativeCR
-import CompleteReducibility.Frobenius
+import AlgGroups.Structure.Frobenius
 
 /-!
 # Bridges from library-local notions to Mathlib
