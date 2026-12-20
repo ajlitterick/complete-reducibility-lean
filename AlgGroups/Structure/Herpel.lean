@@ -3,6 +3,8 @@ import Mathlib.LinearAlgebra.RootSystem.Chain
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.PGroup
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Field.ZMod
 
 /-!
 # Borel–de Siebenthal Theory, Herpel's Lemma, and Combinatorial Torsion Primes

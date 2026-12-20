@@ -3,6 +3,10 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import AlgGroups.Structure.VeryGoodCentralizers
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
+import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
+import Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
 
 /-!
 # The centre of a Levi subgroup containing a maximal torus

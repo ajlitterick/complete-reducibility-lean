@@ -9,6 +9,7 @@ import AlgGroups.Foundations.GLReductive.Points
 import AlgGroups.Foundations.GLReductive.Smooth
 import AlgGroups.Foundations.GLReductive.UnipotentPowers
 import AlgGroups.Foundations.IdentityComponent
+import AlgGroups.Foundations.Lie.Adjoint
 import AlgGroups.Foundations.LieAlgebra
 import AlgGroups.Foundations.Linear
 import AlgGroups.Foundations.ReductiveGroup

@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Data.Set.Card
+import Mathlib.LinearAlgebra.FreeModule.Basic
+import Mathlib.Order.CompletePartialOrder
+import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
 # Parabolic subgroups of a lattice reflection group are the stabilisers of covectors
