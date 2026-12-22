@@ -2,7 +2,7 @@ name = "completeReducibility"
 license = "Apache-2.0"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["AlgGroups", "CompleteReducibility"]
+defaultTargets = ["AlgGroups", "ReductiveReps", "CompleteReducibility"]
 # The modules here do not use the Lean module system, so do not warn when they import Mathlib: Lake
 # replays such warnings along every import path, which can make build logs very large.
 allowNonModules = true
@@ -21,6 +21,10 @@ rev = "v4.37.1"
 # General theory of affine group schemes and reductive groups (see README for the layers).
 [[lean_lib]]
 name = "AlgGroups"
+
+# Representation theory of reductive groups. May import AlgGroups, not CompleteReducibility.
+[[lean_lib]]
+name = "ReductiveReps"
 
 # G-complete reducibility, built on AlgGroups.
 [[lean_lib]]

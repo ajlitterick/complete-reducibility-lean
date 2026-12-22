@@ -2,13 +2,13 @@
 """Fail if any module imports from a higher layer.
 
 Layer order (lowest first): AlgGroups.Foundations < AlgGroups.RootData < AlgGroups.Structure
-< CompleteReducibility. RootData may import only Mathlib and RootData. Files under Drafts/ and
+< ReductiveReps < CompleteReducibility. RootData may import only Mathlib and RootData. Files under Drafts/ and
 scripts/ are ignored. Run from the repository root: python3 scripts/check_layers.py
 """
 import os, re, sys
 
 LAYERS = [("AlgGroups.Foundations", 0), ("AlgGroups.RootData", 1), ("AlgGroups.Structure", 2),
-          ("CompleteReducibility", 3)]
+          ("ReductiveReps", 3), ("CompleteReducibility", 4)]
 ALLOWED = {1: {1}}  # RootData: only RootData (and Mathlib)
 
 
@@ -20,7 +20,7 @@ def layer(mod):
 
 
 bad = []
-for top in ("AlgGroups", "CompleteReducibility"):
+for top in ("AlgGroups", "ReductiveReps", "CompleteReducibility"):
     for dp, _, fs in os.walk(top):
         for f in fs:
             if not f.endswith(".lean"):

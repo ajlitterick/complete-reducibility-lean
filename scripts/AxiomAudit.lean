@@ -1,6 +1,7 @@
 import AlgGroups
+import ReductiveReps
 import CompleteReducibility
-/-! Axiom audit: every constant declared in the two libraries may use only `propext`,
+/-! Axiom audit: every constant declared in the three libraries may use only `propext`,
 `Classical.choice` and `Quot.sound`. Run with `lake env lean scripts/AxiomAudit.lean`. -/
 open Lean Elab Command
 run_cmd do
@@ -9,7 +10,7 @@ run_cmd do
   let mut n : Nat := 0
   for i in [0:env.header.moduleNames.size] do
     let m := env.header.moduleNames[i]!
-    if [`AlgGroups, `CompleteReducibility].any (·.isPrefixOf m) then
+    if [`AlgGroups, `ReductiveReps, `CompleteReducibility].any (·.isPrefixOf m) then
       for c in env.header.moduleData[i]!.constNames do
         if c.isInternal then continue
         n := n + 1

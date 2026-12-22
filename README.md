@@ -10,9 +10,9 @@ Attenborough–Bate–Gruchot–Litterick–Röhrle, *On relative complete reduc
   Mathlib `v4.37.1` lists the nodes of `CartanMatrix.D n` in the reverse of Bourbaki's order. This library keeps
   Bourbaki's order, which its tables follow, as `CartanMatrix.DBourbaki`, with `CartanMatrix.D_eq_submatrix_rev`
   relating the two.
-- **Two libraries in one package:** `AlgGroups` (general theory of affine group schemes and algebraic groups) and
-  `CompleteReducibility` (general complete reducibility, built on `AlgGroups`), with barrel files `AlgGroups.lean`
-  and `CompleteReducibility.lean`; `import CompleteReducibility` alone does not import all of `AlgGroups`.
+- **Three libraries in one package:** `AlgGroups` (general theory of affine group schemes and algebraic groups),
+  `ReductiveReps` (representation theory of reductive groups) and `CompleteReducibility` (general complete
+  reducibility, built on `AlgGroups`), each with a barrel file of the same name; `import CompleteReducibility` alone does not import all of `AlgGroups`.
 - **Status:** the library builds with no errors and no `sorry`. The theorems listed under
   "Main results" depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 - **Not done:** see "Limitations".
@@ -38,7 +38,7 @@ open scoped MonoidalCategory MonObj   -- needed for the group structure on point
 
 ## Layout and rules
 
-The library is organised in layers (`AlgGroups` below `CompleteReducibility`). A module may import only from its own layer or lower ones
+The library is organised in layers (`AlgGroups`, then `ReductiveReps`, then `CompleteReducibility`). A module may import only from its own layer or lower ones
 (`python3 scripts/check_layers.py` checks this):
 
 | Layer | Contents |
@@ -46,6 +46,7 @@ The library is organised in layers (`AlgGroups` below `CompleteReducibility`). A
 | `AlgGroups.Foundations` | group schemes over a base, base change, closed subgroup schemes, actions, `𝔾ₐ`, `𝔾ₘ`, `GL_n`, `SL_n`, diagonalisable groups, comodules, the tangent group, identity component, dimension, `IsReductive`, `GL_n` reductive |
 | `AlgGroups.RootData` | Dynkin types and prime tables, root subsets of a root datum, classification of finite Cartan matrices (imports Mathlib only) |
 | `AlgGroups.Structure` | everything else of the general theory; `Structure.Dynamic` holds the dynamic subgroups `P_λ`, `L_λ`, `U_λ`, R-parabolic and R-Levi subgroups |
+| `ReductiveReps` | representation theory of reductive groups (in the namespace `Representation`); so far Serre's theorem on factors of semisimple tensor products and Clifford's theorem |
 | `CompleteReducibility` | general complete reducibility: `G`-complete reducibility, relative and scheme-theoretic versions, comparisons with Mathlib, optimal cocharacters, reductivity of centralisers, reductive pairs, closed orbits of tuples |
 
 Further rules:
