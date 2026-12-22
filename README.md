@@ -228,6 +228,7 @@ One line each; the header of each file gives the statements and any cited hypoth
 | `ClassicalForms` | Standard forms for the classical groups, and linear algebra of quadratic forms. |
 | `ClassicalGroups` | The classical groups `SL(V)`, `Sp(V, ω)`, `O(V, q)`, `SO(V, q)` as closed subgroups of `GL(V)`. |
 | `MatrixGroup/Curves` | Polynomial curves in a matrix group: tangent vectors, the Lie upper bound, identity component. |
+| `NormalForms` | Normal forms of alternating and quadratic forms; symplectic transvections generate `Sp(V, ω)`. |
 
 **`AlgGroups/RootData`**
 
@@ -280,16 +281,20 @@ One line each; the header of each file gives the statements and any cited hypoth
 | `Classical/FlagUnipotent` | The unipotent radical `U_λ` of the flag parabolic of `Sp°`, `SO_{2n}`, `SO_{2n+1}`. |
 | `Classical/GLInSO` | Diagonal cocharacters and `GL_n(k)` in `SO_{2n}`, `SO_{2n+1}`. |
 | `Classical/GLInSp` | Cocharacters of matrix groups in diagonal form, and `GL_n(k) ⊆ Sp_{2n}°(k)`. |
+| `Classical/Linear` | `GL_n` and `SL_n`: connected, reductive, maximal torus, type `A_{n-1}`; `SL_n` is simply connected. |
 | `Classical/Orthogonal` | `SO_{2n}` and `SO_{2n+1}`: torus and root curves. |
 | `Classical/OrthogonalMaxTorus` | The diagonal torus of `SO_{2n}` and `SO_{2n+1}` is a maximal torus. |
 | `Classical/OrthogonalReductive` | `SO_{2n}` and `SO_{2n+1}` are reductive. |
 | `Classical/OrthogonalReductiveChar2` | `SO_{2n+1}` is reductive in characteristic 2. |
 | `Classical/OrthogonalRoots` | The roots of `SO_{2n}` and `SO_{2n+1}`, in every characteristic. |
+| `Classical/OrthogonalSmall` | `SO_{2n}` for small `n`: `SO_2` is a torus, `SO_4` has type `A₁ × A₁`, `SO_6` has type `D_3 = A_3`. |
 | `Classical/OrthogonalType` | `SO_{2n}` has Dynkin type `D_n` and `SO_{2n+1}` has type `B_n`. |
 | `Classical/Symplectic` | The symplectic group `Sp_{2n}`: identity component, torus and root curves. |
+| `Classical/SymplecticConnected` | `Sp(V, ω)` is connected. |
 | `Classical/SymplecticReductive` | `Sp°` is reductive with maximal torus the diagonal torus. |
 | `Classical/SymplecticRoots` | Roots of `Sp_{2n}`: `Lie(Sp°) ⊆ sp` and `Φ(Sp°, T) = Φ_C`. |
 | `Classical/SymplecticType` | `Sp_{2n}°` has Dynkin type `C_n` and is simply connected. |
+| `Classical/Types` | The Dynkin types of `GL(V)`, `SL(V)`, `Sp(V, ω)` and `SO(V, q)`, for every form and every maximal torus. |
 | `Disconnected/TorusData` | Maximal tori `S ≤ T` of `C_G(J)°` and `G`, `G` possibly disconnected. |
 | `Disconnected/WeylDatum` | A finite group acting on a root datum. |
 | `Dynamic/ScalarExtension` | The dynamic subgroups under extension of the base field. |
@@ -299,9 +304,11 @@ One line each; the header of each file gives the statements and any cited hypoth
 | `Lie/SubgroupRootHomogeneous` | Root elements of a reductive subgroup in terms of the root groups of the ambient group. |
 | `Lie/TwoRootFixed` | Fixed vectors in a two-dimensional sum of root spaces `𝔤_β ⊕ 𝔤_{β+α}`. |
 | `MatrixGroup/AdMatrix` | `Ad` of a matrix group is conjugation of matrices. |
+| `MatrixGroup/ChangeOfBasis` | A change of basis of `k^n` as an isomorphism of matrix groups. |
 | `MatrixGroup/DynamicBlocks` | Dynamic parabolics, Levis and unipotent radicals of matrix groups: block form. |
 | `MatrixGroup/RootDatumOfModel` | The root datum of a group whose roots match a classical model. |
 | `MatrixGroup/RootSpaces` | Root spaces of a matrix group containing a diagonal torus. |
+| `MatrixGroup/TypeA` | Type `A_n` from weights `χ_0, …, χ_n` whose differences are the roots; independence of the maximal torus. |
 | `MatrixGroup/WeightTorus` | Diagonal tori of matrix groups from a weight map. |
 | `RootDatum/BaseConjugacy` | Any two bases of a root datum are conjugate under the Weyl group. |
 | `RootDatum/CorootOfRoots` | Coroots are determined by the root set. |
@@ -406,6 +413,15 @@ subgroups are given by Hopf ideals of `A`.
   `dφ` sends `E, F, H` to `e_α`, `c·e_{-α}`, `dγ(1)`. On the way: the rank-one Bruhat decomposition on
   `k`-points (`rankOne_bruhat`), the Steinberg relation `x_α(a) x_{-α}(b) = x_{-α}(b/(1+ab)) α^∨(1+ab)
   x_α(a/(1+ab))` (`rootPt_mul_steinY`), and the differential of `Ad` (`AdR_toDualAlgHom`).
+- **The types of the classical groups** (`Structure/Classical/Types`), over an algebraically closed field of
+  any characteristic, for every maximal torus. `GL_{n+1}` and `SL_{n+1}` have type `A_n`
+  (`isOfDynkinType_gl_of_isMaxTorus`, `isOfDynkinType_sl_of_isMaxTorus`). For every nondegenerate
+  alternating form `ω` on `k^{2m}`, `m ≥ 1`, `Sp(ω)` is connected reductive and simply connected of type
+  `C_m` (`isDomain_sp`, `isReductive_sp`, `isOfDynkinType_sp_of_card`, `isSimplyConnected_sp_of_card`). For
+  every nonsingular quadratic form `q`, `SO(q)` is reductive (`isReductive_so`), of type `D_m` in dimension
+  `2m ≥ 4` and `B_m` in dimension `2m + 1 ≥ 3` (`isOfDynkinType_so_even`, `isOfDynkinType_so_odd`; here
+  `D_2` means `A_1 × A_1`). In low rank, `Sp_2` and `SO_3` have type `A_1`, `Sp_4` type `B_2`, `SO_6` type
+  `A_3`, and `SO_2` has no roots.
 - **Dynkin classification of finite Cartan matrices**
   (`Matrix.IsFiniteCartan.existsUnique_canonical_type`, `rootPairing_existsUnique_canonical_type`):
   every indecomposable finite Cartan matrix is permutation-equivalent to a unique canonical Dynkin
@@ -545,7 +561,7 @@ subgroups are given by Hopf ideals of `A`.
   finite indecomposable Cartan matrices are classified and root subgroups exist, there is still no
   Bruhat decomposition beyond rank one, no exact structure constants in the
   commutator formula, and no existence/isomorphism theorems for reductive groups from root data.
-  `GL_n` is the only group for which `IsReductive` is verified directly.
+  `IsReductive` is verified directly only for the classical groups and subgroups of them.
 - **Geometric invariant theory is cited, not proved.** Kempf's optimality theorem, Richardson's
   closed-orbit criterion, Martin's finiteness theorem and the separation of closed orbits by
   invariants enter as named hypotheses (`KempfOptimal`, `GCRIffClosedOrbitTuples`, `TupleQuotientMapFinite`,

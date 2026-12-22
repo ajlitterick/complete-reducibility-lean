@@ -357,8 +357,10 @@ def Model.C (n : ℕ) (hn : 1 ≤ n) : Model n (SimpleDynkinType.C n) where
   coroot_mem_span v _ := span_coroot_simpleC v
   cartan i j := pairing_simpleC _ _
 
-/-- The model of type `D_n` (`4 ≤ n`). -/
-def Model.D (n : ℕ) (hn : 4 ≤ n) : Model n (SimpleDynkinType.D n) where
+/-- The model of type `D_n` for `n ≥ 2`, given that the Cartan matrix is nonsingular. For `n = 2` the
+root system is `A₁ × A₁`, and for `n = 3` it is `A₃`. -/
+def Model.ofD (n : ℕ) (hn : 2 ≤ n) (hdet : (CartanMatrix.DBourbaki n).det ≠ 0) :
+    Model n (SimpleDynkinType.D n) where
   Φ := (PhiD n : Set (Fin n → ℤ))
   simple := simpleD n
   e := Equiv.refl _
@@ -387,7 +389,7 @@ def Model.D (n : ℕ) (hn : 4 ≤ n) : Model n (SimpleDynkinType.D n) where
       · intro h; have := congrArg Fin.val h; simp at this; omega
       · rw [← epsN_eq_eps ⟨n - 2, by omega⟩, ← epsN_eq_eps ⟨n - 1, by omega⟩]; simp
   simple_li := linearIndependent_of_det (CartanMatrix.DBourbaki n)
-    (by rw [det_D hn]; norm_num) (pairing_simpleD (by omega))
+    hdet (pairing_simpleD (by omega))
   pairing_simple_le i j hij := by
     rw [pairing_simpleD (by omega)]; exact (isFiniteCartan_D n).offDiag_nonpos i j hij
   mem_span_simple v hv := span_mem_simpleD (by omega) (mem_PhiD.1 (Finset.mem_coe.1 hv))
@@ -399,6 +401,10 @@ def Model.D (n : ℕ) (hn : 4 ≤ n) : Model n (SimpleDynkinType.D n) where
     have h2 : (fun i => coroot (simpleD n i)) = simpleD n := funext (coroot_simpleD' (by omega))
     rw [h1, h2]; exact this
   cartan i j := pairing_simpleD (by omega) _ _
+
+/-- The model of type `D_n` (`4 ≤ n`). -/
+def Model.D (n : ℕ) (hn : 4 ≤ n) : Model n (SimpleDynkinType.D n) :=
+  Model.ofD n (by omega) (by rw [det_D hn]; norm_num)
 
 end ClassicalRoots
 
