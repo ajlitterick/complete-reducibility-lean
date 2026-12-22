@@ -28,7 +28,8 @@ neighbourhood: since `U_{-λ} ≤ G°`, it is the open cell of `G°`.
 ## Main results
 * `eq_one_of_mem_uniSubgroup_neg_inf_parSubgroup`: `U_{-λ}(T) ∩ P_λ(T) = 1`.
 * `Cocharacter.neg_neg_eq`: `-(-λ) = λ`; `leviSubgroup_neg`: `L_{-λ}(T) = L_λ(T)`.
-* `isOpenImmersion_cellMul`: the open cell; `eq_zero_of_forall_cell`: it is dense.
+* `isOpenImmersion_cellMul`: the open cell; `eq_zero_of_forall_cell`: it is dense;
+  `exists_ne_zero_of_notMem_dynamicUnipotentIdeal_neg`: openness in terms of points.
 * `cellTranslate`, `isOpenImmersion_cellTranslate`, `exists_mem_range_cellTranslate`: for
   `g ∈ G(k)` the map `(u, p) ↦ g u p` is an open immersion, and the images of these maps cover `G`.
 -/
@@ -859,6 +860,49 @@ theorem eq_zero_of_forall_cell [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomai
   refine hχ ?_
   have h1 := congrArg (fun x : WithConv (A →ₐ[k] k) => x.ofConv f) (comp_cellHom c χ)
   refine h1.trans (h _ _ (kills_convPost (kills_qpt _ _) χ) (kills_convPost (kills_qpt _ _) χ))
+
+/-- **The open cell is open**, in terms of points: if `a` is not zero on `U_{-λ}` then there is a nonzero regular function `b` on the connected
+group `G` which vanishes at every point `up` of the open cell with `a(u) = 0`. -/
+theorem exists_ne_zero_of_notMem_dynamicUnipotentIdeal_neg [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] {a : A}
+    (ha : a ∉ dynamicUnipotentIdeal k A c.neg) :
+    ∃ b : A, b ≠ 0 ∧ ∀ u p : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicUnipotentIdeal k A c.neg) u →
+      KillsIdeal k A (dynamicParabolicIdeal k A c) p → u.ofConv a = 0 → (u * p).ofConv b = 0 := by
+  have ftq : ∀ I : Ideal A, Algebra.FiniteType k (A ⧸ I) := fun I =>
+    Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k I) Ideal.Quotient.mk_surjective
+  have := ftq (dynamicUnipotentIdeal k A c.neg)
+  have := ftq (dynamicParabolicIdeal k A c)
+  have : IsDomain (A ⧸ dynamicUnipotentIdeal k A c.neg) := isDomain_dynamicUnipotent c.neg
+  have : IsDomain (A ⧸ dynamicParabolicIdeal k A c) := isDomain_dynamicParabolic c
+  have : IsDomain (CellRing c) := isDomain_tensorProduct_of_isAlgClosed
+  let F : CellRing c := Ideal.Quotient.mk _ a ⊗ₜ 1
+  have hF : F ≠ 0 := by
+    intro h0
+    refine ha (Ideal.Quotient.eq_zero_iff_mem.mp ?_)
+    exact Algebra.TensorProduct.includeLeft_injective (S := k) (A := A ⧸ dynamicUnipotentIdeal k A c.neg)
+      (B := A ⧸ dynamicParabolicIdeal k A c) (algebraMap k _).injective (h0.trans (map_zero _).symm)
+  have hj := (isOpenImmersion_Spec_cellHom c).base_open
+  let j : PrimeSpectrum (CellRing c) → PrimeSpectrum A := PrimeSpectrum.comap (cellHom c).toRingHom
+  have hjo : Topology.IsOpenEmbedding j := hj
+  have hV : IsOpen (j '' (PrimeSpectrum.basicOpen F : Set (PrimeSpectrum (CellRing c)))) :=
+    hjo.isOpenMap _ (PrimeSpectrum.basicOpen F).2
+  have hx : j ⊥ ∈ j '' (PrimeSpectrum.basicOpen F : Set (PrimeSpectrum (CellRing c))) :=
+    ⟨⊥, fun h => hF ((Submodule.mem_bot _).mp h), rfl⟩
+  obtain ⟨_, ⟨_, ⟨b, rfl⟩, rfl⟩, hxb, hbV⟩ := PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hx hV
+  refine ⟨b, fun h0 => hxb (h0 ▸ zero_mem _), fun u p hu hp hua => ?_⟩
+  by_contra hne
+  obtain ⟨ψ, hψu, hψp⟩ := exists_cellPt c ((killsIdeal_unipotent_iff k u).mp hu) ((killsIdeal_parabolic_iff k p).mp hp)
+  have hψ : ∀ x, ψ (cellHom c x) = (u * p).ofConv x := fun x => by
+    have h1 := congrArg (fun y : WithConv (A →ₐ[k] k) => y.ofConv x) (comp_cellHom c ψ)
+    rw [hψu, hψp] at h1
+    exact h1
+  let q : PrimeSpectrum (CellRing c) := ⟨RingHom.ker ψ.toRingHom, RingHom.ker_isPrime _⟩
+  have hq : j q ∈ (PrimeSpectrum.basicOpen b : Set (PrimeSpectrum A)) := fun h => hne ((hψ b).symm.trans h)
+  obtain ⟨q', hq', he⟩ := hbV hq
+  rw [hjo.injective he] at hq'
+  refine hq' (?_ : ψ F = 0)
+  have h2 := congrArg (fun y : WithConv (A →ₐ[k] k) => y.ofConv a) hψu
+  rw [convPost_ofConv_apply, hua] at h2
+  exact h2
 
 /-- The multiplication map in terms of points: `(u, p) ↦ up`. -/
 theorem lift_cellMul {T : Over (Spec ↧k)} (u : T ⟶ (dynamicUnipotentScheme k A c.neg).carrier)

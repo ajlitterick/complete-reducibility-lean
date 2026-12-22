@@ -52,6 +52,7 @@ import CompleteReducibility.SimpleFactorIrreducible
 import CompleteReducibility.SimpleFactorType
 import CompleteReducibility.SimplyConnectedOfTypeConcrete
 import CompleteReducibility.SimplyConnectedOfTypeDetOne
+import CompleteReducibility.SurjectiveCR
 import CompleteReducibility.TorusWeylCR
 
 /-!
