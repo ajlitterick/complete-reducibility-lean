@@ -1,0 +1,33 @@
+# TEMPORARY: linters for an audit. To be removed.
+name: Temporary audit
+on:
+  push:
+    branches: [closed-subgroup]
+    paths: [".github/workflows/tmp-audit.yml", "tmp_audit/**"]
+permissions:
+  contents: read
+jobs:
+  env:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with: {build: true, test: false, lint: false}
+      - name: ENV AUDIT
+        if: always()
+        run: lake env lean tmp_audit/EnvAudit.lean; cat env_audit.tsv
+      - name: BATTERIES LINT
+        if: always()
+        run: for l in AlgGroups ReductiveReps CompleteReducibility; do echo "LINT $l"; lake exe runLinter $l || lake exe batteries/runLinter $l || true; done
+      - name: SHAKE
+        if: always()
+        run: lake exe shake AlgGroups ReductiveReps CompleteReducibility || lake shake --help || true
+  style:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+      - run: sed -i 's/^\[leanOptions\]$/[leanOptions]\nweak.linter.mathlibStandardSet = true/' lakefile.toml && cat lakefile.toml
+      - uses: leanprover/lean-action@v1
+        with: {build: true, test: false, lint: false, use-github-cache: false}
