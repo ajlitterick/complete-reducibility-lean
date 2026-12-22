@@ -384,6 +384,20 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`TensorFactor`](../ReductiveReps/TensorFactor.lean) | Factors of a semisimple tensor product (Serre) |
 | [`TensorForms`](../ReductiveReps/TensorForms.lean) | Invariant forms on tensor products |
 
+## `ReductiveReps.HighestWeight`
+
+| Module | Contents |
+|---|---|
+| [`Basic`](../ReductiveReps/HighestWeight/Basic.lean) | Highest weights relative to a base of the root system |
+| [`Divide`](../ReductiveReps/HighestWeight/Divide.lean) | Roots of highest weights |
+| [`Existence`](../ReductiveReps/HighestWeight/Existence.lean) | Simple modules are classified by the dominant weights |
+| [`Multiples`](../ReductiveReps/HighestWeight/Multiples.lean) | Multiples of dominant weights |
+| [`Normal`](../ReductiveReps/HighestWeight/Normal.lean) | Smooth domains over a field are integrally closed |
+| [`Primitive`](../ReductiveReps/HighestWeight/Primitive.lean) | Primitive vectors and the set of highest weights |
+| [`Restricted`](../ReductiveReps/HighestWeight/Restricted.lean) | Restricted modules |
+| [`Steinberg`](../ReductiveReps/HighestWeight/Steinberg.lean) | Steinberg's tensor product theorem |
+| [`Twist`](../ReductiveReps/HighestWeight/Twist.lean) | Frobenius twists |
+
 ## `ReductiveReps.SL2`
 
 | Module | Contents |

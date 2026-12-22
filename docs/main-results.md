@@ -126,6 +126,20 @@ subgroups are given by Hopf ideals of `A`.
   Weyl groups. Roots of `G'` pull back to positive multiples of roots of `G` (only point-level data is used,
   so `B_n` and `C_n` may be exchanged in characteristic 2), and a prime very good for `G` is very good for `G'`.
 
+## Simple modules of reductive groups
+
+Here `G` is connected reductive over an algebraically closed field `k`, `T` is a maximal torus and
+`b` is a base of the roots. Modules are finite-dimensional and rational.
+
+- **Classification by highest weights** (`hasSimple_iff_dominant`, `exists_equiv_of_isHighest`): a
+  character of `T` is the highest weight of a simple module if and only if it is dominant, and the
+  module is then unique up to isomorphism.
+- **Curtis's theorem** (`infAlg_eq_top`): for `char k = p`, if `V` is simple with restricted highest
+  weight, then the conjugates of the first-order root operators generate the algebra `End V`.
+- **Steinberg's tensor product theorem** (`steinberg_tensor_product`, `exists_steinberg`): if
+  `char k = p`, `λ₀` is restricted, `λ₁` is dominant and `r ≥ 1`, then
+  `L(λ₀ + p^r λ₁) ≅ L(λ₀) ⊗ L(λ₁)^[r]`.
+
 ## Complete reducibility and dynamic subgroups
 
 - **`GL_n` is reductive** (`isReductive_GLScheme`): over any field, `GL_n` is affine, smooth, and

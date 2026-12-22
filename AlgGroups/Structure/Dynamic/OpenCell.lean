@@ -861,6 +861,38 @@ theorem eq_zero_of_forall_cell [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomai
   have h1 := congrArg (fun x : WithConv (A →ₐ[k] k) => x.ofConv f) (comp_cellHom c χ)
   refine h1.trans (h _ _ (kills_convPost (kills_qpt _ _) χ) (kills_convPost (kills_qpt _ _) χ))
 
+/-- **Functions on the parabolic subgroup are rational functions on `G`.** For `E` in the coordinate ring of a connected group `G` there are regular
+functions `s ≠ 0` and `b` on `G` with `b(up) = s(up) E(p)` for `u ∈ U_{-λ}(k)` and `p ∈ P_λ(k)`. -/
+theorem exists_mul_eq_on_cell [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] (E : A) :
+    ∃ s b : A, s ≠ 0 ∧ ∀ u p : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicUnipotentIdeal k A c.neg) u →
+      KillsIdeal k A (dynamicParabolicIdeal k A c) p → (u * p).ofConv b = (u * p).ofConv s * p.ofConv E := by
+  have ftq : ∀ I : Ideal A, Algebra.FiniteType k (A ⧸ I) := fun I =>
+    Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k I) Ideal.Quotient.mk_surjective
+  have := ftq (dynamicUnipotentIdeal k A c.neg)
+  have := ftq (dynamicParabolicIdeal k A c)
+  have : IsDomain (A ⧸ dynamicUnipotentIdeal k A c.neg) := isDomain_dynamicUnipotent c.neg
+  have : IsDomain (A ⧸ dynamicParabolicIdeal k A c) := isDomain_dynamicParabolic c
+  have : Algebra.FiniteType k (CellRing c) := algebraFiniteType_tensorProduct
+  have : IsDomain (CellRing c) := isDomain_tensorProduct_of_isAlgClosed
+  obtain ⟨f, hf, h⟩ : ∃ f : A, f ≠ 0 ∧ IsDenom (cellHom c).toRingHom f := by
+    have := epi_cellHom c
+    exact exists_isDenom (cellHom c) (cellHom_injective c)
+  obtain ⟨b, n, hb⟩ := h (Algebra.TensorProduct.includeRight (Ideal.Quotient.mk (dynamicParabolicIdeal k A c) E))
+  refine ⟨f ^ n, b, pow_ne_zero n hf, fun u p hu hp => ?_⟩
+  obtain ⟨ψ, h1, h2⟩ := exists_pair hu hp
+  have h3 : ∀ a, ψ (cellHom c a) = (u * p).ofConv a := fun a => by
+    have h4 := comp_cellHom c ψ
+    rw [univU, univP, h1, h2] at h4
+    exact congrArg (fun x : WithConv (A →ₐ[k] k) => x.ofConv a) h4
+  have h5 := congrArg ψ hb
+  rw [map_mul] at h5
+  have h6 : ψ (Algebra.TensorProduct.includeRight (Ideal.Quotient.mk (dynamicParabolicIdeal k A c) E)) = p.ofConv E := by
+    have h7 := congrArg (fun x : WithConv (A →ₐ[k] k) => x.ofConv E) h2
+    simp only [convPost_ofConv_apply] at h7
+    exact h7
+  rw [h6] at h5
+  exact (h3 b).symm.trans (h5.symm.trans (congrArg (· * p.ofConv E) (h3 (f ^ n))))
+
 /-- **The open cell is open**, in terms of points: if `a` is not zero on `U_{-λ}` then there is a nonzero regular function `b` on the connected
 group `G` which vanishes at every point `up` of the open cell with `a(u) = 0`. -/
 theorem exists_ne_zero_of_notMem_dynamicUnipotentIdeal_neg [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] {a : A}
