@@ -19,6 +19,7 @@ import CompleteReducibility.Hereditary
 import CompleteReducibility.CitedLinearlyReductive
 import CompleteReducibility.DoubleCentraliser
 import CompleteReducibility.UnipotentCentraliser
+import CompleteReducibility.ClosedSubgroupCR
 import CompleteReducibility.CommutingProducts
 import CompleteReducibility.CitedProducts
 import CompleteReducibility.CommutingReductive

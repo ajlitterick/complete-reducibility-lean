@@ -99,6 +99,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`CitedIsogeny`](../AlgGroups/Structure/CitedIsogeny.lean) | A central isogeny from a simply connected group (cited) |
 | [`CitedIsomorphism`](../AlgGroups/Structure/CitedIsomorphism.lean) | The isomorphism theorem for simply connected groups (cited) |
 | [`CitedMalleTesterman`](../AlgGroups/Structure/CitedMalleTesterman.lean) | Cited results from Malle–Testerman |
+| [`ClosedSubgroup`](../AlgGroups/Structure/ClosedSubgroup.lean) | Closed subgroups of an affine algebraic group |
 | [`CocharImage`](../AlgGroups/Structure/CocharImage.lean) | The image of a cocharacter, and moving a cocharacter into a maximal torus |
 | [`CommutingProduct`](../AlgGroups/Structure/CommutingProduct.lean) | Commuting root subgroups and normalised subgroups of reductive groups |
 | [`DerivedGroupType`](../AlgGroups/Structure/DerivedGroupType.lean) | The derived group of a group of Dynkin type `t` is semisimple of type `t` |
@@ -446,6 +447,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`CitedSeparability`](../CompleteReducibility/CitedSeparability.lean) | Separability and reductive pairs (cited) |
 | [`CitedSubgroupStructure`](../CompleteReducibility/CitedSubgroupStructure.lean) | Subgroup structure and complete reducibility (cited) |
 | [`ClassicalGCR`](../CompleteReducibility/ClassicalGCR.lean) | `G`-complete reducibility in the classical groups, in terms of `V = k^n` |
+| [`ClosedSubgroupCR`](../CompleteReducibility/ClosedSubgroupCR.lean) | Complete reducibility of closed subgroups |
 | [`CommutingProducts`](../CompleteReducibility/CommutingProducts.lean) | Products of commuting `G`-completely reducible subgroups |
 | [`CommutingReductive`](../CompleteReducibility/CommutingReductive.lean) | Products of commuting connected reductive subgroups |
 | [`DescentLevi`](../CompleteReducibility/DescentLevi.lean) | Descent of conjugacy into a Levi subgroup |

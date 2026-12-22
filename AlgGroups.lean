@@ -251,6 +251,7 @@ import AlgGroups.Structure.SimpleFactors.ProjectionCentralizer
 import AlgGroups.Structure.SimpleFactors.ProjectionFixed
 import AlgGroups.Structure.SimpleFactors.ProjectionReductive
 import AlgGroups.Structure.SimplyConnectedDetOne
+import AlgGroups.Structure.ClosedSubgroup
 import AlgGroups.Structure.SubgroupClassSurjective
 import AlgGroups.Structure.SubgroupCorootLength
 import AlgGroups.Structure.SubgroupCorootRatio
