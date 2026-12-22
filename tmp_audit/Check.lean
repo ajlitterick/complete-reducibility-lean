@@ -33,15 +33,13 @@ theorem leviSubgroupCR_of_normal [IsDomain A] (hN : NormalSubgroupGCROfGCR k A) 
   -- `S` and `M` commute
   have hSM : ∀ s ∈ S.points, ∀ m ∈ M.points, s * m = m * s := by
     intro s hs m hm
-    have h1 : centralizerPtsIdeal M.points ≤ cocharImageIdeal k c :=
-      centralizerPtsIdeal_le_cocharImageIdeal M.points c fun lam x hx =>
-        ((killsIdeal_dynamicLeviIdeal_iff_commute c x).1 ((mem_killSubgroup_iff _ x).1 hx) lam).symm
-    have h2 := (killsIdeal_centralizerPtsIdeal_iff M.points s).1
-      (fun a ha => (mem_killSubgroup_iff _ s).1 hs a (h1 ha))
-    first
-      | exact h2 m hm
-      | exact (h2 m hm).symm
-      | exact (Subgroup.mem_centralizer_iff.1 h2 m hm).symm
+    have h1 := (isTorus_and_centralizerIdeal_eq_dynamicLeviIdeal c (cocharImageIdeal k c)
+      (mem_cocharImageIdeal c)).2
+    have h2 : KillsIdeal k A (centralizerIdeal k A (cocharImageIdeal k c)) m := by
+      rw [h1]; exact (mem_killSubgroup_iff _ m).1 hm
+    have h3 := (killsIdeal_centralizerIdeal_kPoints_iff (k := k) (A := A) _ m).1 h2 s
+      ((mem_killSubgroup_iff _ s).1 hs)
+    exact (mul_inv_eq_iff_eq_mul.1 h3).symm
   -- `C_G(S)° ≤ M`
   have hCM : centralizerIdentity S.points ≤ M := by
     have : IsDomain (A ⧸ centralizerIdentityIdeal k A (S.points : Set (GPoints k A))) :=
