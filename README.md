@@ -46,7 +46,7 @@ The library is organised in layers (`AlgGroups`, then `ReductiveReps`, then `Com
 | `AlgGroups.Foundations` | group schemes over a base, base change, closed subgroup schemes, actions, `𝔾ₐ`, `𝔾ₘ`, `GL_n`, `SL_n`, diagonalisable groups, comodules, the tangent group, identity component, dimension, `IsReductive`, `GL_n` reductive |
 | `AlgGroups.RootData` | Dynkin types and prime tables, root subsets of a root datum, classification of finite Cartan matrices (imports Mathlib only) |
 | `AlgGroups.Structure` | everything else of the general theory; `Structure.Dynamic` holds the dynamic subgroups `P_λ`, `L_λ`, `U_λ`, R-parabolic and R-Levi subgroups |
-| `ReductiveReps` | representation theory of reductive groups (in the namespace `Representation`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, and semisimple modules of connected reductive groups |
+| `ReductiveReps` | representation theory of reductive groups (in the namespace `Representation`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, semisimple modules of connected reductive groups, and semisimple tensor products for `SL₂` and its Frobenius kernels |
 | `CompleteReducibility` | general complete reducibility: `G`-complete reducibility, relative and scheme-theoretic versions, comparisons with Mathlib, optimal cocharacters, reductivity of centralisers, reductive pairs, closed orbits of tuples |
 
 Further rules:
@@ -92,6 +92,7 @@ of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (
 | `Lie/Finite` | `Lie G` is finite-dimensional when `A` is of finite type. |
 | `Lie/GL` | `Lie GL_n ≅ gl_n` as Lie algebras, with `D^[p] ↦ X^p`. |
 | `Lie/AdDiff` | The differential of `Ad` is `ad`: `Ad_{1+εD} E = E + ε⁅D,E⁆`; an `Ad`-invariant form is `ad`-invariant. |
+| `SL2Frobenius` | The Frobenius kernels of `SL₂`: their coordinate Hopf algebras and points; the intersection of their ideals is zero. |
 | `Lie/SL2` | `Lie SL₂ ≅ 𝔰𝔩₂` as Lie algebras, with `E`, `F`, `H` the differentials of the upper, lower and diagonal subgroups. |
 | `SL2` | `k[SL₂]` is a domain of finite type; the big cell `k[SL₂][1/x₁₁] ≅ k[t^{±1}, a, b]`; `k[SL₂] = k[SL₂][1/x₁₁] ∩ k[SL₂][1/x₂₁]`. |
 | `IdentityComponent`, `Dimension` | Nullstellensatz for points, closures, the identity component; dimension, closed images, fibre dimension. |

@@ -19,6 +19,7 @@ import AlgGroups.Foundations.Lie.SL2
 import AlgGroups.Foundations.LieAlgebra
 import AlgGroups.Foundations.Linear
 import AlgGroups.Foundations.SL2
+import AlgGroups.Foundations.SL2Frobenius
 import AlgGroups.Foundations.ReductiveGroup
 import AlgGroups.Foundations.Representations
 import AlgGroups.Foundations.Subgroup

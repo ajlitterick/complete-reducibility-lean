@@ -7,6 +7,8 @@ import ReductiveReps.TensorCover
 import ReductiveReps.ConnectedAction
 import ReductiveReps.Isotypic
 import ReductiveReps.TensorForms
+import ReductiveReps.ComoduleTensor
+import ReductiveReps.SL2.TensorFactor
 
 /-!
 # Representation theory of reductive groups
@@ -24,4 +26,7 @@ A separate library for modules of reductive groups. It may import `AlgGroups`, b
 * `ReductiveReps.ConnectedAction`: a connected group which permutes finitely many subspaces stabilises each.
 * `ReductiveReps.Isotypic`: isotypic components `U ⊗ W` and the action of a group which normalises.
 * `ReductiveReps.TensorForms`: invariant bilinear forms on `U ⊗ W`.
+* `ReductiveReps.ComoduleTensor`: tensor products of comodules, and restriction along a homomorphism of groups.
+* `ReductiveReps.SL2.TensorFactor`: for `p > 2` and `K` equal to `SL₂` or one of its Frobenius kernels, `E` is semisimple if `E ⊗ C` is
+  semisimple and `C ≠ 0`. The other files in `ReductiveReps/SL2` contain the proof, in terms of divided power operators.
 -/
