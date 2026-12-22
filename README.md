@@ -46,7 +46,7 @@ The library is organised in layers (`AlgGroups`, then `ReductiveReps`, then `Com
 | `AlgGroups.Foundations` | group schemes over a base, base change, closed subgroup schemes, actions, `𝔾ₐ`, `𝔾ₘ`, `GL_n`, `SL_n`, diagonalisable groups, comodules, the tangent group, identity component, dimension, `IsReductive`, `GL_n` reductive |
 | `AlgGroups.RootData` | Dynkin types and prime tables, root subsets of a root datum, classification of finite Cartan matrices (imports Mathlib only) |
 | `AlgGroups.Structure` | everything else of the general theory; `Structure.Dynamic` holds the dynamic subgroups `P_λ`, `L_λ`, `U_λ`, R-parabolic and R-Levi subgroups |
-| `ReductiveReps` | representation theory of reductive groups (in the namespace `Representation`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, commuting sets of operators, semisimple modules of connected reductive groups and their simple factors, and semisimple tensor products for `SL₂` and its Frobenius kernels |
+| `ReductiveReps` | representation theory of reductive groups (in the namespace `Representation`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, commuting sets of operators, semisimple modules of connected reductive groups and their simple factors, semisimple tensor products for `SL₂` and its Frobenius kernels, and weights of modules with invariant forms |
 | `CompleteReducibility` | general complete reducibility: `G`-complete reducibility, relative and scheme-theoretic versions, comparisons with Mathlib, optimal cocharacters, reductivity of centralisers, reductive pairs, closed orbits of tuples |
 
 Further rules:

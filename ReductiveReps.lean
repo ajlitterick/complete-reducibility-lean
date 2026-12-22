@@ -12,6 +12,28 @@ import ReductiveReps.SL2.TensorFactor
 import ReductiveReps.CommutingOperators
 import ReductiveReps.ComodulePoints
 import ReductiveReps.SimpleFactors
+import ReductiveReps.Weights.Rational
+import ReductiveReps.Weights.RootOperators
+import ReductiveReps.Weights.TopWeight
+import ReductiveReps.Weights.MinusOne
+import ReductiveReps.Weights.Intervals
+import ReductiveReps.Weights.Subquotients
+import ReductiveReps.Weights.Forms
+import ReductiveReps.Weights.Orbits
+import ReductiveReps.Weights.SignedPerm
+import ReductiveReps.Weights.TypeB
+import ReductiveReps.Weights.TypeBGroup
+import ReductiveReps.Weights.Symplectic
+import ReductiveReps.Weights.TypeB3
+import ReductiveReps.Weights.Equivariant
+import ReductiveReps.Weights.TensorSquare
+import ReductiveReps.Weights.PlaneWeights
+import ReductiveReps.Weights.NonsplitTensor
+import ReductiveReps.Weights.PlaneSets
+import ReductiveReps.Weights.TypeB2
+import ReductiveReps.Weights.FourWeights
+import ReductiveReps.Weights.SmallModules
+import ReductiveReps.Weights.Linearise
 
 /-!
 # Representation theory of reductive groups
@@ -36,4 +58,8 @@ A separate library for modules of reductive groups. It may import `AlgGroups`, b
 * `ReductiveReps.SimpleFactors`: a module for a connected reductive group is semisimple if it is semisimple for each simple factor.
 * `ReductiveReps.ComodulePoints`: a comodule is completely reducible iff the representation of the group of `k`-points is semisimple; the theorem on
   tensor factors for `SL₂(k)`.
+* `ReductiveReps.Weights`: weights of rational modules for a maximal torus, root operators, and modules with invariant forms. If every module of
+  dimension less than `b` is semisimple, then a nonsemisimple module `V` with a nondegenerate invariant form has `dim V > b` if `-1` is in the Weyl group
+  (`Forms`), and `dim V ≥ 2b` if the form is alternating and the group has type `G₂`, `B₃` or `B_r` with `r` large (`Symplectic`, `TypeB3`); for type
+  `B₂` and `p = 5` see `TypeB2`. `Linearise`: a rational representation is given by a homomorphism to `GL_m`.
 -/

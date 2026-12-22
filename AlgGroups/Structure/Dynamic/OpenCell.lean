@@ -28,7 +28,7 @@ neighbourhood: since `U_{-λ} ≤ G°`, it is the open cell of `G°`.
 ## Main results
 * `eq_one_of_mem_uniSubgroup_neg_inf_parSubgroup`: `U_{-λ}(T) ∩ P_λ(T) = 1`.
 * `Cocharacter.neg_neg_eq`: `-(-λ) = λ`; `leviSubgroup_neg`: `L_{-λ}(T) = L_λ(T)`.
-* `isOpenImmersion_cellMul`: the open cell.
+* `isOpenImmersion_cellMul`: the open cell; `eq_zero_of_forall_cell`: it is dense.
 * `cellTranslate`, `isOpenImmersion_cellTranslate`, `exists_mem_range_cellTranslate`: for
   `g ∈ G(k)` the map `(u, p) ↦ g u p` is an open immersion, and the images of these maps cover `G`.
 -/
@@ -840,6 +840,25 @@ section Scheme
 /-- `U_{-λ} × P_λ`. -/
 private noncomputable abbrev cellSource : Over (Spec ↧k) :=
   (dynamicUnipotentScheme k A c.neg).carrier ⊗ (dynamicParabolicScheme k A c).carrier
+
+/-- **The open cell is dense**: a regular function on a connected group which vanishes on `U_{-λ}(k) P_λ(k)` is zero. -/
+theorem eq_zero_of_forall_cell [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] {f : A}
+    (h : ∀ u p : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicUnipotentIdeal k A c.neg) u → KillsIdeal k A (dynamicParabolicIdeal k A c) p →
+      (u * p).ofConv f = 0) : f = 0 := by
+  have ftq : ∀ I : Ideal A, Algebra.FiniteType k (A ⧸ I) := fun I =>
+    Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k I) Ideal.Quotient.mk_surjective
+  have := ftq (dynamicUnipotentIdeal k A c.neg)
+  have := ftq (dynamicParabolicIdeal k A c)
+  have : IsDomain (A ⧸ dynamicUnipotentIdeal k A c.neg) := isDomain_dynamicUnipotent c.neg
+  have : IsDomain (A ⧸ dynamicParabolicIdeal k A c) := isDomain_dynamicParabolic c
+  have : Algebra.FiniteType k (CellRing c) := algebraFiniteType_tensorProduct
+  have : IsDomain (CellRing c) := isDomain_tensorProduct_of_isAlgClosed
+  by_contra hf
+  have hne : cellHom c f ≠ 0 := fun h0 => hf (cellHom_injective c (h0.trans (map_zero _).symm))
+  obtain ⟨χ, hχ⟩ := exists_algHom_ne_zero_of_isReduced (k := k) hne
+  refine hχ ?_
+  have h1 := congrArg (fun x : WithConv (A →ₐ[k] k) => x.ofConv f) (comp_cellHom c χ)
+  refine h1.trans (h _ _ (kills_convPost (kills_qpt _ _) χ) (kills_convPost (kills_qpt _ _) χ))
 
 /-- The multiplication map in terms of points: `(u, p) ↦ up`. -/
 theorem lift_cellMul {T : Over (Spec ↧k)} (u : T ⟶ (dynamicUnipotentScheme k A c.neg).carrier)

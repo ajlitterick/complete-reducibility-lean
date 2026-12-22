@@ -295,6 +295,16 @@ private lemma isCanonical_simpleFactorType (b : (reductiveRootDatum I hred hT).B
   obtain ⟨i, rfl⟩ := rootComp_surjective C
   exact compDynkinType_isCanonical b _
 
+/-- **The simple factor `H_C` is semisimple of type `simpleFactorType b C`**, at a suitable maximal torus. -/
+theorem exists_isSemisimpleGroup_simpleFactor (b : (reductiveRootDatum I hred hT).Base) (C : GroupRootComponent I hred hT) :
+    ∃ (hKred : IsReductive k ((Spec ↧(A ⧸ simpleFactorIdeal I hred hT C)).asOver (Spec ↧k)))
+      (TK : Ideal (A ⧸ simpleFactorIdeal I hred hT C)) (_ : TK.IsHopfIdeal k)
+      (_ : IsDomain ((A ⧸ simpleFactorIdeal I hred hT C) ⧸ TK))
+      (hTK : IsMaxTorusIdeal k (A ⧸ simpleFactorIdeal I hred hT C) TK),
+      IsSemisimpleGroup TK hKred hTK ∧ (simpleFactorType I hred hT b C).IsCanonical ∧ IsOfDynkinType TK hKred hTK (simpleFactorType I hred hT b C) := by
+  obtain ⟨_, hKred, TK, h2, h3, hTK, hss, hty⟩ := semisimpleOfType_simpleFactor I hred hT b C
+  exact ⟨hKred, TK, h2, h3, hTK, hss, isCanonical_simpleFactorType I hred hT b C, hty⟩
+
 /-- **The simple factor `H_C` has irreducible root system**, of rank at least the rank of
 `simpleFactorType b C`, at a suitable maximal torus. -/
 theorem exists_rootsIrreducible_simpleFactor (b : (reductiveRootDatum I hred hT).Base)
