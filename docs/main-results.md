@@ -1,0 +1,176 @@
+# Main results
+
+
+## Structure theory
+
+Here `k` is an algebraically closed field and `G = Spec A` is a connected affine algebraic group
+over `k`, that is, `A` is a commutative Hopf algebra of finite type over `k` and a domain. Closed
+subgroups are given by Hopf ideals of `A`.
+
+- **Maximal tori are conjugate** under `G(k)` (`maximalTori_conjugate`,
+  `maximalTori_conjugate_closedSubgroupScheme`).
+- **Every semisimple element of `G(k)` lies in a maximal torus**
+  (`exists_maximalTorus_mem_of_isSemisimple`).
+- **Maximal tori are self-centralising in reductive groups**
+  (`centralizerIdeal_maximalTorus_eq_self`): `C_G(T) = T` as subgroup schemes.
+- **Centralisers of finite abelian subgroups**
+  (`isReductive_centralizer_identityComponent_of_finite`,
+  `isReductive_centralizer_of_elementaryAbelian`): if `G` is reductive and `E` is a finite abelian
+  subgroup of `G(k)` of order prime to `char k`, then `C_G(E)°` is reductive. `E` is not assumed to
+  lie in a torus. More generally `(G^Γ)°` is reductive for a finite abelian group `Γ` of order
+  prime to `char k` acting on `G` (`isReductive_fixedPoints_action`).
+- **The centre and maximal tori:** an element of `G(k)` in every maximal torus is central
+  (`mem_center_of_forall_maximalTorus_mem`). For `G` reductive the centre is contained in every
+  maximal torus as a subgroup scheme (`centerScheme_le_maximalTorus`), and an element of `G(k)` is
+  central if and only if it lies in every maximal torus (`center_kPoints_eq_iInter_maximalTori`).
+- **Levi subgroups and the Weyl group** (`leviParabolicOrderIso`): for `G` reductive with maximal
+  torus `T` and `W = N_G(T)/T`, the map `L ↦ N_L(T)/T` is an isomorphism of ordered sets from the
+  Levi subgroups containing `T` to the parabolic subgroups of `W`. Two such Levi subgroups are
+  conjugate in `G` if and only if their images are conjugate in `W`
+  (`isLeviIdeal_conj_iff_leviWeyl_conj`).
+- **The radical of a reductive group** is the reduced identity component of its centre, and is a
+  torus (`radicalIdeal_eq_identityComponent_center`, `radical_isTorus_and_le_centerScheme`).
+- **Roots:** root spaces are one-dimensional (`finrank_pdWeightSpace_eq_one_of_mem_rootSet`), the
+  only roots proportional to `α` are `±α` (`eq_or_eq_neg_of_mem_rootSet_of_zsmul_eq'`), and every
+  root has a reflection in `W` (`hasReflections`).
+- **Root subgroups** (`Structure/RootSubgroups`): for every cocharacter `λ`, `k[U_G(λ)]` is a
+  polynomial ring in generators of positive `λ`-degree (`exists_algEquiv_mvPolynomial_dynamicUnipotent`,
+  any characteristic). For a root `α` of a connected reductive `G`, `U_α := C_α ∩ U_G(λ)` satisfies
+  `Lie U_α = 𝔤_α` (`pointDerivationKill_rootSubgroupIdeal`), there is a Hopf isomorphism
+  `x_α : 𝔾ₐ ≅ U_α` (`rootSubgroupBialgEquiv`) with `t x_α(a) t⁻¹ = x_α(α(t) a)`
+  (`torusPt_mul_rootPt_mul_inv`), and the roots defined by root subgroups in `MaximalTorus` are exactly
+  the weight roots (`roots_eq_image_rootSet`). Multiplication `∏_{⟨α,λ⟩>0} U_α → U_G(λ)` is an
+  isomorphism for any order of the factors (`prodComorph_bijective`, `existsUnique_prodPt_eq`), and
+  for roots `β ≠ ±α`, `[x_α(a), x_β(b)] = ∏ x_γ(f_γ(a,b))` where every monomial `a^i b^j` of `f_γ` has
+  `i, j > 0` and `iα + jβ = γ` (`commutator_rootPt`).
+- **The homomorphism `φ_α : SL₂ → G`** (`exists_sl2Hom`, `Structure/RootSubgroups/SL2Diff`): for a
+  root `α` and a cocharacter `γ` realising `α^∨`, there are `c ≠ 0` and a Hopf algebra map
+  `φ^* : k[G] → k[SL₂]` with `φ(x(a)) = x_α(a)`, `φ(y(b)) = x_{-α}(cb)`, `φ(diag(t,t⁻¹)) = γ(t)`, and
+  `dφ` sends `E, F, H` to `e_α`, `c·e_{-α}`, `dγ(1)`. On the way: the rank-one Bruhat decomposition on
+  `k`-points (`rankOne_bruhat`), the Steinberg relation `x_α(a) x_{-α}(b) = x_{-α}(b/(1+ab)) α^∨(1+ab)
+  x_α(a/(1+ab))` (`rootPt_mul_steinY`), and the differential of `Ad` (`AdR_toDualAlgHom`).
+- **The types of the classical groups** (`Structure/Classical/Types`), over an algebraically closed field of
+  any characteristic, for every maximal torus. `GL_{n+1}` and `SL_{n+1}` have type `A_n`
+  (`isOfDynkinType_gl_of_isMaxTorus`, `isOfDynkinType_sl_of_isMaxTorus`). For every nondegenerate
+  alternating form `ω` on `k^{2m}`, `m ≥ 1`, `Sp(ω)` is connected reductive and simply connected of type
+  `C_m` (`isDomain_sp`, `isReductive_sp`, `isOfDynkinType_sp_of_card`, `isSimplyConnected_sp_of_card`). For
+  every nonsingular quadratic form `q`, `SO(q)` is reductive (`isReductive_so`), of type `D_m` in dimension
+  `2m ≥ 4` and `B_m` in dimension `2m + 1 ≥ 3` (`isOfDynkinType_so_even`, `isOfDynkinType_so_odd`; here
+  `D_2` means `A_1 × A_1`). In low rank, `Sp_2` and `SO_3` have type `A_1`, `Sp_4` type `B_2`, `SO_6` type
+  `A_3`, and `SO_2` has no roots.
+- **Dynkin classification of finite Cartan matrices**
+  (`Matrix.IsFiniteCartan.existsUnique_canonical_type`, `rootPairing_existsUnique_canonical_type`):
+  every indecomposable finite Cartan matrix is permutation-equivalent to a unique canonical Dynkin
+  type (`A_n` with `n ≥ 1`, `B_n` with `n ≥ 2`, `C_n` with `n ≥ 3`, `D_n` with `n ≥ 4`, `G_2`,
+  `F_4`, `E_6`, `E_7`, `E_8`), with explicit determinants (`SimpleDynkinType.det_cartanMatrix`) and
+  characterisations of bad, torsion, and very good primes via highest root/coroot coefficients
+  (`isBadPrime_iff_exists_dvd_highestRootCoeff`,
+  `isTorsionPrime_iff_exists_dvd_highestCorootCoeff`,
+  `isVeryGoodChar_iff_isGoodChar_and_not_dvd_det`).
+- **Root datum of a reductive group** (`reductiveRootDatum`): every connected reductive group `G`
+  with maximal torus `T` carries a reduced Mathlib `RootDatum` on `(X(T), Y(T))`.
+- **Borel–de Siebenthal and Herpel's lemma** (`herpel_lemma_rootDatum`,
+  `herpel_lemma_coroot_rootDatum`, `herpel_lemma`, `herpel_lemma_coroot`): for any connected
+  reductive group `G` (or reduced `RootDatum`) and any prime `p` that is very good for `G`,
+  neither `X(T)/ℤΨ` nor `Y(T)/ℤΨ^∨` has `p`-torsion for any closed subsystem `Ψ ⊆ Φ`. More
+  precisely, `p` is not a torsion prime of `G` if and only if `Y(T)/ℤΨ^∨` has no `p`-torsion for
+  every closed subsystem `Ψ ⊆ Φ` (`not_isTorsionPrimeRootDatum_iff_no_closed_coroot_p_torsion`).
+- **Centre of the derived subgroup** (`derived_center_divisibility`,
+  `card_centerDerived_dvd_rootQuot_of_finite`, `card_centerDerived_dvd_det`,
+  `not_dvd_centerDerived_of_isVeryGood`): for a connected reductive group `H` with maximal torus
+  `T`, the derived subgroup `[H, H]` is connected semisimple, its centre `Z([H, H])(k)` is finite,
+  and `|Z([H, H])(k)|` divides the order of the torsion subgroup of `X(T)/ℤΦ` (hence divides
+  `|X(T)/ℤΦ|` when finite, and divides `|det C|`).
+- **Steinberg's theorem on torsion primes** (`steinberg_torsion_primes_tfae`,
+  `centralizer_component_injects_corootQuot`, `centralizer_connected_of_no_p_torsion`,
+  `finiteAbelianPSubgroup_contained_in_maxTorus_of_not_isTorsionPrime`,
+  `finiteAbelianPSubgroup_connected_centralizer_of_not_isTorsionPrime`,
+  `exists_finiteAbelianPSubgroup_not_in_maxTorus_of_isTorsionPrime`): for a connected reductive
+  group `G` over an algebraically closed field `k` and a prime `p ≠ char k`, the following are
+  equivalent: (1) `p` is not a torsion prime of `G`; (2) `Y(T)/ℤΨ^∨` has no `p`-torsion for every
+  closed subsystem `Ψ ⊆ Φ`; (3) every finite abelian `p`-subgroup of `G(k)` is contained in a
+  maximal torus; (4) every finite abelian `p`-subgroup of `G(k)` has connected centraliser. Also
+  instantiated for very good primes (`finiteAbelianPSubgroup_contained_in_maxTorus_of_isVeryGood`,
+  `finiteAbelianPSubgroup_connected_centralizer_of_isVeryGood`).
+- **Normalisers of Levi subgroups** (`exists_eq_mul_of_mem_leviNormalizer`,
+  `mem_leviNormalizer_iff_mem_normalizer`, `leviNormalizerQuotEquiv`,
+  `le_of_forall_mem_leviNormalizer`, `leviNormalizer_le_iff`, `exists_leviNormalizer_le_conj_iff`,
+  `exists_conj_isLeviIdeal_le`): for a connected reductive group `G` with maximal torus `T` and a
+  Levi subgroup `L ⊇ T`, `N_G(L) = L·(N_G(L) ∩ N_G(T))`; an element of `N_G(T)` normalises `L` iff
+  its image in `W` normalises `W_L`; `N_G(L)(k)/L(k) ≅ N_W(W_L)/W_L` (so it is finite); every
+  connected closed subgroup normalising `L` lies in `L` (`N_G(L)° = L`); for Levi subgroups
+  `L₁, L₂ ⊇ T`, `N_G(L₁) ≤ N_G(L₂)` iff `W_{L₁} ≤ W_{L₂}` and `N_W(W_{L₁}) ≤ N_W(W_{L₂})`, and
+  `N_G(L₁)` lies in a conjugate of `N_G(L₂)` iff the same holds for `W_{L₁}` and some `W`-conjugate
+  of `W_{L₂}`. Every Levi subgroup is conjugate to one containing `T`.
+- **Centralisers of `p`-subgroups for very good `p`** (`finite_fundamentalGroup_and_card_dvd_det`,
+  `not_dvd_fundamentalGroup_derived_of_isVeryGood`, `rootsTrivialOnClosed_of_isVeryGood`,
+  `isLeviIdeal_centralizerIdentityIdeal`, `mem_leviNormalizer_centralizerIdentityIdeal_of_mem_normalizer`,
+  `centralizer_isLevi_and_normalizer_le_of_isVeryGood`): for a root datum, `Ω/X` is finite of order
+  dividing the Cartan determinant (`RootDatumFundamentalGroup`); if `p` is very good for a connected
+  reductive group `G` then `p ∤ |Ω'/X(T')|` for a maximal torus `T'` of `[G,G]`. If `E ≤ T(k)` and the
+  roots trivial on `E` satisfy `Φ_E = Φ ∩ ℚΦ_E`, then `C_G(E)°` is a Levi subgroup `C_G(λ)`. For `p`
+  very good and `E ≤ T(k)` a finite `p`-subgroup, `C_G(E)` is a Levi subgroup containing `T`, it is
+  proper iff `E` is non-central, and `N_G(E) ≤ N_G(C_G(E))`.
+- **Centres of Levi subgroups** (`subgroupCentre_killSubgroup_eq_torusKernel`, `torusKernelEquivHom`,
+  `natCard_centrePTorsion_eq_pow_finrank`, `eq_of_centrePTorsion_le_subgroupCentre`,
+  `centralizer_centrePTorsion_eq_killSubgroup_of_isVeryGood`): for a Levi subgroup `L ⊇ T` of a connected
+  reductive group `G`, `Z(L) = ⋂_{α∈Φ_L} ker α ≤ T`, whose group of points is `Hom(X/ℤΦ_L, kˣ)`; for a prime
+  `p ≠ char k`, `Z(L)_p` has `|Hom(X/ℤΦ_L, ℤ/p)|` elements, i.e. `p^r` with `r` the rank of `X/ℤΦ_L` when
+  `X/ℤΦ_L` has no `p`-torsion. If `p` is very good and `L ≠ G`, then `Z(L)_p ≠ 1` and `C_G(Z(L)_p) = L`.
+- **The quotient by the centre** (`exists_isCentreQuotient`, `IsCentreQuotient.isReductive`,
+  `IsCentreQuotient.isMaxTorusIdeal_pushIdeal`, `IsCentreQuotient.leviIdealEquiv`,
+  `IsCentreQuotient.map_leviNormalizer_pushIdeal`, `IsCentreQuotient.weylEquiv`,
+  `IsCentreQuotient.isVeryGoodCharGroup`): there is a surjective homomorphism `π : G → G'` with kernel `Z(G)`
+  on `k`-points, and any such `G'` is connected reductive; `π` maps maximal tori to maximal tori, gives a
+  bijection between Levi subgroups with `π⁻¹(π(L)) = L` and `π(N_G(L)) = N_{G'}(π(L))`, and an isomorphism of
+  Weyl groups. Roots of `G'` pull back to positive multiples of roots of `G` (only point-level data is used,
+  so `B_n` and `C_n` may be exchanged in characteristic 2), and a prime very good for `G` is very good for `G'`.
+
+## Complete reducibility and dynamic subgroups
+
+- **`GL_n` is reductive** (`isReductive_GLScheme`): over any field, `GL_n` is affine, smooth, and
+  every smooth normal unipotent closed subgroup scheme of its geometric fibre is trivial.
+- **Dynamic subgroup schemes** (`dynamicParabolicScheme_pointsSubgroup`,
+  `dynamicLeviScheme_pointsSubgroup`, `dynamicUnipotentScheme_pointsSubgroup`): over any
+  commutative ring `R`, the `R`-points of the schemes `P_λ`, `L_λ`, `U_λ` are the subgroups
+  defined by limits.
+- **Lemma 6.2(i) of Bate–Martin–Röhrle** (`exists_nat_forall_lemma_6_2_i`): for cocharacters `λ`,
+  `μ` of a commutative closed subgroup scheme of an affine group scheme of finite type over any
+  commutative ring, for all large `m`: `P_{mλ+μ} = P_μ(L_λ) ⋉ U_λ`, `L_{mλ+μ} = L_λ ∩ L_μ`,
+  `P_{mλ+μ} ⊆ P_λ` and `U_λ ⊆ U_{mλ+μ}`; the Levi statement and the inclusions also hold for the
+  subgroup schemes. The proof is by weights on the coordinate ring.
+- **The diagonal torus of `GL_m`** is a split torus over any commutative ring
+  (`isSplitTorus_diagTorus`), a maximal split torus over an algebraically closed field
+  (`isMaximalSplitTorus_diagTorus`), and `ε_i − ε_j` (`i ≠ j`) are roots, with the elementary
+  subgroups as root subgroups (`isRoot_diagTorus`).
+- **Rational points detect containment** (`ClosedSubgroupScheme.le_ofHopfIdeal_iff_pointsSubgroup_le`).
+- **Scheme and point versions agree** (`ClosedSubgroupScheme.isRelativelyGCompletelyReducible_iff_pointsSubgroup`
+  and three analogues): over an algebraically closed field, for `H` reduced of finite type, under
+  the hypothesis `DynamicParabolicsReduced` for the two complete-reducibility statements. This
+  hypothesis holds for `G` reduced of finite type (`dynamicParabolicsReduced_of_isReduced`).
+- **Relative complete reducibility with respect to `G` is `G`-complete reducibility**
+  (`isRelativelyGCompletelyReducible_top_iff`), and relative complete reducibility is invariant
+  under conjugation by points of `K` (`isRelativelyGCompletelyReducible_conj_iff`).
+- **Conjugacy of R-Levi subgroups** (`leviConjugacy_of_isReductive`): let `G` be reductive, not
+  necessarily connected, over an algebraically closed field, and `K` a closed subgroup scheme. If
+  `λ, μ ∈ Y(K)` and `P_λ = P_μ`, then `L_{u·λ} = L_μ` for some `u ∈ U_λ ∩ K`. For `K = G`, any two
+  R-Levi subgroups of an R-parabolic subgroup are conjugate under `U_λ`
+  (`exists_dynamicUnipotent_dynamicLevi_conj_eq`). `K` is not assumed to be reductive.
+- **Unipotent radicals** (`unipotentRadicalOfPoints_dynamicParabolic`,
+  `dynamicUnipotent_inf_pointsSubgroup_eq_unipotentRadicalOfPoints`): over an algebraically closed
+  field, `R_u(P_λ) = U_λ` for `G` reductive, not necessarily connected. If `K` is a reductive closed
+  subgroup of an affine algebraic group `G` and `λ ∈ Y(K)`, then `R_u(P_λ(K)) = U_λ ∩ K`.
+- **Lemma 2.6(ii) of the relative complete reducibility paper**
+  (`isRelativelyGCompletelyReducible_iff_exists_mem_unipotentRadical`): for `G` and `K` reductive,
+  `H` is relatively `G`-completely reducible with respect to `K` if and only if, for every
+  `λ ∈ Y(K)` with `H ≤ P_λ`, there is `u ∈ R_u(P_λ(K))` with `H ≤ L_{u·λ}`. With `U_λ ∩ K` in place
+  of `R_u(P_λ(K))` this holds for every closed subgroup scheme `K` (`LeviConjugacyImpliesUnipotentConjCondition`,
+  `isRelativelyGCompletelyReducible_iff_unipotentConjCondition_of_isReductive`).
+- **Lemma 6.2 of Bate–Martin–Röhrle**, over an algebraically closed field: part (i) when `λ(k*)` and
+  `μ(k*)` commute (`BMR.exists_dynamicParabolic_nsmul_add_eq_of_commute`); part (ii), that the R-parabolic subgroups contained in
+  `P_λ` are the groups `P_μ(L_λ) ⋉ U_λ` (`BMR.parabolicsInParabolic_description`, `G` reductive); part (iii), the
+  factorisation of `P ∩ Q` (`BMR.parabolicIntersection_decomposition`, any affine algebraic group) and of `R_u(P ∩ Q)`
+  (`unipotentRadical_parabolicIntersection_decomposition`, `G` reductive).
+- **`GL_n`-complete reducibility is semisimplicity** of the natural representation
+  (`GL.isGCompletelyReducible_iff_isSemisimpleRepresentation`), over any field, with cocharacters
+  defined over that field.

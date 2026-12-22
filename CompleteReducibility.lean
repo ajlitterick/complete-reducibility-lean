@@ -66,5 +66,5 @@ stabilisers (Kempf, Bate–Martin–Röhrle), adjoining a centralising torus, re
 `UnipotentFixedDimEqLieFixed`), tuples with closed orbits, `G`-hereditary subgroups, double
 centralisers and commuting products of `G`-cr subgroups, complete reducibility and the simple
 factors (BMR 2008, Lemma 4.2, as a hypothesis; `(∗)` for `G` iff for every simple factor), comparisons with Mathlib.
-See `README.md` for the layout, a description of every module and the main results.
+See `README.md` for the layout, and `docs/` for a description of every module and the main results.
 -/
