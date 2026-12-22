@@ -142,6 +142,7 @@ import AlgGroups.Structure.GIT.Invariants
 import AlgGroups.Structure.SimpleFactors.Components
 import AlgGroups.Structure.SimpleFactors.Generation
 import AlgGroups.Structure.SimpleFactors.Factors
+import AlgGroups.Structure.SimpleFactors.OfType
 import AlgGroups.Structure.SimpleFactors.Classification
 import AlgGroups.Structure.SimpleFactors.TupleHopf
 import AlgGroups.Structure.SimpleFactors.CentralProduct

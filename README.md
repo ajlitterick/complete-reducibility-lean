@@ -318,6 +318,7 @@ One line each; the header of each file gives the statements and any cited hypoth
 | `RootSubgroups/WeylElements` | The Weyl elements `n_α(t)` and their squares. |
 | `RootSubgroups/WeylS3` | The subgroup `⟨α^∨(ζ), n_α(1)⟩ ≅ S₃` in characteristic `2`. |
 | `SimpleFactors/FactorLie` | Root spaces of a component lie in the Lie algebra of its simple factor. |
+| `SimpleFactors/OfType` | If `G` has canonical Dynkin type `t`, every simple factor of `G` has type `t`. |
 | `SimpleFactors/ProjectionCentralizer` | Projections to a simple factor preserve centralising a torus. |
 | `SimpleFactors/ProjectionFixed` | Fixed points and parabolics under the projection to a simple factor. |
 | `SimpleFactors/ProjectionReductive` | Connected projections of reductive subgroups are reductive. |
