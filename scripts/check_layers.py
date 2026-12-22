@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Fail if any module imports from a higher layer.
+"""Fail if any module imports from a higher layer, belongs to no layer, or is not built.
 
-Layer order (lowest first): AlgGroups.Foundations < AlgGroups.RootData < AlgGroups.Structure
-< ReductiveReps < CompleteReducibility. RootData may import only Mathlib and RootData. Files under Drafts/ and
-scripts/ are ignored. Run from the repository root: python3 scripts/check_layers.py
+Layer order (lowest first): AlgGroups.LinearAlgebra < AlgGroups.Foundations < AlgGroups.RootData
+< AlgGroups.Structure < ReductiveReps < CompleteReducibility. LinearAlgebra and RootData may import only
+Mathlib and themselves. A module is built if the barrel file of its library imports it, directly or not.
+Files under scripts/ are ignored. Run from the repository root: python3 scripts/check_layers.py
 """
 import os, re, sys
 
-LAYERS = [("AlgGroups.Foundations", 0), ("AlgGroups.RootData", 1), ("AlgGroups.Structure", 2),
-          ("ReductiveReps", 3), ("CompleteReducibility", 4)]
-ALLOWED = {1: {1}}  # RootData: only RootData (and Mathlib)
+TOPS = ("AlgGroups", "ReductiveReps", "CompleteReducibility")
+LAYERS = [("AlgGroups.LinearAlgebra", 0), ("AlgGroups.Foundations", 1), ("AlgGroups.RootData", 2),
+          ("AlgGroups.Structure", 3), ("ReductiveReps", 4), ("CompleteReducibility", 5)]
+ALLOWED = {0: {0}, 2: {2}}  # LinearAlgebra and RootData: only themselves (and Mathlib)
 
 
 def layer(mod):
@@ -19,28 +21,44 @@ def layer(mod):
     return None
 
 
+def imports(path):
+    with open(path, encoding="utf-8") as f:
+        return re.findall(r"^import\s+(\S+)", f.read(), re.M)
+
+
 bad = []
-for top in ("AlgGroups", "ReductiveReps", "CompleteReducibility"):
+graph = {top: imports(top + ".lean") for top in TOPS}
+for top in TOPS:
     for dp, _, fs in os.walk(top):
         for f in fs:
             if not f.endswith(".lean"):
                 continue
             p = os.path.join(dp, f)
-            me = os.path.splitext(p)[0].replace("/", ".")
+            me = os.path.splitext(p)[0].replace(os.sep, ".")
+            graph[me] = imports(p)
             lm = layer(me)
-            for line in open(p, encoding="utf-8"):
-                m = re.match(r"import\s+(\S+)", line)
-                if not m:
+            if lm is None:
+                bad.append(f"{me} belongs to no layer: add its folder to LAYERS")
+                continue
+            for dep in graph[me]:
+                if dep.split(".")[0] not in TOPS:
                     continue
-                dep = m.group(1)
-                if dep == "AlgGroups":
-                    ld = 2
-                else:
-                    ld = layer(dep)
+                ld = 3 if dep == "AlgGroups" else layer(dep)
                 if ld is None:
-                    continue
+                    continue  # reported when that module is visited
                 if ld > lm or (lm in ALLOWED and ld not in ALLOWED[lm]):
                     bad.append(f"{me} imports {dep}")
+
+for top in TOPS:
+    seen, todo = set(), [top]
+    while todo:
+        m = todo.pop()
+        if m in graph and m not in seen:
+            seen.add(m)
+            todo += graph[m]
+    bad += [f"{m} is not imported by {top}.lean, so it is not built"
+            for m in sorted(graph) if m.startswith(top + ".") and m not in seen]
+
 if bad:
     print("\n".join(bad))
     sys.exit(1)
