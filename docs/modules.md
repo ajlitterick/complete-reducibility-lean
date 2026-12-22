@@ -478,6 +478,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`SimplyConnectedOfTypeConcrete`](../CompleteReducibility/SimplyConnectedOfTypeConcrete.lean) | `Sp_{2n}°` satisfies `IsSimplyConnectedOfType` (type `C_n`) |
 | [`SimplyConnectedOfTypeDetOne`](../CompleteReducibility/SimplyConnectedOfTypeDetOne.lean) | The derived group of a group of type `G₂`, `F₄` or `E₈` is simply connected of that type |
 | [`SpecialLinearCR`](../CompleteReducibility/SpecialLinearCR.lean) | Complete reducibility in `SL_n` |
+| [`SurjectiveCR`](../CompleteReducibility/SurjectiveCR.lean) | Complete reducibility and surjective homomorphisms |
 | [`TorusWeylCR`](../CompleteReducibility/TorusWeylCR.lean) | Complete reducibility of `⟨t, w⟩` for `t` in a maximal torus and `w` in its normaliser |
 | [`Tuples`](../CompleteReducibility/Tuples.lean) | Tuples with closed orbits in a reductive pair |
 | [`UnipotentCentraliser`](../CompleteReducibility/UnipotentCentraliser.lean) | Unipotent elements and the component group of `C_G(H)` |
