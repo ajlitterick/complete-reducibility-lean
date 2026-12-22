@@ -1,5 +1,6 @@
 import AlgGroups.Structure.Dynamic.DynamicSmooth
 import AlgGroups.Structure.ToriRigidity
+import AlgGroups.Foundations.Lie.Finite
 import Mathlib.RingTheory.Smooth.StandardSmoothOfFree
 import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
 import Mathlib.RingTheory.Smooth.Flat
@@ -17,7 +18,7 @@ centralizers of diagonalizable subgroups/tori over an algebraically closed field
      submersive presentation (hence étale, flat, and generically finite) over `MvPolynomial τ k`
      with `|τ| = n`, proving `algDim B = n = rank Ω[B/k]`.
    * For any reduced finite-type commutative Hopf algebra `A` over `k = k̄`,
-     `algDim A = Module.finrank k (PointDerivation k A)` and `Module.Finite k (PointDerivation k A)`.
+     `algDim A = Module.finrank k (PointDerivation k A)` (`algDim_eq_finrank_pointDerivation`).
 2. **Scheme-theoretic centralizers of diagonalizable subgroup schemes**:
    * `centralizerIdeal_eq_diagCentralizerIdeal`: if `A ⧸ J ≃ₐc[k] DiagHopf k M`, then
      `centralizerIdeal k A J = diagCentralizerIdeal k A φ`, so `C_G(H)` is smooth and reduced.
@@ -139,8 +140,9 @@ theorem isStandardSmoothOfRelativeDimension_zero_over_mvPolynomial
           constructor
           · intro hx
             have hsymm : Φ.symm x ∈ P.ker := by
-              rw [Algebra.Generators.ker_eq_ker_aeval_val, RingHom.mem_ker, ← haeval_Q,
-                AlgEquiv.apply_symm_apply]
+              rw [Algebra.Generators.ker_eq_ker_aeval_val, RingHom.mem_ker]
+              change MvPolynomial.aeval P.val (Φ.symm x) = 0
+              rw [← haeval_Q, AlgEquiv.apply_symm_apply]
               exact hx
             have hx_eq : x = Φ (Φ.symm x) := (AlgEquiv.apply_symm_apply Φ x).symm
             rw [hx_eq]
@@ -707,9 +709,7 @@ theorem finrank_derivation_eq_algDim_of_isDomain
     ← algDim_eq_of_isStandardSmoothOfRelativeDimension (k := k) (B := B) n,
     algDim_localization_away (k := k) hf_ne]
 
-/-- For a reduced finite-type commutative Hopf algebra `A` over `k = k̄`, the Lie algebra
-`PointDerivation k A` is finite-dimensional over `k`, and its dimension equals `algDim A`! -/
-theorem algDim_eq_finrank_pointDerivation
+private theorem algDim_eq_finrank_pointDerivation_aux
     {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
     [Algebra.FiniteType k A] [_root_.IsReduced A] :
     Module.Finite k (PointDerivation k A) ∧
@@ -843,6 +843,15 @@ theorem algDim_eq_finrank_pointDerivation
   let eAll : PointDerivation k A ≃ₗ[k] Derivation k A₀ k := eQuot.symm.trans eDer₀
   refine ⟨Module.Finite.equiv eAll.symm, ?_⟩
   rw [eAll.finrank_eq, hdim₀, algDim_quotient_identityComponentIdeal]
+
+/-- For a reduced finite-type commutative Hopf algebra `A` over `k = k̄`, the dimension of the
+Lie algebra `PointDerivation k A` equals `algDim A`. (Finite-dimensionality holds for every
+finite-type `A`: see the instance in `AlgGroups.Foundations.Lie.Finite`.) -/
+theorem algDim_eq_finrank_pointDerivation
+    {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
+    [Algebra.FiniteType k A] [_root_.IsReduced A] :
+    Module.finrank k (PointDerivation k A) = algDim A :=
+  algDim_eq_finrank_pointDerivation_aux.2
 
 /-- The `k`-subspace of `PointDerivation k A` consisting of point derivations vanishing on an ideal `I`. -/
 def pointDerivationKill {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
@@ -1070,7 +1079,7 @@ private lemma gmHopf_as_sum (f : GmHopf k) :
     intro s g
     induction s using Finset.cons_induction with
     | empty => simp
-    | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ih]
+    | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, add_apply, ih]
   rw [hsum]
   simp_rw [AddMonoidAlgebra.coeff_single]
   by_cases hq : q ∈ f.coeff.support
@@ -1136,7 +1145,7 @@ theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_roo
     induction p using Polynomial.induction_on' with
     | add p₁ p₂ h₁ h₂ =>
       intro q
-      rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, h₁, h₂]
+      rw [map_add, AddMonoidAlgebra.coeff_add, add_apply, h₁, h₂]
       cases q with
       | ofNat r => dsimp only; rw [Polynomial.coeff_add, map_add, add_mul]
       | negSucc _ => simp
@@ -1466,7 +1475,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
       apply TensorProduct.ext'; intro t b
       induction t using TensorProduct.inductionOn with
       | tmul x a =>
-        simp only [evL, evR, LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.assoc_tmul,
+        simp only [evL, evR, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul,
           LinearMap.lTensor_tmul, LinearMap.rTensor_tmul, TensorProduct.map_tmul,
           LinearMap.mul'_apply, TensorProduct.rid_tmul, smul_smul, mul_comm]
       | add t₁ t₂ h₁ h₂ => simp only [TensorProduct.add_tmul, map_add, h₁, h₂]
@@ -1477,7 +1486,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
           act f₁ ∘ₗ (TensorProduct.rid k W).toLinearMap ∘ₗ f₂.lTensor W := by
         apply TensorProduct.ext'; intro x b
         simp only [evL, act, LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul,
-          LinearEquiv.coe_coe, TensorProduct.rid_tmul, map_smul]
+          LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, map_smul]
       exact LinearMap.congr_fun hcomm (W₀.toComodule.coact w)
     have hR : evR ((Coalgebra.comul (R := k)).lTensor W (W₀.toComodule.coact w)) =
         act ((LinearMap.mul' k k) ∘ₗ TensorProduct.map f₁ f₂ ∘ₗ Coalgebra.comul (R := k)) w := by
@@ -1527,7 +1536,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
       induction z using AddMonoidAlgebra.induction_linear with
       | zero => simp
       | add z₁ z₂ h₁ h₂ =>
-        simp only [map_add, h₁, h₂, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
+        simp only [map_add, h₁, h₂, AddMonoidAlgebra.coeff_add, add_apply]
         split_ifs <;> simp
       | single q r =>
         have hsr : AddMonoidAlgebra.single q r = r • AddMonoidAlgebra.single q (1 : k) := by
@@ -1573,7 +1582,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
           have h0 : f.coeff n = 0 := Finsupp.notMem_support_iff.mp hn
           change f.coeff n • x = 0
           rw [h0, zero_smul]
-        · simp only [LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul]
+        · simp only [LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul]
           change ∑ n ∈ f.coeff.support, f.coeff n • x = (Coalgebra.counit (R := k) f) • x
           rw [← Finset.sum_smul]
           congr 1
@@ -1659,7 +1668,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
           · simp only [LinearMap.lTensor_tmul]
             change f.coeff n • x = 0
             rw [Finsupp.notMem_support_iff.mp hn, zero_smul]
-          · simp only [LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul,
+          · simp only [LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul,
               AlgHom.toLinearMap_apply]
             conv_lhs => rw [gmHopf_as_sum f]
             rw [map_sum, Finset.sum_smul]
@@ -1794,7 +1803,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
       induction z' using TensorProduct.inductionOn with
       | tmul x a =>
         refine ⟨(ψ.ofConv a).natDegree, fun d' hd' t' => ?_⟩
-        simp only [LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul,
+        simp only [LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul,
           LinearMap.comp_apply, AlgHom.toLinearMap_apply]
         rw [Polynomial.aeval_def, Polynomial.eval₂_eq_sum_range' (f := algebraMap k k)
           (lt_of_le_of_lt hd' (Nat.lt_succ_self d')), Finset.sum_smul]
@@ -2062,7 +2071,7 @@ lemma gmInvAlgHom_coeff {k T : Type u} [CommRing k] [CommRing T] [Algebra k T]
     (gmInvAlgHom k T f).coeff n = f.coeff (-n) := by
   induction f using AddMonoidAlgebra.induction_linear with
   | zero => simp
-  | add f₁ f₂ h₁ h₂ => simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, h₁, h₂]
+  | add f₁ f₂ h₁ h₂ => simp only [map_add, AddMonoidAlgebra.coeff_add, add_apply, h₁, h₂]
   | single m t =>
     rw [gmInvAlgHom_single, AddMonoidAlgebra.coeff_single, AddMonoidAlgebra.coeff_single]
     by_cases h : n = -m
@@ -2158,7 +2167,7 @@ lemma dynCoeff_sum (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (a : A) 
         intro s g
         induction s using Finset.cons_induction with
         | empty => simp
-        | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ih]
+        | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, add_apply, ih]
       rw [hs]
       simp_rw [AddMonoidAlgebra.coeff_single]
       by_cases hq : q ∈ f.coeff.support
@@ -2216,9 +2225,9 @@ lemma dynCoeff_comp (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (m n : 
     | zero => simp
     | add f₁ f₂ h₁ h₂ =>
       rw [map_add]
-      conv_lhs => rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-        AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
-      rw [h₁, h₂, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
+      conv_lhs => rw [AddMonoidAlgebra.coeff_add, add_apply,
+        AddMonoidAlgebra.coeff_add, add_apply]
+      rw [h₁, h₂, AddMonoidAlgebra.coeff_add, add_apply]
       split_ifs <;> simp
     | single q x =>
       rw [hmulTT_single, AddMonoidAlgebra.coeff_single]
@@ -2228,7 +2237,7 @@ lemma dynCoeff_comp (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (m n : 
         by_cases hmn : m = n
         · subst hmn; simp
         · rw [Finsupp.single_eq_of_ne (Ne.symm hmn), ite_eq_right (fun h => absurd h hmn)]
-      · rw [Finsupp.single_eq_of_ne hmq, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+      · rw [Finsupp.single_eq_of_ne hmq, AddMonoidAlgebra.coeff_zero, zero_apply]
         split_ifs
         · rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne hmq]
         · rfl
@@ -2679,10 +2688,14 @@ theorem algDim_dynamicUnipotent_neg_add_levi_add_pos [IsAlgClosed k] [Algebra.Fi
   have _ : _root_.IsReduced (A ⧸ dynamicUnipotentIdeal k A c.neg) := isReduced_dynamicUnipotent c.neg
   have _ : _root_.IsReduced (A ⧸ dynamicLeviIdeal k A c) := isReduced_dynamicLevi c
   have _ : _root_.IsReduced (A ⧸ dynamicUnipotentIdeal k A c) := isReduced_dynamicUnipotent c
-  obtain ⟨hfinG, hdimG⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A)
-  obtain ⟨hfinUm, hdimUm⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicUnipotentIdeal k A c.neg)
-  obtain ⟨hfinL, hdimL⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicLeviIdeal k A c)
-  obtain ⟨hfinUp, hdimUp⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicUnipotentIdeal k A c)
+  have hfinG : Module.Finite k (PointDerivation k (A)) := inferInstance
+  have hdimG := algDim_eq_finrank_pointDerivation (k := k) (A := A)
+  have hfinUm : Module.Finite k (PointDerivation k (A ⧸ dynamicUnipotentIdeal k A c.neg)) := inferInstance
+  have hdimUm := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicUnipotentIdeal k A c.neg)
+  have hfinL : Module.Finite k (PointDerivation k (A ⧸ dynamicLeviIdeal k A c)) := inferInstance
+  have hdimL := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicLeviIdeal k A c)
+  have hfinUp : Module.Finite k (PointDerivation k (A ⧸ dynamicUnipotentIdeal k A c)) := inferInstance
+  have hdimUp := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicUnipotentIdeal k A c)
   have heq := (pointDerivation_dynamic_equiv (k := k) c).finrank_eq
   rw [Module.finrank_prod, Module.finrank_prod] at heq
   omega
@@ -3494,7 +3507,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
                     intro s g
                     induction s using Finset.cons_induction with
                     | empty => simp
-                    | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ih]
+                    | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, add_apply, ih]
                   rw [hs]
                   simp_rw [AddMonoidAlgebra.coeff_single]
                   by_cases hq : q ∈ f.coeff.support
@@ -3510,7 +3523,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
                   intro s g
                   induction s using Finset.cons_induction with
                   | empty => simp
-                  | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ih]
+                  | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, add_apply, ih]
                 rw [hsZ]
                 simp_rw [hmapχT_single, AddMonoidAlgebra.coeff_single]
                 by_cases hmf : m ∈ f.coeff.support
@@ -3572,7 +3585,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
             intro s g
             induction s using Finset.cons_induction with
             | empty => simp
-            | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ih]
+            | cons x s hx ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, add_apply, ih]
           rw [hs]
           simp_rw [AddMonoidAlgebra.coeff_single]
           by_cases hq : q ∈ ((diagOrbitHom B φ π).ofConv a).coeff.support

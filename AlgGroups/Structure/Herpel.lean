@@ -51,14 +51,6 @@ lemma coroot_reflectionPerm_self (P : RootDatum ι X Y) (α : ι) :
   change P.flip.root (P.flip.reflectionPerm α α) = -P.flip.root α
   rw [RootPairing.root_reflectionPerm, RootPairing.reflection_apply_self]
 
-private lemma finsupp_sum_apply {α β M : Type*} [AddCommMonoid M]
-    (s : Finset α) (f : α → β →₀ M) (b : β) :
-    (∑ a ∈ s, f a) b = ∑ a ∈ s, f a b := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => simp [Finset.sum_insert ha, ih]
-
 private lemma exists_dual_ne_zero_of_ne_zero {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {v : V} (hv : v ≠ 0) : ∃ φ : Module.Dual K V, φ v ≠ 0 := by
   let b := Module.Basis.ofVectorSpace K V
@@ -479,7 +471,7 @@ lemma isClosedSubsystem_compRoots [Finite ι] {P : RootDatum ι X Y} (b : P.Base
     intro i j hi hroot
     have hj : j = P.reflectionPerm i i := P.root.injective (by
       rw [RootPairing.root_reflectionPerm, RootPairing.reflection_apply_self, hroot])
-    rw [hj, compRoots, Set.mem_setOf_eq, compOfRoot_neg]
+    rw [hj, compRoots, Set.mem_ofPred_eq, compOfRoot_neg]
     exact hi
   add_mem := by
     intro i j k hi hj hroot
@@ -823,11 +815,11 @@ lemma no_p_torsion_corootSpan_quot_of_components [Finite ι] {P : RootDatum ι X
       map_add' := fun y₁ y₂ => by
         change ∑ j : compSupport b C, b.flip.toWeightBasisInt.repr (y₁ + y₂) ⟨j.1.1, j.1.2⟩ • P.coroot j.1.1 = _
         rw [map_add]
-        simp only [Finsupp.add_apply, add_smul, Finset.sum_add_distrib]
+        simp only [add_apply, add_smul, Finset.sum_add_distrib]
       map_smul' := fun r y => by
         change ∑ j : compSupport b C, b.flip.toWeightBasisInt.repr (r • y) ⟨j.1.1, j.1.2⟩ • P.coroot j.1.1 = _
         rw [map_smul]
-        simp only [Finsupp.smul_apply, smul_eq_mul, mul_smul, Finset.smul_sum, RingHom.id_apply] }
+        simp only [smul_apply, smul_eq_mul, mul_smul, Finset.smul_sum, RingHom.id_apply] }
   have hcor_zero : ∀ (C : Component b) (α : ι) (j : b.support),
       Quotient.mk (cartanSetoid b) j ≠ compOfRoot b α → corootCoeff b α j = 0 := by
     intro _ α j hj
@@ -1945,8 +1937,8 @@ theorem borel_de_siebenthal_containment (b : P.Base) [Subsingleton (Component b)
         have hcj := congrFun hc j
         simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ιQ, LinearMap.coe_mk,
           AddHom.coe_mk] at hcj
-        simp only [map_nsmul, Finsupp.coe_smul, Pi.smul_apply, nsmul_eq_mul, Int.cast_mul,
-          Int.cast_natCast, map_sum, map_zsmul, finsupp_sum_apply, Finsupp.smul_apply,
+        simp only [map_nsmul, FunLike.coe_smul, Pi.smul_apply, nsmul_eq_mul, Int.cast_mul,
+          Int.cast_natCast, map_sum, map_zsmul, _root_.sum_apply, smul_apply,
           smul_eq_mul, Int.cast_sum]
         rw [← hcj, Finset.mul_sum]
         refine Finset.sum_congr rfl fun u _ => ?_
@@ -1987,12 +1979,12 @@ lemma isClosedSubsystem_leviSubsystem (b : P.Base) (i : b.support) :
     intro u v hu hv
     have hv_eq : v = P.reflectionPerm u u := P.root.injective (by
       rw [RootPairing.root_reflectionPerm, RootPairing.reflection_apply_self, hv])
-    rw [hv_eq, leviSubsystem, Set.mem_setOf_eq, rootCoeff_neg]
+    rw [hv_eq, leviSubsystem, Set.mem_ofPred_eq, rootCoeff_neg]
     have hu0 : rootCoeff b u i = 0 := hu
     omega
   add_mem := by
     intro u v w hu hv hw
-    rw [leviSubsystem, Set.mem_setOf_eq, rootCoeff_add b hw i]
+    rw [leviSubsystem, Set.mem_ofPred_eq, rootCoeff_add b hw i]
     have hu0 : rootCoeff b u i = 0 := hu
     have hv0 : rootCoeff b v i = 0 := hv
     omega
@@ -2001,7 +1993,7 @@ lemma leviSubsystem_ne_univ (b : P.Base) (i : b.support) : leviSubsystem b i ≠
   classical
   intro h
   have hi : i.1 ∈ leviSubsystem b i := by rw [h]; trivial
-  rw [leviSubsystem, Set.mem_setOf_eq, rootCoeff_of_mem_support] at hi
+  rw [leviSubsystem, Set.mem_ofPred_eq, rootCoeff_of_mem_support] at hi
   simp at hi
 
 /-- The canonical base of `restrictSubsystem P (leviSubsystem b i)` supported on `b.support \ {i}`. -/
@@ -2133,11 +2125,11 @@ lemma no_torsion_levi_rootSpan (b : P.Base) (i : b.support) {p : ℕ} (hp : 0 < 
           have hv1 : v₁ ∈ P.rootSpan ℤ := subsystemRootSpan_le_rootSpan P _ h1
           have hv2 : v₂ ∈ P.rootSpan ℤ := subsystemRootSpan_le_rootSpan P _ h2
           have : (⟨v₁ + v₂, hv'⟩ : P.rootSpan ℤ) = ⟨v₁, hv1⟩ + ⟨v₂, hv2⟩ := rfl
-          rw [this, map_add, Finsupp.add_apply, ih1 hv1, ih2 hv2, add_zero]
+          rw [this, map_add, add_apply, ih1 hv1, ih2 hv2, add_zero]
         · intro r v₁ h1 ih1 hv'
           have hv1 : v₁ ∈ P.rootSpan ℤ := subsystemRootSpan_le_rootSpan P _ h1
           have : (⟨r • v₁, hv'⟩ : P.rootSpan ℤ) = r • ⟨v₁, hv1⟩ := rfl
-          rw [this, map_smul, Finsupp.smul_apply, ih1 hv1, smul_zero]
+          rw [this, map_smul, smul_apply, ih1 hv1, smul_zero]
       exact h0 u.1 hu u.2
     · intro h0
       have hsum := congrArg Subtype.val (b.toWeightBasisInt.sum_repr u)
@@ -2147,11 +2139,11 @@ lemma no_torsion_levi_rootSpan (b : P.Base) (i : b.support) {p : ℕ} (hp : 0 < 
       by_cases hji : j = i
       · subst hji; rw [h0, zero_smul]; exact zero_mem _
       · refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨j.1, ?_, rfl⟩)
-        rw [leviSubsystem, Set.mem_setOf_eq, rootCoeff_of_mem_support]; simp [Ne.symm hji]
+        rw [leviSubsystem, Set.mem_ofPred_eq, rootCoeff_of_mem_support]; simp [Ne.symm hji]
   have hp0 := (hmem_iff ⟨p • x, (P.rootSpan ℤ).nsmul_mem hx p⟩).mp hpx
   have h1 : (p : ℤ) * b.toWeightBasisInt.repr ⟨x, hx⟩ i = 0 := by
     have : (⟨p • x, (P.rootSpan ℤ).nsmul_mem hx p⟩ : P.rootSpan ℤ) = p • ⟨x, hx⟩ := rfl
-    rw [this, map_nsmul, Finsupp.coe_smul, Pi.smul_apply, nsmul_eq_mul] at hp0
+    rw [this, map_nsmul, FunLike.coe_smul, Pi.smul_apply, nsmul_eq_mul] at hp0
     exact hp0
   have hx0 : b.toWeightBasisInt.repr ⟨x, hx⟩ i = 0 :=
     (mul_eq_zero.mp h1).resolve_left (Int.natCast_ne_zero.mpr (ne_of_gt hp))
@@ -2190,11 +2182,11 @@ lemma no_torsion_levi_corootSpan (b : P.Base) (i : b.support) {p : ℕ} (hp : 0 
           have hv1 : v₁ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h1
           have hv2 : v₂ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h2
           have : (⟨v₁ + v₂, hv'⟩ : P.flip.rootSpan ℤ) = ⟨v₁, hv1⟩ + ⟨v₂, hv2⟩ := rfl
-          rw [this, map_add, Finsupp.add_apply, ih1 hv1, ih2 hv2, add_zero]
+          rw [this, map_add, add_apply, ih1 hv1, ih2 hv2, add_zero]
         · intro r v₁ h1 ih1 hv'
           have hv1 : v₁ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h1
           have : (⟨r • v₁, hv'⟩ : P.flip.rootSpan ℤ) = r • ⟨v₁, hv1⟩ := rfl
-          rw [this, map_smul, Finsupp.smul_apply, ih1 hv1, smul_zero]
+          rw [this, map_smul, smul_apply, ih1 hv1, smul_zero]
       exact h0 u.1 hu u.2
     · intro h0
       have hsum := congrArg Subtype.val (b.flip.toWeightBasisInt.sum_repr u)
@@ -2215,7 +2207,7 @@ lemma no_torsion_levi_corootSpan (b : P.Base) (i : b.support) {p : ℕ} (hp : 0 
   have hp0 := (hmem_iff ⟨p • y, (P.flip.rootSpan ℤ).nsmul_mem hy' p⟩).mp hpy
   have h1 : (p : ℤ) * b.flip.toWeightBasisInt.repr ⟨y, hy'⟩ i' = 0 := by
     have : (⟨p • y, (P.flip.rootSpan ℤ).nsmul_mem hy' p⟩ : P.flip.rootSpan ℤ) = p • ⟨y, hy'⟩ := rfl
-    rw [this, map_nsmul, Finsupp.coe_smul, Pi.smul_apply, nsmul_eq_mul] at hp0
+    rw [this, map_nsmul, FunLike.coe_smul, Pi.smul_apply, nsmul_eq_mul] at hp0
     exact hp0
   have hy0 : b.flip.toWeightBasisInt.repr ⟨y, hy'⟩ i' = 0 :=
     (mul_eq_zero.mp h1).resolve_left (Int.natCast_ne_zero.mpr (ne_of_gt hp))
@@ -2232,11 +2224,11 @@ lemma isClosedSubsystem_extSubsystem (b : P.Base) (C₀ : Component b) (i : b.su
     intro u v hu hv
     have hv_eq : v = P.reflectionPerm u u := P.root.injective (by
       rw [RootPairing.root_reflectionPerm, RootPairing.reflection_apply_self, hv])
-    rw [hv_eq, extSubsystem, Set.mem_setOf_eq, rootCoeff_neg]
+    rw [hv_eq, extSubsystem, Set.mem_ofPred_eq, rootCoeff_neg]
     exact dvd_neg.mpr hu
   add_mem := by
     intro u v w hu hv hw
-    rw [extSubsystem, Set.mem_setOf_eq, rootCoeff_add b hw i]
+    rw [extSubsystem, Set.mem_ofPred_eq, rootCoeff_add b hw i]
     exact dvd_add hu hv
 
 lemma extSubsystem_ne_univ (b : P.Base) (C₀ : Component b) (i : b.support)
@@ -2245,7 +2237,7 @@ lemma extSubsystem_ne_univ (b : P.Base) (C₀ : Component b) (i : b.support)
   classical
   intro h
   have hi : i.1 ∈ extSubsystem b C₀ i := by rw [h]; trivial
-  rw [extSubsystem, Set.mem_setOf_eq, rootCoeff_of_mem_support] at hi
+  rw [extSubsystem, Set.mem_ofPred_eq, rootCoeff_of_mem_support] at hi
   simp only [↓reduceIte] at hi
   have h1 := Int.le_of_dvd zero_lt_one hi
   omega
@@ -2372,13 +2364,13 @@ noncomputable def extBase (b : P.Base) [Subsingleton (Component b)] (C₀ : Comp
           have h0 : g ⟨⟨negθ, hnegθ_mem⟩, Finset.mem_insert_self ..⟩ • P.rootSpanMem ℤ negθ +
               ∑ u : s, (if u.1.1 = negθ then (0 : ℤ) else g u) • P.rootSpanMem ℤ u.1.1 = 0 :=
             Subtype.ext (by simp only [Submodule.coe_add, Submodule.coe_sum, SetLike.val_smul]; exact hmem_span)
-          rw [h0, map_zero, Finsupp.zero_apply]
-        rw [map_add, map_zsmul, map_sum, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
-          finsupp_sum_apply] at hrepr
+          rw [h0, map_zero, zero_apply]
+        rw [map_add, map_zsmul, map_sum, add_apply, smul_apply, smul_eq_mul,
+          _root_.sum_apply] at hrepr
         have hrest0 : ∑ u : s,
             b.toWeightBasisInt.repr ((if u.1.1 = negθ then (0 : ℤ) else g u) • P.rootSpanMem ℤ u.1.1) i = 0 := by
           refine Finset.sum_eq_zero fun u _ => ?_
-          rw [map_zsmul, Finsupp.smul_apply, smul_eq_mul]
+          rw [map_zsmul, smul_apply, smul_eq_mul]
           by_cases hu : u.1.1 = negθ
           · simp [hu]
           · have hmem' := ((hs_mem u.1).mp u.2).resolve_left hu
@@ -2419,7 +2411,7 @@ noncomputable def extBase (b : P.Base) [Subsingleton (Component b)] (C₀ : Comp
             exact Subtype.ext (Subtype.ext (congrArg (Subtype.val : b.support → ι) heq))
           · intro j _ hjf
             have hex : ∃ v : s, v.1.1 = j.1 := by
-              by_contra h; exact hjf (by simp only [f, dif_neg h, zero_smul])
+              by_contra h; exact hjf (by simp only [f, dite_eq_right h, zero_smul])
             refine ⟨hex.choose, Finset.mem_univ _, ?_, Subtype.ext hex.choose_spec⟩
             intro h0
             apply hjf
@@ -2457,13 +2449,13 @@ noncomputable def extBase (b : P.Base) [Subsingleton (Component b)] (C₀ : Comp
           have h0 : g ⟨⟨negθ, hnegθ_mem⟩, Finset.mem_insert_self ..⟩ • P.flip.rootSpanMem ℤ negθ +
               ∑ u : s, (if u.1.1 = negθ then (0 : ℤ) else g u) • P.flip.rootSpanMem ℤ u.1.1 = 0 :=
             Subtype.ext (by simp only [Submodule.coe_add, Submodule.coe_sum, SetLike.val_smul]; exact hsum_eq)
-          rw [h0, map_zero, Finsupp.zero_apply]
-        rw [map_add, map_zsmul, map_sum, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
-          finsupp_sum_apply] at hrepr
+          rw [h0, map_zero, zero_apply]
+        rw [map_add, map_zsmul, map_sum, add_apply, smul_apply, smul_eq_mul,
+          _root_.sum_apply] at hrepr
         have hrest0 : ∑ u : s,
             b.flip.toWeightBasisInt.repr ((if u.1.1 = negθ then (0 : ℤ) else g u) • P.flip.rootSpanMem ℤ u.1.1) i' = 0 := by
           refine Finset.sum_eq_zero fun u _ => ?_
-          rw [map_zsmul, Finsupp.smul_apply, smul_eq_mul]
+          rw [map_zsmul, smul_apply, smul_eq_mul]
           by_cases hu : u.1.1 = negθ
           · simp [hu]
           · have hmem' := ((hs_mem u.1).mp u.2).resolve_left hu
@@ -2500,7 +2492,7 @@ noncomputable def extBase (b : P.Base) [Subsingleton (Component b)] (C₀ : Comp
             exact Subtype.ext (Subtype.ext (congrArg (Subtype.val : b.support → ι) heq))
           · intro j _ hjf
             have hex : ∃ v : s, v.1.1 = j.1 := by
-              by_contra h; exact hjf (by simp only [f, dif_neg h, zero_smul])
+              by_contra h; exact hjf (by simp only [f, dite_eq_right h, zero_smul])
             refine ⟨hex.choose, Finset.mem_univ _, ?_, Subtype.ext hex.choose_spec⟩
             intro h0
             apply hjf
@@ -2714,11 +2706,11 @@ lemma mem_extSubsystem_rootSpan_iff (b : P.Base) (C₀ : Component b) (i : b.sup
         have hv1 : v₁ ∈ P.rootSpan ℤ := subsystemRootSpan_le_rootSpan P _ h1
         have hv2 : v₂ ∈ P.rootSpan ℤ := subsystemRootSpan_le_rootSpan P _ h2
         have : (⟨v₁ + v₂, hv'⟩ : P.rootSpan ℤ) = ⟨v₁, hv1⟩ + ⟨v₂, hv2⟩ := rfl
-        rw [this, map_add, Finsupp.add_apply]; exact dvd_add (ih1 hv1) (ih2 hv2)
+        rw [this, map_add, add_apply]; exact dvd_add (ih1 hv1) (ih2 hv2)
       · intro r v₁ h1 ih1 hv'
         have hv1 : v₁ ∈ P.rootSpan ℤ := subsystemRootSpan_le_rootSpan P _ h1
         have : (⟨r • v₁, hv'⟩ : P.rootSpan ℤ) = r • ⟨v₁, hv1⟩ := rfl
-        rw [this, map_smul, Finsupp.smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (ih1 hv1) r
+        rw [this, map_smul, smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (ih1 hv1) r
     exact hdiv u.1 hu u.2
   · rintro ⟨m, hm⟩
     have hθ_mem : P.root θ ∈ subsystemRootSpan P (extSubsystem b C₀ i) :=
@@ -2732,7 +2724,7 @@ lemma mem_extSubsystem_rootSpan_iff (b : P.Base) (C₀ : Component b) (i : b.sup
       by_cases hji : j = i
       · subst hji; rw [hm, mul_comm, sub_self, zero_smul]; exact zero_mem _
       · refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨j.1, ?_, rfl⟩)
-        rw [extSubsystem, Set.mem_setOf_eq, rootCoeff_of_mem_support]; simp [Ne.symm hji]
+        rw [extSubsystem, Set.mem_ofPred_eq, rootCoeff_of_mem_support]; simp [Ne.symm hji]
     have heq : u.1 = (u.1 - m • P.root θ) + m • P.root θ := by abel
     rw [heq]
     exact Submodule.add_mem _ hdiff (Submodule.smul_mem _ m hθ_mem)
@@ -2815,11 +2807,11 @@ lemma mem_extSubsystem_corootSpan_iff (b : P.Base) [Subsingleton (Component b)] 
         have hv1 : v₁ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h1
         have hv2 : v₂ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h2
         have : (⟨v₁ + v₂, hv'⟩ : P.flip.rootSpan ℤ) = ⟨v₁, hv1⟩ + ⟨v₂, hv2⟩ := rfl
-        rw [this, map_add, Finsupp.add_apply]; exact dvd_add (ih1 hv1) (ih2 hv2)
+        rw [this, map_add, add_apply]; exact dvd_add (ih1 hv1) (ih2 hv2)
       · intro r v₁ h1 ih1 hv'
         have hv1 : v₁ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h1
         have : (⟨r • v₁, hv'⟩ : P.flip.rootSpan ℤ) = r • ⟨v₁, hv1⟩ := rfl
-        rw [this, map_smul, Finsupp.smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (ih1 hv1) r
+        rw [this, map_smul, smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (ih1 hv1) r
     exact hdiv u.1 hu u.2
   · rintro ⟨m, hm⟩
     have hθ_mem : P.coroot θ ∈ subsystemCorootSpan P (extSubsystem b C₀ i) :=
@@ -2838,7 +2830,7 @@ lemma mem_extSubsystem_corootSpan_iff (b : P.Base) [Subsingleton (Component b)] 
       by_cases hji : j = i
       · subst hji; rw [hm, mul_comm, sub_self, zero_smul]; exact zero_mem _
       · refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨j.1, ?_, rfl⟩)
-        rw [extSubsystem, Set.mem_setOf_eq, rootCoeff_of_mem_support]; simp [Ne.symm hji]
+        rw [extSubsystem, Set.mem_ofPred_eq, rootCoeff_of_mem_support]; simp [Ne.symm hji]
     have heq : u.1 = (u.1 - m • P.coroot θ) + m • P.coroot θ := by abel
     rw [heq]
     exact Submodule.add_mem _ hdiff (Submodule.smul_mem _ m hθ_mem)
@@ -2853,7 +2845,7 @@ lemma no_p_torsion_ext_rootSpan (b : P.Base) (C₀ : Component b) (i : b.support
       (p : ℤ) * b.toWeightBasisInt.repr ⟨x, hx⟩ i := by
     have h1 := (mem_extSubsystem_rootSpan_iff b C₀ i ⟨p • x, (P.rootSpan ℤ).nsmul_mem hx p⟩).mp hpx
     have heq : (⟨p • x, (P.rootSpan ℤ).nsmul_mem hx p⟩ : P.rootSpan ℤ) = p • ⟨x, hx⟩ := rfl
-    rw [heq, map_nsmul, Finsupp.coe_smul, Pi.smul_apply, nsmul_eq_mul] at h1
+    rw [heq, map_nsmul, FunLike.coe_smul, Pi.smul_apply, nsmul_eq_mul] at h1
     exact h1
   have hcop : IsCoprime (rootCoeff b (highestRootOfComp b C₀) i) (p : ℤ) := by
     have hprime : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
@@ -2875,7 +2867,7 @@ lemma no_p_torsion_ext_corootSpan (b : P.Base) [Subsingleton (Component b)] (C�
         b.flip.toWeightBasisInt.repr ⟨p • y, (P.flip.rootSpan ℤ).nsmul_mem hy' p⟩ i' :=
       (mem_extSubsystem_corootSpan_iff b C₀ i ⟨p • y, (P.corootSpan ℤ).nsmul_mem hy p⟩).mp hpy
     have heq : (⟨p • y, (P.flip.rootSpan ℤ).nsmul_mem hy' p⟩ : P.flip.rootSpan ℤ) = p • ⟨y, hy'⟩ := rfl
-    rw [heq, map_nsmul, Finsupp.coe_smul, Pi.smul_apply, nsmul_eq_mul] at h1
+    rw [heq, map_nsmul, FunLike.coe_smul, Pi.smul_apply, nsmul_eq_mul] at h1
     exact h1
   have hcop : IsCoprime (corootCoeff b (highestRootOfComp b C₀) i) (p : ℤ) := by
     have hprime : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
@@ -3134,7 +3126,7 @@ private lemma mulVec_highestCoroot_C {n : ℕ} (hn : 3 ≤ n) (i : Fin n) :
 
 /-- Explicit `C *ᵥ c^∨` for `D n` (`n ≥ 4`). -/
 private lemma mulVec_highestCoroot_D {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
-    (CartanMatrix.D n *ᵥ fun k => ((SimpleDynkinType.D n).highestCorootCoeff k : ℤ)) i =
+    (CartanMatrix.DBourbaki n *ᵥ fun k => ((SimpleDynkinType.D n).highestCorootCoeff k : ℤ)) i =
       if i.val = 1 then 1 else 0 := by
   have hi := i.isLt
   have hnotle2 : ¬ n ≤ 2 := by omega
@@ -3142,17 +3134,17 @@ private lemma mulVec_highestCoroot_D {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
   have hc_val : ∀ k : Fin n, c k = if k.val = 0 ∨ k.val = n - 2 ∨ k.val = n - 1 then 1 else 2 := fun k => by
     dsimp [c, SimpleDynkinType.highestCorootCoeff]; split_ifs <;> rfl
   simp only [Matrix.mulVec, dotProduct]
-  change ∑ j : Fin n, CartanMatrix.D n i j * c j = _
+  change ∑ j : Fin n, CartanMatrix.DBourbaki n i j * c j = _
   -- Compute row sum on the finite neighborhood of `i`!
-  let S : Finset (Fin n) := Finset.univ.filter fun j => CartanMatrix.D n i j ≠ 0
+  let S : Finset (Fin n) := Finset.univ.filter fun j => CartanMatrix.DBourbaki n i j ≠ 0
   rw [← Finset.sum_subset (Finset.subset_univ S) fun j _ hj => by
     simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hj
     rw [hj, zero_mul]]
-  have hD_adj : ∀ j : Fin n, CartanMatrix.D n i j ≠ 0 ↔
+  have hD_adj : ∀ j : Fin n, CartanMatrix.DBourbaki n i j ≠ 0 ↔
       j = i ∨ (i.val + 1 = j.val ∧ j.val + 2 < n) ∨ (j.val + 1 = i.val ∧ i.val + 2 < n) ∨
       (i.val + 3 = n ∧ (j.val + 2 = n ∨ j.val + 1 = n)) ∨
       (j.val + 3 = n ∧ (i.val + 2 = n ∨ i.val + 1 = n)) := fun j => by
-    simp only [CartanMatrix.D, Matrix.of_apply, hnotle2, ↓reduceIte]
+    simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hnotle2, ↓reduceIte]
     by_cases hij : i = j
     · subst hij; simp
     · simp only [hij, ↓reduceIte]
@@ -3175,7 +3167,7 @@ private lemma mulVec_highestCoroot_D {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
     rw [hS, Finset.sum_pair hne, hc_val, hc_val]
     have h1a : ¬ (1 = n - 2 ∨ 1 = n - 1) := by omega
     have h1b : (i.val + 1 = 1 ∧ 1 + 2 < n) := ⟨by omega, by omega⟩
-    simp [CartanMatrix.D, hnotle2, hi0, hne, h1a, h1b]
+    simp [CartanMatrix.DBourbaki, hnotle2, hi0, hne, h1a, h1b]
   · by_cases hin1 : i.val = n - 1
     · have hS : S = {i, ⟨n - 3, by omega⟩} := by
         ext j; simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, hD_adj,
@@ -3198,7 +3190,7 @@ private lemma mulVec_highestCoroot_D {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
       have hd : ¬ (n - 3 + 1 = n - 1 ∧ n - 1 + 2 < n) := by omega
       have he : ¬ (n - 1 + 3 = n ∧ (n - 3 + 2 = n ∨ n - 3 + 1 = n)) := by omega
       have hf : n ≠ 2 := by omega
-      simp [CartanMatrix.D, hnotle2, hin1, hne, ha, hb, hc, hd, he, hf]
+      simp [CartanMatrix.DBourbaki, hnotle2, hin1, hne, ha, hb, hc, hd, he, hf]
     · by_cases hin2 : i.val = n - 2
       · have hS : S = {i, ⟨n - 3, by omega⟩} := by
           ext j; simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, hD_adj,
@@ -3221,7 +3213,7 @@ private lemma mulVec_highestCoroot_D {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
         have hd : ¬ (n - 3 + 1 = n - 2 ∧ n - 2 + 2 < n) := by omega
         have he : ¬ (n - 2 + 3 = n ∧ (n - 3 + 2 = n ∨ n - 3 + 1 = n)) := by omega
         have hf : n - 2 ≠ 1 := by omega
-        simp [CartanMatrix.D, hnotle2, hin2, hne, ha, hb, hc, hd, he, hf]
+        simp [CartanMatrix.DBourbaki, hnotle2, hin2, hne, ha, hb, hc, hd, he, hf]
       · by_cases hin3 : i.val = n - 3
         · have hS : S = {i, ⟨i.val - 1, by omega⟩, ⟨n - 2, by omega⟩, ⟨n - 1, by omega⟩} := by
             ext j; simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, hD_adj,
@@ -3249,21 +3241,21 @@ private lemma mulVec_highestCoroot_D {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
           rw [hS, Finset.sum_insert (by simp [hne01, hne02, hne03]),
             Finset.sum_insert (by simp [hne12, hne13]), Finset.sum_pair hne23,
             hc_val, hc_val, hc_val, hc_val]
-          have hDi : CartanMatrix.D n i i = 2 := by simp [CartanMatrix.D]
-          have hDm : CartanMatrix.D n i ⟨i.val - 1, by omega⟩ = -1 := by
+          have hDi : CartanMatrix.DBourbaki n i i = 2 := by simp [CartanMatrix.DBourbaki]
+          have hDm : CartanMatrix.DBourbaki n i ⟨i.val - 1, by omega⟩ = -1 := by
             have ha : ¬ (i.val + 1 = i.val - 1 ∧ i.val - 1 + 2 < n) := by omega
             have hb : i.val - 1 + 1 = i.val ∧ i.val + 2 < n := ⟨by omega, by omega⟩
-            simp [CartanMatrix.D, hnotle2, hne01, ha, hb]
-          have hDn2 : CartanMatrix.D n i ⟨n - 2, by omega⟩ = -1 := by
+            simp [CartanMatrix.DBourbaki, hnotle2, hne01, ha, hb]
+          have hDn2 : CartanMatrix.DBourbaki n i ⟨n - 2, by omega⟩ = -1 := by
             have ha : ¬ (i.val + 1 = n - 2 ∧ n - 2 + 2 < n) := by omega
             have hb : ¬ (n - 2 + 1 = i.val ∧ i.val + 2 < n) := by omega
             have hc : i.val + 3 = n ∧ (n - 2 + 2 = n ∨ n - 2 + 1 = n) := ⟨by omega, Or.inl (by omega)⟩
-            simp [CartanMatrix.D, hnotle2, hne02, ha, hb, hc]
-          have hDn1 : CartanMatrix.D n i ⟨n - 1, by omega⟩ = -1 := by
+            simp [CartanMatrix.DBourbaki, hnotle2, hne02, ha, hb, hc]
+          have hDn1 : CartanMatrix.DBourbaki n i ⟨n - 1, by omega⟩ = -1 := by
             have ha : ¬ (i.val + 1 = n - 1 ∧ n - 1 + 2 < n) := by omega
             have hb : ¬ (n - 1 + 1 = i.val ∧ i.val + 2 < n) := by omega
             have hc : i.val + 3 = n ∧ (n - 1 + 2 = n ∨ n - 1 + 1 = n) := ⟨by omega, Or.inr (by omega)⟩
-            simp [CartanMatrix.D, hnotle2, hne03, ha, hb, hc]
+            simp [CartanMatrix.DBourbaki, hnotle2, hne03, ha, hb, hc]
           rw [hDi, hDm, hDn2, hDn1]
           have hci : ¬ (i.val = 0 ∨ i.val = n - 2 ∨ i.val = n - 1) := by omega
           by_cases hi1 : i.val = 1
@@ -3292,14 +3284,14 @@ private lemma mulVec_highestCoroot_D {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
           have hne12 : (⟨i.val - 1, by omega⟩ : Fin n) ≠ ⟨i.val + 1, by omega⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; omega
           rw [hS, Finset.sum_insert (by simp [hne01, hne02]), Finset.sum_pair hne12,
             hc_val, hc_val, hc_val]
-          have hDi : CartanMatrix.D n i i = 2 := by simp [CartanMatrix.D]
-          have hDm : CartanMatrix.D n i ⟨i.val - 1, by omega⟩ = -1 := by
+          have hDi : CartanMatrix.DBourbaki n i i = 2 := by simp [CartanMatrix.DBourbaki]
+          have hDm : CartanMatrix.DBourbaki n i ⟨i.val - 1, by omega⟩ = -1 := by
             have ha : ¬ (i.val + 1 = i.val - 1 ∧ i.val - 1 + 2 < n) := by omega
             have hb : i.val - 1 + 1 = i.val ∧ i.val + 2 < n := ⟨by omega, by omega⟩
-            simp [CartanMatrix.D, hnotle2, hne01, ha, hb]
-          have hDp : CartanMatrix.D n i ⟨i.val + 1, by omega⟩ = -1 := by
+            simp [CartanMatrix.DBourbaki, hnotle2, hne01, ha, hb]
+          have hDp : CartanMatrix.DBourbaki n i ⟨i.val + 1, by omega⟩ = -1 := by
             have ha : i.val + 1 = i.val + 1 ∧ i.val + 1 + 2 < n := ⟨rfl, by omega⟩
-            simp [CartanMatrix.D, hnotle2, hne02, ha]
+            simp [CartanMatrix.DBourbaki, hnotle2, hne02, ha]
           rw [hDi, hDm, hDp]
           have hci : ¬ (i.val = 0 ∨ i.val = n - 2 ∨ i.val = n - 1) := by omega
           have hcp : ¬ (i.val + 1 = n - 2 ∨ i.val + 1 = n - 1) := by omega
@@ -3355,7 +3347,7 @@ private lemma extCartanMatrix_A_some_some (n : ℕ)
   change CartanMatrix.A n i' j' = _
   simp only [CartanMatrix.A, Matrix.of_apply]
   by_cases hij : i = j
-  · subst hij; rw [if_pos (rfl : i' = j'), if_pos rfl]
+  · subst hij; rw [ite_eq_left (rfl : i' = j'), ite_eq_left rfl]
   · have hij' : i' ≠ j' := hij
     simp only [hij, hij', ↓reduceIte]; rfl
 
@@ -3414,7 +3406,7 @@ private lemma extCartanMatrix_B_some_some (n : ℕ)
   have hj : j'.val < n := j'.isLt
   simp only [CartanMatrix.B, Matrix.of_apply]
   by_cases hij : i = j
-  · subst hij; rw [if_pos (rfl : i' = j'), if_pos rfl]
+  · subst hij; rw [ite_eq_left (rfl : i' = j'), ite_eq_left rfl]
   · have hij' : i' ≠ j' := hij
     simp only [hij, hij', ↓reduceIte]
     change (if i'.val + 1 = j'.val then if j'.val = n - 1 then (-2 : ℤ) else -1
@@ -3459,7 +3451,7 @@ private lemma extCartanMatrix_C_some_some (n : ℕ)
   have hj : j'.val < n := j'.isLt
   simp only [CartanMatrix.C, Matrix.of_apply]
   by_cases hij : i = j
-  · subst hij; rw [if_pos (rfl : i' = j'), if_pos rfl]
+  · subst hij; rw [ite_eq_left (rfl : i' = j'), ite_eq_left rfl]
   · have hij' : i' ≠ j' := hij
     simp only [hij, hij', ↓reduceIte]
     change (if i'.val + 1 = j'.val then (-1 : ℤ)
@@ -3474,7 +3466,7 @@ private lemma extCartanMatrix_D_none_some {n : ℕ} (hn : 4 ≤ n)
     (SimpleDynkinType.D n).extCartanMatrix none (some j) =
       if j.val = 1 then -1 else 0 := by
   change -((1 : ℕ) : ℤ) *
-    (CartanMatrix.D n *ᵥ fun k => ((SimpleDynkinType.D n).highestCorootCoeff k : ℤ)) j = _
+    (CartanMatrix.DBourbaki n *ᵥ fun k => ((SimpleDynkinType.D n).highestCorootCoeff k : ℤ)) j = _
   rw [mulVec_highestCoroot_D hn j]
   split_ifs <;> norm_num
 
@@ -3482,7 +3474,7 @@ private lemma extCartanMatrix_D_some_none {n : ℕ} (hn : 4 ≤ n)
     (i : Fin (SimpleDynkinType.D n).rank) :
     (SimpleDynkinType.D n).extCartanMatrix (some i) none =
       if i.val = 1 then -1 else 0 := by
-  change -(CartanMatrix.D n *ᵥ fun k => ((SimpleDynkinType.D n).highestCorootCoeff k : ℤ)) i = _
+  change -(CartanMatrix.DBourbaki n *ᵥ fun k => ((SimpleDynkinType.D n).highestCorootCoeff k : ℤ)) i = _
   rw [mulVec_highestCoroot_D hn i]
   split_ifs <;> norm_num
 
@@ -3497,11 +3489,11 @@ private lemma extCartanMatrix_D_some_some {n : ℕ} (hn : 4 ≤ n)
       else 0 := by
   let i' : Fin n := i
   let j' : Fin n := j
-  change CartanMatrix.D n i' j' = _
+  change CartanMatrix.DBourbaki n i' j' = _
   have hnot2 : ¬ n ≤ 2 := by omega
-  simp only [CartanMatrix.D, Matrix.of_apply, hnot2, ↓reduceIte]
+  simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hnot2, ↓reduceIte]
   by_cases hij : i = j
-  · subst hij; rw [if_pos (rfl : i' = j'), if_pos rfl]
+  · subst hij; rw [ite_eq_left (rfl : i' = j'), ite_eq_left rfl]
   · have hij' : i' ≠ j' := hij
     simp only [hij, hij', ↓reduceIte]
     change (if i'.val + 1 = j'.val ∧ j'.val + 2 < n then (-1 : ℤ)
@@ -3622,11 +3614,11 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
     have hnot2 : ¬ m ≤ 2 := by omega
     have hsub : ({u1, u2, u3} : Finset (Fin m)) ⊆
         Finset.univ.filter fun u : Fin m =>
-          u ≠ v0 ∧ CartanMatrix.D m v0 u ≠ 0 := by
+          u ≠ v0 ∧ CartanMatrix.DBourbaki m v0 u ≠ 0 := by
       intro u hu
       simp only [Finset.mem_insert, Finset.mem_singleton] at hu
       simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        CartanMatrix.D, Matrix.of_apply, hnot2, ↓reduceIte]
+        CartanMatrix.DBourbaki, Matrix.of_apply, hnot2, ↓reduceIte]
       rcases hu with rfl | rfl | rfl
       · refine ⟨fun h => by have := congrArg Fin.val h; dsimp [u1, v0] at this; omega, ?_⟩
         have ha : ¬ (v0 = u1) := fun h => by have := congrArg Fin.val h; dsimp [u1, v0] at this; omega
@@ -3729,7 +3721,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
             rw [extCartanMatrix_A_some_none hn2 i]; split_ifs <;> simp
           | some j =>
             have hij : i ≠ j := fun h => huv (congrArg some h)
-            rw [extCartanMatrix_A_some_some n i j, if_neg hij]; split_ifs <;> simp
+            rw [extCartanMatrix_A_some_some n i j, ite_eq_right hij]; split_ifs <;> simp
       have hext_deg : ∀ u : Option (Fin (SimpleDynkinType.A n).rank),
           cartanDeg (SimpleDynkinType.A n).extCartanMatrix u ≤ 2 := by
         intro u
@@ -3759,7 +3751,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
             | none => simp
             | some j =>
               have hij : i ≠ j := fun h => hv (congrArg some h.symm)
-              rw [extCartanMatrix_A_some_some n i j, if_neg hij] at hne
+              rw [extCartanMatrix_A_some_some n i j, ite_eq_right hij] at hne
               by_cases hadj : i.val + 1 = j.val ∨ j.val + 1 = i.val
               · simp only [Finset.mem_insert, Finset.mem_singleton, Option.some.injEq]
                 exact Or.inr (Fin.ext (by dsimp; omega))
@@ -3773,7 +3765,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
               | some j =>
                 have hj : j.val < n := j.isLt
                 have hij : i ≠ j := fun h => hv (congrArg some h.symm)
-                rw [extCartanMatrix_A_some_some n i j, if_neg hij] at hne
+                rw [extCartanMatrix_A_some_some n i j, ite_eq_right hij] at hne
                 by_cases hadj : i.val + 1 = j.val ∨ j.val + 1 = i.val
                 · simp only [Finset.mem_insert, Finset.mem_singleton, Option.some.injEq]
                   exact Or.inr (Fin.ext (by dsimp; omega))
@@ -3788,7 +3780,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
                 simp [hi0, hin1] at hne
               | some j =>
                 have hij : i ≠ j := fun h => hv (congrArg some h.symm)
-                rw [extCartanMatrix_A_some_some n i j, if_neg hij] at hne
+                rw [extCartanMatrix_A_some_some n i j, ite_eq_right hij] at hne
                 by_cases hadj : i.val + 1 = j.val ∨ j.val + 1 = i.val
                 · simp only [Finset.mem_insert, Finset.mem_singleton, Option.some.injEq]
                   rcases hadj with h | h
@@ -3843,7 +3835,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
         | none => rw [extCartanMatrix_C_some_none ht i]; split_ifs <;> norm_num
         | some j =>
           have hij : i ≠ j := fun h => huv (congrArg some h)
-          rw [extCartanMatrix_C_some_some n i j, if_neg hij]; split_ifs <;> norm_num
+          rw [extCartanMatrix_C_some_some n i j, ite_eq_right hij]; split_ifs <;> norm_num
     have h0_lt : 0 < (SimpleDynkinType.C n).rank := by dsimp [SimpleDynkinType.rank]; omega
     have h1_lt : 1 < (SimpleDynkinType.C n).rank := by dsimp [SimpleDynkinType.rank]; omega
     have hn2_lt : n - 2 < (SimpleDynkinType.C n).rank := by dsimp [SimpleDynkinType.rank]; omega
@@ -3871,7 +3863,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
       | some j =>
         have hij : (⟨n - 1, hn1_lt⟩ : Fin (SimpleDynkinType.C n).rank) ≠ j :=
           fun h => hv (congrArg some h.symm)
-        rw [extCartanMatrix_C_some_some n ⟨n - 1, hn1_lt⟩ j, if_neg hij] at hne
+        rw [extCartanMatrix_C_some_some n ⟨n - 1, hn1_lt⟩ j, ite_eq_right hij] at hne
         have hj : j.val < n := j.isLt
         by_cases h1 : j.val = n - 2
         · simp only [Finset.mem_singleton, Option.some.injEq]; exact Fin.ext h1
@@ -3892,7 +3884,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
           | none => simp
           | some j =>
             have hij : i ≠ j := fun h => hv (congrArg some h.symm)
-            rw [extCartanMatrix_C_some_some n i j, if_neg hij] at hne
+            rw [extCartanMatrix_C_some_some n i j, ite_eq_right hij] at hne
             by_cases h1 : j.val = 1
             · simp only [Finset.mem_insert, Finset.mem_singleton, Option.some.injEq]
               exact Or.inr (Fin.ext h1)
@@ -3911,7 +3903,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
               rw [extCartanMatrix_C_some_none ht i] at hne; simp [hi0] at hne
             | some j =>
               have hij : i ≠ j := fun h => hv (congrArg some h.symm)
-              rw [extCartanMatrix_C_some_some n i j, if_neg hij] at hne
+              rw [extCartanMatrix_C_some_some n i j, ite_eq_right hij] at hne
               simp only [Finset.mem_insert, Finset.mem_singleton, Option.some.injEq]
               by_cases h1 : i.val + 1 = j.val
               · exact Or.inr (Fin.ext h1.symm)
@@ -3930,7 +3922,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
           rw [extCartanMatrix_C_some_none ht i] at h2; split_ifs at h2 <;> norm_num at h2
         | some j =>
           have hij : i ≠ j := fun h => huv (congrArg some h)
-          rw [extCartanMatrix_C_some_some n i j, if_neg hij] at h2
+          rw [extCartanMatrix_C_some_some n i j, ite_eq_right hij] at h2
           by_cases hin1 : i.val = n - 1
           · have : i = ⟨n - 1, hn1_lt⟩ := Fin.ext hin1
             rw [this]; exact hext_deg_last
@@ -4007,7 +3999,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
           | none => rw [extCartanMatrix_B_some_none hn3 i]; split_ifs <;> norm_num
           | some j =>
             have hij : i ≠ j := fun h => huv (congrArg some h)
-            rw [extCartanMatrix_B_some_some n i j, if_neg hij]; split_ifs <;> norm_num
+            rw [extCartanMatrix_B_some_some n i j, ite_eq_right hij]; split_ifs <;> norm_num
       have hext_deg_none : cartanDeg (SimpleDynkinType.B n).extCartanMatrix none ≤ 1 := by
         refine (cartanDeg_le_card_of_subset _ none {some ⟨1, h1_lt⟩} ?_).trans (by simp)
         intro v hv hne
@@ -4029,7 +4021,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
         | some j =>
           have hij : (⟨0, h0_lt⟩ : Fin (SimpleDynkinType.B n).rank) ≠ j :=
             fun h => hv (congrArg some h.symm)
-          rw [extCartanMatrix_B_some_some n ⟨0, h0_lt⟩ j, if_neg hij] at hne
+          rw [extCartanMatrix_B_some_some n ⟨0, h0_lt⟩ j, ite_eq_right hij] at hne
           by_cases h1 : j.val = 1
           · simp only [Finset.mem_singleton, Option.some.injEq]; exact Fin.ext h1
           · have ha : ¬ (0 + 1 = j.val) := by omega
@@ -4048,7 +4040,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
         | some j =>
           have hij : (⟨n - 1, hn1_lt⟩ : Fin (SimpleDynkinType.B n).rank) ≠ j :=
             fun h => hv (congrArg some h.symm)
-          rw [extCartanMatrix_B_some_some n ⟨n - 1, hn1_lt⟩ j, if_neg hij] at hne
+          rw [extCartanMatrix_B_some_some n ⟨n - 1, hn1_lt⟩ j, ite_eq_right hij] at hne
           have hj : j.val < n := j.isLt
           by_cases h1 : j.val = n - 2
           · simp only [Finset.mem_singleton, Option.some.injEq]; exact Fin.ext h1
@@ -4072,7 +4064,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
             rw [extCartanMatrix_B_some_none hn3 i] at h2; split_ifs at h2 <;> norm_num at h2
           | some j =>
             have hij : i ≠ j := fun h => huv (congrArg some h)
-            rw [extCartanMatrix_B_some_some n i j, if_neg hij] at h2
+            rw [extCartanMatrix_B_some_some n i j, ite_eq_right hij] at h2
             by_cases hjn1 : j.val = n - 1
             · have : j = ⟨n - 1, hn1_lt⟩ := Fin.ext hjn1
               rw [this]; exact hext_deg_last
@@ -4111,7 +4103,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
                       rw [extCartanMatrix_B_some_none hn3 i] at hne; simp [hi1] at hne
                     | some j =>
                       have hij : i ≠ j := fun h => hu (congrArg some h.symm)
-                      rw [extCartanMatrix_B_some_some n i j, if_neg hij] at hne
+                      rw [extCartanMatrix_B_some_some n i j, ite_eq_right hij] at hne
                       simp only [Finset.mem_insert, Finset.mem_singleton, Option.some.injEq]
                       by_cases h1 : i.val + 1 = j.val
                       · exact Or.inr (Fin.ext h1.symm)
@@ -4131,7 +4123,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
           | some j =>
             have h1j : (⟨1, h1_lt⟩ : Fin (SimpleDynkinType.B n).rank) ≠ j :=
               fun h => hwv (congrArg some h.symm)
-            rw [extCartanMatrix_B_some_some n ⟨1, h1_lt⟩ j, if_neg h1j] at hadj
+            rw [extCartanMatrix_B_some_some n ⟨1, h1_lt⟩ j, ite_eq_right h1j] at hadj
             by_cases hj0 : j.val = 0
             · have : j = ⟨0, h0_lt⟩ := Fin.ext hj0
               rw [this] at hdegw; omega
@@ -4200,7 +4192,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
         | none => rw [extCartanMatrix_D_some_none ht i]; split_ifs <;> simp
         | some j =>
           have hij : i ≠ j := fun h => huv (congrArg some h)
-          rw [extCartanMatrix_D_some_some ht i j, if_neg hij]; split_ifs <;> simp
+          rw [extCartanMatrix_D_some_some ht i j, ite_eq_right hij]; split_ifs <;> simp
     have hext_deg_leaf : ∀ u : Option (Fin (SimpleDynkinType.D n).rank),
         (u = none ∨ u = some ⟨0, h0_lt⟩ ∨
           u = some ⟨n - 2, hn2_lt⟩ ∨ u = some ⟨n - 1, hn1_lt⟩) →
@@ -4224,7 +4216,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
         | some j =>
           have hij : (⟨0, h0_lt⟩ : Fin (SimpleDynkinType.D n).rank) ≠ j :=
             fun h => hv (congrArg some h.symm)
-          rw [extCartanMatrix_D_some_some ht ⟨0, h0_lt⟩ j, if_neg hij] at hne
+          rw [extCartanMatrix_D_some_some ht ⟨0, h0_lt⟩ j, ite_eq_right hij] at hne
           by_cases h1 : j.val = 1
           · simp only [Finset.mem_singleton, Option.some.injEq]; exact Fin.ext h1
           · have ha : ¬ (0 + 1 = j.val ∧ j.val + 2 < n) := by omega
@@ -4243,7 +4235,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
         | some j =>
           have hij : (⟨n - 2, hn2_lt⟩ : Fin (SimpleDynkinType.D n).rank) ≠ j :=
             fun h => hv (congrArg some h.symm)
-          rw [extCartanMatrix_D_some_some ht ⟨n - 2, hn2_lt⟩ j, if_neg hij] at hne
+          rw [extCartanMatrix_D_some_some ht ⟨n - 2, hn2_lt⟩ j, ite_eq_right hij] at hne
           by_cases h1 : j.val = n - 3
           · simp only [Finset.mem_singleton, Option.some.injEq]; exact Fin.ext h1
           · have ha : ¬ (n - 2 + 1 = j.val ∧ j.val + 2 < n) := by omega
@@ -4262,7 +4254,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
         | some j =>
           have hij : (⟨n - 1, hn1_lt⟩ : Fin (SimpleDynkinType.D n).rank) ≠ j :=
             fun h => hv (congrArg some h.symm)
-          rw [extCartanMatrix_D_some_some ht ⟨n - 1, hn1_lt⟩ j, if_neg hij] at hne
+          rw [extCartanMatrix_D_some_some ht ⟨n - 1, hn1_lt⟩ j, ite_eq_right hij] at hne
           by_cases h1 : j.val = n - 3
           · simp only [Finset.mem_singleton, Option.some.injEq]; exact Fin.ext h1
           · have ha : ¬ (n - 1 + 1 = j.val ∧ j.val + 2 < n) := by omega
@@ -4308,7 +4300,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
                         rw [extCartanMatrix_D_some_none ht i] at hne; simp [hi1] at hne
                       | some j =>
                         have hij : i ≠ j := fun h => hu (congrArg some h.symm)
-                        rw [extCartanMatrix_D_some_some ht i j, if_neg hij] at hne
+                        rw [extCartanMatrix_D_some_some ht i j, ite_eq_right hij] at hne
                         simp only [Finset.mem_insert, Finset.mem_singleton, Option.some.injEq]
                         by_cases h1 : i.val + 1 = j.val ∧ j.val + 2 < n
                         · exact Or.inr (Fin.ext h1.1.symm)
@@ -4331,7 +4323,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
           | some j =>
             have h1j : (⟨1, h1_lt⟩ : Fin (SimpleDynkinType.D n).rank) ≠ j :=
               fun h => hwv (congrArg some h.symm)
-            rw [extCartanMatrix_D_some_some ht ⟨1, h1_lt⟩ j, if_neg h1j] at hadj
+            rw [extCartanMatrix_D_some_some ht ⟨1, h1_lt⟩ j, ite_eq_right h1j] at hadj
             by_cases hj0 : j.val = 0
             · have : j = ⟨0, h0_lt⟩ := Fin.ext hj0
               rw [this] at hdegw; have := hext_deg_leaf _ (Or.inr (Or.inl rfl)); omega
@@ -4361,7 +4353,7 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
           | some j =>
             have h3j : (⟨n - 3, hn3_lt⟩ : Fin (SimpleDynkinType.D n).rank) ≠ j :=
               fun h => hwv (congrArg some h.symm)
-            rw [extCartanMatrix_D_some_some ht ⟨n - 3, hn3_lt⟩ j, if_neg h3j] at hadj
+            rw [extCartanMatrix_D_some_some ht ⟨n - 3, hn3_lt⟩ j, ite_eq_right h3j] at hadj
             by_cases hjn2 : j.val = n - 2
             · have : j = ⟨n - 2, hn2_lt⟩ := Fin.ext hjn2
               rw [this] at hdegw; have := hext_deg_leaf _ (Or.inr (Or.inr (Or.inl rfl))); omega
@@ -4677,7 +4669,7 @@ theorem no_p_torsion_rootSpan_quot_of_not_isBadPrime
             add_mem := fun hi hj h => (hΨ_C.weylImage w).add_mem hi hj h }
         have hspan_eq : subsystemRootSpan P_L Ψ_L = subsystemRootSpan P_C (weylImage w Ψ_C) := by
           simp only [subsystemRootSpan]; congr 1; ext z
-          simp only [Set.mem_image, Ψ_L, Set.mem_setOf_eq]
+          simp only [Set.mem_image, Ψ_L, Set.mem_ofPred_eq]
           constructor
           · rintro ⟨⟨a, _⟩, ha, rfl⟩; exact ⟨a, ha, rfl⟩
           · rintro ⟨a, ha, rfl⟩; exact ⟨⟨a, hsub ha⟩, ha, rfl⟩
@@ -4727,7 +4719,7 @@ theorem no_p_torsion_rootSpan_quot_of_not_isBadPrime
             add_mem := fun hi hj h => (hΨ_C.weylImage w).add_mem hi hj h }
         have hspan_eq : subsystemRootSpan P_E Ψ_E = subsystemRootSpan P_C (weylImage w Ψ_C) := by
           simp only [subsystemRootSpan]; congr 1; ext z
-          simp only [Set.mem_image, Ψ_E, Set.mem_setOf_eq]
+          simp only [Set.mem_image, Ψ_E, Set.mem_ofPred_eq]
           constructor
           · rintro ⟨⟨a, _⟩, ha, rfl⟩; exact ⟨a, ha, rfl⟩
           · rintro ⟨a, ha, rfl⟩; exact ⟨⟨a, hsub ha⟩, ha, rfl⟩
@@ -4812,7 +4804,7 @@ theorem no_p_torsion_corootSpan_quot_of_not_isTorsionPrime
             add_mem := fun hi hj h => (hΨ_C.weylImage w).add_mem hi hj h }
         have hspan_eq : subsystemCorootSpan P_L Ψ_L = subsystemCorootSpan P_C (weylImage w Ψ_C) := by
           simp only [subsystemCorootSpan]; congr 1; ext z
-          simp only [Set.mem_image, Ψ_L, Set.mem_setOf_eq]
+          simp only [Set.mem_image, Ψ_L, Set.mem_ofPred_eq]
           constructor
           · rintro ⟨⟨a, _⟩, ha, rfl⟩; exact ⟨a, ha, rfl⟩
           · rintro ⟨a, ha, rfl⟩; exact ⟨⟨a, hsub ha⟩, ha, rfl⟩
@@ -4862,7 +4854,7 @@ theorem no_p_torsion_corootSpan_quot_of_not_isTorsionPrime
             add_mem := fun hi hj h => (hΨ_C.weylImage w).add_mem hi hj h }
         have hspan_eq : subsystemCorootSpan P_E Ψ_E = subsystemCorootSpan P_C (weylImage w Ψ_C) := by
           simp only [subsystemCorootSpan]; congr 1; ext z
-          simp only [Set.mem_image, Ψ_E, Set.mem_setOf_eq]
+          simp only [Set.mem_image, Ψ_E, Set.mem_ofPred_eq]
           constructor
           · rintro ⟨⟨a, _⟩, ha, rfl⟩; exact ⟨a, ha, rfl⟩
           · rintro ⟨a, ha, rfl⟩; exact ⟨⟨a, hsub ha⟩, ha, rfl⟩
@@ -5096,11 +5088,11 @@ theorem not_isTorsionPrimeRootDatum_iff_no_closed_coroot_p_torsion
           have hv1 : v₁ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h1
           have hv2 : v₂ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h2
           have : (⟨v₁ + v₂, hv'⟩ : P.flip.rootSpan ℤ) = ⟨v₁, hv1⟩ + ⟨v₂, hv2⟩ := rfl
-          rw [this, map_add, Finsupp.add_apply]; exact dvd_add (ih1 hv1) (ih2 hv2)
+          rw [this, map_add, add_apply]; exact dvd_add (ih1 hv1) (ih2 hv2)
         · intro r v₁ h1 ih1 hv'
           have hv1 : v₁ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h1
           have : (⟨r • v₁, hv'⟩ : P.flip.rootSpan ℤ) = r • ⟨v₁, hv1⟩ := rfl
-          rw [this, map_smul, Finsupp.smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (ih1 hv1) r
+          rw [this, map_smul, smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (ih1 hv1) r
       -- Witness element `y₀ := (c' / p) • P.coroot j.1.1`: `p • y₀ = c' • P.coroot j.1.1 ∈ ℤΨ^∨`,
       -- while `y₀ ∉ ℤΨ^∨`!
       obtain ⟨k, hk⟩ := hj_dvd
@@ -5138,7 +5130,7 @@ theorem not_isTorsionPrimeRootDatum_iff_no_closed_coroot_p_torsion
       have hdiv_k := hdiv_span y₀ hy₀_mem hy₀_span
       have hrepr_y₀ : b.flip.toWeightBasisInt.repr ⟨y₀, hy₀_span⟩ j' = k := by
         have h1 : (⟨y₀, hy₀_span⟩ : P.flip.rootSpan ℤ) = k • P.flip.rootSpanMem ℤ j.1.1 := rfl
-        rw [h1, map_zsmul, Finsupp.smul_apply, smul_eq_mul]
+        rw [h1, map_zsmul, smul_apply, smul_eq_mul]
         change k * rootCoeff b.flip j'.1 j' = k
         rw [rootCoeff_of_mem_support]
         simp

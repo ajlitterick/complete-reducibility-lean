@@ -36,8 +36,8 @@ and `P_λ`, `L_λ` are always the R-parabolic and R-Levi subgroups *of `G`*.
   if for every `λ ∈ Y(K)` with `H ≤ P_λ` there is `u ∈ U_λ ∩ K` with `H ≤ L_{u·λ}`, then `H` is
   relatively `G`-cr with respect to `K`. (The converse needs conjugacy of R-Levi subgroups; see below.)
 * `isRelativelyGCompletelyReducible_conj_iff`: invariance under conjugation by points of `K`.
-* `Lemma26iiStatement`: the full statement of Lemma 2.6(ii) as a `Prop`, proved as
-  `lemma26iiStatement` in `AlgGroups.Structure.LeviConjugacy`.
+* `LeviConjugacyImpliesUnipotentConjCondition`: the full statement of Lemma 2.6(ii) as a `Prop`, proved as
+  `leviConjugacyImpliesUnipotentConjCondition_of_isReductive` in `CompleteReducibility.LeviConjugacyCR`.
 * `LeviConjugacy`, `isRelativelyGCompletelyReducible_iff_unipotentConjCondition`: Lemma 2.6(ii)
   is proved assuming conjugacy of R-Levi subgroups (BMR Corollary 6.7 and BMRT Lemma 3.3(i)),
   which is a hypothesis in this file. It is proved for `G` reductive over an algebraically closed
@@ -212,8 +212,8 @@ theorem isRelativelyGCompletelyReducible_of_unipotent_conj
   · rw [cocharacter_conj_point]
     exact hH
 
-/-- **Lemma 2.6(ii), full statement** (proved as `lemma26iiStatement` in
-`AlgGroups.Structure.LeviConjugacy`): under the standing
+/-- **Lemma 2.6(ii), full statement** (Attenborough–Bate–Gruchot–Litterick–Röhrle; proved as `leviConjugacyImpliesUnipotentConjCondition_of_isReductive` in
+`CompleteReducibility.LeviConjugacyCR`): under the standing
 hypotheses, `H` is relatively `G`-completely reducible with respect to `K` if and only if for
 every `λ ∈ Y(K)` with `H ≤ P_λ` there is `u ∈ R_u(P_λ(K))` with `H ≤ L_{u·λ}`.
 
@@ -222,7 +222,7 @@ every `λ ∈ Y(K)` with `H ≤ P_λ` there is `u ∈ R_u(P_λ(K))` with `H ≤ 
 in `AlgGroups.Structure.UnipotentRadicalRelative`), and the statement with `R_u(P_λ(K))` is
 `isRelativelyGCompletelyReducible_iff_exists_mem_unipotentRadical` there. The "if" direction is `isRelativelyGCompletelyReducible_of_unipotent_conj` and needs no
 hypotheses. -/
-def Lemma26iiStatement (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A]
+def LeviConjugacyImpliesUnipotentConjCondition (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A]
     (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) : Prop :=
   RelativeCRSetting k A K →
     ∀ H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k)),
@@ -250,10 +250,10 @@ theorem isRelativelyGCompletelyReducible_iff_unipotentConjCondition (hK : LeviCo
         (K.pointsSubgroup (baseSpec R)) H :=
   ⟨fun h => h.unipotentConjCondition hK, isRelativelyGCompletelyReducible_of_unipotent_conj⟩
 
-/-- `Lemma26iiStatement` follows from `LeviConjugacy`. -/
-theorem lemma26iiStatement_of_leviConjugacy {k : Type u} [Field k] {A : Type u} [CommRing A]
+/-- `LeviConjugacyImpliesUnipotentConjCondition` follows from `LeviConjugacy`. -/
+theorem leviConjugacyImpliesUnipotentConjCondition_of_leviConjugacy {k : Type u} [Field k] {A : Type u} [CommRing A]
     [HopfAlgebra k A] {K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))}
-    (hK : LeviConjugacy k A K) : Lemma26iiStatement k A K :=
+    (hK : LeviConjugacy k A K) : LeviConjugacyImpliesUnipotentConjCondition k A K :=
   fun _ _ => isRelativelyGCompletelyReducible_iff_unipotentConjCondition hK
 
 /-! ### Conjugation by points of `K` -/

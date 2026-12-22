@@ -1,17 +1,68 @@
 import AlgGroups
 import CompleteReducibility.GCR
+import CompleteReducibility.OptimalCocharacter
 import CompleteReducibility.LeviConjugacyCR
 import CompleteReducibility.MathlibBridge
 import CompleteReducibility.RelativeCR
+import CompleteReducibility.ReductivePair
 import CompleteReducibility.SchemeCR
+import CompleteReducibility.Tuples
 import CompleteReducibility.UnipotentRadicalCR
+import CompleteReducibility.UnipotentConjugacy
+import CompleteReducibility.AdjoinCentralisingTorus
+import CompleteReducibility.CitedResults
+import CompleteReducibility.NormalSubgroupCR
+import CompleteReducibility.ReductiveCentralizer
+import CompleteReducibility.NormaliserProduct
+import CompleteReducibility.Hereditary
+import CompleteReducibility.CitedLinearlyReductive
+import CompleteReducibility.DoubleCentraliser
+import CompleteReducibility.UnipotentCentraliser
+import CompleteReducibility.CommutingProducts
+import CompleteReducibility.CitedProducts
+import CompleteReducibility.CommutingReductive
+import CompleteReducibility.SimpleFactorCR
+import CompleteReducibility.BialgEquivTransportCR
+import CompleteReducibility.BlockReductivePair
+import CompleteReducibility.BlockReductivePairB
+import CompleteReducibility.BlockReductivePairSO
+import CompleteReducibility.CitedClassical
+import CompleteReducibility.CitedCommuting
+import CompleteReducibility.CitedEpiCR
+import CompleteReducibility.CitedExistence
+import CompleteReducibility.CitedIrreducible
+import CompleteReducibility.CitedIsogenyCR
+import CompleteReducibility.CitedSeparability
+import CompleteReducibility.CitedSubgroupStructure
+import CompleteReducibility.ClassicalGCR
+import CompleteReducibility.DescentLevi
+import CompleteReducibility.FlagVariety
+import CompleteReducibility.FlagVarietyCharts
+import CompleteReducibility.FlagVarietyComponents
+import CompleteReducibility.FlagVarietyPoints
+import CompleteReducibility.FlagVarietySmooth
+import CompleteReducibility.IrreducibleCocharForm
+import CompleteReducibility.NonDescendingWitness
+import CompleteReducibility.OptimalCocharacterDisc
+import CompleteReducibility.OverSubfield
+import CompleteReducibility.PPowFixed
+import CompleteReducibility.SimpleFactorIrreducible
+import CompleteReducibility.SimpleFactorType
+import CompleteReducibility.SimplyConnectedOfTypeConcrete
+import CompleteReducibility.SimplyConnectedOfTypeDetOne
+import CompleteReducibility.TorusWeylCR
 
 /-!
 # `CompleteReducibility`
 
-Barrel import for the whole library: `AlgGroups` (affine group schemes and the structure theory of
-reductive groups) and the complete-reducibility modules built on it (`G`-complete reducibility and
-`G`-irreducibility on points and on closed subgroup schemes, relative complete reducibility,
-Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle, comparisons with Mathlib).
+Barrel import for the complete-reducibility modules built on `AlgGroups` (affine group schemes and
+the structure theory of reductive groups): `G`-complete reducibility and `G`-irreducibility on
+points and on closed subgroup schemes, relative complete reducibility, Lemma 2.6(ii) of
+Attenborough–Bate–Gruchot–Litterick–Röhrle, optimal cocharacters of `G`-completely reducible
+stabilisers (Kempf, Bate–Martin–Röhrle), adjoining a centralising torus, reductivity of centralisers
+(Bate–Martin–Röhrle, as a hypothesis), reductive pairs and `G`-cr implies `H`-cr (modulo
+`UnipotentFixedDimEqLieFixed`), tuples with closed orbits, `G`-hereditary subgroups, double
+centralisers and commuting products of `G`-cr subgroups, complete reducibility and the simple
+factors (BMR 2008, Lemma 4.2, as a hypothesis; `(∗)` for `G` iff for every simple factor), comparisons with Mathlib.
 See `README.md` for the layout, a description of every module and the main results.
 -/

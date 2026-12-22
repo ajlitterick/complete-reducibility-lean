@@ -1,4 +1,5 @@
 import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import Mathlib.LinearAlgebra.Matrix.Cartan.Bonds
 import Mathlib.LinearAlgebra.RootSystem.CartanMatrix
 import AlgGroups.RootData.PrimeTables
 
@@ -13,6 +14,58 @@ matrix of a unique canonical simple Dynkin type (`A_n` for `n ≥ 1`, `B_n` for 
 -/
 
 open Matrix Function Relation
+
+/-! ### The Cartan matrix of type `D_n` in Bourbaki's ordering
+
+Up to Mathlib `v4.37.0-rc1`, `CartanMatrix.D n` listed the nodes in Bourbaki's order (a path
+`0 — 1 — ⋯ — (n-3)` with the two leaves `n-2`, `n-1` attached to `n-3`). Since `v4.37.1` Mathlib
+uses the reverse order (`CartanMatrix.D_eq_submatrix_rev`). This library keeps Bourbaki's order,
+which matches the tables it formalises. -/
+
+namespace CartanMatrix
+
+/-- The Cartan matrix of type `D_n` with the nodes in Bourbaki's order (Bourbaki, *Lie Groups and
+Lie Algebras, Chapters 4–6*, plate IV): the branch node is `n-3`, the two short leaves `n-2`, `n-1`. -/
+def DBourbaki (n : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
+  Matrix.of fun i j =>
+    if i = j then 2
+    else if n ≤ 2 then 0
+    else if i.val + 1 = j.val ∧ j.val + 2 < n then -1
+    else if j.val + 1 = i.val ∧ i.val + 2 < n then -1
+    else if i.val + 3 = n ∧ (j.val + 2 = n ∨ j.val + 1 = n) then -1
+    else if j.val + 3 = n ∧ (i.val + 2 = n ∨ i.val + 1 = n) then -1
+    else 0
+
+variable (n : ℕ)
+
+@[simp] theorem DBourbaki_diag (i : Fin n) : DBourbaki n i i = 2 := by
+  simp [DBourbaki, Matrix.of_apply]
+
+theorem DBourbaki_off_diag_nonpos (i j : Fin n) (h : i ≠ j) : DBourbaki n i j ≤ 0 := by
+  simp only [DBourbaki, Matrix.of_apply]; split_ifs <;> lia
+
+@[simp] theorem DBourbaki_transpose : (DBourbaki n).transpose = DBourbaki n := by
+  ext; simp only [DBourbaki, Matrix.transpose_apply, Matrix.of_apply]; grind
+
+theorem DBourbaki_isSymm : (DBourbaki n).IsSymm := DBourbaki_transpose n
+
+theorem DBourbaki_one : DBourbaki 1 = A 1 := by decide
+
+theorem DBourbaki_two : DBourbaki 2 = !![2, 0;
+                                         0, 2] := by decide
+
+theorem DBourbaki_three : DBourbaki 3 = !![ 2, -1, -1;
+                                           -1,  2,  0;
+                                           -1,  0,  2] := by decide
+
+/-- Mathlib's `D_n` is Bourbaki's with the order of the nodes reversed. -/
+theorem D_eq_submatrix_rev : D n = (DBourbaki n).submatrix Fin.rev Fin.rev := by
+  ext i j
+  simp only [D, DBourbaki, Matrix.submatrix_apply, Matrix.of_apply, Fin.ext_iff, Fin.val_rev]
+  have := i.isLt; have := j.isLt
+  split_ifs <;> omega
+
+end CartanMatrix
 
 namespace AlgebraicGeometry
 namespace GroupScheme
@@ -40,7 +93,7 @@ def cartanMatrix : (t : SimpleDynkinType) → Matrix (Fin t.rank) (Fin t.rank) �
   | A n => CartanMatrix.A n
   | B n => CartanMatrix.B n
   | C n => CartanMatrix.C n
-  | D n => CartanMatrix.D n
+  | D n => CartanMatrix.DBourbaki n
   | G2 => CartanMatrix.G₂
   | F4 => CartanMatrix.F₄
   | E6 => CartanMatrix.E 6
@@ -322,19 +375,19 @@ theorem isFiniteCartan_C (n : ℕ) : (CartanMatrix.C n).IsFiniteCartan := by
   rw [← CartanMatrix.B_transpose]
   exact (isFiniteCartan_B n).transpose
 
-/-- `CartanMatrix.D n` is a finite-type Cartan matrix for every `n`. -/
-theorem isFiniteCartan_D (n : ℕ) : (CartanMatrix.D n).IsFiniteCartan where
-  diag i := CartanMatrix.D_diag n i
-  offDiag_nonpos i j h := CartanMatrix.D_off_diag_nonpos n i j h
-  zero_comm i j := by rw [← (CartanMatrix.D_isSymm n).apply j i]
+/-- `CartanMatrix.DBourbaki n` is a finite-type Cartan matrix for every `n`. -/
+theorem isFiniteCartan_D (n : ℕ) : (CartanMatrix.DBourbaki n).IsFiniteCartan where
+  diag i := CartanMatrix.DBourbaki_diag n i
+  offDiag_nonpos i j h := CartanMatrix.DBourbaki_off_diag_nonpos n i j h
+  zero_comm i j := by rw [← (CartanMatrix.DBourbaki_isSymm n).apply j i]
   exists_posDef' := by
     rcases n with _ | _ | _ | _ | m
     · exact ⟨fun _ => 1, fun _ => zero_lt_one, fun x hx => absurd (Subsingleton.elim x 0) hx⟩
-    · change ∃ d : Fin 1 → ℤ, (∀ i, 0 < d i) ∧ ∀ x ≠ 0, 0 < x ⬝ᵥ (diagonal d * CartanMatrix.D 1) *ᵥ x
-      rw [CartanMatrix.D_one]; exact (isFiniteCartan_A 1).exists_posDef'
-    · change ∃ d : Fin 2 → ℤ, (∀ i, 0 < d i) ∧ ∀ x ≠ 0, 0 < x ⬝ᵥ (diagonal d * CartanMatrix.D 2) *ᵥ x
+    · change ∃ d : Fin 1 → ℤ, (∀ i, 0 < d i) ∧ ∀ x ≠ 0, 0 < x ⬝ᵥ (diagonal d * CartanMatrix.DBourbaki 1) *ᵥ x
+      rw [CartanMatrix.DBourbaki_one]; exact (isFiniteCartan_A 1).exists_posDef'
+    · change ∃ d : Fin 2 → ℤ, (∀ i, 0 < d i) ∧ ∀ x ≠ 0, 0 < x ⬝ᵥ (diagonal d * CartanMatrix.DBourbaki 2) *ᵥ x
       refine ⟨fun _ => 1, fun _ => zero_lt_one, fun x hx => ?_⟩
-      rw [CartanMatrix.D_two, diagonal_one, Matrix.one_mul]
+      rw [CartanMatrix.DBourbaki_two, diagonal_one, Matrix.one_mul]
       have hid : x ⬝ᵥ !![(2 : ℤ), 0; 0, 2] *ᵥ x = 2 * x 0 ^ 2 + 2 * x 1 ^ 2 := by
         simp [dotProduct, mulVec, Fin.sum_univ_two]; ring
       rw [hid]
@@ -344,9 +397,9 @@ theorem isFiniteCartan_D (n : ℕ) : (CartanMatrix.D n).IsFiniteCartan where
       rcases hne with h | h
       · linarith [sq_pos_of_ne_zero h, sq_nonneg (x 1)]
       · linarith [sq_pos_of_ne_zero h, sq_nonneg (x 0)]
-    · change ∃ d : Fin 3 → ℤ, (∀ i, 0 < d i) ∧ ∀ x ≠ 0, 0 < x ⬝ᵥ (diagonal d * CartanMatrix.D 3) *ᵥ x
+    · change ∃ d : Fin 3 → ℤ, (∀ i, 0 < d i) ∧ ∀ x ≠ 0, 0 < x ⬝ᵥ (diagonal d * CartanMatrix.DBourbaki 3) *ᵥ x
       refine ⟨fun _ => 1, fun _ => zero_lt_one, fun x hx => ?_⟩
-      rw [CartanMatrix.D_three, diagonal_one, Matrix.one_mul]
+      rw [CartanMatrix.DBourbaki_three, diagonal_one, Matrix.one_mul]
       have hid : x ⬝ᵥ !![(2 : ℤ), -1, -1; -1, 2, 0; -1, 0, 2] *ᵥ x =
           (x 0 - x 1) ^ 2 + (x 0 - x 2) ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
         simp [dotProduct, mulVec, Fin.sum_univ_three]; ring
@@ -358,7 +411,7 @@ theorem isFiniteCartan_D (n : ℕ) : (CartanMatrix.D n).IsFiniteCartan where
       have h0' : x 0 = 0 := by nlinarith [sq_nonneg (x 0 - x 2)]
       funext i; fin_cases i <;> assumption
     · change ∃ d : Fin (m + 4) → ℤ, (∀ i, 0 < d i) ∧
-        ∀ x ≠ 0, 0 < x ⬝ᵥ (diagonal d * CartanMatrix.D (m + 4)) *ᵥ x
+        ∀ x ≠ 0, 0 < x ⬝ᵥ (diagonal d * CartanMatrix.DBourbaki (m + 4)) *ᵥ x
       refine ⟨fun _ => 1, fun _ => zero_lt_one, fun x hx => ?_⟩
       rw [diagonal_one, Matrix.one_mul]
       let y : Fin (m + 2) → ℤ := fun i => x ⟨i.val, by omega⟩
@@ -369,20 +422,20 @@ theorem isFiniteCartan_D (n : ℕ) : (CartanMatrix.D n).IsFiniteCartan where
         rw [Fin.sum_univ_castSucc (n := m + 3), Fin.sum_univ_castSucc (n := m + 2)]
         rfl
       have hDD : ∀ i j : Fin (m + 2),
-          CartanMatrix.D (m + 4) ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ =
+          CartanMatrix.DBourbaki (m + 4) ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ =
             CartanMatrix.A (m + 2) i j := by
         intro i j
-        simp only [CartanMatrix.D, CartanMatrix.A, Matrix.of_apply, Fin.mk.injEq]
+        simp only [CartanMatrix.DBourbaki, CartanMatrix.A, Matrix.of_apply, Fin.mk.injEq]
         by_cases hij : i.val = j.val
         · have : i = j := Fin.ext hij; simp [this]
         · have hne : i ≠ j := fun h => hij (congrArg Fin.val h)
           simp only [hij, hne, ↓reduceIte]
           split_ifs <;> omega
       have hD_col2 : ∀ i : Fin (m + 2),
-          CartanMatrix.D (m + 4) ⟨i.val, by omega⟩ ⟨m + 2, by omega⟩ =
+          CartanMatrix.DBourbaki (m + 4) ⟨i.val, by omega⟩ ⟨m + 2, by omega⟩ =
             if i.val = m + 1 then -1 else 0 := by
         intro i
-        simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq]
+        simp only [CartanMatrix.DBourbaki, Matrix.of_apply, Fin.mk.injEq]
         have hne : i.val ≠ m + 2 := by omega
         have hle : ¬ (m + 4 ≤ 2) := by omega
         have h1 : ¬ (i.val + 1 = m + 2 ∧ m + 2 + 2 < m + 4) := by omega
@@ -393,10 +446,10 @@ theorem isFiniteCartan_D (n : ℕ) : (CartanMatrix.D n).IsFiniteCartan where
         · simp [h]
         · simp [h]
       have hD_col3 : ∀ i : Fin (m + 2),
-          CartanMatrix.D (m + 4) ⟨i.val, by omega⟩ ⟨m + 3, by omega⟩ =
+          CartanMatrix.DBourbaki (m + 4) ⟨i.val, by omega⟩ ⟨m + 3, by omega⟩ =
             if i.val = m + 1 then -1 else 0 := by
         intro i
-        simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq]
+        simp only [CartanMatrix.DBourbaki, Matrix.of_apply, Fin.mk.injEq]
         have hne : i.val ≠ m + 3 := by omega
         have hle : ¬ (m + 4 ≤ 2) := by omega
         have h1 : ¬ (i.val + 1 = m + 3 ∧ m + 3 + 2 < m + 4) := by omega
@@ -407,26 +460,26 @@ theorem isFiniteCartan_D (n : ℕ) : (CartanMatrix.D n).IsFiniteCartan where
         · simp [h]
         · simp [h]
       have hD_row2 : ∀ j : Fin (m + 2),
-          CartanMatrix.D (m + 4) ⟨m + 2, by omega⟩ ⟨j.val, by omega⟩ =
+          CartanMatrix.DBourbaki (m + 4) ⟨m + 2, by omega⟩ ⟨j.val, by omega⟩ =
             if j.val = m + 1 then -1 else 0 := fun j => by
-        have hsym := (CartanMatrix.D_isSymm (m + 4)).apply ⟨j.val, by omega⟩ ⟨m + 2, by omega⟩
+        have hsym := (CartanMatrix.DBourbaki_isSymm (m + 4)).apply ⟨j.val, by omega⟩ ⟨m + 2, by omega⟩
         simpa [Matrix.transpose_apply, hD_col2 j] using hsym
       have hD_row3 : ∀ j : Fin (m + 2),
-          CartanMatrix.D (m + 4) ⟨m + 3, by omega⟩ ⟨j.val, by omega⟩ =
+          CartanMatrix.DBourbaki (m + 4) ⟨m + 3, by omega⟩ ⟨j.val, by omega⟩ =
             if j.val = m + 1 then -1 else 0 := fun j => by
-        have hsym := (CartanMatrix.D_isSymm (m + 4)).apply ⟨j.val, by omega⟩ ⟨m + 3, by omega⟩
+        have hsym := (CartanMatrix.DBourbaki_isSymm (m + 4)).apply ⟨j.val, by omega⟩ ⟨m + 3, by omega⟩
         simpa [Matrix.transpose_apply, hD_col3 j] using hsym
-      have hD22 : CartanMatrix.D (m + 4) ⟨m + 2, by omega⟩ ⟨m + 2, by omega⟩ = 2 :=
-        CartanMatrix.D_diag (m + 4) _
-      have hD33 : CartanMatrix.D (m + 4) ⟨m + 3, by omega⟩ ⟨m + 3, by omega⟩ = 2 :=
-        CartanMatrix.D_diag (m + 4) _
-      have hD23 : CartanMatrix.D (m + 4) ⟨m + 2, by omega⟩ ⟨m + 3, by omega⟩ = 0 := by
-        simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq]
+      have hD22 : CartanMatrix.DBourbaki (m + 4) ⟨m + 2, by omega⟩ ⟨m + 2, by omega⟩ = 2 :=
+        CartanMatrix.DBourbaki_diag (m + 4) _
+      have hD33 : CartanMatrix.DBourbaki (m + 4) ⟨m + 3, by omega⟩ ⟨m + 3, by omega⟩ = 2 :=
+        CartanMatrix.DBourbaki_diag (m + 4) _
+      have hD23 : CartanMatrix.DBourbaki (m + 4) ⟨m + 2, by omega⟩ ⟨m + 3, by omega⟩ = 0 := by
+        simp only [CartanMatrix.DBourbaki, Matrix.of_apply, Fin.mk.injEq]
         split_ifs <;> omega
-      have hD32 : CartanMatrix.D (m + 4) ⟨m + 3, by omega⟩ ⟨m + 2, by omega⟩ = 0 := by
-        have hsym := (CartanMatrix.D_isSymm (m + 4)).apply ⟨m + 2, by omega⟩ ⟨m + 3, by omega⟩
+      have hD32 : CartanMatrix.DBourbaki (m + 4) ⟨m + 3, by omega⟩ ⟨m + 2, by omega⟩ = 0 := by
+        have hsym := (CartanMatrix.DBourbaki_isSymm (m + 4)).apply ⟨m + 2, by omega⟩ ⟨m + 3, by omega⟩
         simpa [Matrix.transpose_apply, hD23] using hsym
-      have hquad : x ⬝ᵥ CartanMatrix.D (m + 4) *ᵥ x =
+      have hquad : x ⬝ᵥ CartanMatrix.DBourbaki (m + 4) *ᵥ x =
           y ⬝ᵥ CartanMatrix.A (m + 2) *ᵥ y -
             2 * y ⟨m + 1, by omega⟩ * x ⟨m + 2, by omega⟩ -
             2 * y ⟨m + 1, by omega⟩ * x ⟨m + 3, by omega⟩ +
@@ -470,7 +523,7 @@ theorem isFiniteCartan_D (n : ℕ) : (CartanMatrix.D n).IsFiniteCartan where
             simp [this]
           · intro h; exact absurd (Finset.mem_univ _) h
         rw [hsum_top, hs_r2]; ring
-      have h2q : 2 * (x ⬝ᵥ CartanMatrix.D (m + 4) *ᵥ x) =
+      have h2q : 2 * (x ⬝ᵥ CartanMatrix.DBourbaki (m + 4) *ᵥ x) =
           2 * y ⟨0, by omega⟩ ^ 2 +
           2 * (∑ i : Fin (m + 1), (y ⟨i.val, by omega⟩ - y ⟨i.val + 1, by omega⟩) ^ 2) +
           (y ⟨m + 1, by omega⟩ - 2 * x ⟨m + 2, by omega⟩) ^ 2 +
@@ -483,13 +536,13 @@ theorem isFiniteCartan_D (n : ℕ) : (CartanMatrix.D n).IsFiniteCartan where
       have hsum_nn : 0 ≤ ∑ i : Fin (m + 1),
           (y ⟨i.val, by omega⟩ - y ⟨i.val + 1, by omega⟩) ^ 2 :=
         Finset.sum_nonneg fun _ _ => sq_nonneg _
-      have h2nn : 0 ≤ 2 * (x ⬝ᵥ CartanMatrix.D (m + 4) *ᵥ x) := by
+      have h2nn : 0 ≤ 2 * (x ⬝ᵥ CartanMatrix.DBourbaki (m + 4) *ᵥ x) := by
         rw [h2q]
         nlinarith [sq_nonneg (y ⟨0, by omega⟩),
           sq_nonneg (y ⟨m + 1, by omega⟩ - 2 * x ⟨m + 2, by omega⟩),
           sq_nonneg (y ⟨m + 1, by omega⟩ - 2 * x ⟨m + 3, by omega⟩)]
       by_contra hle
-      have h2zero : 2 * (x ⬝ᵥ CartanMatrix.D (m + 4) *ᵥ x) = 0 := by omega
+      have h2zero : 2 * (x ⬝ᵥ CartanMatrix.DBourbaki (m + 4) *ᵥ x) = 0 := by omega
       rw [h2q] at h2zero
       have hy0 : y ⟨0, by omega⟩ = 0 := eq_zero_of_mul_sq_nonpos two_pos (by
         linarith [sq_nonneg (y ⟨m + 1, by omega⟩ - 2 * x ⟨m + 2, by omega⟩),
@@ -719,29 +772,29 @@ private lemma reflTransGen_symm {α : Type*} {R : α → α → Prop}
   | refl => exact ReflTransGen.refl
   | tail _ hbc ih => exact ReflTransGen.head (hsymm _ _ hbc) ih
 
-theorem isIndecomposable_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.D n).IsIndecomposable := by
+theorem isIndecomposable_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.DBourbaki n).IsIndecomposable := by
   rw [isIndecomposable_iff_reflTransGen]
-  have hsymm : ∀ a b : Fin n, CartanMatrix.D n a b ≠ 0 → CartanMatrix.D n b a ≠ 0 := fun a b h => by
-    rwa [← (CartanMatrix.D_isSymm n).apply b a]
+  have hsymm : ∀ a b : Fin n, CartanMatrix.DBourbaki n a b ≠ 0 → CartanMatrix.DBourbaki n b a ≠ 0 := fun a b h => by
+    rwa [← (CartanMatrix.DBourbaki_isSymm n).apply b a]
   have hadj_chain : ∀ k (hk : k + 3 < n),
-      CartanMatrix.D n ⟨k, by omega⟩ ⟨k + 1, by omega⟩ ≠ 0 := by
+      CartanMatrix.DBourbaki n ⟨k, by omega⟩ ⟨k + 1, by omega⟩ ≠ 0 := by
     intro k hk
     have hne : (⟨k, by omega⟩ : Fin n) ≠ ⟨k + 1, by omega⟩ := fun h => by
       have := congrArg Fin.val h; dsimp at this; omega
     have h2 : ¬ n ≤ 2 := by omega
     have h3 : k + 1 + 2 < n := by omega
-    simp [CartanMatrix.D, hne, h2, h3]
-  have hadj_leaf1 : CartanMatrix.D n ⟨n - 3, by omega⟩ ⟨n - 2, by omega⟩ ≠ 0 := by
+    simp [CartanMatrix.DBourbaki, hne, h2, h3]
+  have hadj_leaf1 : CartanMatrix.DBourbaki n ⟨n - 3, by omega⟩ ⟨n - 2, by omega⟩ ≠ 0 := by
     have hne : (⟨n - 3, by omega⟩ : Fin n) ≠ ⟨n - 2, by omega⟩ := fun h => by
       have := congrArg Fin.val h; dsimp at this; omega
-    simp only [CartanMatrix.D, Matrix.of_apply, hne, ↓reduceIte]
+    simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hne, ↓reduceIte]
     split_ifs <;> omega
-  have hadj_leaf2 : CartanMatrix.D n ⟨n - 3, by omega⟩ ⟨n - 1, by omega⟩ ≠ 0 := by
+  have hadj_leaf2 : CartanMatrix.DBourbaki n ⟨n - 3, by omega⟩ ⟨n - 1, by omega⟩ ≠ 0 := by
     have hne : (⟨n - 3, by omega⟩ : Fin n) ≠ ⟨n - 1, by omega⟩ := fun h => by
       have := congrArg Fin.val h; dsimp at this; omega
-    simp only [CartanMatrix.D, Matrix.of_apply, hne, ↓reduceIte]
+    simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hne, ↓reduceIte]
     split_ifs <;> omega
-  have hto : ∀ i : Fin n, ReflTransGen (fun a b => CartanMatrix.D n a b ≠ 0) i ⟨n - 3, by omega⟩ := by
+  have hto : ∀ i : Fin n, ReflTransGen (fun a b => CartanMatrix.DBourbaki n a b ≠ 0) i ⟨n - 3, by omega⟩ := by
     intro ⟨k, hk⟩
     by_cases hk2 : k = n - 2
     · subst hk2; exact ReflTransGen.single (hsymm _ _ hadj_leaf1)
@@ -749,7 +802,7 @@ theorem isIndecomposable_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.D n).IsIndec
       · subst hk1; exact ReflTransGen.single (hsymm _ _ hadj_leaf2)
       · have hle : k ≤ n - 3 := by omega
         have hwalk : ∀ d : ℕ, ∀ j (hj : j ≤ n - 3), n - 3 - j = d →
-            ReflTransGen (fun a b => CartanMatrix.D n a b ≠ 0) ⟨j, by omega⟩ ⟨n - 3, by omega⟩ := by
+            ReflTransGen (fun a b => CartanMatrix.DBourbaki n a b ≠ 0) ⟨j, by omega⟩ ⟨n - 3, by omega⟩ := by
           intro d
           induction d with
           | zero =>
@@ -935,24 +988,24 @@ theorem det_C {n : ℕ} (hn : 1 ≤ n) : (CartanMatrix.C n).det = 2 := by
   rw [← CartanMatrix.B_transpose, Matrix.det_transpose]
   exact det_B hn
 
-theorem det_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.D n).det = 4 := by
+theorem det_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.DBourbaki n).det = 4 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  rw [Matrix.det_succ_row (CartanMatrix.D (m + 4)) (Fin.last (m + 3)), Fin.sum_univ_castSucc]
-  have hdiag : CartanMatrix.D (m + 4) (Fin.last (m + 3)) (Fin.last (m + 3)) = 2 :=
-    CartanMatrix.D_diag _ _
+  rw [Matrix.det_succ_row (CartanMatrix.DBourbaki (m + 4)) (Fin.last (m + 3)), Fin.sum_univ_castSucc]
+  have hdiag : CartanMatrix.DBourbaki (m + 4) (Fin.last (m + 3)) (Fin.last (m + 3)) = 2 :=
+    CartanMatrix.DBourbaki_diag _ _
   have hrow : ∀ j : Fin (m + 3),
-      CartanMatrix.D (m + 4) (Fin.last (m + 3)) j.castSucc =
+      CartanMatrix.DBourbaki (m + 4) (Fin.last (m + 3)) j.castSucc =
         if j = (⟨m + 1, by omega⟩ : Fin (m + 3)) then -1 else 0 := by
     intro j
     have hne : Fin.last (m + 3) ≠ j.castSucc := (Fin.castSucc_ne_last j).symm
-    simp only [CartanMatrix.D, Matrix.of_apply, hne, ↓reduceIte, Fin.val_last, Fin.val_castSucc]
+    simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hne, ↓reduceIte, Fin.val_last, Fin.val_castSucc]
     by_cases hj : j = ⟨m + 1, by omega⟩
     · simp only [hj, ↓reduceIte]; split_ifs <;> simp_all [Fin.ext_iff]
     · simp only [hj, ↓reduceIte]; (split_ifs <;> simp_all [Fin.ext_iff]); omega
-  have hsub_last : (CartanMatrix.D (m + 4)).submatrix (Fin.last (m + 3)).succAbove
+  have hsub_last : (CartanMatrix.DBourbaki (m + 4)).submatrix (Fin.last (m + 3)).succAbove
       (Fin.last (m + 3)).succAbove = CartanMatrix.A (m + 3) := by
     ext i j
-    simp only [Matrix.submatrix_apply, Fin.succAbove_last, CartanMatrix.D, CartanMatrix.A,
+    simp only [Matrix.submatrix_apply, Fin.succAbove_last, CartanMatrix.DBourbaki, CartanMatrix.A,
       Matrix.of_apply, Fin.castSucc_inj, Fin.val_castSucc]
     by_cases hij : i = j
     · simp [hij]
@@ -960,7 +1013,7 @@ theorem det_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.D n).det = 4 := by
   rw [Finset.sum_eq_single_of_mem (⟨m + 1, by omega⟩ : Fin (m + 3)) (Finset.mem_univ _)]
   · rw [hrow ⟨m + 1, by omega⟩, ite_eq_left_iff.mpr (fun h => absurd rfl h), hdiag, hsub_last]
     set j₀ : Fin (m + 3) := ⟨m + 1, by omega⟩
-    set M := (CartanMatrix.D (m + 4)).submatrix (Fin.last (m + 3)).succAbove j₀.castSucc.succAbove
+    set M := (CartanMatrix.DBourbaki (m + 4)).submatrix (Fin.last (m + 3)).succAbove j₀.castSucc.succAbove
     have hM_det : M.det = 2 * (CartanMatrix.A (m + 1)).det := by
       rw [Matrix.det_succ_column M (Fin.last (m + 2))]
       have hM_col : ∀ i : Fin (m + 3),
@@ -971,7 +1024,7 @@ theorem det_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.D n).det = 4 := by
         have hs : j₀.castSucc.succAbove (Fin.last (m + 2)) = Fin.last (m + 3) := by
           ext; simp [Fin.succAbove, Fin.lt_def, j₀]
         rw [hs]
-        have hsym := (CartanMatrix.D_isSymm (m + 4)).apply i.castSucc (Fin.last (m + 3))
+        have hsym := (CartanMatrix.DBourbaki_isSymm (m + 4)).apply i.castSucc (Fin.last (m + 3))
         exact hsym.symm.trans (hrow i)
       rw [Finset.sum_eq_single_of_mem j₀ (Finset.mem_univ _)]
       · rw [hM_col j₀, ite_eq_left_iff.mpr (fun h => absurd rfl h)]
@@ -993,7 +1046,7 @@ theorem det_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.D n).det = 4 := by
                   (Fin.last (m + 2)).castSucc := by
                 ext; simp [Fin.succAbove, Fin.lt_def, j₀]
               rw [hc, ite_eq_left_iff.mpr (fun h => absurd rfl h)]
-              exact CartanMatrix.D_diag _ _
+              exact CartanMatrix.DBourbaki_diag _ _
             · rw [ite_eq_right_iff.mpr (fun h => absurd h hj)]
               have hjlt : j.val < m + 1 := by
                 have := j.isLt
@@ -1004,7 +1057,7 @@ theorem det_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.D n).det = 4 := by
               rw [hc]
               have hne : (Fin.last (m + 2)).castSucc ≠ j.castSucc.castSucc := fun h => by
                 have := congrArg Fin.val h; simp at this; omega
-              simp only [CartanMatrix.D, Matrix.of_apply, hne, ↓reduceIte,
+              simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hne, ↓reduceIte,
                 Fin.val_castSucc, Fin.val_last]
               split_ifs <;> omega
           rw [Finset.sum_eq_single_of_mem (Fin.last (m + 1)) (Finset.mem_univ _)]
@@ -1022,7 +1075,7 @@ theorem det_D {n : ℕ} (hn : 4 ≤ n) : (CartanMatrix.D n).det = 4 := by
                   j.castSucc.castSucc.castSucc := by
                 ext; simp [Fin.succAbove, Fin.lt_def, j₀, hj_lt]
               rw [hr, hc]
-              simp only [CartanMatrix.D, CartanMatrix.A, Matrix.of_apply, Fin.castSucc_inj,
+              simp only [CartanMatrix.DBourbaki, CartanMatrix.A, Matrix.of_apply, Fin.castSucc_inj,
                 Fin.val_castSucc]
               by_cases hij : i = j
               · simp [hij]
@@ -1095,71 +1148,16 @@ lemma _root_.Matrix.IsFiniteCartan.mulVec_le_sum (hM : M.IsFiniteCartan) {v : ι
 /-- For any two distinct vertices `i ≠ j` of a finite-type Cartan matrix, `M i j * M j i ≤ 3`. -/
 lemma _root_.Matrix.IsFiniteCartan.mul_comm_le_three (hM : M.IsFiniteCartan) {i j : ι}
     (hij : i ≠ j) : M i j * M j i ≤ 3 := by
-  by_contra hgt
-  have hge : 4 ≤ M i j * M j i := by omega
-  have hji_neg : M j i < 0 := by
-    have h1 := hM.offDiag_nonpos i j hij
-    have h2 := hM.offDiag_nonpos j i hij.symm
-    nlinarith
-  let v : ι → ℤ := fun k => if k = i then 2 else if k = j then -M j i else 0
-  apply hM.not_exists_nonneg_mulVec_nonpos v
-  · intro hv; have := congrFun hv i; simp [v] at this
-  · intro k; dsimp [v]; split_ifs <;> omega
-  · intro k hk
-    have hmul : (M *ᵥ v) k = M k i * 2 + M k j * (-M j i) := by
-      simp only [mulVec, dotProduct, v]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)]
-      have hrest : ∑ x ∈ (Finset.univ.erase i).erase j,
-          M k x * (if x = i then (2 : ℤ) else if x = j then -M j i else 0) = 0 := by
-        refine Finset.sum_eq_zero fun x hx => ?_
-        have hxj : x ≠ j := (Finset.mem_erase.mp hx).1
-        have hxi : x ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1
-        simp [hxi, hxj]
-      rw [ite_eq_left_iff.mpr (fun h => absurd rfl h),
-        ite_eq_right_iff.mpr (fun h => absurd h hij.symm),
-        ite_eq_left_iff.mpr (fun h => absurd rfl h), hrest, add_zero]
-    rw [hmul]
-    by_cases hki : k = i
-    · rw [hki, hM.diag i]; nlinarith
-    · by_cases hkj : k = j
-      · rw [hkj, hM.diag j]; ring_nf; exact le_rfl
-      · exfalso; apply hk; simp [v, hki, hkj]
+  have := hM.sum_mul_lt_four_of_notMem (i := i) (s := {j}) (by simpa using hij)
+  simp only [Finset.sum_singleton] at this
+  omega
 
 /-- **Star inequality**: at every vertex `c`, the sum of edge weights `M c u * M u c` over all
 other vertices `u ≠ c` is at most `3`. -/
 lemma _root_.Matrix.IsFiniteCartan.sum_edgeWeight_le_three (hM : M.IsFiniteCartan) (c : ι) :
     ∑ u ∈ Finset.univ.erase c, M c u * M u c ≤ 3 := by
-  by_contra hgt
-  have hge : 4 ≤ ∑ u ∈ Finset.univ.erase c, M c u * M u c := by omega
-  let v : ι → ℤ := fun k => if k = c then 2 else -M k c
-  have hv_nn : ∀ k, 0 ≤ v k := fun k => by
-    dsimp [v]
-    by_cases hk : k = c
-    · simp [hk]
-    · simp only [hk, ↓reduceIte]; linarith [hM.offDiag_nonpos k c hk]
-  apply hM.not_exists_nonneg_mulVec_nonpos v
-  · intro hv; have := congrFun hv c; simp [v] at this
-  · exact hv_nn
-  · intro k _
-    by_cases hkc : k = c
-    · subst hkc
-      simp only [mulVec, dotProduct]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k), hM.diag k]
-      have h1 : v k = 2 := by simp [v]
-      rw [h1]
-      have h2 : ∑ x ∈ Finset.univ.erase k, M k x * v x =
-          -(∑ x ∈ Finset.univ.erase k, M k x * M x k) := by
-        rw [← Finset.sum_neg_distrib]
-        refine Finset.sum_congr rfl fun x hx => ?_
-        have hxk : x ≠ k := (Finset.mem_erase.mp hx).1
-        simp [v, hxk]
-      rw [h2]; omega
-    · have hle := hM.mulVec_le_sum hv_nn k {k, c} (by simp)
-      rw [Finset.sum_pair hkc, hM.diag k] at hle
-      have hvk : v k = -M k c := by simp [v, hkc]
-      have hvc : v c = 2 := by simp [v]
-      rw [hvk, hvc] at hle; linarith
+  have := hM.sum_mul_lt_four_of_notMem (i := c) (s := Finset.univ.erase c) (by simp)
+  omega
 
 /-- Adjacency relation of the Dynkin graph of `M`: distinct vertices with nonzero entry. -/
 def cartanAdj (M : Matrix ι ι ℤ) (i j : ι) : Prop := i ≠ j ∧ M i j ≠ 0
@@ -1288,115 +1286,23 @@ lemma _root_.Matrix.IsFiniteCartan.no_heavy_chain (hM : M.IsFiniteCartan) {m : �
     (hL_wt : 2 ≤ ∑ a ∈ L, M (p 0) a * M a (p 0))
     (hR_wt : 2 ≤ ∑ b ∈ R, M (p (Fin.last (m + 1))) b * M b (p (Fin.last (m + 1)))) :
     False := by
-  let Pset : Finset ι := Finset.univ.image p
-  let v : ι → ℤ := fun x =>
-    if x ∈ Pset then 2
-    else if x ∈ L then -M x (p 0)
-    else if x ∈ R then -M x (p (Fin.last (m + 1)))
-    else 0
-  have hp_mem : ∀ t, p t ∈ Pset := fun t => Finset.mem_image_of_mem p (Finset.mem_univ t)
-  have hL_notP : ∀ a ∈ L, a ∉ Pset := fun a ha hmem => by
-    obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hmem
-    exact hL_disj _ ha ⟨t, rfl⟩
-  have hR_notP : ∀ b ∈ R, b ∉ Pset := fun b hb hmem => by
-    obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hmem
-    exact hR_disj _ hb ⟨t, rfl⟩
-  have hR_notL : ∀ b ∈ R, b ∉ L := fun b hb hL => Finset.disjoint_right.mp hLR_disj hb hL
-  have hv_p : ∀ t, v (p t) = 2 := fun t => ite_eq_left_iff.mpr fun h => absurd (hp_mem t) h
-  have hv_L : ∀ a ∈ L, v a = -M a (p 0) := fun a ha => by simp [v, hL_notP a ha, ha]
-  have hv_R : ∀ b ∈ R, v b = -M b (p (Fin.last (m + 1))) := fun b hb => by
-    simp [v, hR_notP b hb, hR_notL b hb, hb]
-  have hv_nn : ∀ x, 0 ≤ v x := by
-    intro x; dsimp [v]
-    by_cases h1 : x ∈ Pset
-    · simp [h1]
-    · by_cases h2 : x ∈ L
-      · simp only [h1, h2, ↓reduceIte]
-        have hne : x ≠ p 0 := fun h => hL_disj x h2 ⟨0, h.symm⟩
-        linarith [hM.offDiag_nonpos x (p 0) hne]
-      · by_cases h3 : x ∈ R
-        · simp only [h1, h2, h3, ↓reduceIte]
-          have hne : x ≠ p (Fin.last (m + 1)) := fun h => hR_disj x h3 ⟨Fin.last (m + 1), h.symm⟩
-          linarith [hM.offDiag_nonpos x (p (Fin.last (m + 1))) hne]
-        · simp [h1, h2, h3]
-  apply hM.not_exists_nonneg_mulVec_nonpos v
-  · intro hv; have := congrFun hv (p 0); rw [hv_p 0] at this; simp at this
-  · exact hv_nn
-  · intro k hk
-    by_cases hP : k ∈ Pset
-    · obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hP
-      by_cases ht0 : t = 0
-      · subst ht0
-        have hdisj : Disjoint ({p 0, p 1} : Finset ι) L := by
-          rw [Finset.disjoint_left]
-          intro x hx hxL
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-          rcases hx with rfl | rfl
-          · exact hL_disj _ hxL ⟨0, rfl⟩
-          · exact hL_disj _ hxL ⟨1, rfl⟩
-        have h01 : p 0 ≠ p 1 := fun h => by
-          have := congrArg Fin.val (hp h); simp at this
-        have hle := hM.mulVec_le_sum hv_nn (p 0) ({p 0, p 1} ∪ L) (by simp)
-        have hstep0 : M (p 0) (p 1) = -1 := (hsingle 0).1
-        rw [Finset.sum_union hdisj, Finset.sum_pair h01, hM.diag (p 0), hv_p 0, hv_p 1,
-          hstep0] at hle
-        have hLsum : ∑ a ∈ L, M (p 0) a * v a = -(∑ a ∈ L, M (p 0) a * M a (p 0)) := by
-          rw [← Finset.sum_neg_distrib]
-          refine Finset.sum_congr rfl fun a ha => ?_
-          rw [hv_L a ha]; ring
-        rw [hLsum] at hle; linarith
-      · by_cases htm : t = Fin.last (m + 1)
-        · subst htm
-          let prev : Fin (m + 2) := (Fin.last m).castSucc
-          have hdisj : Disjoint ({p (Fin.last (m + 1)), p prev} : Finset ι) R := by
-            rw [Finset.disjoint_left]
-            intro x hx hxR
-            simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-            rcases hx with rfl | rfl
-            · exact hR_disj _ hxR ⟨Fin.last (m + 1), rfl⟩
-            · exact hR_disj _ hxR ⟨prev, rfl⟩
-          have hne : p (Fin.last (m + 1)) ≠ p prev := fun h => by
-            have := congrArg Fin.val (hp h); simp [prev] at this
-          have hle := hM.mulVec_le_sum hv_nn (p (Fin.last (m + 1)))
-            ({p (Fin.last (m + 1)), p prev} ∪ R) (by simp)
-          have hstep : M (p (Fin.last (m + 1))) (p prev) = -1 := by
-            have hs := (hsingle (Fin.last m)).2
-            have h1 : (Fin.last m).succ = Fin.last (m + 1) := Fin.ext (by simp)
-            rwa [h1] at hs
-          rw [Finset.sum_union hdisj, Finset.sum_pair hne, hM.diag _, hv_p _, hv_p _, hstep] at hle
-          have hRsum : ∑ b ∈ R, M (p (Fin.last (m + 1))) b * v b =
-              -(∑ b ∈ R, M (p (Fin.last (m + 1))) b * M b (p (Fin.last (m + 1)))) := by
-            rw [← Finset.sum_neg_distrib]
-            refine Finset.sum_congr rfl fun b hb => ?_
-            rw [hv_R b hb]; ring
-          rw [hRsum] at hle; linarith
-        · have ht_pos : 0 < t.val := Nat.pos_of_ne_zero fun h => ht0 (Fin.ext h)
-          have ht_lt : t.val < m + 1 := Nat.lt_of_le_of_ne (by omega) fun h => htm (Fin.ext h)
-          let tPrev : Fin (m + 1) := ⟨t.val - 1, by omega⟩
-          let tNext : Fin (m + 1) := ⟨t.val, ht_lt⟩
-          have htp_succ : tPrev.succ = t := Fin.ext (by dsimp [tPrev]; omega)
-          have htn_cast : tNext.castSucc = t := Fin.ext rfl
-          have hne1 : p t ≠ p tPrev.castSucc := fun h => by
-            have := congrArg Fin.val (hp h); dsimp [tPrev] at this; omega
-          have hne2 : p t ≠ p tNext.succ := fun h => by
-            have := congrArg Fin.val (hp h); dsimp [tNext] at this; omega
-          have hne3 : p tPrev.castSucc ≠ p tNext.succ := fun h => by
-            have := congrArg Fin.val (hp h); dsimp [tPrev, tNext] at this; omega
-          have hle := hM.mulVec_le_sum hv_nn (p t) {p t, p tPrev.castSucc, p tNext.succ} (by simp)
-          rw [Finset.sum_insert (by simp [hne1, hne2]), Finset.sum_pair hne3,
-            hM.diag (p t), hv_p t, hv_p tPrev.castSucc, hv_p tNext.succ] at hle
-          have hm1 : M (p t) (p tPrev.castSucc) = -1 := by rw [← htp_succ]; exact (hsingle tPrev).2
-          have hm2 : M (p t) (p tNext.succ) = -1 := by rw [← htn_cast]; exact (hsingle tNext).1
-          rw [hm1, hm2] at hle; linarith
-    · by_cases hL : k ∈ L
-      · have hne : k ≠ p 0 := fun h => hL_disj k hL ⟨0, h.symm⟩
-        have hle := hM.mulVec_le_sum hv_nn k {k, p 0} (by simp)
-        rw [Finset.sum_pair hne, hM.diag k, hv_L k hL, hv_p 0] at hle; linarith
-      · by_cases hR : k ∈ R
-        · have hne : k ≠ p (Fin.last (m + 1)) := fun h => hR_disj k hR ⟨Fin.last (m + 1), h.symm⟩
-          have hle := hM.mulVec_le_sum hv_nn k {k, p (Fin.last (m + 1))} (by simp)
-          rw [Finset.sum_pair hne, hM.diag k, hv_R k hR, hv_p (Fin.last (m + 1))] at hle; linarith
-        · exfalso; exact hk (by simp [v, hP, hL, hR])
+  have hlt := hM.sum_mul_lt_four_of_path p hp
+    (fun i => by rw [(hsingle i).1, (hsingle i).2]; norm_num) (s := L ∪ R) (by
+      intro i hi
+      rcases Finset.mem_union.mp hi with h | h
+      · exact hL_disj _ h ⟨i, rfl⟩
+      · exact hR_disj _ h ⟨i, rfl⟩)
+  rw [Finset.sum_union hLR_disj] at hlt
+  have key : ∀ (S : Finset ι), (∀ a ∈ S, a ∉ Set.range p) → ∀ i : Fin (m + 2),
+      ∑ a ∈ S, M (p i) a * M a (p i) ≤ ∑ a ∈ S, ∑ i', M (p i') a * M a (p i') := by
+    intro S hS i
+    refine Finset.sum_le_sum fun a ha => ?_
+    refine Finset.single_le_sum (f := fun i' => M (p i') a * M a (p i')) (fun i' _ => ?_)
+      (Finset.mem_univ i)
+    have hne : p i' ≠ a := fun h => hS a ha ⟨i', h⟩
+    exact mul_nonneg_of_nonpos_of_nonpos (hM.offDiag_nonpos _ _ hne)
+      (hM.offDiag_nonpos _ _ hne.symm)
+  linarith [key L hL_disj 0, key R hR_disj (Fin.last (m + 1))]
 
 /-! ### Part 3: Simple paths, tree decomposition, and the Dynkin Classification Theorem -/
 
@@ -2587,10 +2493,10 @@ private lemma exists_canonical_type_branch (hM : M.IsFiniteCartan) (hI : M.IsInd
         congr 2; ext; dsimp; omega
     let eD : Fin (r + 3) ≃ ι := Equiv.ofBijective toF ⟨htoF_inj, htoF_surj⟩
     refine ⟨SimpleDynkinType.D (r + 3), show 4 ≤ r + 3 by omega, eD, ?_⟩
-    change M.submatrix eD eD = CartanMatrix.D (r + 3)
+    change M.submatrix eD eD = CartanMatrix.DBourbaki (r + 3)
     ext i j
-    change M (toF i) (toF j) = CartanMatrix.D (r + 3) i j
-    simp only [CartanMatrix.D, Matrix.of_apply]
+    change M (toF i) (toF j) = CartanMatrix.DBourbaki (r + 3) i j
+    simp only [CartanMatrix.DBourbaki, Matrix.of_apply]
     rw [hM_eq]
     by_cases hij : i = j
     · subst hij; simp
@@ -3245,8 +3151,8 @@ theorem SimpleDynkinType.eq_of_cartanMatrix_submatrix_eq {t₁ t₂ : SimpleDynk
         simp only [CartanMatrix.C, Matrix.of_apply]; split_ifs <;> omega
       exact ⟨fun ⟨i, j, h⟩ => absurd h (hC i j), fun h => by cases h⟩
     | D n =>
-      have hD : ∀ i j : Fin n, CartanMatrix.D n i j ≠ -3 := fun i j => by
-        simp only [CartanMatrix.D, Matrix.of_apply]; split_ifs <;> omega
+      have hD : ∀ i j : Fin n, CartanMatrix.DBourbaki n i j ≠ -3 := fun i j => by
+        simp only [CartanMatrix.DBourbaki, Matrix.of_apply]; split_ifs <;> omega
       exact ⟨fun ⟨i, j, h⟩ => absurd h (hD i j), fun h => by cases h⟩
   have hhas2 : ∀ {t : SimpleDynkinType}, t.IsCanonical →
       ((∃ i j, t.cartanMatrix i j = -2) ↔ (∃ n, t = B n) ∨ (∃ n, t = C n) ∨ t = F4) := by
@@ -3258,8 +3164,8 @@ theorem SimpleDynkinType.eq_of_cartanMatrix_submatrix_eq {t₁ t₂ : SimpleDynk
       exact ⟨fun ⟨i, j, h⟩ => absurd h (hA i j),
         fun h => by rcases h with ⟨_, h⟩ | ⟨_, h⟩ | h <;> cases h⟩
     | D n =>
-      have hD : ∀ i j : Fin n, CartanMatrix.D n i j ≠ -2 := fun i j => by
-        simp only [CartanMatrix.D, Matrix.of_apply]; split_ifs <;> omega
+      have hD : ∀ i j : Fin n, CartanMatrix.DBourbaki n i j ≠ -2 := fun i j => by
+        simp only [CartanMatrix.DBourbaki, Matrix.of_apply]; split_ifs <;> omega
       exact ⟨fun ⟨i, j, h⟩ => absurd h (hD i j),
         fun h => by rcases h with ⟨_, h⟩ | ⟨_, h⟩ | h <;> cases h⟩
     | G2 =>
@@ -3722,7 +3628,7 @@ lemma dualSymmetrizer_mul_cartanMatrix_symm {t : SimpleDynkinType} (ht : t.IsCan
   | D n =>
     intro i j
     simp only [dualSymmetrizer, Nat.cast_one, one_mul, cartanMatrix]
-    exact (CartanMatrix.D_isSymm n).apply j i
+    exact (CartanMatrix.DBourbaki_isSymm n).apply j i
   | B n =>
     dsimp only [IsCanonical, rank] at ht ⊢
     intro i j
@@ -3955,9 +3861,9 @@ private lemma cartanC_mulVec_apply {n : ℕ} (hn : 2 ≤ n) (v : Fin n → ℤ) 
     · simp [hi]
   linarith
 
-/-- Helper: evaluate a row sum of `CartanMatrix.D n` (`n ≥ 4`) relative to `CartanMatrix.A n`. -/
+/-- Helper: evaluate a row sum of `CartanMatrix.DBourbaki n` (`n ≥ 4`) relative to `CartanMatrix.A n`. -/
 private lemma cartanD_mulVec_apply {n : ℕ} (hn : 4 ≤ n) (v : Fin n → ℤ) (i : Fin n) :
-    (CartanMatrix.D n *ᵥ v) i =
+    (CartanMatrix.DBourbaki n *ᵥ v) i =
       (CartanMatrix.A n *ᵥ v) i +
         (if i.val = n - 2 then v ⟨n - 1, by omega⟩ else 0) +
         (if i.val = n - 1 then v ⟨n - 2, by omega⟩ else 0) -
@@ -3965,18 +3871,18 @@ private lemma cartanD_mulVec_apply {n : ℕ} (hn : 4 ≤ n) (v : Fin n → ℤ) 
         (if i.val = n - 1 then v ⟨n - 3, by omega⟩ else 0) := by
   have hi := i.isLt
   have hnotle2 : ¬ n ≤ 2 := by omega
-  have hsum : (CartanMatrix.D n *ᵥ v) i - (CartanMatrix.A n *ᵥ v) i =
-      ∑ j : Fin n, (CartanMatrix.D n i j - CartanMatrix.A n i j) * v j := by
+  have hsum : (CartanMatrix.DBourbaki n *ᵥ v) i - (CartanMatrix.A n *ᵥ v) i =
+      ∑ j : Fin n, (CartanMatrix.DBourbaki n i j - CartanMatrix.A n i j) * v j := by
     simp only [Matrix.mulVec, dotProduct, ← Finset.sum_sub_distrib, sub_mul]
   have hentry : ∀ j : Fin n,
       (¬ (i.val = n - 2 ∧ j.val = n - 1)) →
       (¬ (i.val = n - 1 ∧ j.val = n - 2)) →
       (¬ (i.val = n - 3 ∧ j.val = n - 1)) →
       (¬ (i.val = n - 1 ∧ j.val = n - 3)) →
-      CartanMatrix.D n i j = CartanMatrix.A n i j := by
+      CartanMatrix.DBourbaki n i j = CartanMatrix.A n i j := by
     intro j h1 h2 h3 h4
     have hj := j.isLt
-    simp only [CartanMatrix.D, CartanMatrix.A, Matrix.of_apply, hnotle2, ↓reduceIte]
+    simp only [CartanMatrix.DBourbaki, CartanMatrix.A, Matrix.of_apply, hnotle2, ↓reduceIte]
     by_cases hij : i = j
     · subst hij; simp
     · simp only [hij, ↓reduceIte]
@@ -4016,15 +3922,15 @@ private lemma cartanD_mulVec_apply {n : ℕ} (hn : 4 ≤ n) (v : Fin n → ℤ) 
     have hne1 : i.val ≠ n - 1 := by omega
     have hiff3 : (i.val = n - 3) ↔ True := iff_true_intro hi3
     simp only [hne2, hne1, hiff3, ↓reduceIte, add_zero, sub_zero]
-    have hD1 : CartanMatrix.D n i ⟨n - 1, by omega⟩ - CartanMatrix.A n i ⟨n - 1, by omega⟩ = -1 := by
+    have hD1 : CartanMatrix.DBourbaki n i ⟨n - 1, by omega⟩ - CartanMatrix.A n i ⟨n - 1, by omega⟩ = -1 := by
       have hij : i ≠ ⟨n - 1, by omega⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; omega
       have hd1 : ¬ (i.val + 1 = n - 1 ∧ n - 1 + 2 < n) := by omega
       have hd2 : ¬ (n - 1 + 1 = i.val ∧ i.val + 2 < n) := by omega
       have hd3 : i.val + 3 = n ∧ (n - 1 + 2 = n ∨ n - 1 + 1 = n) := ⟨by omega, Or.inr (by omega)⟩
       have ha : ¬ (i.val + 1 = n - 1 ∨ n - 1 + 1 = i.val) := by omega
-      simp only [CartanMatrix.D, CartanMatrix.A, Matrix.of_apply, hnotle2, hij,
+      simp only [CartanMatrix.DBourbaki, CartanMatrix.A, Matrix.of_apply, hnotle2, hij,
         hd1, hd2, hd3, ha, and_self, ↓reduceIte]; ring
-    have hrhs : ∑ j : Fin n, (CartanMatrix.D n i j - CartanMatrix.A n i j) * v j =
+    have hrhs : ∑ j : Fin n, (CartanMatrix.DBourbaki n i j - CartanMatrix.A n i j) * v j =
         -v ⟨n - 1, by omega⟩ := by
       rw [Finset.sum_eq_single (⟨n - 1, by omega⟩ : Fin n)]
       · rw [hD1]; ring
@@ -4037,16 +3943,16 @@ private lemma cartanD_mulVec_apply {n : ℕ} (hn : 4 ≤ n) (v : Fin n → ℤ) 
     · have hne1 : i.val ≠ n - 1 := by omega
       have hiff2 : (i.val = n - 2) ↔ True := iff_true_intro hi2
       simp only [hiff2, hne1, hi3, ↓reduceIte, add_zero, sub_zero]
-      have hD1 : CartanMatrix.D n i ⟨n - 1, by omega⟩ - CartanMatrix.A n i ⟨n - 1, by omega⟩ = 1 := by
+      have hD1 : CartanMatrix.DBourbaki n i ⟨n - 1, by omega⟩ - CartanMatrix.A n i ⟨n - 1, by omega⟩ = 1 := by
         have hij : i ≠ ⟨n - 1, by omega⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; omega
         have hd1 : ¬ (i.val + 1 = n - 1 ∧ n - 1 + 2 < n) := by omega
         have hd2 : ¬ (n - 1 + 1 = i.val ∧ i.val + 2 < n) := by omega
         have hd3 : ¬ (i.val + 3 = n ∧ (n - 1 + 2 = n ∨ n - 1 + 1 = n)) := by omega
         have hd4 : ¬ (n - 1 + 3 = n ∧ (i.val + 2 = n ∨ i.val + 1 = n)) := by omega
         have ha : i.val + 1 = n - 1 ∨ n - 1 + 1 = i.val := Or.inl (by omega)
-        simp only [CartanMatrix.D, CartanMatrix.A, Matrix.of_apply, hnotle2, hij,
+        simp only [CartanMatrix.DBourbaki, CartanMatrix.A, Matrix.of_apply, hnotle2, hij,
           hd1, hd2, hd3, hd4, ha, ↓reduceIte]; ring
-      have hrhs : ∑ j : Fin n, (CartanMatrix.D n i j - CartanMatrix.A n i j) * v j =
+      have hrhs : ∑ j : Fin n, (CartanMatrix.DBourbaki n i j - CartanMatrix.A n i j) * v j =
           v ⟨n - 1, by omega⟩ := by
         rw [Finset.sum_eq_single (⟨n - 1, by omega⟩ : Fin n)]
         · rw [hD1]; ring
@@ -4058,27 +3964,27 @@ private lemma cartanD_mulVec_apply {n : ℕ} (hn : 4 ≤ n) (v : Fin n → ℤ) 
     · by_cases hi1 : i.val = n - 1
       · have hiff1 : (i.val = n - 1) ↔ True := iff_true_intro hi1
         simp only [hi2, hiff1, hi3, ↓reduceIte, add_zero, sub_zero]
-        have hD2 : CartanMatrix.D n i ⟨n - 2, by omega⟩ - CartanMatrix.A n i ⟨n - 2, by omega⟩ = 1 := by
+        have hD2 : CartanMatrix.DBourbaki n i ⟨n - 2, by omega⟩ - CartanMatrix.A n i ⟨n - 2, by omega⟩ = 1 := by
           have hij : i ≠ ⟨n - 2, by omega⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; omega
           have hd1 : ¬ (i.val + 1 = n - 2 ∧ n - 2 + 2 < n) := by omega
           have hd2 : ¬ (n - 2 + 1 = i.val ∧ i.val + 2 < n) := by omega
           have hd3 : ¬ (i.val + 3 = n ∧ (n - 2 + 2 = n ∨ n - 2 + 1 = n)) := by omega
           have hd4 : ¬ (n - 2 + 3 = n ∧ (i.val + 2 = n ∨ i.val + 1 = n)) := by omega
           have ha : i.val + 1 = n - 2 ∨ n - 2 + 1 = i.val := Or.inr (by omega)
-          simp only [CartanMatrix.D, CartanMatrix.A, Matrix.of_apply, hnotle2, hij,
+          simp only [CartanMatrix.DBourbaki, CartanMatrix.A, Matrix.of_apply, hnotle2, hij,
             hd1, hd2, hd3, hd4, ha, ↓reduceIte]; ring
-        have hD3 : CartanMatrix.D n i ⟨n - 3, by omega⟩ - CartanMatrix.A n i ⟨n - 3, by omega⟩ = -1 := by
+        have hD3 : CartanMatrix.DBourbaki n i ⟨n - 3, by omega⟩ - CartanMatrix.A n i ⟨n - 3, by omega⟩ = -1 := by
           have hij : i ≠ ⟨n - 3, by omega⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; omega
           have hd1 : ¬ (i.val + 1 = n - 3 ∧ n - 3 + 2 < n) := by omega
           have hd2 : ¬ (n - 3 + 1 = i.val ∧ i.val + 2 < n) := by omega
           have hd3 : ¬ (i.val + 3 = n ∧ (n - 3 + 2 = n ∨ n - 3 + 1 = n)) := by omega
           have hd4 : n - 3 + 3 = n ∧ (i.val + 2 = n ∨ i.val + 1 = n) := ⟨by omega, Or.inr (by omega)⟩
           have ha : ¬ (i.val + 1 = n - 3 ∨ n - 3 + 1 = i.val) := by omega
-          simp only [CartanMatrix.D, CartanMatrix.A, Matrix.of_apply, hnotle2, hij,
+          simp only [CartanMatrix.DBourbaki, CartanMatrix.A, Matrix.of_apply, hnotle2, hij,
             hd1, hd2, hd3, hd4, ha, and_self, ↓reduceIte]; ring
         have hne23 : (⟨n - 2, by omega⟩ : Fin n) ≠ ⟨n - 3, by omega⟩ :=
           fun h => by have := congrArg Fin.val h; dsimp at this; omega
-        have hrhs : ∑ j : Fin n, (CartanMatrix.D n i j - CartanMatrix.A n i j) * v j =
+        have hrhs : ∑ j : Fin n, (CartanMatrix.DBourbaki n i j - CartanMatrix.A n i j) * v j =
             v ⟨n - 2, by omega⟩ - v ⟨n - 3, by omega⟩ := by
           rw [← Finset.sum_subset (Finset.subset_univ ({⟨n - 2, by omega⟩, ⟨n - 3, by omega⟩} : Finset (Fin n)))]
           · rw [Finset.sum_pair hne23, hD2, hD3]; ring
@@ -4089,7 +3995,7 @@ private lemma cartanD_mulVec_apply {n : ℕ} (hn : 4 ≤ n) (v : Fin n → ℤ) 
             rw [hentry j (by omega) (by omega) (by omega) (by omega), sub_self, zero_mul]
         linarith
       · simp only [hi2, hi1, hi3, ↓reduceIte, add_zero, sub_zero]
-        have hrhs : ∑ j : Fin n, (CartanMatrix.D n i j - CartanMatrix.A n i j) * v j = 0 :=
+        have hrhs : ∑ j : Fin n, (CartanMatrix.DBourbaki n i j - CartanMatrix.A n i j) * v j = 0 :=
           Finset.sum_eq_zero fun j _ => by
             rw [hentry j (by omega) (by omega) (by omega) (by omega), sub_self, zero_mul]
         linarith
@@ -4361,7 +4267,7 @@ theorem eq_highestCorootCoeff_of_dominant {t : SimpleDynkinType} (ht : t.IsCanon
     let u : Fin n → ℤ := fun i => (m' i : ℤ)
     have hu : ∀ j : Fin n, 1 ≤ u j := fun j => by have := hpos j; dsimp [u]; omega
     let c : Fin n → ℤ := fun i => (if i.val = 0 ∨ i.val = n - 2 ∨ i.val = n - 1 then 1 else 2 : ℤ)
-    let Q : Matrix (Fin n) (Fin n) ℤ := diagonal (fun _ => 1) * CartanMatrix.D n
+    let Q : Matrix (Fin n) (Fin n) ℤ := diagonal (fun _ => 1) * CartanMatrix.DBourbaki n
     have hc_eq : (fun i : Fin n => ((D n).highestCorootCoeff i : ℤ)) = c := by
       funext i; dsimp [highestCorootCoeff, c]; split_ifs <;> rfl
     change (fun i : Fin n => ((D n).highestCorootCoeff i : ℤ)) ⬝ᵥ Q *ᵥ
@@ -4488,7 +4394,7 @@ theorem eq_highestCorootCoeff_of_dominant {t : SimpleDynkinType} (ht : t.IsCanon
         by_cases hk0 : k = 0
         · subst hk0; exact hu1
         · have hprev : u ⟨k, by omega⟩ = 1 := ih (by omega) (by omega)
-          have hdom_k : 0 ≤ (CartanMatrix.D n *ᵥ u) ⟨k, by omega⟩ := hdom ⟨k, by omega⟩
+          have hdom_k : 0 ≤ (CartanMatrix.DBourbaki n *ᵥ u) ⟨k, by omega⟩ := hdom ⟨k, by omega⟩
           rw [cartanD_mulVec_apply ht, cartanA_mulVec_apply] at hdom_k
           have hk1' : 0 < k := by omega
           have hk2' : k + 1 < n := by omega
@@ -4500,7 +4406,7 @@ theorem eq_highestCorootCoeff_of_dominant {t : SimpleDynkinType} (ht : t.IsCanon
           have hpos_p1 := hu ⟨k + 1, hk2'⟩
           omega
     have hu_n3 : u ⟨n - 3, by omega⟩ = 1 := hflat (n - 3) (by omega) le_rfl
-    have hdom_n3 : 0 ≤ (CartanMatrix.D n *ᵥ u) ⟨n - 3, by omega⟩ := hdom ⟨n - 3, by omega⟩
+    have hdom_n3 : 0 ≤ (CartanMatrix.DBourbaki n *ᵥ u) ⟨n - 3, by omega⟩ := hdom ⟨n - 3, by omega⟩
     rw [cartanD_mulVec_apply ht, cartanA_mulVec_apply] at hdom_n3
     have hp1 : 0 < n - 3 := by omega
     have hp2 : n - 3 + 1 < n := by omega
@@ -4656,6 +4562,34 @@ theorem eq_highestCorootCoeff_of_dominant {t : SimpleDynkinType} (ht : t.IsCanon
     have hcases : (m' 3 : ℤ) = 1 ∨ (m' 3 : ℤ) = 2 ∨ (m' 3 : ℤ) = 3 ∨
         (m' 3 : ℤ) = 4 ∨ (m' 3 : ℤ) = 5 := by omega
     rcases hcases with h | h | h | h | h <;> omega
+
+/-- Every coefficient of the highest root is at most `6`. -/
+theorem highestRootCoeff_le_six (t : SimpleDynkinType) (i : Fin t.rank) :
+    t.highestRootCoeff i ≤ 6 := by
+  cases t with
+  | A _ => simp [highestRootCoeff]
+  | B _ | C _ | D _ => dsimp [highestRootCoeff]; split_ifs <;> omega
+  | G2 | F4 | E6 | E7 | E8 => fin_cases i <;> decide
+
+/-- If `p > 0` is a good prime for a canonical type `t`, then `p` exceeds every coefficient of the
+highest root of `t`. -/
+theorem highestRootCoeff_lt_of_isGoodChar {t : SimpleDynkinType} {p : ℕ} (hp : p.Prime)
+    (hg : t.IsGoodChar p) (i : Fin t.rank) : t.highestRootCoeff i < p := by
+  have h2 := hp.two_le
+  have h4 : p ≠ 4 := by rintro rfl; exact absurd hp (by decide)
+  have h6 : p ≠ 6 := by rintro rfl; exact absurd hp (by decide)
+  cases t with
+  | A _ => simp only [highestRootCoeff]; omega
+  | B _ | C _ | D _ =>
+    have h : p ≠ 2 := hg
+    simp only [highestRootCoeff]; split_ifs <;> omega
+  | G2 | F4 | E6 | E7 =>
+    have h : ¬ (p = 2 ∨ p = 3) := hg
+    refine lt_of_le_of_lt (b := 4) ?_ (by omega)
+    fin_cases i <;> decide
+  | E8 =>
+    have h : ¬ (p = 2 ∨ p = 3 ∨ p = 5) := hg
+    refine lt_of_le_of_lt (highestRootCoeff_le_six _ i) (by omega)
 
 end SimpleDynkinType
 

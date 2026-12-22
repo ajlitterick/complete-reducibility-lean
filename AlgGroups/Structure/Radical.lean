@@ -414,7 +414,7 @@ theorem eq_one_of_isUnipotentPoint_radical [IsDomain A]
   let J : Ideal A := Ideal.comap (Ideal.Quotient.mk R) Iu
   have hJ_hopf : J.IsHopfIdeal k := isHopfIdeal_comap_mk R Iu
   have hIu_prime : Iu.IsPrime := (Ideal.Quotient.isDomain_iff_prime Iu).mp hIu_dom
-  have hJ_prime : J.IsPrime := Ideal.comap_isPrime _ Iu
+  have hJ_prime : J.IsPrime := Ideal.comap_isPrime Iu _
   have hJ_dom : IsDomain (A ⧸ J) := Ideal.Quotient.isDomain J
   have hRJ : R ≤ J := fun a ha => by
     change Ideal.Quotient.mk R a ∈ Iu
@@ -582,7 +582,7 @@ theorem radicalIdeal_eq_identityComponent_center [IsDomain A]
   let p₀ := identityComponentIdeal k (A ⧸ Z)
   let K : Ideal A := Ideal.comap (Ideal.Quotient.mk Z) p₀
   have hK_hopf : K.IsHopfIdeal k := isHopfIdeal_comap_mk Z p₀
-  have hK_prime : K.IsPrime := Ideal.comap_isPrime _ p₀
+  have hK_prime : K.IsPrime := Ideal.comap_isPrime p₀ _
   have hK_dom : IsDomain (A ⧸ K) := Ideal.Quotient.isDomain K
   have hZK : Z ≤ K := fun a ha => by
     change Ideal.Quotient.mk Z a ∈ p₀

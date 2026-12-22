@@ -191,11 +191,11 @@ lemma eval_matrixCoeff_eq_toMatrix {A V : Type u} [CommRing A] [HopfAlgebra k A]
     rw [ρ.coact_basis b j, map_sum, map_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
     simp [TensorProduct.rid_tmul]
-  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, hbj, map_sum, Finset.sum_apply',
+  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, hbj, map_sum, sum_apply,
     Finset.sum_eq_single i]
   · simp
   · intro l _ hli
-    rw [map_smul, Finsupp.coe_smul, Pi.smul_apply, b.repr_self,
+    rw [map_smul, FunLike.coe_smul, Pi.smul_apply, b.repr_self,
       Finsupp.single_eq_of_ne hli.symm, smul_zero]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
@@ -210,7 +210,7 @@ lemma isUnipotentElem_of_upperTriangular_of_diag_eq_one {V : Type u} [AddCommGro
   let M : Matrix (Fin n) (Fin n) k := LinearMap.toMatrix b b f.toLinearMap
   have hM : M.BlockTriangular id := fun i j hij => htri i j hij
   have hchar : M.charpoly = (Polynomial.X - Polynomial.C 1) ^ n := by
-    rw [Matrix.charpoly_of_upperTriangular M hM]
+    rw [Matrix.charpoly_of_isUpperTriangular M hM]
     have h1 : ∀ i : Fin n, M i i = 1 := hdiag
     simp [h1]
   have hpow : (M - 1) ^ n = 0 := by

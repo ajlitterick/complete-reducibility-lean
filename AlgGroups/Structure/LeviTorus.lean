@@ -1261,5 +1261,73 @@ theorem centralizerPoints_eq_killSubgroup_of_isReductive
 
 end SchemeForms
 
+/-! ### Cocharacters factoring through a torus -/
+
+section FactorsThrough
+
+variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
+
+/-- A cocharacter through `S ≤ T` factors through `T`. -/
+lemma CocharFactorsThrough.mono {I_T I_S : Ideal A} (hle : I_T ≤ I_S)
+    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I_S γ) :
+    CocharFactorsThrough I_T γ :=
+  fun a ha => hγ a (hle ha)
+
+lemma cocharLatticeOf_eq_of_eq {B : Type u} [CommRing B] [HopfAlgebra k B] (I : Ideal B)
+    [I.IsHopfIdeal k] {c c' : Cocharacter k ((Spec ↧B).asOver (Spec ↧k))} (h : c = c')
+    (hc : CocharFactorsThrough I c) (hc' : CocharFactorsThrough I c') :
+    cocharLatticeOf I c hc = cocharLatticeOf I c' hc' := by
+  subst h; rfl
+
+section Centralising
+
+variable [IsAlgClosed k]
+
+/-- If `γ₁` and `c` both factor through a torus `S`, then `c` factors through the Levi
+subgroup `L_G(γ₁)`. -/
+lemma cocharFactorsThrough_dynamicLeviIdeal_of_torus (I : Ideal A) [I.IsHopfIdeal k]
+    (hS : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+    {γ₁ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ₁ : CocharFactorsThrough I γ₁)
+    (hc : CocharFactorsThrough I c) :
+    CocharFactorsThrough (dynamicLeviIdeal k A γ₁) c := by
+  rw [cocharFactorsThrough_iff_forall_cocharEval]
+  intro lam
+  rw [killsIdeal_dynamicLeviIdeal_iff_commute]
+  intro mu
+  exact mul_comm_of_killsIdeal_isTorus I hS
+    ((cocharFactorsThrough_iff_forall_cocharEval I γ₁).mp hγ₁ mu)
+    ((cocharFactorsThrough_iff_forall_cocharEval I c).mp hc lam)
+
+/-- A cocharacter through a torus `S` centralising `J` has `J ≤ L_G(γ)`. -/
+lemma le_leviSubgroup_of_cocharFactorsThrough {I_S : Ideal A} [I_S.IsHopfIdeal k]
+    {J : Subgroup (WithConv (A →ₐ[k] k))}
+    (hSJ : ∀ s, KillsIdeal k A I_S s → ∀ x ∈ J, Commute x s)
+    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I_S γ) :
+    J ≤ leviSubgroup k k γ := fun x hx =>
+  (killsIdeal_levi_iff k x).mp ((killsIdeal_dynamicLeviIdeal_iff_commute γ x).mpr fun lam =>
+    (hSJ _ ((cocharFactorsThrough_iff_forall_cocharEval I_S γ).mp hγ lam) x hx).eq.symm)
+
+end Centralising
+
+end FactorsThrough
+
+/-! ### Tori lie in maximal tori -/
+
+section MaxTorus
+
+variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
+
+omit [IsAlgClosed k] in
+/-- Every torus `S` of the connected group `G` lies in a maximal torus `T`. -/
+theorem exists_isMaxTorusIdeal_le_of_isTorusIdeal [IsDomain A] [Algebra.FiniteType k A]
+    {I_S : Ideal A} (hS : IsTorusIdeal k A I_S) :
+    ∃ I_T : Ideal A, IsMaxTorusIdeal k A I_T ∧ I_T ≤ I_S := by
+  have _ := hS.isHopfIdeal
+  have _ := hS.isDomain
+  obtain ⟨I_T, _, _, hT, hle, hmax⟩ := exists_maximalTorus_le (k := k) (A := A) I_S hS.isTorus
+  exact ⟨I_T, (isMaxTorusIdeal_iff I_T).mpr ⟨hT, hmax⟩, hle⟩
+
+end MaxTorus
+
 end GroupScheme
 end AlgebraicGeometry

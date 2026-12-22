@@ -46,16 +46,19 @@ theorem zpow_surj_units (k : Type u) [Field k] [IsAlgClosed k] {n : ℤ} (hn : n
     rw [this, zpow_neg, zpow_natCast, inv_pow, inv_inv, hu]
 
 noncomputable instance divAddUnits (k : Type u) [Field k] [IsAlgClosed k] :
-    DivisibleBy (Additive kˣ) ℤ :=
-  AddCommGroup.divisibleByIntOfSMulTopEqTop (Additive kˣ) (fun {n} hn => by
+    IsDivisibleBy (Additive kˣ) ℤ :=
+  AddCommGroup.isDivisibleBy_of_zsmul_top_eq (Additive kˣ) (fun {n} hn => by
     rw [eq_top_iff]
     intro a _
     obtain ⟨b, hb⟩ := zpow_surj_units k hn (Additive.toMul a)
     exact ⟨Additive.ofMul b, trivial, by simpa using congrArg Additive.ofMul hb⟩)
 
-theorem exists_addHom_extend {X A : Type u} [AddCommGroup X] [AddCommGroup A] [DivisibleBy A ℤ]
+theorem exists_addHom_extend {X A : Type u} [AddCommGroup X] [AddCommGroup A] [IsDivisibleBy A ℤ]
     (M : AddSubgroup X) (g : M →+ A) : ∃ G : X →+ A, ∀ x : M, G x = g x := by
-  obtain ⟨G, hG⟩ := (Module.Baer.of_divisible A).extension_property_addMonoidHom
+  haveI : IsDivisibleBy A ℕ := ⟨fun a {n} hn => by
+    obtain ⟨m, hm⟩ := IsDivisibleBy.exists_div (α := ℤ) a (n := (n : ℤ)) (by exact_mod_cast hn)
+    exact ⟨m, by simpa using hm⟩⟩
+  obtain ⟨G, hG⟩ := (Module.Baer.of_isDivisibleBy A).extension_property_addMonoidHom
     M.subtype M.subtype_injective g
   exact ⟨G, fun x => DFunLike.congr_fun hG x⟩
 
@@ -126,40 +129,40 @@ attribute [local instance] finiteType_quotient
 automorphism. -/
 lemma unipotentRadicalIdeal_le_comap_bialgEquiv {C : Type u} [CommRing C] [HopfAlgebra k C]
     [Algebra.FiniteType k C] [_root_.IsReduced C] (ε : C ≃ₐc[k] C) :
-    unipotentRadicalIdeal k C ≤ Ideal.comap ε (unipotentRadicalIdeal k C) := by
+    unipotentRadicalIdeal k C ≤ Ideal.comap (ε : C →+* C) (unipotentRadicalIdeal k C) := by
   obtain ⟨hdom, hnorm, hunip, hmax⟩ := unipotentRadical_spec (k := k) (A := C)
   obtain ⟨hJ, ⟨eq⟩⟩ := comap_bialgEquiv_spec ε (unipotentRadicalIdeal k C)
-  have hdomJ : IsDomain (C ⧸ Ideal.comap ε (unipotentRadicalIdeal k C)) :=
+  have hdomJ : IsDomain (C ⧸ Ideal.comap (ε : C →+* C) (unipotentRadicalIdeal k C)) :=
     Function.Injective.isDomain eq.toAlgEquiv.toRingEquiv.toRingHom eq.toAlgEquiv.injective
-  have hredJ : _root_.IsReduced (C ⧸ Ideal.comap ε (unipotentRadicalIdeal k C)) := inferInstance
-  have hnormJ : (ClosedSubgroupScheme.ofHopfIdeal k C (Ideal.comap ε (unipotentRadicalIdeal k C))).IsNormal := by
+  have hredJ : _root_.IsReduced (C ⧸ Ideal.comap (ε : C →+* C) (unipotentRadicalIdeal k C)) := inferInstance
+  have hnormJ : (ClosedSubgroupScheme.ofHopfIdeal k C (Ideal.comap (ε : C →+* C) (unipotentRadicalIdeal k C))).IsNormal := by
     apply isNormal_ofHopfIdeal_of_conj
     intro g x hx
     rw [killsIdeal_comap_bialgEquiv_iff] at hx ⊢
-    have h := killsIdeal_conj_of_isNormal (unipotentRadicalIdeal k C) hnorm (pullPts (ε.symm : C →ₐc[k] C) k g) hx
+    have h := killsIdeal_conj_of_isNormal (unipotentRadicalIdeal k C) hnorm (pullPts ε.symm.toBialgHom k g) hx
     simpa [map_mul, map_inv] using h
-  have hunipJ : IsUnipotent k (ClosedSubgroupScheme.ofHopfIdeal k C (Ideal.comap ε (unipotentRadicalIdeal k C))).carrier := by
+  have hunipJ : IsUnipotent k (ClosedSubgroupScheme.ofHopfIdeal k C (Ideal.comap (ε : C →+* C) (unipotentRadicalIdeal k C))).carrier := by
     have hV : IsUnipotent k ((Spec ↧(C ⧸ unipotentRadicalIdeal k C)).asOver (Spec ↧k)) := hunip
     have : IsClosedImmersion (ofBialgHom eq.symm.toBialgHom).left :=
       isClosedImmersion_ofBialgHom_of_surjective _ eq.symm.surjective
-    have hW : IsUnipotent k ((Spec ↧(C ⧸ Ideal.comap ε (unipotentRadicalIdeal k C))).asOver (Spec ↧k)) :=
+    have hW : IsUnipotent k ((Spec ↧(C ⧸ Ideal.comap (ε : C →+* C) (unipotentRadicalIdeal k C))).asOver (Spec ↧k)) :=
       isUnipotent_of_closedImmersion (ofBialgHom eq.symm.toBialgHom) hV
     exact hW
-  have hle := hmax (Ideal.comap ε (unipotentRadicalIdeal k C)) hdomJ hnormJ hunipJ
+  have hle := hmax (Ideal.comap (ε : C →+* C) (unipotentRadicalIdeal k C)) hdomJ hnormJ hunipJ
   exact (ClosedSubgroupScheme.ofHopfIdeal_le_ofHopfIdeal_iff _ _).mp hle
 
 /-- (1) The unipotent radical is stable under bialgebra automorphisms. -/
 theorem killsIdeal_unipotentRadicalIdeal_pullPts {C : Type u} [CommRing C] [HopfAlgebra k C]
     [Algebra.FiniteType k C] [_root_.IsReduced C] (ε : C ≃ₐc[k] C) {x : WithConv (C →ₐ[k] k)}
     (hx : KillsIdeal k C (unipotentRadicalIdeal k C) x) :
-    KillsIdeal k C (unipotentRadicalIdeal k C) (pullPts (ε : C →ₐc[k] C) k x) := by
+    KillsIdeal k C (unipotentRadicalIdeal k C) (pullPts ε.toBialgHom k x) := by
   have h1 := unipotentRadicalIdeal_le_comap_bialgEquiv ε
-  have h2 : Ideal.comap ε.symm (unipotentRadicalIdeal k C) ≤ unipotentRadicalIdeal k C := by
+  have h2 : Ideal.comap (ε.symm : C →+* C) (unipotentRadicalIdeal k C) ≤ unipotentRadicalIdeal k C := by
     intro a ha
     have := h1 (show ε.symm a ∈ unipotentRadicalIdeal k C from ha)
     simpa using this
   have h3 := killsIdeal_comap_bialgEquiv_iff ε.symm (unipotentRadicalIdeal k C) x
-  have h4 : KillsIdeal k C (Ideal.comap ε.symm (unipotentRadicalIdeal k C)) x :=
+  have h4 : KillsIdeal k C (Ideal.comap (ε.symm : C →+* C) (unipotentRadicalIdeal k C)) x :=
     fun a ha => hx a (h2 ha)
   have h5 := h3.mp h4
   exact h5
@@ -199,29 +202,29 @@ theorem killsIdeal_fixedRadicalIdeal_conj (σ : A →ₐc[k] A) (l : WithConv (A
     KillsIdeal k A (fixedRadicalIdeal σ) (l * u * l⁻¹) := by
   set F := fixedIdentityIdeal σ with hF
   let y : A ≃ₐc[k] A := conjBialgEquiv l
-  have hyp : ∀ z, pullPts (y : A →ₐc[k] A) k z = l * z * l⁻¹ := fun z =>
+  have hyp : ∀ z, pullPts y.toBialgHom k z = l * z * l⁻¹ := fun z =>
     pullPts_conjBialgEquiv l z
   have hlinv : pullPts σ k l⁻¹ = l⁻¹ := by rw [map_inv, hl]
-  have hker : Ideal.comap y F = F := by
+  have hker : Ideal.comap (y : A →+* A) F = F := by
     apply le_antisymm
     · apply le_of_forall_killsIdeal (k := k)
       intro x hx a ha
       have hx' : KillsIdeal k A F (l⁻¹ * x * l⁻¹⁻¹) :=
         killsIdeal_fixedIdentityIdeal_conj σ l⁻¹ hlinv hx
-      have hxe : pullPts (y : A →ₐc[k] A) k (l⁻¹ * x * l⁻¹⁻¹) = x := by
+      have hxe : pullPts y.toBialgHom k (l⁻¹ * x * l⁻¹⁻¹) = x := by
         rw [hyp]; group
       have := hx' (y a) ha
       rw [← hxe]
       exact this
     · obtain ⟨hJ, ⟨eq⟩⟩ := comap_bialgEquiv_spec y F
-      have hdomJ : IsDomain (A ⧸ Ideal.comap y F) :=
+      have hdomJ : IsDomain (A ⧸ Ideal.comap (y : A →+* A) F) :=
         Function.Injective.isDomain eq.toAlgEquiv.toRingEquiv.toRingHom eq.toAlgEquiv.injective
-      have : _root_.IsReduced (A ⧸ Ideal.comap y F) := inferInstance
+      have : _root_.IsReduced (A ⧸ Ideal.comap (y : A →+* A) F) := inferInstance
       apply le_of_forall_killsIdeal (k := k)
       intro x hx
       rw [killsIdeal_comap_bialgEquiv_iff] at hx
       have h1 := killsIdeal_fixedIdentityIdeal_conj σ l hl hx
-      have hxe : l * pullPts (y.symm : A →ₐc[k] A) k x * l⁻¹ = x := by
+      have hxe : l * pullPts y.symm.toBialgHom k x * l⁻¹ = x := by
         rw [← hyp]
         apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
         change x.ofConv (y.symm (y a)) = x.ofConv a
@@ -250,7 +253,7 @@ theorem killsIdeal_fixedRadicalIdeal_conj (σ : A →ₐc[k] A) (l : WithConv (A
   have h2 := killsIdeal_unipotentRadicalIdeal_pullPts ε hxR
   have hpt : l * kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) F) x * l⁻¹ =
       kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) F)
-        (pullPts (ε : (A ⧸ F) →ₐc[k] (A ⧸ F)) k x) := by
+        (pullPts ε.toBialgHom k x) := by
     rw [← hyp]
     apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
     exact (congrArg x.ofConv (hε a).symm)
@@ -426,7 +429,7 @@ theorem exists_linCut_twist {A : Type u} [CommRing A] [HopfAlgebra k A] {m : ℕ
         (e (Sum.inl i)) - LinearMap.proj (R := k)
         (φ := fun _ : Fin (Fintype.card (Fin m ⊕ Fin m)) => k) (e (Sum.inr i))), fun g => ?_⟩
     simp only [Set.mem_range, forall_exists_index, forall_apply_eq_imp_iff,
-      LinearMap.sub_apply, LinearMap.coe_proj, Function.eval, Set.mem_setOf_eq]
+      LinearMap.sub_apply, LinearMap.coe_proj, Function.eval, Set.mem_ofPred_eq]
     constructor
     · intro h
       funext i
@@ -459,16 +462,16 @@ be a connected solvable subgroup of `G` with `e^*(B(k)) = B(k)`, where `(e^*)ⁿ
 `(n : k) ≠ 0`. A unipotent `x ∈ B(k)` with `x e^*(x) ⋯ (e^*)ⁿ⁻¹(x) = 1` is `w⁻¹ e^*(w)` for a
 unipotent `w ∈ B(k)`. -/
 theorem exists_unipotent_twist_eq (e : A ≃ₐc[k] A) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0)
-    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts (e : A →ₐc[k] A) k)^[n] g = g)
+    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts e.toBialgHom k)^[n] g = g)
     {I_B : Ideal A} [I_B.IsHopfIdeal k] [IsDomain (A ⧸ I_B)]
     (hB_solv : Group.IsSolvable (WithConv ((A ⧸ I_B) →ₐ[k] k)))
     (hσB : ∀ g : WithConv (A →ₐ[k] k),
-      KillsIdeal k A I_B (pullPts (e : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_B g)
+      KillsIdeal k A I_B (pullPts e.toBialgHom k g) ↔ KillsIdeal k A I_B g)
     {x : WithConv (A →ₐ[k] k)} (hxB : KillsIdeal k A I_B x) (hxu : IsUnipotentPoint x)
-    (hx : nrm (pullPts (e : A →ₐc[k] A) k) x n = 1) :
+    (hx : nrm (pullPts e.toBialgHom k) x n = 1) :
     ∃ w : WithConv (A →ₐ[k] k), KillsIdeal k A I_B w ∧ IsUnipotentPoint w ∧
-      x = w⁻¹ * pullPts (e : A →ₐc[k] A) k w := by
-  set s : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts (e : A →ₐc[k] A) k with hs
+      x = w⁻¹ * pullPts e.toBialgHom k w := by
+  set s : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts e.toBialgHom k with hs
   obtain ⟨hU_hopf, hU_red, hU_k, _, _, _, _⟩ :=
     unipotentPartIdeal_properties_of_solvable (k := k) (A := A ⧸ I_B) hB_solv
   have hU_unip := isUnipotent_unipotentPartIdeal_of_solvable (k := k) (A := A ⧸ I_B) hB_solv
@@ -493,7 +496,7 @@ theorem exists_unipotent_twist_eq (e : A ≃ₐc[k] A) {n : ℕ} (hn : 0 < n) (h
     obtain ⟨x'', rfl⟩ := exists_kPointsPullHom_mk_eq _ ((hU_k x').mpr hx'u)
     exact ⟨x'', rfl⟩
   obtain ⟨σ, hσ⟩ := exists_restrict_of_injective inc hinc s fun u =>
-    hrange _ ((hσB _).mpr (hincB u)) (isUnipotentPoint_kPointsPullHom (e : A →ₐc[k] A) (hincu u))
+    hrange _ ((hσB _).mpr (hincB u)) (isUnipotentPoint_kPointsPullHom e.toBialgHom (hincu u))
   have hσiter : ∀ (j : ℕ) u, inc (σ^[j] u) = s^[j] (inc u) := by
     intro j
     induction j with
@@ -534,20 +537,20 @@ def LinCutTwistProperty (k A : Type u) [Field k] [CommRing A] [HopfAlgebra k A] 
 `σ`-fixed element.** -/
 theorem exists_fixed_conj_into_stable_borel (hLC : LinCutTwistProperty k A)
     (e : A ≃ₐc[k] A) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0)
-    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts (e : A →ₐc[k] A) k)^[n] g = g)
+    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts e.toBialgHom k)^[n] g = g)
     {I_B : Ideal A} (hB : IsBorelIdeal k A I_B)
     (hσB : ∀ g : WithConv (A →ₐ[k] k),
-      KillsIdeal k A I_B (pullPts (e : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_B g)
-    (hD : HasInvariantEigenReps k (e : A →ₐc[k] A) I_B)
+      KillsIdeal k A I_B (pullPts e.toBialgHom k g) ↔ KillsIdeal k A I_B g)
+    (hD : HasInvariantEigenReps k e.toBialgHom I_B)
     (I_Q : Ideal A) [I_Q.IsHopfIdeal k] [IsDomain (A ⧸ I_Q)]
     (hQ_solv : Group.IsSolvable (WithConv ((A ⧸ I_Q) →ₐ[k] k)))
     (hQfix : ∀ q : WithConv (A →ₐ[k] k), KillsIdeal k A I_Q q →
-      pullPts (e : A →ₐc[k] A) k q = q) :
-    ∃ l : WithConv (A →ₐ[k] k), pullPts (e : A →ₐc[k] A) k l = l ∧
+      pullPts e.toBialgHom k q = q) :
+    ∃ l : WithConv (A →ₐ[k] k), pullPts e.toBialgHom k l = l ∧
       ∀ q, KillsIdeal k A I_Q q → KillsIdeal k A I_B (l⁻¹ * q * l) := by
   classical
   obtain ⟨hB_hopf, hB_dom, hB_solv, _⟩ := id hB
-  set s : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts (e : A →ₐc[k] A) k with hs
+  set s : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts e.toBialgHom k with hs
   obtain ⟨M, N, τ, w, hw, hinv, hdet⟩ := hD
   -- a representation with a line whose stabiliser is `B`
   obtain ⟨n0, N0, τ0, w0, hw0, hstab0, _⟩ := exists_eigen_reps_detecting_unipotent I_B hB_solv
@@ -570,7 +573,7 @@ theorem exists_fixed_conj_into_stable_borel (hLC : LinCutTwistProperty k A)
       intro hj
       obtain ⟨m, ρ₁, w₀, h1, h2, h3⟩ := ih (by omega)
       let d₀ : Fin M := ⟨j, by omega⟩
-      obtain ⟨m', ρ', v', hv', hstab', hcut'⟩ := hLC (τ d₀) (w d₀) (hw d₀) (e : A →ₐc[k] A)
+      obtain ⟨m', ρ', v', hv', hstab', hcut'⟩ := hLC (τ d₀) (w d₀) (hw d₀) e.toBialgHom
       refine ⟨m * m', tensorComoduleFin ρ₁ ρ', tensorVecFin w₀ v',
         tensorVecFin_ne_zero h1 hv', fun g => ?_, ?_⟩
       · rw [stabLineSubgroup_tensorVecFin ρ₁ ρ' h1 hv', Subgroup.mem_inf]
@@ -671,15 +674,15 @@ theorem killsIdeal_stable_borel_of_fixedRadical (hLC : LinCutTwistProperty k A)
       ∀ u : WithConv (A →ₐ[k] k), KillsIdeal k A (fixedRadicalIdeal σ) u →
         KillsIdeal k A (fixedRadicalIdeal σ) (l * u * l⁻¹))
     (e : A ≃ₐc[k] A) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0)
-    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts (e : A →ₐc[k] A) k)^[n] g = g)
+    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts e.toBialgHom k)^[n] g = g)
     {I_B : Ideal A} (hB : IsBorelIdeal k A I_B)
     (hσB : ∀ g : WithConv (A →ₐ[k] k),
-      KillsIdeal k A I_B (pullPts (e : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_B g)
-    (hD : HasInvariantEigenReps k (e : A →ₐc[k] A) I_B)
+      KillsIdeal k A I_B (pullPts e.toBialgHom k g) ↔ KillsIdeal k A I_B g)
+    (hD : HasInvariantEigenReps k e.toBialgHom I_B)
     (u : WithConv (A →ₐ[k] k))
-    (hu : KillsIdeal k A (fixedRadicalIdeal (e : A →ₐc[k] A)) u) : KillsIdeal k A I_B u := by
+    (hu : KillsIdeal k A (fixedRadicalIdeal e.toBialgHom) u) : KillsIdeal k A I_B u := by
   obtain ⟨hB_hopf, hB_dom, hB_solv, _⟩ := id hB
-  set σ : A →ₐc[k] A := (e : A →ₐc[k] A) with hσdef
+  set σ : A →ₐc[k] A := e.toBialgHom with hσdef
   -- a Borel subgroup `Q` of `H = (G^σ)°`; it contains `R_u(H)`
   obtain ⟨I₁, hI₁⟩ := exists_isMaxTorusIdeal (k := k) (A ⧸ fixedIdentityIdeal σ)
   have _ := hI₁.isHopfIdeal
@@ -721,12 +724,12 @@ variable {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k A] [Algebra.Finit
 subgroup. -/
 theorem fixedRadicalInStableBorels_of_hasInvariantEigenReps
     (e : A ≃ₐc[k] A) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0)
-    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts (e : A →ₐc[k] A) k)^[n] g = g)
+    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts e.toBialgHom k)^[n] g = g)
     (hD : ∀ I_B : Ideal A, IsBorelIdeal k A I_B →
       (∀ g : WithConv (A →ₐ[k] k),
-        KillsIdeal k A I_B (pullPts (e : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_B g) →
-      HasInvariantEigenReps k (e : A →ₐc[k] A) I_B) :
-    FixedRadicalInStableBorels k (e : A →ₐc[k] A) := fun I_B hB hσB u hu =>
+        KillsIdeal k A I_B (pullPts e.toBialgHom k g) ↔ KillsIdeal k A I_B g) →
+      HasInvariantEigenReps k e.toBialgHom I_B) :
+    FixedRadicalInStableBorels k e.toBialgHom := fun I_B hB hσB u hu =>
   killsIdeal_stable_borel_of_fixedRadical
     (fun τ w hw σ => exists_linCut_twist τ w hw σ)
     (fun σ l hl u hu => killsIdeal_fixedRadicalIdeal_conj σ l hl hu)

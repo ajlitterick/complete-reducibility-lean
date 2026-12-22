@@ -112,12 +112,12 @@ private lemma invPosDefForm_comm (x x' : X) :
 private lemma invPosDefForm_add_left (x₁ x₂ x' : X) :
     invPosDefForm W (x₁ + x₂) x' = invPosDefForm W x₁ x' + invPosDefForm W x₂ x' := by
   classical
-  simp only [invPosDefForm, smul_add, map_add, Finsupp.add_apply, add_mul, Finset.sum_add_distrib]
+  simp only [invPosDefForm, smul_add, map_add, add_apply, add_mul, Finset.sum_add_distrib]
 
 private lemma invPosDefForm_zsmul_left (n : ℤ) (x x' : X) :
     invPosDefForm W (n • x) x' = n * invPosDefForm W x x' := by
   classical
-  simp only [invPosDefForm, smul_comm _ n, map_zsmul, Finsupp.smul_apply, smul_eq_mul,
+  simp only [invPosDefForm, smul_comm _ n, map_zsmul, smul_apply, smul_eq_mul,
     mul_assoc, Finset.mul_sum]
 
 private lemma invPosDefForm_sub_left (x₁ x₂ x' : X) :
@@ -346,6 +346,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
+omit [IsDomain A] in
 lemma moduleFinite_charLattice (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) :
     Module.Finite ℤ (CharLattice k I) := by
   obtain ⟨r, ⟨e⟩⟩ := exists_charLattice_addEquiv I hT

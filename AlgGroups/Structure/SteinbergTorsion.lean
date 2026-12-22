@@ -49,14 +49,6 @@ section TorusEvaluation
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
-private lemma finsupp_sum_apply {α M R : Type*} [AddCommMonoid R]
-    (s : Finset α) (f : α → M →₀ R) (n : M) :
-    (∑ i ∈ s, f i) n = ∑ i ∈ s, f i n := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Finsupp.add_apply, ih]
-
 /-- For `0 < m` with `(m : k) ≠ 0` over an algebraically closed field `k`, there exists a
 primitive `m`-th root of unity `ζ : kˣ` (`orderOf ζ = m`). -/
 lemma exists_primitive_rootOfUnity {m : ℕ} (hm : 0 < m) (hmk : (m : k) ≠ 0) :
@@ -219,7 +211,7 @@ lemma isReduced_diagHopf_of_card_ne_zero {M : Type u} [AddCommGroup M] [Finite M
       exact IsReduced.eq_zero (ψ f) ⟨r, hpow⟩
     have hf_sum : f = ∑ m : M, AddMonoidAlgebra.single m (f.coeff m) := by
       ext m
-      rw [AddMonoidAlgebra.coeff_sum, finsupp_sum_apply]
+      rw [AddMonoidAlgebra.coeff_sum, _root_.sum_apply]
       rw [Finset.sum_eq_single m]
       · simp [AddMonoidAlgebra.coeff_single]
       · intro b _ hbm; simp [AddMonoidAlgebra.coeff_single, hbm]
@@ -244,7 +236,7 @@ lemma isReduced_diagHopf_of_card_ne_zero {M : Type u} [AddCommGroup M] [Finite M
     intro d
     by_cases hd : d = 0
     · subst hd
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have h1 : ∀ χ : Multiplicative M →* kˣ, (χ (Multiplicative.ofAdd (0 : M)) : k) = 1 :=
         fun χ => by change (χ 1 : k) = 1; rw [map_one]; rfl
       simp_rw [h1, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
@@ -252,7 +244,7 @@ lemma isReduced_diagHopf_of_card_ne_zero {M : Type u} [AddCommGroup M] [Finite M
         card_monoidHom_units_eq (k := k) (Multiplicative M) (by
           rwa [Nat.card_congr Multiplicative.toAdd]),
         Nat.card_congr Multiplicative.toAdd]
-    · rw [if_neg hd]
+    · rw [ite_eq_right hd]
       obtain ⟨χ₀, hχ₀⟩ := exists_monoidHom_units_ne_one (k := k) hMk hd
       have hmul : (χ₀ (Multiplicative.ofAdd d) : k) *
           (∑ χ : Multiplicative M →* kˣ, (χ (Multiplicative.ofAdd d) : k)) =
@@ -272,7 +264,7 @@ lemma isReduced_diagHopf_of_card_ne_zero {M : Type u} [AddCommGroup M] [Finite M
         rw [sub_mul, one_mul, hmul, sub_self]
       exact (mul_eq_zero.mp hprod).resolve_left hne
   ext m₀
-  rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+  rw [AddMonoidAlgebra.coeff_zero, zero_apply]
   have hsum0 : ∑ χ : Multiplicative M →* kˣ,
       ((χ (Multiplicative.ofAdd m₀))⁻¹ : k) *
         (∑ m : M, f.coeff m * (χ (Multiplicative.ofAdd m) : k)) = 0 :=
@@ -299,7 +291,7 @@ lemma isReduced_diagHopf_of_card_ne_zero {M : Type u} [AddCommGroup M] [Finite M
     rw [Finset.sum_eq_single m₀]
     · simp
     · intro m _ hm
-      rw [if_neg (sub_ne_zero.mpr hm), mul_zero]
+      rw [ite_eq_right (sub_ne_zero.mpr hm), mul_zero]
     · intro h; exact absurd (Finset.mem_univ m₀) h
   rw [hcollapse] at hsum0
   exact (mul_eq_zero.mp hsum0).resolve_right hMk
@@ -932,7 +924,7 @@ lemma diagIdeal_of_finite_torus_subgroup (I : Ideal A) [I.IsHopfIdeal k] [IsDoma
       classical
       have hrep : f = ∑ m ∈ f.coeff.support, f.coeff m • AddMonoidAlgebra.single m (1 : k) := by
         ext m
-        rw [AddMonoidAlgebra.coeff_sum, finsupp_sum_apply]
+        rw [AddMonoidAlgebra.coeff_sum, _root_.sum_apply]
         by_cases hm : m ∈ f.coeff.support
         · rw [Finset.sum_eq_single m]
           · simp [AddMonoidAlgebra.coeff_smul, AddMonoidAlgebra.coeff_single]
@@ -1036,7 +1028,7 @@ lemma pointDerivationKill_centralizerIdentityIdeal_eq (I : Ideal A) [I.IsHopfIde
     have h1 := centralizerIdeal_eq_diagCentralizerIdeal (k := k) (A := A) I_D eD
     have hcomp : eD.toBialgHom.comp (Bialgebra.Quotient.mkBialgHom (R := k) I_D) =
         kerCharHom I hT π_E := by
-      apply BialgHom.coe_algHom_injective; apply AlgHom.ext; intro a
+      apply BialgHom.coe_toAlgHom_injective; apply AlgHom.ext; intro a
       exact heD a
     rw [hcomp] at h1
     exact h1
@@ -1098,8 +1090,10 @@ lemma pointDerivationKill_centralizerIdentityIdeal_eq (I : Ideal A) [I.IsHopfIde
         exact ⟨Ideal.Quotient.mk C0 a, rfl⟩⟩
   have hdim_eq : algDim (A ⧸ C0) = algDim (A ⧸ I_C) := by
     rw [algDim_eq_of_ringEquiv eC0.toRingEquiv, algDim_quotient_identityComponentIdeal]
-  obtain ⟨hfin0, hfr0⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ C0)
-  obtain ⟨hfinC, hfrC⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C)
+  have hfin0 : Module.Finite k (PointDerivation k (A ⧸ C0)) := inferInstance
+  have hfr0 := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ C0)
+  have hfinC : Module.Finite k (PointDerivation k (A ⧸ I_C)) := inferInstance
+  have hfrC := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C)
   let eq0 := pointDerivationQuotEquiv (k := k) C0
   let eqC := pointDerivationQuotEquiv (k := k) I_C
   haveI : Module.Finite k (pointDerivationKill (k := k) I_C) := Module.Finite.equiv eqC
@@ -1210,7 +1204,7 @@ lemma pdRestrict_mem_pdWeightSpace_iff (C I : Ideal A) [C.IsHopfIdeal k] [I.IsHo
         ((torusChar I_H hTH).comp (Bialgebra.Quotient.mkBialgHom (R := k) C))
         hcomp_char α'' (eChar.symm α') (pdRestrict C D')
       have hne' : eChar.symm.toAddMonoidHom α'' ≠ eChar.symm α' := fun h => hne (eChar.symm.injective h)
-      rw [if_neg hne', ← hpd_comp] at h2
+      rw [ite_eq_right hne', ← hpd_comp] at h2
       exact h2
     obtain ⟨S, hS⟩ := exists_finset_torusWeightProj_eq_zero I hT
     have hsum := torusWeightProj_sum I hT hS (pdRestrict C (torusWeightProj I_H hTH (eChar.symm α') D'))
@@ -1278,7 +1272,7 @@ theorem rootSet_centralizerIdentityIdeal_iff (I : Ideal A) [I.IsHopfIdeal k] [Is
     have hcomp := pdDiagWeightProj_mapDomain_comp (M := CharLattice k I) (N := M_E)
       (torusChar I hT.isTorus) π_E (kerCharHom I hT.isTorus π_E)
       (kerCharHom_apply I hT.isTorus π_E) (eChar ν) (π_E (eChar ν)) (pdRestrict C0 D')
-    rw [if_pos rfl, hproj0, map_zero] at hcomp
+    rw [ite_eq_left rfl, hproj0, map_zero] at hcomp
     have hself := (mem_pdWeightSpace_iff I hT.isTorus (eChar ν) (pdRestrict C0 D')).mp hD_wt
     exact hD_ne0 (hself.symm.trans hcomp.symm)
   · rintro ⟨hα_root, hα_triv⟩
@@ -1290,7 +1284,7 @@ theorem rootSet_centralizerIdentityIdeal_iff (I : Ideal A) [I.IsHopfIdeal k] [Is
       intro χ hχ
       have hne : χ ≠ eChar ν := fun h => hχ (h ▸ hπ0)
       have h1 := (mem_pdWeightSpace_iff I hT.isTorus (eChar ν) D).mp hD_wt
-      rw [← h1, torusWeightProj_comp, if_neg hne]
+      rw [← h1, torusWeightProj_comp, ite_eq_right hne]
     have hD_zero_diag : pdDiagWeightProj (M := M_E) (kerCharHom I hT.isTorus π_E) 0 D = D := by
       obtain ⟨S, hS⟩ := exists_finset_pdDiagWeightProj_eq_zero (M := M_E) (kerCharHom I hT.isTorus π_E)
       have hsum := pdDiagWeightProj_sum (M := M_E) (kerCharHom I hT.isTorus π_E) hS D

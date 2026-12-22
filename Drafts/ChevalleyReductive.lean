@@ -634,8 +634,8 @@ theorem eq_bot_of_le_dynamic_factors {A : Type u} [CommRing A] [IsDomain A] [Hop
       exact fun a ha => hpos a (hle_pos ha)
   have _ : Algebra.FiniteType k (A ⧸ I) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k I) Ideal.Quotient.mk_surjective
-  obtain ⟨_, hdimA⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A)
-  obtain ⟨_, hdimI⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I)
+  have hdimA := algDim_eq_finrank_pointDerivation (k := k) (A := A)
+  have hdimI := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I)
   have hdim_eq : algDim (A ⧸ I) = algDim A := by
     rw [← hdimI, ← hdimA, (pointDerivationQuotEquiv (k := k) I).finrank_eq, hkill_top,
       finrank_top]

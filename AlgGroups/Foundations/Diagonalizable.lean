@@ -1,4 +1,5 @@
 import AlgGroups.Foundations.Linear
+import Mathlib.RingTheory.HopfAlgebra.Diagonalizable
 import Mathlib.RingTheory.HopfAlgebra.GroupLike
 import Mathlib.RingTheory.HopfAlgebra.TensorProduct
 
@@ -131,9 +132,6 @@ lemma Cocharacter.ext {G : Over (Spec ↧R)} [GrpObj G] {c₁ c₂ : Cocharacter
   cases c₁; cases c₂; congr
 
 /-- `Gm R` is a commutative group scheme (since `R[T, T⁻¹]` is cocommutative). -/
-instance instIsCocommGmHopf : Coalgebra.IsCocomm R (GmHopf R) :=
-  inferInstanceAs (Coalgebra.IsCocomm R (AddMonoidAlgebra R ℤ))
-
 instance instIsCommMonObjGm : IsCommMonObj (Gm R) :=
   inferInstance
 
@@ -542,6 +540,10 @@ variable (R : Type u) [CommRing R]
 /-- The coordinate Hopf algebra `R[M]` of the diagonalisable group scheme `D_R(M)`. -/
 abbrev DiagHopf (R : Type u) [CommRing R] (M : Type u) [AddCommGroup M] :=
   AddMonoidAlgebra R M
+
+instance instIsDiagonalizableDiagHopf (M : Type u) [AddCommGroup M] :
+    HopfAlgebra.IsDiagonalizable R (DiagHopf R M) :=
+  inferInstanceAs (HopfAlgebra.IsDiagonalizable R (AddMonoidAlgebra R M))
 
 /-- The diagonalisable group scheme `D_R(M) = Spec R[M]` over `Spec R`. -/
 noncomputable abbrev DiagScheme (R : Type u) [CommRing R] (M : Type u) [AddCommGroup M] :

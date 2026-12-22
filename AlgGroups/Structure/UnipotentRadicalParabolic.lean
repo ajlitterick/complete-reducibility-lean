@@ -433,8 +433,7 @@ lemma lmul'_map_include (x : B ⊗[k] B) :
     Algebra.TensorProduct.lmul' k (S := B ⊗[k] B)
       (Algebra.TensorProduct.map (Algebra.TensorProduct.includeLeft : B →ₐ[k] B ⊗[k] B)
         (Algebra.TensorProduct.includeRight : B →ₐ[k] B ⊗[k] B) x) = x := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul a b =>
     simp [Algebra.TensorProduct.map_tmul, Algebra.TensorProduct.tmul_mul_tmul]
   | add x y hx hy => rw [map_add, map_add, hx, hy]

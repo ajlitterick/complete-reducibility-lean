@@ -245,30 +245,30 @@ omit [IsAlgClosed k] in
 /-- The preimage of a Hopf ideal `I` under a bialgebra automorphism `e` is a Hopf ideal with
 quotient isomorphic to `A ⧸ I`. -/
 lemma comap_bialgEquiv_spec (e : A ≃ₐc[k] A) (I : Ideal A) [I.IsHopfIdeal k] :
-    ∃ (_ : (Ideal.comap e I).IsHopfIdeal k), Nonempty ((A ⧸ Ideal.comap e I) ≃ₐc[k] (A ⧸ I)) := by
+    ∃ (_ : (Ideal.comap (e : A →+* A) I).IsHopfIdeal k), Nonempty ((A ⧸ Ideal.comap (e : A →+* A) I) ≃ₐc[k] (A ⧸ I)) := by
   let φ : A →ₐc[k] (A ⧸ I) := (Bialgebra.Quotient.mkBialgHom I).comp e.toBialgHom
-  have hker : RingHom.ker φ.toAlgHom.toRingHom = Ideal.comap e I := by
+  have hker : RingHom.ker φ.toAlgHom.toRingHom = Ideal.comap (e : A →+* A) I := by
     ext a; exact Ideal.Quotient.eq_zero_iff_mem
-  have hhopf : (Ideal.comap e I).IsHopfIdeal k := hker ▸ isHopfIdeal_ker_bialgHom φ
+  have hhopf : (Ideal.comap (e : A →+* A) I).IsHopfIdeal k := hker ▸ isHopfIdeal_ker_bialgHom φ
   exact ⟨hhopf,
     ⟨quotBialgEquivOfKerEq φ (Ideal.Quotient.mk_surjective.comp e.surjective) _ hker⟩⟩
 
 omit [IsAlgClosed k] in
 lemma comap_symm_comap_bialgEquiv (e : A ≃ₐc[k] A) (I : Ideal A) :
-    Ideal.comap e.symm (Ideal.comap e I) = I := by
+    Ideal.comap (e.symm : A →+* A) (Ideal.comap (e : A →+* A) I) = I := by
   ext a; change e (e.symm a) ∈ I ↔ a ∈ I; rw [e.apply_symm_apply]
 
 omit [IsAlgClosed k] in
 lemma comap_comap_symm_bialgEquiv (e : A ≃ₐc[k] A) (I : Ideal A) :
-    Ideal.comap e (Ideal.comap e.symm I) = I := by
+    Ideal.comap (e : A →+* A) (Ideal.comap (e.symm : A →+* A) I) = I := by
   ext a; change e.symm (e a) ∈ I ↔ a ∈ I; rw [e.symm_apply_apply]
 
 omit [IsAlgClosed k] in
 /-- The `k`-points of `e⁻¹(I)` are those `x` with `x ∘ e⁻¹` a `k`-point of `Spec (A ⧸ I)`. -/
 lemma killsIdeal_comap_bialgEquiv_iff (e : A ≃ₐc[k] A) (I : Ideal A)
     (x : WithConv (A →ₐ[k] k)) :
-    KillsIdeal k A (Ideal.comap e I) x ↔
-      KillsIdeal k A I (pullPts (e.symm : A →ₐc[k] A) k x) := by
+    KillsIdeal k A (Ideal.comap (e : A →+* A) I) x ↔
+      KillsIdeal k A I (pullPts e.symm.toBialgHom k x) := by
   constructor
   · intro h a ha
     exact h _ (by change e (e.symm a) ∈ I; rwa [e.apply_symm_apply])
@@ -277,7 +277,7 @@ lemma killsIdeal_comap_bialgEquiv_iff (e : A ≃ₐc[k] A) (I : Ideal A)
     rwa [e.symm_apply_apply] at h1
 
 lemma IsTorusIdeal.comap_bialgEquiv {I : Ideal A} (hI : IsTorusIdeal k A I) (e : A ≃ₐc[k] A) :
-    IsTorusIdeal k A (Ideal.comap e I) := by
+    IsTorusIdeal k A (Ideal.comap (e : A →+* A) I) := by
   have _ := hI.isHopfIdeal
   have _ := hI.isDomain
   obtain ⟨h1, ⟨eq⟩⟩ := comap_bialgEquiv_spec e I
@@ -285,9 +285,9 @@ lemma IsTorusIdeal.comap_bialgEquiv {I : Ideal A} (hI : IsTorusIdeal k A I) (e :
     eq.toAlgEquiv.injective, isTorus_of_bialgEquiv eq hI.isTorus⟩
 
 lemma IsMaxTorusIdeal.comap_bialgEquiv {I : Ideal A} (hI : IsMaxTorusIdeal k A I)
-    (e : A ≃ₐc[k] A) : IsMaxTorusIdeal k A (Ideal.comap e I) := by
+    (e : A ≃ₐc[k] A) : IsMaxTorusIdeal k A (Ideal.comap (e : A →+* A) I) := by
   refine ⟨hI.toIsTorusIdeal.comap_bialgEquiv e, fun J hJ hle => ?_⟩
-  have h1 : Ideal.comap e.symm J ≤ I := by
+  have h1 : Ideal.comap (e.symm : A →+* A) J ≤ I := by
     rw [← comap_symm_comap_bialgEquiv e I]
     exact Ideal.comap_mono hle
   have h2 := hI.eq_of_le _ (hJ.comap_bialgEquiv e.symm) h1
@@ -295,16 +295,16 @@ lemma IsMaxTorusIdeal.comap_bialgEquiv {I : Ideal A} (hI : IsMaxTorusIdeal k A I
 
 omit [IsAlgClosed k] in
 lemma IsBorelIdeal.comap_bialgEquiv {I : Ideal A} (hI : IsBorelIdeal k A I) (e : A ≃ₐc[k] A) :
-    IsBorelIdeal k A (Ideal.comap e I) := by
+    IsBorelIdeal k A (Ideal.comap (e : A →+* A) I) := by
   obtain ⟨hh, hd, hs, hmax⟩ := hI
   obtain ⟨h1, ⟨eq⟩⟩ := comap_bialgEquiv_spec e I
   refine ⟨h1, Function.Injective.isDomain eq.toAlgEquiv.toRingEquiv.toRingHom
     eq.toAlgEquiv.injective, isSolvable_of_bialgEquiv eq hs, ?_⟩
   intro J _ _ hJs hle
   obtain ⟨h2, ⟨eq2⟩⟩ := comap_bialgEquiv_spec e.symm J
-  have _ : IsDomain (A ⧸ Ideal.comap e.symm J) :=
+  have _ : IsDomain (A ⧸ Ideal.comap (e.symm : A →+* A) J) :=
     Function.Injective.isDomain eq2.toAlgEquiv.toRingEquiv.toRingHom eq2.toAlgEquiv.injective
-  have h3 := hmax (Ideal.comap e.symm J) (isSolvable_of_bialgEquiv eq2 hJs)
+  have h3 := hmax (Ideal.comap (e.symm : A →+* A) J) (isSolvable_of_bialgEquiv eq2 hJs)
     (by rw [← comap_symm_comap_bialgEquiv e I]; exact Ideal.comap_mono hle)
   rw [← comap_comap_symm_bialgEquiv e J, h3]
 
@@ -386,16 +386,16 @@ connected reductive, `e` a bialgebra automorphism of `A` with `(e^*)ⁿ = id` on
 theorem exists_stable_maxTorus_in_stable_borel
     (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
     (e : A ≃ₐc[k] A) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0)
-    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts (e : A →ₐc[k] A) k)^[n] g = g)
+    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts e.toBialgHom k)^[n] g = g)
     {I_B : Ideal A} (hB : IsBorelIdeal k A I_B)
     (hσB : ∀ g : WithConv (A →ₐ[k] k),
-      KillsIdeal k A I_B (pullPts (e : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_B g) :
+      KillsIdeal k A I_B (pullPts e.toBialgHom k g) ↔ KillsIdeal k A I_B g) :
     ∃ I_T : Ideal A, IsMaxTorusIdeal k A I_T ∧ I_B ≤ I_T ∧
       ∀ g : WithConv (A →ₐ[k] k),
-        KillsIdeal k A I_T (pullPts (e : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_T g := by
+        KillsIdeal k A I_T (pullPts e.toBialgHom k g) ↔ KillsIdeal k A I_T g := by
   obtain ⟨hB_hopf, hB_dom, hB_solv, _⟩ := id hB
-  set s : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts (e : A →ₐc[k] A) k with hs
-  set s' : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts (e.symm : A →ₐc[k] A) k
+  set s : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts e.toBialgHom k with hs
+  set s' : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts e.symm.toBialgHom k
     with hs'
   have hss' : ∀ x, s (s' x) = x := fun x => by
     apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
@@ -422,9 +422,9 @@ theorem exists_stable_maxTorus_in_stable_borel
   have hT₁ := hT₀.comap_bialgEquiv e
   have _ := hT₁.isHopfIdeal
   have _ := hT₁.isDomain
-  have hT₁k : ∀ x, KillsIdeal k A (Ideal.comap e I_T₀) x ↔ KillsIdeal k A I_T₀ (s' x) :=
+  have hT₁k : ∀ x, KillsIdeal k A (Ideal.comap (e : A →+* A) I_T₀) x ↔ KillsIdeal k A I_T₀ (s' x) :=
     fun x => killsIdeal_comap_bialgEquiv_iff e I_T₀ x
-  have hBT₁ : I_B ≤ Ideal.comap e I_T₀ :=
+  have hBT₁ : I_B ≤ Ideal.comap (e : A →+* A) I_T₀ :=
     le_of_forall_killsIdeal (k := k) _ _ fun x hx => by
       have h1 : KillsIdeal k A I_B (s' x) := fun a ha => (hT₁k x).mp hx a (hBT₀ ha)
       have h2 := (hσB (s' x)).mpr h1
@@ -461,7 +461,7 @@ theorem exists_stable_maxTorus_in_stable_borel
     obtain ⟨x'', rfl⟩ := exists_kPointsPullHom_mk_eq _ ((hU_k x').mpr hx'u)
     exact ⟨x'', rfl⟩
   obtain ⟨σ, hσ⟩ := exists_restrict_of_injective inc hinc s fun u =>
-    hrange _ ((hσB _).mpr (hincB u)) (isUnipotentPoint_kPointsPullHom (e : A →ₐc[k] A) (hincu u))
+    hrange _ ((hσB _).mpr (hincB u)) (isUnipotentPoint_kPointsPullHom e.toBialgHom (hincu u))
   have hσiter : ∀ (j : ℕ) u, inc (σ^[j] u) = s^[j] (inc u) := by
     intro j
     induction j with
@@ -555,13 +555,13 @@ def FixedRegularCocharProperty : Prop :=
   ∀ I_T I_B : Ideal A, IsMaxTorusIdeal k A I_T → IsBorelIdeal k A I_B → I_B ≤ I_T →
     ∀ (τ : A ≃ₐc[k] A) (m : ℕ), 0 < m →
       (∀ g : WithConv (A →ₐ[k] k),
-        KillsIdeal k A I_B (pullPts (τ : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_B g) →
+        KillsIdeal k A I_B (pullPts τ.toBialgHom k g) ↔ KillsIdeal k A I_B g) →
       (∀ g : WithConv (A →ₐ[k] k),
-        KillsIdeal k A I_T (pullPts (τ : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_T g) →
+        KillsIdeal k A I_T (pullPts τ.toBialgHom k g) ↔ KillsIdeal k A I_T g) →
       (∀ t : WithConv (A →ₐ[k] k), KillsIdeal k A I_T t →
-        (pullPts (τ : A →ₐc[k] A) k)^[m] t = t) →
+        (pullPts τ.toBialgHom k)^[m] t = t) →
       ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
-        (cocharAlg k c).comp (τ : A →ₐc[k] A).toAlgHom = cocharAlg k c ∧
+        (cocharAlg k c).comp τ.toBialgHom.toAlgHom = cocharAlg k c ∧
         I_B = dynamicParabolicIdeal k A c ∧ I_T = dynamicLeviIdeal k A c ∧
           IsBorelIdeal k A (dynamicParabolicIdeal k A c.neg)
 
@@ -638,7 +638,7 @@ lemma pullPts_iterate (σ : A →ₐc[k] A) (j : ℕ) (g : WithConv (A →ₐ[k]
 omit [IsAlgClosed k] in
 /-- A bialgebra endomorphism of finite order is an automorphism. -/
 lemma exists_bialgEquiv_of_iterate (σ : A →ₐc[k] A) {n : ℕ} (hn : 0 < n)
-    (hσ : ∀ a, σ^[n] a = a) : ∃ e : A ≃ₐc[k] A, (e : A →ₐc[k] A) = σ := by
+    (hσ : ∀ a, σ^[n] a = a) : ∃ e : A ≃ₐc[k] A, e.toBialgHom = σ := by
   refine ⟨{ __ := σ
             invFun := σ^[n - 1]
             left_inv := fun a => ?_
@@ -654,17 +654,17 @@ variable [IsDomain A] [Algebra.FiniteType k A]
 
 omit [IsDomain A] in
 lemma pullPts_conjBialgEquiv [_root_.IsReduced A] (y x : WithConv (A →ₐ[k] k)) :
-    pullPts ((conjBialgEquiv y : A ≃ₐc[k] A) : A →ₐc[k] A) k x = y * x * y⁻¹ := by
+    pullPts (conjBialgEquiv y).toBialgHom k x = y * x * y⁻¹ := by
   apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
   exact AlgHom.congr_fun (comp_conjAlgEquiv x y) a
 
 omit [IsDomain A] in
 lemma pullPts_conjBialgEquiv_trans [_root_.IsReduced A] (y : WithConv (A →ₐ[k] k))
     (e : A ≃ₐc[k] A) (x : WithConv (A →ₐ[k] k)) :
-    pullPts (((conjBialgEquiv y).trans e : A ≃ₐc[k] A) : A →ₐc[k] A) k x =
-      y * pullPts (e : A →ₐc[k] A) k x * y⁻¹ := by
+    pullPts ((conjBialgEquiv y).trans e).toBialgHom k x =
+      y * pullPts e.toBialgHom k x * y⁻¹ := by
   apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
-  exact AlgHom.congr_fun (comp_conjAlgEquiv (pullPts (e : A →ₐc[k] A) k x) y) a
+  exact AlgHom.congr_fun (comp_conjAlgEquiv (pullPts e.toBialgHom k x) y) a
 
 /-- **`N_G(B) ∩ N_G(T) = T` on `k`-points**, for a maximal torus `T` in a Borel subgroup `B`,
 assuming `FixedRegularCocharProperty`. -/
@@ -802,52 +802,52 @@ variable [IsDomain A] [Algebra.FiniteType k A]
 lemma parabolic_levi_cocharTwist (τ : A ≃ₐc[k] A) {I_B I_T : Ideal A}
     [_root_.IsReduced (A ⧸ I_B)] [_root_.IsReduced (A ⧸ I_T)]
     (hsB : ∀ g : WithConv (A →ₐ[k] k),
-      KillsIdeal k A I_B (pullPts (τ : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_B g)
+      KillsIdeal k A I_B (pullPts τ.toBialgHom k g) ↔ KillsIdeal k A I_B g)
     (hsT : ∀ g : WithConv (A →ₐ[k] k),
-      KillsIdeal k A I_T (pullPts (τ : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_T g)
+      KillsIdeal k A I_T (pullPts τ.toBialgHom k g) ↔ KillsIdeal k A I_T g)
     (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
     (hP : I_B = dynamicParabolicIdeal k A c) (hL : I_T = dynamicLeviIdeal k A c) :
-    I_B = dynamicParabolicIdeal k A (cocharTwist c (τ : A →ₐc[k] A)) ∧
-      I_T = dynamicLeviIdeal k A (cocharTwist c (τ : A →ₐc[k] A)) := by
+    I_B = dynamicParabolicIdeal k A (cocharTwist c τ.toBialgHom) ∧
+      I_T = dynamicLeviIdeal k A (cocharTwist c τ.toBialgHom) := by
   have hss' : ∀ x : WithConv (A →ₐ[k] k),
-      pullPts (τ : A →ₐc[k] A) k (pullPts (τ.symm : A →ₐc[k] A) k x) = x := fun x => by
+      pullPts τ.toBialgHom k (pullPts τ.symm.toBialgHom k x) = x := fun x => by
     apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
     change x.ofConv (τ.symm (τ a)) = x.ofConv a
     rw [τ.symm_apply_apply]
-  have h1 : ∀ a, cocharAlg k (cocharTwist c (τ : A →ₐc[k] A)) a = cocharAlg k c (τ a) :=
+  have h1 : ∀ a, cocharAlg k (cocharTwist c τ.toBialgHom) a = cocharAlg k c (τ a) :=
     cocharAlg_cocharTwist c _
   have h2 : ∀ a, cocharAlg k c a =
-      cocharAlg k (cocharTwist c (τ : A →ₐc[k] A)) ((τ.symm : A →ₐc[k] A) a) := fun a => by
+      cocharAlg k (cocharTwist c τ.toBialgHom) (τ.symm.toBialgHom a) := fun a => by
     rw [h1]; change _ = cocharAlg k c (τ (τ.symm a)); rw [τ.apply_symm_apply]
-  have _ := isDomain_dynamicParabolic (k := k) (cocharTwist c (τ : A →ₐc[k] A))
-  have _ := isDomain_dynamicLevi (k := k) (cocharTwist c (τ : A →ₐc[k] A))
+  have _ := isDomain_dynamicParabolic (k := k) (cocharTwist c τ.toBialgHom)
+  have _ := isDomain_dynamicLevi (k := k) (cocharTwist c τ.toBialgHom)
   constructor
   · apply le_antisymm
     · refine le_of_forall_killsIdeal (k := k) _ _ fun g hg => ?_
       rw [killsIdeal_parabolic_iff] at hg
-      have h3 := pullPts_mem_parSubgroup_of_comp (τ.symm : A →ₐc[k] A) _ c h2 hg
+      have h3 := pullPts_mem_parSubgroup_of_comp τ.symm.toBialgHom _ c h2 hg
       rw [← killsIdeal_parabolic_iff, ← hP] at h3
       have h4 := (hsB _).mpr h3
       rwa [hss'] at h4
     · refine le_of_forall_killsIdeal (k := k) _ _ fun g hg => ?_
-      have h3 : KillsIdeal k A I_B (pullPts (τ.symm : A →ₐc[k] A) k g) :=
+      have h3 : KillsIdeal k A I_B (pullPts τ.symm.toBialgHom k g) :=
         (hsB _).mp (by rwa [hss'])
       rw [hP, killsIdeal_parabolic_iff] at h3
-      have h4 := pullPts_mem_parSubgroup_of_comp (τ : A →ₐc[k] A) c _ h1 h3
+      have h4 := pullPts_mem_parSubgroup_of_comp τ.toBialgHom c _ h1 h3
       rw [hss'] at h4
       exact (killsIdeal_parabolic_iff (R := k) (A := A) k g).mpr h4
   · apply le_antisymm
     · refine le_of_forall_killsIdeal (k := k) _ _ fun g hg => ?_
       rw [killsIdeal_levi_iff] at hg
-      have h3 := pullPts_mem_leviSubgroup_of_comp (τ.symm : A →ₐc[k] A) _ c h2 hg
+      have h3 := pullPts_mem_leviSubgroup_of_comp τ.symm.toBialgHom _ c h2 hg
       rw [← killsIdeal_levi_iff, ← hL] at h3
       have h4 := (hsT _).mpr h3
       rwa [hss'] at h4
     · refine le_of_forall_killsIdeal (k := k) _ _ fun g hg => ?_
-      have h3 : KillsIdeal k A I_T (pullPts (τ.symm : A →ₐc[k] A) k g) :=
+      have h3 : KillsIdeal k A I_T (pullPts τ.symm.toBialgHom k g) :=
         (hsT _).mp (by rwa [hss'])
       rw [hL, killsIdeal_levi_iff] at h3
-      have h4 := pullPts_mem_leviSubgroup_of_comp (τ : A →ₐc[k] A) c _ h1 h3
+      have h4 := pullPts_mem_leviSubgroup_of_comp τ.toBialgHom c _ h1 h3
       rw [hss'] at h4
       exact (killsIdeal_levi_iff (R := k) (A := A) k g).mpr h4
 
@@ -911,17 +911,17 @@ theorem fixedRegularCocharProperty_of_regularCocharProperty (hR : RegularCocharP
   obtain ⟨hB_hopf, hB_dom, _, _⟩ := id hB
   obtain ⟨c, hPc, hLc, hBneg⟩ := hR I_T I_B hT hB hle
   -- `τ` maps `I_T` into itself, and `τ^m - 1` maps `A` into `I_T`
-  have hτI : ∀ a ∈ I_T, (τ : A →ₐc[k] A) a ∈ I_T := fun a ha =>
+  have hτI : ∀ a ∈ I_T, τ.toBialgHom a ∈ I_T := fun a ha =>
     mem_of_forall_killsIdeal I_T fun g hg => (hsT g).mpr hg a ha
-  have hτmI : ∀ a : A, (⇑(τ : A →ₐc[k] A))^[m] a - a ∈ I_T := fun a =>
+  have hτmI : ∀ a : A, (⇑τ.toBialgHom)^[m] a - a ∈ I_T := fun a =>
     mem_of_forall_killsIdeal I_T fun g hg => by
       have h1 := congrArg (fun x : WithConv (A →ₐ[k] k) => x.ofConv a) (hτm g hg)
       simp only [pullPts_iterate] at h1
       rw [map_sub, h1, sub_self]
   -- the translates of `c`
   let cs : ℕ → Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) :=
-    fun i => Nat.rec c (fun _ d => cocharTwist d (τ : A →ₐc[k] A)) i
-  have hcs_succ : ∀ i, cs (i + 1) = cocharTwist (cs i) (τ : A →ₐc[k] A) := fun i => rfl
+    fun i => Nat.rec c (fun _ d => cocharTwist d τ.toBialgHom) i
+  have hcs_succ : ∀ i, cs (i + 1) = cocharTwist (cs i) τ.toBialgHom := fun i => rfl
   have hcsPL : ∀ i, I_B = dynamicParabolicIdeal k A (cs i) ∧ I_T = dynamicLeviIdeal k A (cs i) := by
     intro i
     induction i with
@@ -929,7 +929,7 @@ theorem fixedRegularCocharProperty_of_regularCocharProperty (hR : RegularCocharP
     | succ i ih => rw [hcs_succ]; exact parabolic_levi_cocharTwist τ hsB hsT (cs i) ih.1 ih.2
   have hcsF : ∀ i, CocharFactorsThrough I_T (cs i) := fun i =>
     cocharFactorsThrough_of_dynamicLeviIdeal_le (cs i) hT (le_of_eq (hcsPL i).2.symm)
-  have hcs_alg : ∀ i a, cocharAlg k (cs i) a = cocharAlg k c ((⇑(τ : A →ₐc[k] A))^[i] a) := by
+  have hcs_alg : ∀ i a, cocharAlg k (cs i) a = cocharAlg k c ((⇑τ.toBialgHom)^[i] a) := by
     intro i
     induction i with
     | zero => intro a; rfl
@@ -941,7 +941,7 @@ theorem fixedRegularCocharProperty_of_regularCocharProperty (hR : RegularCocharP
       rwa [map_sub, sub_eq_zero] at h1
     apply Cocharacter.ext k
     rw [← mapMulEquiv_cocharAlg k (cs m), ← mapMulEquiv_cocharAlg k c, halg]
-  obtain ⟨f, hf⟩ := exists_cocharLatticeOf_cocharTwist I_T (τ : A →ₐc[k] A) hτI
+  obtain ⟨f, hf⟩ := exists_cocharLatticeOf_cocharTwist I_T τ.toBialgHom hτI
   -- the sum of the translates
   obtain ⟨c', hc', hy⟩ := exists_cocharLatticeOf_eq I_T hT.isTorus
     (∑ i ∈ Finset.range m, cocharLatticeOf I_T (cs i) (hcsF i))
@@ -960,9 +960,9 @@ theorem fixedRegularCocharProperty_of_regularCocharProperty (hR : RegularCocharP
     · exact (dynamicLeviIdeal_eq_dynamicLeviIdeal_iff I_T hT.isTorus (cs i) c (hcsF i)
         (hcsF 0)).mp ((hcsPL i).2.symm.trans hLc) α hα
   -- `c'` is fixed by `τ`
-  have hc'τ : CocharFactorsThrough I_T (cocharTwist c' (τ : A →ₐc[k] A)) := fun a ha => by
+  have hc'τ : CocharFactorsThrough I_T (cocharTwist c' τ.toBialgHom) := fun a ha => by
     rw [cocharAlg_cocharTwist]; exact hc' _ (hτI a ha)
-  have hfix : cocharTwist c' (τ : A →ₐc[k] A) = c' := by
+  have hfix : cocharTwist c' τ.toBialgHom = c' := by
     refine cocharLatticeOf_injective I_T hT.isTorus hc'τ hc' ?_
     apply AddMonoidHom.ext; intro χ
     rw [hf c' hc' hc'τ χ, hy', hy']
@@ -978,7 +978,7 @@ theorem fixedRegularCocharProperty_of_regularCocharProperty (hR : RegularCocharP
     linarith
   refine ⟨c', ?_, ?_, ?_, ?_⟩
   · apply AlgHom.ext; intro a
-    have h1 := cocharAlg_cocharTwist c' (τ : A →ₐc[k] A) a
+    have h1 := cocharAlg_cocharTwist c' τ.toBialgHom a
     rw [hfix] at h1
     exact h1.symm
   · rw [hPc]
@@ -1009,11 +1009,11 @@ Let `e` be a bialgebra automorphism of `A` with `(e^*)ⁿ = id` on `G(k)`, `n �
 `FixedRegularCocharProperty`, there is a Borel subgroup `B` of `G` with `e^*(B(k)) = B(k)`. -/
 theorem exists_stable_borel (hF : FixedRegularCocharProperty k A)
     (e : A ≃ₐc[k] A) {n : ℕ} (hn : 0 < n)
-    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts (e : A →ₐc[k] A) k)^[n] g = g) :
+    (hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts e.toBialgHom k)^[n] g = g) :
     ∃ I_B : Ideal A, IsBorelIdeal k A I_B ∧ ∀ g : WithConv (A →ₐ[k] k),
-      KillsIdeal k A I_B (pullPts (e : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_B g := by
-  set s : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts (e : A →ₐc[k] A) k with hs
-  set s' : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts (e.symm : A →ₐc[k] A) k
+      KillsIdeal k A I_B (pullPts e.toBialgHom k g) ↔ KillsIdeal k A I_B g := by
+  set s : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts e.toBialgHom k with hs
+  set s' : WithConv (A →ₐ[k] k) →* WithConv (A →ₐ[k] k) := pullPts e.symm.toBialgHom k
     with hs'
   have hs's : ∀ x, s' (s x) = x := fun x => by
     apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
@@ -1030,17 +1030,17 @@ theorem exists_stable_borel (hF : FixedRegularCocharProperty k A)
   have _ := hT₁.isHopfIdeal
   have _ := hT₁.isDomain
   obtain ⟨hB₁_hopf, hB₁_dom, _⟩ := id hB₁
-  obtain ⟨g, hg⟩ := maximalTori_conjugate I_T hT.isTorus hT.forall_eq (Ideal.comap e I_T)
+  obtain ⟨g, hg⟩ := maximalTori_conjugate I_T hT.isTorus hT.forall_eq (Ideal.comap (e : A →+* A) I_T)
     hT₁.isTorus hT₁.forall_eq
   have hB₂ := isBorelIdeal_conj hB₁ g
   obtain ⟨hB₂_hopf, hB₂_dom, _⟩ := id hB₂
-  have hle₂ : Ideal.comap (conjAlgEquiv g).toRingHom (Ideal.comap e I_B) ≤ I_T := by
+  have hle₂ : Ideal.comap (conjAlgEquiv g).toRingHom (Ideal.comap (e : A →+* A) I_B) ≤ I_T := by
     rw [← hg]; exact Ideal.comap_mono (Ideal.comap_mono hle)
   obtain ⟨ν, hν, hνB⟩ := exists_normalizerPoints_conj_borel hT hB₂ hB hle₂ hle
   obtain ⟨_, _, _, hk₁, _, _⟩ := conj_hopfIdeal_properties ν
-    (Ideal.comap (conjAlgEquiv g).toRingHom (Ideal.comap e I_B))
-  obtain ⟨_, _, _, hk₂, _, _⟩ := conj_hopfIdeal_properties g (Ideal.comap e I_B)
-  obtain ⟨_, _, _, hk₃, _, _⟩ := conj_hopfIdeal_properties g (Ideal.comap e I_T)
+    (Ideal.comap (conjAlgEquiv g).toRingHom (Ideal.comap (e : A →+* A) I_B))
+  obtain ⟨_, _, _, hk₂, _, _⟩ := conj_hopfIdeal_properties g (Ideal.comap (e : A →+* A) I_B)
+  obtain ⟨_, _, _, hk₃, _, _⟩ := conj_hopfIdeal_properties g (Ideal.comap (e : A →+* A) I_T)
   have kB : ∀ x, KillsIdeal k A I_B x ↔ KillsIdeal k A I_B (s' (g⁻¹ * (ν⁻¹ * x * ν) * g)) := by
     intro x
     conv_lhs => rw [← hνB]
@@ -1058,17 +1058,17 @@ theorem exists_stable_borel (hF : FixedRegularCocharProperty k A)
     rw [hk₃, killsIdeal_comap_bialgEquiv_iff]
   -- the automorphism `τ^* : x ↦ y s(x) y⁻¹`, `y = ν g`, stabilizes `B` and `T`
   set τ : A ≃ₐc[k] A := (conjBialgEquiv (ν * g)).trans e with hτ
-  have ht : ∀ x, pullPts (τ : A →ₐc[k] A) k x = ν * g * s x * (ν * g)⁻¹ :=
+  have ht : ∀ x, pullPts τ.toBialgHom k x = ν * g * s x * (ν * g)⁻¹ :=
     fun x => pullPts_conjBialgEquiv_trans (ν * g) e x
   have hcancel : ∀ x, s' (g⁻¹ * (ν⁻¹ * (ν * g * s x * (ν * g)⁻¹) * ν) * g) = x := by
     intro x
     have e1 : g⁻¹ * (ν⁻¹ * (ν * g * s x * (ν * g)⁻¹) * ν) * g = s x := by group
     rw [e1, hs's]
-  have htB : ∀ x, KillsIdeal k A I_B (pullPts (τ : A →ₐc[k] A) k x) ↔ KillsIdeal k A I_B x := by
+  have htB : ∀ x, KillsIdeal k A I_B (pullPts τ.toBialgHom k x) ↔ KillsIdeal k A I_B x := by
     intro x; rw [ht, kB, hcancel]
-  have htT : ∀ x, KillsIdeal k A I_T (pullPts (τ : A →ₐc[k] A) k x) ↔ KillsIdeal k A I_T x := by
+  have htT : ∀ x, KillsIdeal k A I_T (pullPts τ.toBialgHom k x) ↔ KillsIdeal k A I_T x := by
     intro x; rw [ht, kT, hcancel]
-  have hiter : ∀ x, (pullPts (τ : A →ₐc[k] A) k)^[n] x =
+  have hiter : ∀ x, (pullPts τ.toBialgHom k)^[n] x =
       nrm s (ν * g) n * x * (nrm s (ν * g) n)⁻¹ := by
     intro x
     rw [iterate_twist_nrm s (ν * g) _ ht, hen]
@@ -1080,13 +1080,13 @@ theorem exists_stable_borel (hF : FixedRegularCocharProperty k A)
     rw [hiter, mul_comm_of_killsIdeal_isTorus I_T hT.isTorus hy'T hx]; group)
   have hy'L : nrm s (ν * g) n ∈ leviSubgroup k k c :=
     (killsIdeal_levi_iff (R := k) (A := A) (c := c) k _).mp (hTc ▸ hy'T)
-  obtain ⟨h, hh⟩ := exists_conj_borel_stable_of_twist c (hBc ▸ hB) (τ : A →ₐc[k] A) hc hn.ne'
+  obtain ⟨h, hh⟩ := exists_conj_borel_stable_of_twist c (hBc ▸ hB) τ.toBialgHom hc hn.ne'
     hy'L hiter (ν * g)⁻¹
   obtain ⟨_, _, _, hk₄, _, _⟩ := conj_hopfIdeal_properties h I_B
   refine ⟨_, isBorelIdeal_conj hB h, fun x => ?_⟩
   rw [hk₄, hk₄, hBc]
   have h1 := hh x
-  have e1 : (ν * g)⁻¹ * pullPts (τ : A →ₐc[k] A) k x * (ν * g)⁻¹⁻¹ = s x := by
+  have e1 : (ν * g)⁻¹ * pullPts τ.toBialgHom k x * (ν * g)⁻¹⁻¹ = s x := by
     rw [ht]; group
   rwa [e1] at h1
 
@@ -1177,7 +1177,7 @@ theorem isReductive_fixedPoints_identityComponent
       IsReductive k ((Spec ↧(A ⧸ fixedIdentityIdeal σ)).asOver (Spec ↧k)) := by
   refine ⟨inferInstance, ?_⟩
   obtain ⟨e, rfl⟩ := exists_bialgEquiv_of_iterate σ hn hσ
-  have hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts (e : A →ₐc[k] A) k)^[n] g = g := fun g => by
+  have hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts e.toBialgHom k)^[n] g = g := fun g => by
     apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
     rw [pullPts_iterate, hσ]
   obtain ⟨I_B, hB, hsB⟩ := exists_stable_borel hF e hn hen
@@ -1185,13 +1185,13 @@ theorem isReductive_fixedPoints_identityComponent
   obtain ⟨c, hc, rfl, rfl, hBneg⟩ := hF I_T I_B hT hB hle e n hn hsB hsT (fun t _ => hen t)
   have _ := hT.isHopfIdeal
   have hsBneg : ∀ g : WithConv (A →ₐ[k] k),
-      KillsIdeal k A (dynamicParabolicIdeal k A c.neg) (pullPts (e : A →ₐc[k] A) k g) ↔
+      KillsIdeal k A (dynamicParabolicIdeal k A c.neg) (pullPts e.toBialgHom k g) ↔
         KillsIdeal k A (dynamicParabolicIdeal k A c.neg) g :=
     iff_of_forward_of_iterate _ _ (fun x hx => by
       rw [killsIdeal_parabolic_iff] at hx ⊢
-      exact pullPts_mem_parSubgroup (e : A →ₐc[k] A) c.neg
-        (cocharAlg_neg_comp (e : A →ₐc[k] A) c hc) k hx) hn hen
-  refine isReductive_fixedIdentity_of_opposite (e : A →ₐc[k] A) c hT.isTorus fun u hu => ?_
+      exact pullPts_mem_parSubgroup e.toBialgHom c.neg
+        (cocharAlg_neg_comp e.toBialgHom c hc) k hx) hn hen
+  refine isReductive_fixedIdentity_of_opposite e.toBialgHom c hT.isTorus fun u hu => ?_
   exact ⟨(killsIdeal_parabolic_iff (R := k) (A := A) (c := c) k u).mp (hR _ hB hsB u hu),
     (killsIdeal_parabolic_iff (R := k) (A := A) (c := c.neg) k u).mp (hR _ hBneg hsBneg u hu)⟩
 
@@ -1203,14 +1203,14 @@ section InnerAutomorphism
 variable {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
 lemma conjBialgEquiv_iterate (x : WithConv (A →ₐ[k] k)) (j : ℕ) (a : A) :
-    (⇑((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A))^[j] a = conjAlgEquiv (x ^ j) a := by
+    (⇑(conjBialgEquiv x).toBialgHom)^[j] a = conjAlgEquiv (x ^ j) a := by
   induction j with
   | zero => rw [pow_zero, conjAlgEquiv_one]; rfl
   | succ j ih => rw [Function.iterate_succ_apply', ih, pow_succ, conjAlgEquiv_mul]; rfl
 
 /-- The fixed points of conjugation by `x` are the `k`-points of the centralizer `C_G(x)`. -/
 lemma killsIdeal_fixedPointsIdeal_conj_iff (x g : WithConv (A →ₐ[k] k)) :
-    KillsIdeal k A (fixedPointsIdeal ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A)) g ↔
+    KillsIdeal k A (fixedPointsIdeal (conjBialgEquiv x).toBialgHom) g ↔
       x * g * x⁻¹ = g := by
   rw [killsIdeal_fixedPointsIdeal_iff, pullPts_conjBialgEquiv]
 
@@ -1221,10 +1221,10 @@ theorem isReductive_centralizer_identityComponent_of_pow_eq_one
     (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
     (x : WithConv (A →ₐ[k] k)) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0) (hx : x ^ n = 1)
     (hF : FixedRegularCocharProperty k A)
-    (hR : FixedRadicalInStableBorels k ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A)) :
-    IsDomain (A ⧸ fixedIdentityIdeal ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A)) ∧
+    (hR : FixedRadicalInStableBorels k (conjBialgEquiv x).toBialgHom) :
+    IsDomain (A ⧸ fixedIdentityIdeal (conjBialgEquiv x).toBialgHom) ∧
       IsReductive k ((Spec ↧(A ⧸ fixedIdentityIdeal
-        ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A))).asOver (Spec ↧k)) :=
+        (conjBialgEquiv x).toBialgHom)).asOver (Spec ↧k)) :=
   isReductive_fixedPoints_identityComponent hred _ hn hnk
     (fun a => by rw [conjBialgEquiv_iterate, hx, conjAlgEquiv_one]) hF hR
 

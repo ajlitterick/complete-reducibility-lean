@@ -80,15 +80,6 @@ private lemma exists_linearMap_ne_zero {V : Type*} [AddCommGroup V] [Module k V]
     exact hne (Finsupp.ext hall)
   exact ⟨b.coord i, hi⟩
 
-/-- Helper: evaluating a finite sum of `Finsupp`s at a point equals the sum of evaluations. -/
-private lemma finsupp_finset_sum_apply {ι α M : Type*} [AddCommMonoid M]
-    (s : Finset ι) (f : ι → α →₀ M) (a : α) :
-    (∑ i ∈ s, f i) a = ∑ i ∈ s, f i a := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finsupp.add_apply, ih, Finset.sum_insert hi]
-
 /-- **Dedekind's Lemma for Hopf algebras**: group-like elements of any Hopf algebra `A` over a
 field `k` are `k`-linearly independent. -/
 theorem linearIndependent_groupLike (A : Type*) [CommRing A] [HopfAlgebra k A] :
@@ -150,7 +141,7 @@ theorem linearIndependent_groupLike (A : Type*) [CommRing A] [HopfAlgebra k A] :
       rw [map_sum, map_zero] at hev
       have hev' : (∑ x ∈ t, (c x * φ ((x : A) - (g₀ : A))) • (x : A)) = 0 := by
         simpa only [ev, LinearMap.comp_apply, map_smul, LinearMap.lTensor_tmul,
-          LinearEquiv.coe_coe, TensorProduct.rid_tmul, smul_smul] using hev
+          LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, smul_smul] using hev
       have hprod0 := ih t ht_card (fun x => c x * φ ((x : A) - (g₀ : A))) hev' g hg
       exact (mul_eq_zero.mp hprod0).resolve_right hφ
     -- Now `c g₀ • g₀ = 0`, and `counit g₀ = 1 ≠ 0`, so `c g₀ = 0`!
@@ -400,20 +391,20 @@ noncomputable def diagHopf_quot_bialgEquiv {M : Type u} [AddCommGroup M]
     have hsum : (∑ q ∈ z.coeff.support, z.coeff q • ψ (AddMonoidAlgebra.single q (1 : k))) = 0 := by
       have hz_eq : z = ∑ q ∈ z.coeff.support, z.coeff q • AddMonoidAlgebra.single q (1 : k) := by
         ext q
-        rw [AddMonoidAlgebra.coeff_sum, finsupp_finset_sum_apply]
+        rw [AddMonoidAlgebra.coeff_sum, _root_.sum_apply]
         by_cases hq : q ∈ z.coeff.support
         · rw [Finset.sum_eq_single q]
-          · rw [AddMonoidAlgebra.coeff_smul, Finsupp.smul_apply, AddMonoidAlgebra.coeff_single,
+          · rw [AddMonoidAlgebra.coeff_smul, smul_apply, AddMonoidAlgebra.coeff_single,
               Finsupp.single_eq_same, smul_eq_mul, mul_one]
           · intro q' _ hq'
-            rw [AddMonoidAlgebra.coeff_smul, Finsupp.smul_apply, AddMonoidAlgebra.coeff_single,
+            rw [AddMonoidAlgebra.coeff_smul, smul_apply, AddMonoidAlgebra.coeff_single,
               Finsupp.single_eq_of_ne hq'.symm, smul_zero]
           · intro h; exact absurd hq h
         · rw [Finset.sum_eq_zero]
           · exact Finsupp.notMem_support_iff.mp hq
           · intro q' hq'
             have hne : q' ≠ q := fun h => hq (h ▸ hq')
-            rw [AddMonoidAlgebra.coeff_smul, Finsupp.smul_apply, AddMonoidAlgebra.coeff_single,
+            rw [AddMonoidAlgebra.coeff_smul, smul_apply, AddMonoidAlgebra.coeff_single,
               Finsupp.single_eq_of_ne hne.symm, smul_zero]
       calc (∑ q ∈ z.coeff.support, z.coeff q • ψ (AddMonoidAlgebra.single q (1 : k)))
           = ψ (∑ q ∈ z.coeff.support, z.coeff q • AddMonoidAlgebra.single q (1 : k)) := by
@@ -512,8 +503,8 @@ theorem isTorsionFree_of_isDomain_diagHopf {Q : Type u} [AddCommGroup Q]
   have hsum_ne0 : (∑ i ∈ Finset.range m, x ^ i) ≠ 0 := by
     intro h0
     have hcoeff := congrArg (fun f : DiagHopf k Q => f.coeff (0 : Q)) h0
-    rw [AddMonoidAlgebra.coeff_zero, AddMonoidAlgebra.coeff_sum, finsupp_finset_sum_apply,
-      Finsupp.zero_apply] at hcoeff
+    rw [AddMonoidAlgebra.coeff_zero, AddMonoidAlgebra.coeff_sum, _root_.sum_apply,
+      zero_apply] at hcoeff
     have hpow : ∀ n : ℕ, x ^ n = AddMonoidAlgebra.single (n • q) (1 : k) := by
       intro n; induction n with
       | zero => simp [AddMonoidAlgebra.one_def]
@@ -1011,7 +1002,7 @@ theorem isSemisimplePoint_diagHopf {k M : Type u} [Field k] [IsAlgClosed k] [Add
         g.ofConv (AddMonoidAlgebra.single m (1 : k)) • AddMonoidAlgebra.single m r := fun m r => by
     change (rightTransAlgHom g).toLinearMap (AddMonoidAlgebra.single m r) = _
     rw [rightTransAlgHom_toLinearMap]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [AddMonoidAlgebra.comul_single]
     change (TensorProduct.rid k (DiagHopf k M))
       (AddMonoidAlgebra.single m (1 : k) ⊗ₜ[k] g.ofConv (AddMonoidAlgebra.single m r)) = _
@@ -1067,7 +1058,7 @@ theorem isSemisimplePoint_diagHopf {k M : Type u} [Field k] [IsAlgClosed k] [Add
     rw [ZeroMemClass.coe_zero, hpow_val]
     have hbi : (b i).1 = ∑ m ∈ (b i).1.coeff.support, AddMonoidAlgebra.single m ((b i).1.coeff m) := by
       ext m
-      rw [AddMonoidAlgebra.coeff_sum, finsupp_finset_sum_apply]
+      rw [AddMonoidAlgebra.coeff_sum, _root_.sum_apply]
       by_cases hm : m ∈ (b i).1.coeff.support
       · rw [Finset.sum_eq_single m]
         · rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same]
@@ -1130,7 +1121,7 @@ theorem exists_diagHopf_bialgEquiv_of_comm_semisimple {k A : Type u} [Field k] [
         rw [W.toComodule.coact_basis b j, map_sum] at hco
         have hlc := congrArg (TensorProduct.lid k A).toLinearMap
           (LinearMap.congr_fun (Coalgebra.rTensor_counit_comp_comul (R := k) (A := A)) (b j).1)
-        simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_coe,
+        simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap,
           TensorProduct.lid_tmul, one_smul] at hlc
         have hco' : Coalgebra.comul (R := k) (b j).1 =
             ∑ i : Fin m, (b i).1 ⊗ₜ[k] W.toComodule.matrixCoeff b i j := by
@@ -1166,7 +1157,7 @@ theorem exists_diagHopf_bialgEquiv_of_comm_semisimple {k A : Type u} [Field k] [
         rw [W.toComodule.coact_basis b j, map_sum, map_sum, map_sum]
         simp [TensorProduct.rid_tmul, b.repr_self, Finsupp.single_apply]
       change g.ofConv (f (glX k (Fin m) i j)) = 0
-      rw [hmat, LinearMap.toMatrix_apply, hlam, map_smul, b.repr_self, Finsupp.smul_apply,
+      rw [hmat, LinearMap.toMatrix_apply, hlam, map_smul, b.repr_self, smul_apply,
         Finsupp.single_eq_of_ne hij, smul_zero]
     intro x hx
     refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
@@ -1343,7 +1334,7 @@ theorem exists_simultaneous_block_jordan_basis {V : Type*} [AddCommGroup V] [Mod
         obtain ⟨c, hc⟩ := hscal s hs
         rw [LinearMap.toMatrix_apply]
         change b.repr (s (b j)) i = 0
-        rw [hc, map_smul, b.repr_self, Finsupp.smul_apply, Finsupp.single_eq_of_ne hij,
+        rw [hc, map_smul, b.repr_self, smul_apply, Finsupp.single_eq_of_ne hij,
           smul_zero]
       · intro u hu
         have h1 := hb0 u hu
@@ -1662,7 +1653,7 @@ theorem comm_semisimple_unipotent_decomp {A : Type u} [CommRing A] [HopfAlgebra 
         rw [W.toComodule.coact_basis b j, map_sum] at hco
         have hlc := congrArg (TensorProduct.lid k A).toLinearMap
           (LinearMap.congr_fun (Coalgebra.rTensor_counit_comp_comul (R := k) (A := A)) (b j).1)
-        simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_coe,
+        simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap,
           TensorProduct.lid_tmul, one_smul] at hlc
         have hco' : Coalgebra.comul (R := k) (b j).1 =
             ∑ i : Fin m, (b i).1 ⊗ₜ[k] W.toComodule.matrixCoeff b i j := by
@@ -2301,7 +2292,7 @@ theorem comm_semisimple_unipotent_decomp {A : Type u} [CommRing A] [HopfAlgebra 
             (Coalgebra.counit (R := k) (A := A)).lTensor A := by
         apply TensorProduct.ext'; intro u v
         simp only [LinearMap.comp_apply, TensorProduct.map_tmul, AlgHom.toLinearMap_apply,
-          Algebra.TensorProduct.map_tmul, LinearMap.lTensor_tmul, LinearEquiv.coe_coe,
+          Algebra.TensorProduct.map_tmul, LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap,
           TensorProduct.rid_tmul, LinearMap.flip_apply, TensorProduct.mk_apply]
         have hu : Ideal.Quotient.mk Is (πs u) = Ideal.Quotient.mk Is u := AlgHom.congr_fun hmkS_πs u
         have hv : Ideal.Quotient.mk Iu (πs v) = algebraMap k (A ⧸ Iu) (Coalgebra.counit (R := k) v) :=
@@ -2343,7 +2334,7 @@ theorem comm_semisimple_unipotent_decomp {A : Type u} [CommRing A] [HopfAlgebra 
             (Coalgebra.counit (R := k) (A := A)).rTensor A := by
         apply TensorProduct.ext'; intro u v
         simp only [LinearMap.comp_apply, TensorProduct.map_tmul, AlgHom.toLinearMap_apply,
-          Algebra.TensorProduct.map_tmul, LinearMap.rTensor_tmul, LinearEquiv.coe_coe,
+          Algebra.TensorProduct.map_tmul, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
           TensorProduct.lid_tmul, TensorProduct.mk_apply]
         have hu : Ideal.Quotient.mk Is (πu u) = algebraMap k (A ⧸ Is) (Coalgebra.counit (R := k) u) :=
           AlgHom.congr_fun hmkS_πu u
@@ -2351,11 +2342,11 @@ theorem comm_semisimple_unipotent_decomp {A : Type u} [CommRing A] [HopfAlgebra 
         change Ideal.Quotient.mk Is (πu u) ⊗ₜ[k] Ideal.Quotient.mk Iu (πu v) = _
         rw [hu, hv, Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul, map_smul]; rfl
       have h1 := LinearMap.congr_fun hm (Coalgebra.comul (R := k) b)
-      simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, LinearEquiv.coe_coe] at h1
+      simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, LinearEquiv.coe_toLinearMap] at h1
       rw [h1]
       have hc := congrArg (TensorProduct.lid k A).toLinearMap
         (LinearMap.congr_fun (Coalgebra.rTensor_counit_comp_comul (R := k) (A := A)) b)
-      simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap,
         TensorProduct.lid_tmul, one_smul] at hc
       rw [hc]; rfl
     change Φ (Ψ (Ideal.Quotient.mk Is a ⊗ₜ[k] (1 : A ⧸ Iu))) *
@@ -2373,7 +2364,7 @@ theorem comm_semisimple_unipotent_decomp {A : Type u} [CommRing A] [HopfAlgebra 
               (Coalgebra.counit (R := k) (A := A)).lTensor A := by
           apply TensorProduct.ext'; intro x y
           simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply,
-            LinearMap.lTensor_tmul, LinearEquiv.coe_coe,
+            LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap,
             TensorProduct.rid_tmul, map_smul, smul_eq_mul]
           change Coalgebra.counit (R := k) (Ideal.Quotient.mk Is x ⊗ₜ[k] Ideal.Quotient.mk Iu y) = _
           rw [TensorProduct.counit_tmul,

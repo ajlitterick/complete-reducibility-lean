@@ -170,14 +170,6 @@ private lemma isUnipotentElem_iff_diag_eq_one_of_upperTriangular {V : Type u}
     rw [map_pow, map_sub, map_one, map_zero]
     exact hNn
 
-private lemma finsupp_finset_sum_apply {idx α M : Type*} [AddCommMonoid M]
-    (s : Finset idx) (f : idx → α →₀ M) (a : α) :
-    (∑ i ∈ s, f i) a = ∑ i ∈ s, f i a := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert x s hx _ => simp [Finset.sum_insert hx]
-
 omit [IsAlgClosed k] in
 private lemma comodule_toAutHom_apply_basis {A V : Type u} [CommRing A] [HopfAlgebra k A]
     [AddCommGroup V] [Module k V] {n : ℕ}
@@ -221,10 +213,10 @@ theorem unipotentPartIdeal_properties_of_solvable {A : Type u} [CommRing A] [IsD
       g.ofConv (c i j) = LinearMap.toMatrix b b (W.toComodule.toAutHom g).toLinearMap i j := by
     intro g i j
     change g.ofConv (W.toComodule.matrixCoeff b i j) = _
-    rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, comodule_toAutHom_apply_basis W.toComodule b g j]
-    rw [map_sum, finsupp_finset_sum_apply, Finset.sum_eq_single i]
+    rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, comodule_toAutHom_apply_basis W.toComodule b g j]
+    rw [map_sum, _root_.sum_apply, Finset.sum_eq_single i]
     · simp
-    · intro l _ hli; rw [map_smul, Finsupp.coe_smul, Pi.smul_apply, b.repr_self,
+    · intro l _ hli; rw [map_smul, FunLike.coe_smul, Pi.smul_apply, b.repr_self,
         Finsupp.single_eq_of_ne hli.symm, smul_zero]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   -- Key characterization: `IsUnipotentPoint g ↔ ∀ i, g(c i i) = 1`!
@@ -896,10 +888,10 @@ theorem exists_diagHopf_of_comm_semisimple_set {A : Type u} [CommRing A] [HopfAl
       g.ofConv (W.toComodule.matrixCoeff b i j) =
         LinearMap.toMatrix b b (W.toComodule.toAutHom g).toLinearMap i j := by
     intro g i j
-    rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, comodule_toAutHom_apply_basis W.toComodule b g j,
-      map_sum, finsupp_finset_sum_apply, Finset.sum_eq_single i]
+    rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, comodule_toAutHom_apply_basis W.toComodule b g j,
+      map_sum, _root_.sum_apply, Finset.sum_eq_single i]
     · simp
-    · intro l _ hli; rw [map_smul, Finsupp.coe_smul, Pi.smul_apply, b.repr_self,
+    · intro l _ hli; rw [map_smul, FunLike.coe_smul, Pi.smul_apply, b.repr_self,
         Finsupp.single_eq_of_ne hli.symm, smul_zero]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   have hoff_mem : ∀ i j : Fin n, i ≠ j → W.toComodule.matrixCoeff b i j ∈ I := by
@@ -907,7 +899,7 @@ theorem exists_diagHopf_of_comm_semisimple_set {A : Type u} [CommRing A] [HopfAl
     rw [hc_eval h i j, LinearMap.toMatrix_apply]
     obtain ⟨c_eig, hc_eig⟩ := hb (W.toComodule.toAutHom h).toLinearMap ⟨h, hh, rfl⟩ j
     change b.repr ((W.toComodule.toAutHom h).toLinearMap (b j)) i = 0
-    rw [hc_eig, map_smul, Finsupp.coe_smul, Pi.smul_apply, b.repr_self]
+    rw [hc_eig, map_smul, FunLike.coe_smul, Pi.smul_apply, b.repr_self]
     simp [hij.symm]
   have hdiag_of_kill : ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A I g →
       ∀ j : Fin n, W.toComodule.toAutHom g (b j) =
@@ -1068,9 +1060,9 @@ lemma diagConjCoeff_comp {A M : Type u} [CommRing A] [HopfAlgebra k A] [AddCommG
     | zero => simp
     | add f₁ f₂ h₁ h₂ =>
       rw [map_add]
-      conv_lhs => rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-        AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
-      rw [h₁, h₂, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
+      conv_lhs => rw [AddMonoidAlgebra.coeff_add, add_apply,
+        AddMonoidAlgebra.coeff_add, add_apply]
+      rw [h₁, h₂, AddMonoidAlgebra.coeff_add, add_apply]
       split_ifs <;> simp
     | single q x =>
       rw [hmulTT_single, AddMonoidAlgebra.coeff_single]
@@ -1080,7 +1072,7 @@ lemma diagConjCoeff_comp {A M : Type u} [CommRing A] [HopfAlgebra k A] [AddCommG
         by_cases hmn : m = n
         · subst hmn; simp
         · rw [Finsupp.single_eq_of_ne (Ne.symm hmn), ite_eq_right (fun h => absurd h hmn)]
-      · rw [Finsupp.single_eq_of_ne hmq, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+      · rw [Finsupp.single_eq_of_ne hmq, AddMonoidAlgebra.coeff_zero, zero_apply]
         split_ifs
         · rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne hmq]
         · rfl
@@ -1214,7 +1206,7 @@ lemma diagConjCoeff_sum {A M : Type u} [CommRing A] [HopfAlgebra k A] [AddCommGr
     rw [AddMonoidAlgebra.coeff_sum]
     change (diagUnivOrbit φ a).coeff q = (∑ m ∈ (diagUnivOrbit φ a).coeff.support,
       Finsupp.single m ((diagUnivOrbit φ a).coeff m)) q
-    rw [finsupp_finset_sum_apply]
+    rw [_root_.sum_apply]
     by_cases hq : q ∈ (diagUnivOrbit φ a).coeff.support
     · rw [Finset.sum_eq_single q]
       · simp
@@ -1528,9 +1520,9 @@ theorem pointDerivation_sup_diagCentralizer_eq_top {A M : Type u} [CommRing A] [
     let fm : A →ₗ[k] k :=
       { toFun := fun x => X ((comm_univ.ofConv x).coeff m)
         map_add' := fun x₁ x₂ => by
-          rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, map_add]
+          rw [map_add, AddMonoidAlgebra.coeff_add, add_apply, map_add]
         map_smul' := fun r x => by
-          rw [map_smul, AddMonoidAlgebra.coeff_smul, Finsupp.smul_apply, map_smul]; rfl }
+          rw [map_smul, AddMonoidAlgebra.coeff_smul, smul_apply, map_smul]; rfl }
     have hLm_eq : Lm = (Algebra.TensorProduct.lmul' k (S := k)).toLinearMap ∘ₗ
         TensorProduct.map fm (Coalgebra.counit (R := k) (A := A)) := by
       apply TensorProduct.ext'; intro x y
@@ -1566,7 +1558,7 @@ theorem pointDerivation_sup_diagCentralizer_eq_top {A M : Type u} [CommRing A] [
     have hfm_kill : I_Z.restrictScalars k ≤ LinearMap.ker fm := fun x hx => by
       rw [LinearMap.mem_ker]
       change X ((comm_univ.ofConv x).coeff m) = 0
-      rw [hcomm_kills_IZ x hx, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, map_zero]
+      rw [hcomm_kills_IZ x hx, AddMonoidAlgebra.coeff_zero, zero_apply, map_zero]
     have hε_kill : I_Z.restrictScalars k ≤ LinearMap.ker (Coalgebra.counit (R := k) (A := A)) := fun x hx =>
       Submodule.IsCoideal.counit_eq_zero (I := I_Z.restrictScalars k) hx
     let fmQ : (A ⧸ I_Z.restrictScalars k) →ₗ[k] k := (I_Z.restrictScalars k).liftQ fm hfm_kill
@@ -1846,10 +1838,14 @@ theorem surj_quotient_of_diagCentralizer_identityComponent {A Q_ring M : Type u}
     rw [← algDim_eq_of_ringEquiv eQ]
     exact algDim_quotient_le (k := k) Jbar hJbar_ntop
   -- Tangent-space dimension count!
-  have ⟨hfinA, hdimA_pd⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A)
-  have ⟨hfinC, hdimC_pd⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C)
-  have ⟨hfinZ, hdimZ_pd⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_Z)
-  have ⟨hfinL, hdimL_pd⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ L)
+  have hfinA : Module.Finite k (PointDerivation k (A)) := inferInstance
+  have hdimA_pd := algDim_eq_finrank_pointDerivation (k := k) (A := A)
+  have hfinC : Module.Finite k (PointDerivation k (A ⧸ I_C)) := inferInstance
+  have hdimC_pd := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C)
+  have hfinZ : Module.Finite k (PointDerivation k (A ⧸ I_Z)) := inferInstance
+  have hdimZ_pd := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_Z)
+  have hfinL : Module.Finite k (PointDerivation k (A ⧸ L)) := inferInstance
+  have hdimL_pd := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ L)
   have _ : FiniteDimensional k (PointDerivation k A) := hfinA
   let UC : Submodule k (PointDerivation k A) := pointDerivationKill (k := k) I_C
   let UZ : Submodule k (PointDerivation k A) := pointDerivationKill (k := k) I_Z
@@ -4007,8 +4003,10 @@ lemma surjective_kPointsPullHom_of_injective_pointDerivation {A B : Type u}
     rw [injective_iff_map_eq_zero]
     intro D hD
     exact hinj D fun a => congrArg (fun x : pointDerivationKill (k := k) K => x.1 a) hD
-  obtain ⟨hfinB, hdimB⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := B)
-  obtain ⟨hfinAK, hdimAK⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ K)
+  have hfinB : Module.Finite k (PointDerivation k (B)) := inferInstance
+  have hdimB := algDim_eq_finrank_pointDerivation (k := k) (A := B)
+  have hfinAK : Module.Finite k (PointDerivation k (A ⧸ K)) := inferInstance
+  have hdimAK := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ K)
   let eK := pointDerivationQuotEquiv (k := k) K
   have _ : Module.Finite k (pointDerivationKill (k := k) K) :=
     Module.Finite.equiv eK
@@ -4189,7 +4187,7 @@ lemma isSemisimplePoint_cocharEval {A : Type u} [CommRing A] [HopfAlgebra k A]
         ext x; simp
       have hT : IsTorus k ((Spec ↧(DiagHopf k (DiagM.{u} 1) ⧸ (⊥ : Ideal (DiagHopf k (DiagM.{u} 1))))).asOver (Spec ↧k)) := by
         let eQ_alg : (DiagHopf k (DiagM.{u} 1) ⧸ (⊥ : Ideal _)) ≃ₐ[k] DiagHopf k (DiagM.{u} 1) :=
-          AlgEquiv.ofRingEquiv (f := RingEquiv.quotientBot (DiagHopf k (DiagM.{u} 1))) (fun _ => rfl)
+          AlgEquiv.ofCommutes (RingEquiv.quotientBot (DiagHopf k (DiagM.{u} 1))) (fun _ => rfl)
         let eQ : (DiagHopf k (DiagM.{u} 1) ⧸ (⊥ : Ideal _)) ≃ₐc[k] DiagHopf k (DiagM.{u} 1) :=
           { __ := eQ_alg
             map_smul' := map_smul eQ_alg
@@ -4650,7 +4648,7 @@ private lemma unipotentPartIdeal_le_dynamicUnipotentIdeal_of_solvable {A : Type 
           generalize ψ.ofConv (inclQ q) = p
           induction p using Polynomial.induction_on' with
           | add p₁ p₂ h₁ h₂ =>
-            rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, Polynomial.coeff_add, h₁, h₂]
+            rw [map_add, AddMonoidAlgebra.coeff_add, add_apply, Polynomial.coeff_add, h₁, h₂]
           | monomial m a =>
             change (Polynomial.aeval (AddMonoidAlgebra.single (1 : ℤ) (1 : k))
               (Polynomial.monomial m a)).coeff (n : ℤ) = (Polynomial.monomial m a).coeff n
@@ -6551,8 +6549,9 @@ theorem maximalTori_conjugate_in_solvable {A : Type u}
           have _ : _root_.IsReduced (A ⧸ dynamicLeviIdeal k A c) := isReduced_dynamicLevi c
           have _ : Algebra.FiniteType k (A ⧸ dynamicLeviIdeal k A c) :=
             Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
-          obtain ⟨_, hdimC0⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C0)
-          obtain ⟨hfinL, hdimL⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicLeviIdeal k A c)
+          have hdimC0 := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C0)
+          have hfinL : Module.Finite k (PointDerivation k (A ⧸ dynamicLeviIdeal k A c)) := inferInstance
+          have hdimL := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicLeviIdeal k A c)
           let eC0 := pointDerivationQuotEquiv (k := k) I_C0
           let eL := pointDerivationQuotEquiv (k := k) (dynamicLeviIdeal k A c)
           have _ : Module.Finite k (pointDerivationKill (k := k) (dynamicLeviIdeal k A c)) :=

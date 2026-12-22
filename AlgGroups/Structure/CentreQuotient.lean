@@ -220,7 +220,7 @@ lemma extend_lattice {X X' : Type u} [AddCommGroup X] [AddCommGroup X'] (f : X' 
     (hf : Function.Injective f) (r : ℕ) (e : X ≃+ (Fin r → ℤ)) (y' : X' →+ ℤ) :
     ∃ n : ℕ, 0 < n ∧ ∃ y : X →+ ℤ, ∀ x, y (f x) = n * y' x := by
   obtain ⟨h, hh⟩ := Module.Baer.extension_property_addMonoidHom
-    (Module.Baer.of_divisible ℚ) f hf ((Int.castAddHom ℚ).comp y')
+    (Module.Baer.of_isDivisibleBy ℚ) f hf ((Int.castAddHom ℚ).comp y')
   let b : Fin r → X := fun i => e.symm (Pi.single i 1)
   let n : ℕ := ∏ i, (h (b i)).den
   have hn : 0 < n := Finset.prod_pos fun i _ => (h (b i)).den_pos

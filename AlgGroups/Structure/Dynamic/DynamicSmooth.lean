@@ -62,24 +62,6 @@ private lemma ideal_pow_mono {R : Type u} [CommRing R] {I J : Ideal R} (h : I �
   | zero => exact le_refl _
   | succ n ih => rw [pow_succ, pow_succ]; exact Ideal.mul_mono ih h
 
-private lemma ideal_pow_comap_le {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S)
-    (I : Ideal S) (n : ℕ) : (I.comap f) ^ n ≤ (I ^ n).comap f := by
-  induction n with
-  | zero =>
-    rw [pow_zero, pow_zero, Ideal.one_eq_top, Ideal.one_eq_top, Ideal.comap_top]
-  | succ n ih =>
-    rw [pow_succ, pow_succ]
-    intro x hx
-    refine Submodule.mul_induction_on hx ?_ ?_
-    · intro a ha b hb
-      change f (a * b) ∈ I ^ n * I
-      rw [map_mul]
-      exact Ideal.mul_mem_mul (ih ha) hb
-    · intro u v hu hv
-      change f (u + v) ∈ I ^ n * I
-      rw [map_add]
-      exact (I ^ n * I).add_mem hu hv
-
 /-- If `A` is a reduced ring and `p` is a minimal prime of `A`, then `Localization.AtPrime p` is
 a field. -/
 private lemma isField_localization_atPrime_of_mem_minimalPrimes {A : Type u} [CommRing A]
@@ -208,11 +190,11 @@ theorem smooth_of_reduced_hopfAlgebra {k A : Type u} [Field k] [IsAlgClosed k]
           rw [← hcomap] at hmem
           simpa using hmem
       let eLoc : Localization.AtPrime m ≃ₐ[k] Localization.AtPrime (RingHom.ker g₀.toRingHom) :=
-        { IsLocalization.ringEquivOfRingEquiv (M := m.primeCompl)
+        AlgEquiv.ofCommutes (IsLocalization.ringEquivOfRingEquiv (M := m.primeCompl)
             (T := (RingHom.ker g₀.toRingHom).primeCompl)
             (Localization.AtPrime m) (Localization.AtPrime (RingHom.ker g₀.toRingHom))
-            τ.toRingEquiv hsub_map with
-          commutes' := fun r => by
+            τ.toRingEquiv hsub_map)
+          (fun r => by
             change IsLocalization.ringEquivOfRingEquiv (M := m.primeCompl)
                 (T := (RingHom.ker g₀.toRingHom).primeCompl)
                 (Localization.AtPrime m) (Localization.AtPrime (RingHom.ker g₀.toRingHom))
@@ -221,7 +203,7 @@ theorem smooth_of_reduced_hopfAlgebra {k A : Type u} [Field k] [IsAlgClosed k]
               algebraMap A (Localization.AtPrime (RingHom.ker g₀.toRingHom)) (algebraMap k A r)
             rw [IsLocalization.ringEquivOfRingEquiv_eq]
             change algebraMap A _ (τ (algebraMap k A r)) = _
-            rw [τ.commutes] }
+            rw [τ.commutes])
       exact Algebra.FormallySmooth.of_equiv eLoc.symm
     ext q
     simp only [Set.mem_univ, iff_true]
@@ -308,14 +290,14 @@ private lemma mem_mvPolyAugIdeal_pow_iff {k : Type u} [Field k] {d n : ℕ}
             have hdeg0 : xy.1.degree = 0 := by omega
             apply hx0; apply Finsupp.ext; intro i
             have : xy.1 i ≤ xy.1.degree := Finsupp.le_degree i xy.1
-            simp only [Finsupp.coe_zero, Pi.zero_apply]; omega
+            simp only [FunLike.coe_zero, Pi.zero_apply]; omega
           have hy_lt : xy.2.degree < n := by
             have hadd : (xy.1 + xy.2).degree = xy.1.degree + xy.2.degree :=
               map_add Finsupp.degree xy.1 xy.2
             rw [hxy] at hadd; omega
           rw [ih b hb xy.2 hy_lt, mul_zero]
       · intro x y hx hy m hm
-        rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hx m hm, hy m hm, add_zero]
+        rw [AddMonoidAlgebra.coeff_add, add_apply, hx m hm, hy m hm, add_zero]
   · intro h
     rw [p.as_sum]
     refine Ideal.sum_mem _ fun m hm => ?_
@@ -372,13 +354,13 @@ private lemma finite_mvPoly_quotient_augPow (k : Type u) [Field k] (d n : ℕ) :
       by_cases hms : m ∈ p.support
       · rw [Finset.sum_eq_single m]
         · simp
-        · intro m' _ hne; simp [hne]
+        · intro m' _ hne; simp [hne, Ne.symm hne]
         · intro hnot; exact absurd (Finset.mem_filter.mpr ⟨hms, hm⟩) hnot
       · have h0 : p.coeff m = 0 := MvPolynomial.notMem_support_iff.mp hms
         rw [h0, zero_sub, neg_eq_zero]
         refine Finset.sum_eq_zero fun m' hm' => ?_
         have hne : m' ≠ m := fun h => hms (h ▸ (Finset.mem_filter.mp hm').1)
-        simp [hne]
+        simp [hne, Ne.symm hne]
     have heq : Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n) p =
         Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n) p_lt := by
       rw [Ideal.Quotient.eq]; exact hdiff
@@ -516,7 +498,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
     have hle : (mvPolyAugIdeal k d) ^ n ≤ (m ^ n).comap φ.toRingHom := by
       calc (mvPolyAugIdeal k d) ^ n ≤ (m.comap φ.toRingHom) ^ n :=
             ideal_pow_mono (fun q hq => hφ_aug q hq) n
-        _ ≤ (m ^ n).comap φ.toRingHom := ideal_pow_comap_le _ _ _
+        _ ≤ (m ^ n).comap φ.toRingHom := Ideal.le_comap_pow _ _
     exact hle hp
   -- Induced maps `φ_n : (P ⧸ aug^n) →ₐ[k] (B ⧸ m^n)`.
   let φ_n : ∀ n : ℕ, (MvPolynomial (Fin d) k ⧸ (mvPolyAugIdeal k d) ^ n) →ₐ[k] (B ⧸ m ^ n) :=
@@ -618,9 +600,9 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
       by_cases he0 : e.degree = 0
       · have he_eq : e = 0 := by
           apply Finsupp.ext; intro i
-          have := Finsupp.le_degree i e; simp only [Finsupp.coe_zero, Pi.zero_apply]; omega
+          have := Finsupp.le_degree i e; simp only [FunLike.coe_zero, Pi.zero_apply]; omega
         subst he_eq
-        simp [p_lin, MvPolynomial.coeff_C, MvPolynomial.coeff_X]
+        simp [p_lin, MvPolynomial.coeff_C, MvPolynomial.coeff_X, eq_comm]
       · have he1 : e.degree = 1 := by omega
         obtain ⟨i, hi⟩ : ∃ i : Fin d, e = Finsupp.single i 1 := by
           obtain ⟨i, hi_pos⟩ : ∃ i : Fin d, e i ≠ 0 := by
@@ -647,7 +629,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
             omega
         subst hi
         -- Recompute `p_lin.coeff (single i 1)`:
-        simp only [p_lin, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, MvPolynomial.coeff_C,
+        simp only [p_lin, AddMonoidAlgebra.coeff_add, add_apply, MvPolynomial.coeff_C,
           MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X]
         rw [ite_eq_right (fun h => by exfalso; have := congrArg (fun f : Fin d →₀ ℕ => f i) h; simp at this),
           zero_add]
@@ -656,7 +638,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
         · intro j _ hji
           have hne : Finsupp.single j 1 ≠ Finsupp.single i 1 := fun h =>
             hji (by have := congrArg (fun f : Fin d →₀ ℕ => f j) h; simp [hji] at this)
-          simp [hne]
+          simp [hne, Ne.symm hne]
         · intro hi_not; exact absurd (Finset.mem_univ i) hi_not
     have hplin_mem : φ p_lin ∈ m ^ 2 := by
       have h1 : φ p - φ p_lin ∈ m ^ 2 := by
@@ -691,7 +673,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
     intro e he
     by_cases he0 : e.degree = 0
     · have he_eq : e = 0 := Finsupp.ext fun i => by
-        have := Finsupp.le_degree i e; simp only [Finsupp.coe_zero, Pi.zero_apply]; omega
+        have := Finsupp.le_degree i e; simp only [FunLike.coe_zero, Pi.zero_apply]; omega
       rw [he_eq]; exact hc0
     · have he1 : e.degree = 1 := by omega
       obtain ⟨i, hi_pos⟩ : ∃ i : Fin d, e i ≠ 0 := by
@@ -817,7 +799,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
             calc m ^ n ≤ (Ideal.map (Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n))
                   (mvPolyAugIdeal k d)).comap ψ_n.toRingHom ^ n :=
                 ideal_pow_mono (fun b hb => hψ_m b hb) n
-              _ ≤ _ := ideal_pow_comap_le _ _ _
+              _ ≤ _ := Ideal.le_comap_pow _ _
           have ha' : ψ_n a ∈ Ideal.map (Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n))
               ((mvPolyAugIdeal k d) ^ n) := by
             rw [Ideal.map_pow]; exact hle ha
@@ -893,7 +875,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
               by_cases hgt : j + 1 ≤ e.degree
               · exact ih (MvPolynomial.monomial e (p.coeff e))
                   ((mem_mvPolyAugIdeal_pow_iff _).mpr fun e' he' => by
-                    rw [MvPolynomial.coeff_monomial, ite_eq_right (fun h => by rw [h] at hgt; omega)])
+                    rw [MvPolynomial.coeff_monomial, ite_eq_right (fun h => by rw [← h] at hgt; omega)])
               · -- `e.degree = j`: write `monomial e 1 = ∏ i, X i ^ e i` and compare with `∏ i, ψ_n (x i) ^ e i`!
                 have hej : e.degree = j := by omega
                 have hlist_mem : ∀ l' : List (Fin d),
@@ -1591,7 +1573,7 @@ private lemma addMonoidAlgebra_coeff_sum {R : Type*} {M : Type*} [Semiring R] {�
   induction s using Finset.induction_on with
   | empty => simp
   | insert a t ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ih]
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, AddMonoidAlgebra.coeff_add, add_apply, ih]
 
 private lemma addMonoidAlgebra_single_sum {R : Type*} {M : Type*} [Semiring R] {α : Type*}
     (q : M) (s : Finset α) (f : α → R) :
@@ -1617,14 +1599,6 @@ private lemma addMonoidAlgebra_as_sum {R : Type u} {M : Type v} [Semiring R]
     exact (Finset.sum_eq_zero fun m hm => by
       have hne : m ≠ n := fun h => hn (h ▸ hm)
       rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne hne.symm]).symm
-
-private lemma poly_finset_sum_coeff {R : Type*} [Semiring R] {α : Type*}
-    (s : Finset α) (f : α → Polynomial R) (r : ℕ) :
-    (∑ i ∈ s, f i).coeff r = ∑ i ∈ s, (f i).coeff r := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Polynomial.coeff_add, ih]
 
 /-! #### 2a. Smoothness of fixed-point subgroup `G^Γ` for any finite `p'`-group of Hopf automorphisms -/
 
@@ -2482,7 +2456,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
               (AugDeriv.toConv_ofKer hJM_sq hh₀_ker).symm
           change (π₂ (h₀.ofConv x)).coeff 0 =
             AddMonoidAlgebra.single 0 (algebraMap k R (Coalgebra.counit (R := k) x) + ((H₀ x).1).coeff 0)
-          rw [hh₀_x, map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
+          rw [hh₀_x, map_add, AddMonoidAlgebra.coeff_add, add_apply]
           have h1 : (π₂ (algebraMap k (AddMonoidAlgebra R M) (Coalgebra.counit (R := k) x))).coeff 0 =
               AddMonoidAlgebra.single 0 (algebraMap k R (Coalgebra.counit (R := k) x)) := by
             change (AddMonoidAlgebra.mapAlgHom M AddMonoidAlgebra.singleZeroAlgHom
@@ -2520,7 +2494,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
           (AugDeriv.toConv_ofKer hJMM_sq hd₁_D₂_ker).symm
       have h0_eq := congrArg (fun q : RMM => (q.coeff 0).coeff m) hconj_a
       rw [hinner, diagOrbitHom_toConv_coeff hJ φ (C 0) a m, AddMonoidAlgebra.coeff_add,
-        Finsupp.add_apply, AddMonoidAlgebra.coeff_add, Finsupp.add_apply] at h0_eq
+        add_apply, AddMonoidAlgebra.coeff_add, add_apply] at h0_eq
       have hconst_m : ((algebraMap k RMM (Coalgebra.counit (R := k) a)).coeff 0).coeff m =
           if m = 0 then algebraMap k R (Coalgebra.counit (R := k) a) else 0 := by
         change ((AddMonoidAlgebra.single (0 : M)
@@ -2537,7 +2511,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
     apply Subtype.ext
     have hval := congrArg (fun D : AugDeriv k A JMM => ((D a).1.coeff 0).coeff m) hD_sum
     dsimp only [RMM] at hval
-    simp only [AugDeriv.add_apply, Submodule.coe_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply] at hval
+    simp only [AugDeriv.add_apply, Submodule.coe_add, AddMonoidAlgebra.coeff_add, add_apply] at hval
     rw [hD₁₂_val, hπ₁₂'_coeff, hD_conj_coeff, hD₁_val] at hval
     have hπ₁_coeff : ((π₁ (H₀ a).1).coeff 0).coeff m = (C m a).1 := by
       change ((AddMonoidAlgebra.single (0 : M) (H₀ a).1).coeff 0).coeff m = ((H₀ a).1).coeff m
@@ -2608,7 +2582,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
         have h := congrArg (fun f : WithConv (A →ₐ[k] AddMonoidAlgebra R M) => (f.ofConv a).coeff m)
           (AugDeriv.toConv_ofKer hJM_sq h1_ker)
         rw [diagOrbitHom_toConv_coeff, AugDeriv.toConv_apply, AddMonoidAlgebra.coeff_add,
-          Finsupp.add_apply] at h
+          add_apply] at h
         have hconst : (algebraMap k (AddMonoidAlgebra R M) (Coalgebra.counit (R := k) a)).coeff m =
             if m = 0 then algebraMap k R (Coalgebra.counit (R := k) a) else 0 := by
           change (AddMonoidAlgebra.single (0 : M) (algebraMap k R (Coalgebra.counit (R := k) a))).coeff m = _
@@ -2621,7 +2595,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
       have hE₃ : (E₃ a).1.coeff m = if m = 0 then (C 0 a).1 else 0 := by
         have h := congrArg (fun f : WithConv (A →ₐ[k] AddMonoidAlgebra R M) => (f.ofConv a).coeff m)
           (AugDeriv.toConv_ofKer hJM_sq h3_ker)
-        rw [AugDeriv.toConv_apply, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+        rw [AugDeriv.toConv_apply, AddMonoidAlgebra.coeff_add, add_apply,
           convPost_ofConv_apply] at h
         change (AddMonoidAlgebra.single (0 : M) (algebraMap k R (Coalgebra.counit (R := k) a))).coeff m +
             (E₃ a).1.coeff m =
@@ -2630,7 +2604,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
         by_cases hm : m = 0
         · subst hm; simp only [Finsupp.single_eq_same, ↓reduceIte] at h ⊢; exact add_left_cancel h
         · simp only [Finsupp.single_eq_of_ne hm, zero_add, hm, ↓reduceIte] at h ⊢; exact h
-      rw [hE₁, AddMonoidAlgebra.coeff_neg, Finsupp.neg_apply, hE₃]
+      rw [hE₁, AddMonoidAlgebra.coeff_neg, neg_apply, hE₃]
       have hc := congrArg (fun D : AugDeriv k A J => (D a).1) (hcocycle0 m)
       change (diagWeightProj φ m (C 0) a).1 + (H₀ a).1.coeff m =
           ((if m = 0 then C 0 else 0) a).1 at hc
@@ -2921,7 +2895,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       ((scale p).coeff q).coeff r = if q = (r : ℤ) then p.coeff r else 0 := by
     intro p q r
     conv_lhs => rw [p.as_sum_range_C_mul_X_pow]
-    rw [map_sum, addMonoidAlgebra_coeff_sum, poly_finset_sum_coeff]
+    rw [map_sum, addMonoidAlgebra_coeff_sum, Polynomial.finsetSum_coeff]
     have hterm : ∀ j : ℕ, scale (Polynomial.C (p.coeff j) * Polynomial.X ^ j) =
         AddMonoidAlgebra.single (j : ℤ) (Polynomial.C (p.coeff j) * Polynomial.X ^ j) := fun j => by
       rw [map_mul, map_pow, hscale_C, hscale_X]
@@ -2978,7 +2952,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       · intro _ _; simp
       · intro _ _ _ _ hu hv q r; exact J.add_mem (hu q r) (hv q r)
       · intro f u _ hu q r
-        rw [smul_eq_mul, AddMonoidAlgebra.coeff_mul_apply_left, Finsupp.sum, poly_finset_sum_coeff]
+        rw [smul_eq_mul, AddMonoidAlgebra.coeff_mul_apply_left, Finsupp.sum, Polynomial.finsetSum_coeff]
         refine J.sum_mem fun q₁ _ => ?_
         rw [Polynomial.coeff_mul]
         exact J.sum_mem fun zw _ => J.mul_mem_left _ (hu (-q₁ + q) zw.2)
@@ -3225,7 +3199,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           map_add' := fun a b => Subtype.ext (by
             change (((C₀ (a + b)).1).coeff q).coeff r =
               (((C₀ a).1).coeff q).coeff r + (((C₀ b).1).coeff q).coeff r
-            rw [map_add, Submodule.coe_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+            rw [map_add, Submodule.coe_add, AddMonoidAlgebra.coeff_add, add_apply,
               Polynomial.coeff_add])
           map_smul' := fun u a => Subtype.ext (by
             change (((C₀ (u • a)).1).coeff q).coeff r = u • (((C₀ a).1).coeff q).coeff r
@@ -3236,7 +3210,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           Coalgebra.counit (R := k) a • (((C₀ b).1).coeff q).coeff r +
             Coalgebra.counit (R := k) b • (((C₀ a).1).coeff q).coeff r
         rw [C₀.map_mul_leibniz, Submodule.coe_add, Submodule.coe_smul_of_tower,
-          Submodule.coe_smul_of_tower, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+          Submodule.coe_smul_of_tower, AddMonoidAlgebra.coeff_add, add_apply,
           Polynomial.coeff_add, AddMonoidAlgebra.coeff_smul_apply,
           AddMonoidAlgebra.coeff_smul_apply, AddMonoidAlgebra.coeff_smul_apply,
           AddMonoidAlgebra.coeff_smul_apply]) }
@@ -3287,7 +3261,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           if q₂ = (r : ℤ) ∧ q₁ = 0 then p.coeff r else 0 := by
       intro p q₂ q₁ r
       conv_lhs => rw [p.as_sum_range_C_mul_X_pow]
-      rw [map_sum, addMonoidAlgebra_coeff_sum, addMonoidAlgebra_coeff_sum, poly_finset_sum_coeff]
+      rw [map_sum, addMonoidAlgebra_coeff_sum, addMonoidAlgebra_coeff_sum, Polynomial.finsetSum_coeff]
       have hpow : ∀ j : ℕ, (AddMonoidAlgebra.single (1 : ℤ) (AddMonoidAlgebra.single (0 : ℤ) (Polynomial.X : Polynomial R))) ^ j =
           AddMonoidAlgebra.single (j : ℤ) (AddMonoidAlgebra.single 0 (Polynomial.X ^ j)) := by
         intro j
@@ -3350,7 +3324,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           if q₂ = (r : ℤ) then (f.coeff q₁).coeff r else 0 := by
       intro f q₂ q₁ r
       conv_lhs => rw [addMonoidAlgebra_as_sum f]
-      rw [map_sum, addMonoidAlgebra_coeff_sum, addMonoidAlgebra_coeff_sum, poly_finset_sum_coeff]
+      rw [map_sum, addMonoidAlgebra_coeff_sum, addMonoidAlgebra_coeff_sum, Polynomial.finsetSum_coeff]
       have hterm : ∀ n : ℤ,
           (((π₁_sc (AddMonoidAlgebra.single n (f.coeff n))).coeff q₂).coeff q₁).coeff r =
             if q₂ = (r : ℤ) ∧ n = q₁ then (f.coeff n).coeff r else 0 := fun n => by
@@ -3387,7 +3361,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       conv_lhs => rw [addMonoidAlgebra_as_sum f]
       rw [map_sum]
       simp_rw [hπ₁₂_single]
-      rw [addMonoidAlgebra_coeff_sum, addMonoidAlgebra_coeff_sum, poly_finset_sum_coeff]
+      rw [addMonoidAlgebra_coeff_sum, addMonoidAlgebra_coeff_sum, Polynomial.finsetSum_coeff]
       by_cases h12 : q₁ = q₂
       · subst h12
         simp only [↓reduceIte]
@@ -3603,8 +3577,8 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
             apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro n
             change (((u₁ + u₂).coeff (r : ℤ)).coeff n).coeff r =
               ((u₁.coeff (r : ℤ)).coeff n).coeff r + ((u₂.coeff (r : ℤ)).coeff n).coeff r
-            rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, AddMonoidAlgebra.coeff_add,
-              Finsupp.add_apply, Polynomial.coeff_add]
+            rw [AddMonoidAlgebra.coeff_add, add_apply, AddMonoidAlgebra.coeff_add,
+              add_apply, Polynomial.coeff_add]
           map_smul' := fun u₁ u₂ => by
             apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro n
             change (((u₁ • u₂).coeff (r : ℤ)).coeff n).coeff r = u₁ • (((u₂.coeff (r : ℤ)).coeff n).coeff r)
@@ -3634,7 +3608,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
         intro f u
         apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro n
         rw [hev_r_apply, hmul_τ₁, AddMonoidAlgebra.coeff_mul_apply_left,
-          AddMonoidAlgebra.coeff_mul_apply_left, Finsupp.sum, Finsupp.sum, poly_finset_sum_coeff]
+          AddMonoidAlgebra.coeff_mul_apply_left, Finsupp.sum, Finsupp.sum, Polynomial.finsetSum_coeff]
         have hsub : (AddMonoidAlgebra.mapAlgHom ℤ (Polynomial.CAlgHom (R := k) (A := R)) f).coeff.support ⊆
             f.coeff.support := by
           intro x hx
@@ -3672,8 +3646,8 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           rw [hev_r_apply, convPost_ofConv_apply]
           change ((AddMonoidAlgebra.mapAlgHom ℤ AddMonoidAlgebra.singleZeroAlgHom (c₀.ofConv x)).coeff (r : ℤ)
               |>.coeff n).coeff r = _
-          rw [AddMonoidAlgebra.coeff_mapAlgHom, hc₀_x, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-            map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+          rw [AddMonoidAlgebra.coeff_mapAlgHom, hc₀_x, AddMonoidAlgebra.coeff_add, add_apply,
+            map_add, AddMonoidAlgebra.coeff_add, add_apply,
             Polynomial.coeff_add, AddMonoidAlgebra.coeff_single]
           have hconst : (((AddMonoidAlgebra.single (0 : ℤ)
                 ((algebraMap k Rts (Coalgebra.counit (R := k) x)).coeff (r : ℤ))).coeff n)).coeff r =
@@ -3875,8 +3849,8 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
         congrArg (fun f : WithConv (A →ₐ[k] R2) => f.ofConv a)
           (AugDeriv.toConv_ofKer hJ2_sq hd₁_D₂_ker).symm
       have h1 := congrArg (fun u : R2 => (ev_r u).coeff q) hconj_a
-      rw [hev_inner, map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-        AddMonoidAlgebra.coeff_add, Finsupp.add_apply, AddMonoidAlgebra.coeff_sub_apply,
+      rw [hev_inner, map_add, AddMonoidAlgebra.coeff_add, add_apply,
+        AddMonoidAlgebra.coeff_add, add_apply, AddMonoidAlgebra.coeff_sub_apply,
         orbitHom_toConv_coeff hJ c (C r r) a q] at h1
       have hconst_R2 : (ev_r (algebraMap k R2 (Coalgebra.counit (R := k) a))).coeff q =
           if r = 0 then (if q = 0 then algebraMap k R (Coalgebra.counit (R := k) a) else 0) else 0 := by
@@ -3904,13 +3878,14 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       · subst hr
         simp only [↓reduceIte, hconst_Gm] at h1
         linear_combination -h1
-      · simp only [hr, ↓reduceIte, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, zero_add] at h1
+      · simp only [hr, ↓reduceIte, AddMonoidAlgebra.coeff_zero, zero_apply, zero_add] at h1
         linear_combination -h1
     -- Take the `(q₂ = r, q₁ = q, deg = r)` coefficient of `hD_sum : D₁₂ = D_conj + D₁`!
     apply AugDeriv.ext; intro a
     apply Subtype.ext
     have hval := congrArg (fun D : AugDeriv k A J2 => (((D a).1.coeff (r : ℤ)).coeff q).coeff r) hD_sum
     dsimp only [R2, Rts] at hval
+    -- `Finsupp.add_apply` is deprecated, but its replacement `add_apply` does not fire here.
     simp only [AugDeriv.add_apply, Submodule.coe_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply] at hval
     rw [hD₁₂_val, hπ₁₂_coeff, hD_conj_coeff, hD₁_val, hπ₁_sc_coeff] at hval
     simp only [↓reduceIte] at hval
@@ -3926,13 +3901,13 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
             ⟨∑ r ∈ Finset.range ((∑ q ∈ (C₀ a).1.coeff.support, ((C₀ a).1.coeff q).natDegree) + 1),
                 Polynomial.C (C r r a).1 * Polynomial.X ^ r,
              (hJt_mem _).mpr fun r => by
-               rw [poly_finset_sum_coeff]
+               rw [Polynomial.finsetSum_coeff]
                refine J.sum_mem fun j _ => ?_
                rw [Polynomial.coeff_C_mul_X_pow]
                split_ifs <;> [exact (C j j a).2; exact J.zero_mem]⟩
           map_add' := fun a b => Subtype.ext (by
             apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro r
-            simp only [Submodule.coe_add, Polynomial.coeff_add, poly_finset_sum_coeff,
+            simp only [Submodule.coe_add, Polynomial.coeff_add, Polynomial.finsetSum_coeff,
               Polynomial.coeff_C_mul_X_pow]
             have hW_coeff : ∀ (x : A) (N : ℕ),
                 (∀ j, N ≤ j → (C j j x).1 = 0) →
@@ -3964,7 +3939,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           map_smul' := fun u a => Subtype.ext (by
             apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro r
             simp only [RingHom.id_apply, Submodule.coe_smul_of_tower,
-              AddMonoidAlgebra.coeff_smul_apply, poly_finset_sum_coeff,
+              AddMonoidAlgebra.coeff_smul_apply, Polynomial.finsetSum_coeff,
               Polynomial.coeff_C_mul_X_pow]
             have hbound : ∀ (x : A) (j : ℕ),
                 (∑ q ∈ (C₀ x).1.coeff.support, ((C₀ x).1.coeff q).natDegree) + 1 ≤ j →
@@ -3996,7 +3971,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
         apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro r
         dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
         simp only [Submodule.coe_add, Submodule.coe_smul_of_tower, Polynomial.coeff_add,
-          AddMonoidAlgebra.coeff_smul_apply, poly_finset_sum_coeff, Polynomial.coeff_C_mul_X_pow]
+          AddMonoidAlgebra.coeff_smul_apply, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow]
         have hbound : ∀ (x : A) (j : ℕ),
             (∑ q ∈ (C₀ x).1.coeff.support, ((C₀ x).1.coeff q).natDegree) + 1 ≤ j →
             (C j j x).1 = 0 := fun x j hj => by
@@ -4026,7 +4001,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
         exact congrArg Subtype.val ((C r r).map_mul_leibniz a b)) }
   have hW_coeff : ∀ (a : A) (r : ℕ), (W a).1.coeff r = (C r r a).1 := fun a r => by
     change (∑ j ∈ Finset.range _, Polynomial.C (C j j a).1 * Polynomial.X ^ j).coeff r = (C r r a).1
-    rw [poly_finset_sum_coeff]
+    rw [Polynomial.finsetSum_coeff]
     simp_rw [Polynomial.coeff_C_mul_X_pow]
     by_cases hr : r < (∑ q ∈ (C₀ a).1.coeff.support, ((C₀ a).1.coeff q).natDegree) + 1
     · rw [Finset.sum_eq_single r]
@@ -4108,7 +4083,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
         have h := congrArg (fun f : WithConv (A →ₐ[k] Rts) => ((f.ofConv a).coeff q).coeff r)
           (AugDeriv.toConv_ofKer hJts_sq h1_ker)
         rw [orbitHom_toConv_coeff hJt_sq c W a q, AugDeriv.toConv_apply,
-          AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+          AddMonoidAlgebra.coeff_add, add_apply,
           Polynomial.coeff_add, Polynomial.coeff_add] at h
         have hconst : ((algebraMap k Rts (Coalgebra.counit (R := k) a)).coeff q).coeff r =
             ((if q = 0 then algebraMap k (Polynomial R) (Coalgebra.counit (R := k) a) else 0)).coeff r := by
@@ -4125,15 +4100,15 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       have hE₃ : ((E₃ a).1.coeff q).coeff r = if q = (r : ℤ) then (C r r a).1 else 0 := by
         have h := congrArg (fun f : WithConv (A →ₐ[k] Rts) => ((f.ofConv a).coeff q).coeff r)
           (AugDeriv.toConv_ofKer hJts_sq h3_ker)
-        rw [AugDeriv.toConv_apply, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+        rw [AugDeriv.toConv_apply, AddMonoidAlgebra.coeff_add, add_apply,
           Polynomial.coeff_add, convPost_ofConv_apply] at h
         change ((algebraMap k Rts (Coalgebra.counit (R := k) a)).coeff q).coeff r + ((E₃ a).1.coeff q).coeff r =
           ((scale (algebraMap k (Polynomial R) (Coalgebra.counit (R := k) a) + (W a).1)).coeff q).coeff r at h
-        rw [map_add, AlgHom.commutes, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+        rw [map_add, AlgHom.commutes, AddMonoidAlgebra.coeff_add, add_apply,
           Polynomial.coeff_add] at h
         have h2 := add_left_cancel h
         rw [h2, hscale_coeff, hW_coeff]
-      rw [hE₁, AddMonoidAlgebra.coeff_neg, Finsupp.neg_apply, Polynomial.coeff_neg, hE₃]
+      rw [hE₁, AddMonoidAlgebra.coeff_neg, neg_apply, Polynomial.coeff_neg, hE₃]
       have hc := congrArg (fun D : AugDeriv k A J => (D a).1) (hcoc_r r q)
       change (dynWeightProj c q (C r r) a).1 + ((C₀ a).1.coeff q).coeff r =
           ((if q = (r : ℤ) then C r r else 0) a).1 at hc

@@ -643,8 +643,8 @@ theorem eq_bot_of_le_dynamic_factors {A : Type u} [CommRing A] [IsDomain A] [Hop
       exact fun a ha => hpos a (hle_pos ha)
   have _ : Algebra.FiniteType k (A ⧸ I) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k I) Ideal.Quotient.mk_surjective
-  obtain ⟨_, hdimA⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A)
-  obtain ⟨_, hdimI⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I)
+  have hdimA := algDim_eq_finrank_pointDerivation (k := k) (A := A)
+  have hdimI := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I)
   have hdim_eq : algDim (A ⧸ I) = algDim A := by
     rw [← hdimI, ← hdimA, (pointDerivationQuotEquiv (k := k) I).finrank_eq, hkill_top,
       finrank_top]
@@ -691,7 +691,7 @@ theorem eq_bot_of_isBorelIdeal_normal {A : Type u} [CommRing A] [IsDomain A] [Ho
             simp [AddMonoidAlgebra.coeff_single]
           map_mul' := fun x y => by rw [AddMonoidAlgebra.single_mul_single, add_zero]
           map_add' := fun x y => by rw [AddMonoidAlgebra.single_add]
-          commutes' := fun c => rfl }
+          map_smul' := fun c x => by simp }
     let e0 : (A ⧸ I_triv) ≃ₐc[k] DiagHopf k (DiagM 0) :=
       { __ := e0_alg
         map_smul' := map_smul e0_alg
@@ -1229,7 +1229,11 @@ private lemma diagComodule_weight_eigenbasis {M : Type u} [AddCommGroup M]
           change (cMat i l).coeff w * ((AddMonoidAlgebra.single w (1 : k)).coeff w₁ *
             (AddMonoidAlgebra.single w (1 : k)).coeff w₂) = _
           simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-          by_cases h1 : w = w₁ <;> by_cases h2 : w = w₂ <;> simp [h1, h2]
+          by_cases h1 : w = w₁ <;> by_cases h2 : w = w₂
+          · subst h1 h2; simp
+          · subst h1; simp [h2, Ne.symm h2]
+          · subst h2; simp [h1, Ne.symm h1]
+          · simp [h1, h2, Ne.symm h1, Ne.symm h2]
         have hsum := Finset.sum_congr rfl fun w (_ : w ∈ (cMat i l).coeff.support) => hterm w
         rw [hsum]
         by_cases h12 : w₁ = w₂
@@ -1559,7 +1563,7 @@ private lemma isUnipotent_eigenvalue_eq_one {A : Type u} [CommRing A] [HopfAlgeb
     | zero => simp
     | succ n ih =>
       rw [pow_succ', mul_apply_eq_comp, ih, map_smul]
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, hact, one_apply_eq_self]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, hact, one_apply_eq_self]
       rw [pow_succ', mul_comm (c - 1), mul_smul, sub_smul, one_smul]
   have h0 : (c - 1) ^ N • v = 0 := by rw [← hpow N, hN, LinearMap.zero_apply]
   have hc1 : (c - 1) ^ N = 0 := (smul_eq_zero.mp h0).resolve_right hv
@@ -1595,7 +1599,7 @@ theorem luna_unipotent_le_all_borels {A : Type u} [CommRing A] [IsDomain A] [Hop
         Function.Injective.isDomain (RingEquiv.quotientBot A).toRingHom (RingEquiv.quotientBot A).injective
       have hbot_solv : Group.IsSolvable (WithConv ((A ⧸ (⊥ : Ideal A)) →ₐ[k] k)) := by
         let eBotAlg : (A ⧸ (⊥ : Ideal A)) ≃ₐ[k] A :=
-          AlgEquiv.ofRingEquiv (f := RingEquiv.quotientBot A) (fun _ => rfl)
+          AlgEquiv.ofCommutes (RingEquiv.quotientBot A) (fun _ => rfl)
         let eB : (A ⧸ (⊥ : Ideal A)) ≃ₐc[k] A :=
           { __ := eBotAlg
             map_smul' := map_smul eBotAlg

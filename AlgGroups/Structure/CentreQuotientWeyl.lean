@@ -135,8 +135,8 @@ lemma exists_entry_eq_neg_three_iff_of_isCanonical {t : SimpleDynkinType} (ht : 
       simp only [CartanMatrix.C, Matrix.of_apply]; split_ifs <;> omega
     exact ⟨fun ⟨i, j, h⟩ => absurd h (hC i j), fun h => by cases h⟩
   | D n =>
-    have hD : ∀ i j : Fin n, CartanMatrix.D n i j ≠ -3 := fun i j => by
-      simp only [CartanMatrix.D, Matrix.of_apply]; split_ifs <;> omega
+    have hD : ∀ i j : Fin n, CartanMatrix.DBourbaki n i j ≠ -3 := fun i j => by
+      simp only [CartanMatrix.DBourbaki, Matrix.of_apply]; split_ifs <;> omega
     exact ⟨fun ⟨i, j, h⟩ => absurd h (hD i j), fun h => by cases h⟩
 
 lemma exists_entry_eq_neg_two_iff_of_isCanonical {t : SimpleDynkinType} (ht : t.IsCanonical) :
@@ -148,8 +148,8 @@ lemma exists_entry_eq_neg_two_iff_of_isCanonical {t : SimpleDynkinType} (ht : t.
     exact ⟨fun ⟨i, j, h⟩ => absurd h (hA i j),
       fun h => by rcases h with ⟨_, h⟩ | ⟨_, h⟩ | h <;> cases h⟩
   | D n =>
-    have hD : ∀ i j : Fin n, CartanMatrix.D n i j ≠ -2 := fun i j => by
-      simp only [CartanMatrix.D, Matrix.of_apply]; split_ifs <;> omega
+    have hD : ∀ i j : Fin n, CartanMatrix.DBourbaki n i j ≠ -2 := fun i j => by
+      simp only [CartanMatrix.DBourbaki, Matrix.of_apply]; split_ifs <;> omega
     exact ⟨fun ⟨i, j, h⟩ => absurd h (hD i j),
       fun h => by rcases h with ⟨_, h⟩ | ⟨_, h⟩ | h <;> cases h⟩
   | G2 =>

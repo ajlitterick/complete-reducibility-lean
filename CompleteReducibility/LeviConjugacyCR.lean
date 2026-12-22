@@ -44,9 +44,9 @@ section Statement
 
 variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
-/-- `Lemma26iiStatement` holds: under `RelativeCRSetting`, Lemma 2.6(ii) is a theorem. -/
-theorem lemma26iiStatement (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
-    Lemma26iiStatement k A K := by
+/-- `LeviConjugacyImpliesUnipotentConjCondition` holds: under `RelativeCRSetting`, Lemma 2.6(ii) is a theorem. -/
+theorem leviConjugacyImpliesUnipotentConjCondition_of_isReductive (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    LeviConjugacyImpliesUnipotentConjCondition k A K := by
   intro hset H
   have := hset.isAlgClosed
   exact isRelativelyGCompletelyReducible_iff_unipotentConjCondition_of_isReductive

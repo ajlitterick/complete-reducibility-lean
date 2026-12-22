@@ -32,13 +32,13 @@ The proof is by weights on the coordinate ring, not by roots.
 **Parts (ii) and (iii) are stated here as propositions.** They are proved, over an algebraically
 closed field, in later files:
 
-* (ii) for `G` reductive: `BMR.lemma62ii` in `AlgGroups.Structure.Lemma62ii`;
-* (iii), equation (6.3), for `G` of finite type: `BMR.lemma62iii` in `AlgGroups.Structure.Lemma62`;
-* (iii) with its last clause, about `R_u(P ∩ Q)`, for `G` reductive: `lemma62iii_unipotentRadical` in
+* (ii) for `G` reductive: `BMR.parabolicsInParabolic_description` in `AlgGroups.Structure.Dynamic.ParabolicsInParabolic`;
+* (iii), equation (6.3), for `G` of finite type: `BMR.parabolicIntersection_decomposition` in `AlgGroups.Structure.Dynamic.ParabolicIntersection`;
+* (iii) with its last clause, about `R_u(P ∩ Q)`, for `G` reductive: `unipotentRadical_parabolicIntersection_decomposition` in
   `AlgGroups.Structure.UnipotentRadicalRelative`;
 * conjugacy of maximal tori in `P_λ`: `BMR.maximalToriConjugateInParabolics` in
-  `AlgGroups.Structure.Lemma62`, which also has (i) under the hypothesis that `λ(k*)` and `μ(k*)`
-  commute (`BMR.exists_lemma62i`).
+  `AlgGroups.Structure.Dynamic.ParabolicIntersection`, which also has (i) under the hypothesis that `λ(k*)` and `μ(k*)`
+  commute (`BMR.exists_dynamicParabolic_nsmul_add_eq_of_commute`).
 
 The subgroup `R_u(P_λ)` is written as the dynamic subgroup `U_λ`; for `G` reductive they are equal
 (`unipotentRadicalOfPoints_dynamicParabolic` in `AlgGroups.Structure.UnipotentRadicalParabolic`).
@@ -72,13 +72,13 @@ def MaximalToriConjugateInParabolics : Prop :=
     ∃ p ∈ dynamicParabolic k A c,
       conjSubgroup p (T.pointsSubgroup (baseSpec k)) = T'.pointsSubgroup (baseSpec k)
 
-/-- **Lemma 6.2(ii)** of Bate–Martin–Röhrle, as a proposition (proved as `lemma62ii`): for
+/-- **Lemma 6.2(ii)** of Bate–Martin–Röhrle, as a proposition (proved as `parabolicsInParabolic_description`): for
 `λ ∈ Y(G)`, a subgroup `Q ≤ G(k)` is an R-parabolic subgroup contained in `P_λ` if and only if
 `Q = P_μ(L_λ) ⋉ R_u(P_λ)` for some cocharacter `μ` of `L_λ`.
 
 Here `μ` ranges over the cocharacters of the subgroup scheme `L_λ`, the group `P_μ(L_λ)` is
 `P_μ ∩ L_λ`, and `R_u(P_λ)` is the dynamic subgroup `U_λ`. -/
-def Lemma62ii : Prop :=
+def ParabolicsInParabolicDescription : Prop :=
   ∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
     (Q : Subgroup (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k))),
     (IsRParabolic k A Q ∧ Q ≤ dynamicParabolic k A c) ↔
@@ -87,11 +87,11 @@ def Lemma62ii : Prop :=
               dynamicLevi k A c) ⊔ dynamicUnipotent k A c
 
 /-- **Lemma 6.2(iii)** of Bate–Martin–Röhrle, equation (6.3), as a proposition (proved as
-`lemma62iii`): if the R-Levi subgroups `L_λ` and `L_μ` both contain a maximal torus `T` of `G`,
+`parabolicIntersection_decomposition`): if the R-Levi subgroups `L_λ` and `L_μ` both contain a maximal torus `T` of `G`,
 then every element of `P_λ ∩ P_μ` is a product of elements of
 `L_λ ∩ L_μ`, `L_λ ∩ R_u(P_μ)`, `R_u(P_λ) ∩ L_μ` and `R_u(P_λ) ∩ R_u(P_μ)`, in that order.
 (The reverse inclusion is clear.) -/
-def Lemma62iii : Prop :=
+def ParabolicIntersectionDecomposition : Prop :=
   ∀ (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
     (T : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))),
     T.IsMaximalSplitTorus k → T ≤ dynamicLeviScheme k A c → T ≤ dynamicLeviScheme k A d →

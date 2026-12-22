@@ -163,8 +163,8 @@ lemma pdDiagWeightProj_comp (φ : A →ₐc[k] AddMonoidAlgebra k M) (m n : M)
   change D (diagConjCoeff φ n (diagConjCoeff φ m a)) = _
   rw [diagConjCoeff_comp]
   by_cases h : m = n
-  · subst h; rw [if_pos rfl, if_pos rfl]; rfl
-  · rw [if_neg h, if_neg h, map_zero]; rfl
+  · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]; rfl
+  · rw [ite_eq_right h, ite_eq_right h, map_zero]; rfl
 
 omit [IsAlgClosed k] in
 /-- The universal conjugation orbit of a weight vector is concentrated in its weight. -/
@@ -174,6 +174,7 @@ lemma diagUnivOrbit_diagConjCoeff (φ : A →ₐc[k] AddMonoidAlgebra k M) (m : 
   apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro q
   change diagConjCoeff φ q (diagConjCoeff φ m a) = _
   rw [diagConjCoeff_comp, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 omit [IsAlgClosed k] in
 /-- Conjugation orbits for the composite of `φ : A → k[M]` with the map `k[M] → k[N]` induced
@@ -228,6 +229,7 @@ lemma diagConjCoeff_mapDomain_diagConjCoeff
   change (AddMonoidAlgebra.mapDomainAlgHom k A f (diagUnivOrbit φ (diagConjCoeff φ m a))).coeff n = _
   rw [diagUnivOrbit_diagConjCoeff, AddMonoidAlgebra.mapDomainAlgHom_apply,
     AddMonoidAlgebra.mapDomain_single, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 omit [IsAlgClosed k] in
 open Classical in
@@ -243,8 +245,8 @@ lemma pdDiagWeightProj_mapDomain_comp
   change D (diagConjCoeff φ' n (diagConjCoeff φ m a)) = _
   rw [diagConjCoeff_mapDomain_diagConjCoeff φ f φ' h]
   by_cases hmn : f m = n
-  · rw [if_pos hmn, if_pos hmn]; rfl
-  · rw [if_neg hmn, if_neg hmn, map_zero]; rfl
+  · rw [ite_eq_left hmn, ite_eq_left hmn]; rfl
+  · rw [ite_eq_right hmn, ite_eq_right hmn, map_zero]; rfl
 
 end DiagWeights
 
@@ -304,7 +306,7 @@ noncomputable def pdWeightSpace (α : CharLattice k I) : Submodule k (PointDeriv
 lemma mem_pdWeightSpace_iff (α : CharLattice k I) (D : PointDerivation k A) :
     D ∈ pdWeightSpace I hT α ↔ torusWeightProj I hT α D = D := by
   constructor
-  · rintro ⟨E, rfl⟩; rw [torusWeightProj_comp, if_pos rfl]
+  · rintro ⟨E, rfl⟩; rw [torusWeightProj_comp, ite_eq_left rfl]
   · intro h; exact ⟨D, h⟩
 
 lemma torusWeightProj_mem_pdWeightSpace (α : CharLattice k I) (D : PointDerivation k A) :
@@ -313,7 +315,7 @@ lemma torusWeightProj_mem_pdWeightSpace (α : CharLattice k I) (D : PointDerivat
 lemma torusWeightProj_eq_zero_of_mem_pdWeightSpace {α β : CharLattice k I} (h : α ≠ β)
     {D : PointDerivation k A} (hD : D ∈ pdWeightSpace I hT β) :
     torusWeightProj I hT α D = 0 := by
-  obtain ⟨E, rfl⟩ := hD; rw [torusWeightProj_comp, if_neg h]
+  obtain ⟨E, rfl⟩ := hD; rw [torusWeightProj_comp, ite_eq_right h]
 
 /-- The weight spaces of `T` on `Lie G` are independent. -/
 theorem iSupIndep_pdWeightSpace : iSupIndep (pdWeightSpace I hT) := by
@@ -425,10 +427,10 @@ theorem torusWeightProj_pdWeightProj (c : Cocharacter k ((Spec ↧A).asOver (Spe
   rw [pdDiagWeightProj_mapDomain_comp (M := CharLattice k I) (torusChar I hT)
     (cocharLatticeULift I c hc) (cocharULift c) (cocharULift_eq_mapDomain I hT c hc)]
   by_cases h : cocharLatticeOf I c hc α = n
-  · rw [if_pos h, if_pos (by rw [← h]; rfl)]
+  · rw [ite_eq_left h, ite_eq_left (by rw [← h]; rfl)]
   · have h2 : ¬ (cocharLatticeULift I c hc α = ULift.up n) := fun h' =>
       h (congrArg ULift.down h')
-    rw [if_neg h, if_neg h2]
+    rw [ite_eq_right h, ite_eq_right h2]
 
 /-- The weight-`n` component for `c` of `D ∈ Lie G` is the sum of its `α`-components over the
 `α` with `⟨α, c⟩ = n`. -/
@@ -460,7 +462,7 @@ theorem forall_pdWeightProj_eq_zero_iff [Algebra.FiniteType k A]
   constructor
   · intro h α hα
     have h1 := torusWeightProj_pdWeightProj I hT c hc α (cocharLatticeOf I c hc α) D
-    rw [if_pos rfl, h _ hα, map_zero] at h1
+    rw [ite_eq_left rfl, h _ hα, map_zero] at h1
     exact h1.symm
   · intro h n hn
     obtain ⟨S, hS⟩ := exists_finset_torusWeightProj_eq_zero I hT
@@ -468,8 +470,8 @@ theorem forall_pdWeightProj_eq_zero_iff [Algebra.FiniteType k A]
     refine Finset.sum_eq_zero fun α _ => ?_
     rw [torusWeightProj_pdWeightProj I hT c hc]
     by_cases e : cocharLatticeOf I c hc α = n
-    · rw [if_pos e]; exact h α (by rw [e]; exact hn)
-    · rw [if_neg e]
+    · rw [ite_eq_left e]; exact h α (by rw [e]; exact hn)
+    · rw [ite_eq_right e]
 
 /-- `Lie L_G(c)` is the sum of the weight spaces of `T` with `⟨α, c⟩ = 0`. -/
 theorem pointDerivationKill_dynamicLeviIdeal_eq_iSup [Algebra.FiniteType k A]
@@ -588,8 +590,8 @@ theorem eq_bot_of_pointDerivationKill_eq_top [IsDomain A] [Algebra.FiniteType k 
   by_contra hne
   have _ : Algebra.FiniteType k (A ⧸ J) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k J) Ideal.Quotient.mk_surjective
-  obtain ⟨_, hdimA⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A)
-  obtain ⟨_, hdimJ⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ J)
+  have hdimA := algDim_eq_finrank_pointDerivation (k := k) (A := A)
+  have hdimJ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ J)
   have htop : J ≠ ⊤ := fun h => by
     have h1 : (1 : A) ∈ J.restrictScalars k := by
       rw [Submodule.restrictScalars_mem, h]; exact Submodule.mem_top
@@ -1129,6 +1131,56 @@ theorem dynamicParabolicIdeal_eq_dynamicParabolicIdeal_iff
     fun h => ⟨fun α hα => (h α hα).2, fun α hα => (h α hα).1⟩⟩
 
 end Parabolic
+
+/-! ### Cocharacters of a quotient group -/
+
+section Quotient
+
+variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] (J : Ideal A) [J.IsHopfIdeal k]
+
+/-- A cocharacter of `K = Spec (A ⧸ J)`, as a cocharacter of `G = Spec A`. -/
+noncomputable def cocharOfQuotient (γ : Cocharacter k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k))) :
+    Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) :=
+  ⟨hopfSpecHom k (CommHopfAlgCat.ofHom
+    ((cocharBialgHom γ).comp (Bialgebra.Quotient.mkBialgHom (R := k) J)))⟩
+
+lemma cocharAlg_cocharOfQuotient (γ : Cocharacter k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k))) (a : A) :
+    cocharAlg k (cocharOfQuotient J γ) a = cocharAlg k γ (Ideal.Quotient.mk J a) := by
+  have h1 : cocharAlg k (cocharOfQuotient J γ) =
+      ((cocharBialgHom γ).comp (Bialgebra.Quotient.mkBialgHom (R := k) J)).toAlgHom := by
+    apply WithConv.toConv_injective
+    apply (Spec.mapMulEquiv (R := k) (S := A) (T := GmHopf k)).injective
+    rw [mapMulEquiv_cocharAlg]
+    ext1; rfl
+  rw [h1, ← cocharBialgHom_toAlgHom γ]
+  rfl
+
+lemma cocharFactorsThrough_cocharOfQuotient (γ : Cocharacter k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)))
+    {I : Ideal A} {I' : Ideal (A ⧸ J)} (hI : ∀ a ∈ I, Ideal.Quotient.mk J a ∈ I')
+    (hγ : CocharFactorsThrough I' γ) : CocharFactorsThrough I (cocharOfQuotient J γ) :=
+  fun a ha => by rw [cocharAlg_cocharOfQuotient]; exact hγ _ (hI a ha)
+
+/-- A cocharacter of `K = Spec (A ⧸ J)`, viewed in `G`, factors through `K`. -/
+lemma cocharFactorsThrough_cocharOfQuotient_self
+    (γ : Cocharacter k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k))) :
+    CocharFactorsThrough J (cocharOfQuotient J γ) := fun a ha => by
+  rw [cocharAlg_cocharOfQuotient, Ideal.Quotient.eq_zero_iff_mem.2 ha, map_zero]
+
+lemma cocharRestrict_cocharOfQuotient (γ : Cocharacter k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)))
+    (h : CocharFactorsThrough J (cocharOfQuotient J γ)) :
+    cocharRestrict J (cocharOfQuotient J γ) h = γ := by
+  have e : cocharAlg k (cocharRestrict J (cocharOfQuotient J γ) h) = cocharAlg k γ := by
+    ext x
+    obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
+    rw [cocharAlg_cocharRestrict, cocharAlg_cocharOfQuotient]
+  apply Cocharacter.ext
+  calc (cocharRestrict J (cocharOfQuotient J γ) h).hom
+      = Spec.mapMulEquiv (WithConv.toConv (cocharAlg k (cocharRestrict J (cocharOfQuotient J γ) h))) :=
+        (mapMulEquiv_cocharAlg k _).symm
+    _ = Spec.mapMulEquiv (WithConv.toConv (cocharAlg k γ)) := by rw [e]
+    _ = γ.hom := mapMulEquiv_cocharAlg k _
+
+end Quotient
 
 end GroupScheme
 end AlgebraicGeometry

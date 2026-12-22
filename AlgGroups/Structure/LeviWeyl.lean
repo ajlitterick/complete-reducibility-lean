@@ -156,7 +156,7 @@ theorem smul_mem_rootSet (w : WeylGroup k I) {α : CharLattice k I} (hα : α �
   have hD' := (mem_pdWeightSpace_iff I hT α D).mp hD
   obtain ⟨a, ha⟩ : ∃ a, D a ≠ 0 := by
     by_contra h
-    push_neg at h
+    push Not at h
     exact hD0 (PointDerivation.ext fun a => by rw [h a]; rfl)
   rw [← hD', torusWeightProj_apply] at ha
   set b := diagConjCoeff (M := CharLattice k I) (torusChar I hT) α a with hb
@@ -168,7 +168,7 @@ theorem smul_mem_rootSet (w : WeylGroup k I) {α : CharLattice k I} (hα : α �
   have h1 := diagConjCoeff_mapDomain_diagConjCoeff (M := CharLattice k I) (torusChar I hT)
     (DistribSMul.toAddMonoidHom (CharLattice k I) w) ((torusChar I hT).comp σ.toBialgHom) hφ
     α (w • α) a
-  rw [if_pos (show (DistribSMul.toAddMonoidHom (CharLattice k I) w) α = w • α from rfl),
+  rw [ite_eq_left (show (DistribSMul.toAddMonoidHom (CharLattice k I) w) α = w • α from rfl),
     ← hb] at h1
   have h2 := map_diagConjCoeff_comp (M := CharLattice k I) σ.toBialgHom (torusChar I hT)
     (w • α) b
@@ -344,9 +344,9 @@ noncomputable def rootDatum (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k
   coroot := fun α =>
     if h : α ∈ rootSet I hT.isTorus then (hrefl α h).choose_spec.choose else 0
   coroot_self := fun {α} h => by
-    rw [dif_pos h]; exact (hrefl α h).choose_spec.choose_spec.1
+    rw [dite_eq_left h]; exact (hrefl α h).choose_spec.choose_spec.1
   s_smul := fun {α} h x => by
-    rw [dif_pos h, dif_pos h]; exact (hrefl α h).choose_spec.choose_spec.2 x
+    rw [dite_eq_left h, dite_eq_left h]; exact (hrefl α h).choose_spec.choose_spec.2 x
   free := fun y hy w hw => eq_one_of_forall_pos_iff I hred hT y hy w hw
 
 @[simp] lemma rootDatum_Φ (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))

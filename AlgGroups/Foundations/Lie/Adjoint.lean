@@ -32,8 +32,9 @@ On a derivation `D` viewed as the tangent vector `1 + εD ∈ G(k[ε])`, `Ad g` 
   bialgebra homomorphism `f : B →ₐc[k] A` (i.e. of the group-scheme map `Spec A → Spec B`), and its
   `Ad`-equivariance `PointDerivation.map_Ad`.
 
-The compatibility of `Ad` with `TangentGroup.adjoint` under `affineTangentGroupEquiv` is not
-proved here.
+* `affineTangentGroupEquiv_Ad`: `Ad` agrees with `TangentGroup.adjoint` under
+  `affineTangentGroupEquiv` and `Spec.mapMulEquiv : G(k) ≃* Points G (Spec k)`; hence
+  `TangentGroup.adjoint` is `k`-linear on point derivations (`TangentGroup.adjoint_affine_smul`).
 -/
 
 universe u
@@ -277,7 +278,7 @@ lemma pointsComap_inv (f : B →ₐc[k] A) (g : WithConv (A →ₐ[k] k)) :
 
 lemma bialgHom_rightTransAlgHom (f : B →ₐc[k] A) (g : WithConv (A →ₐ[k] k)) (b : B) :
     f (rightTransAlgHom (pointsComap f g) b) = rightTransAlgHom g (f b) := by
-  have hF : (f : B →ₐ[k] A).toLinearMap = (f : B →ₗc[k] A).toLinearMap := rfl
+  have hF : (f : B →ₐ[k] A).toLinearMap = f.toCoalgHom.toLinearMap := rfl
   have key : (f : B →ₐ[k] A).toLinearMap ∘ₗ (rightTransAlgHom (pointsComap f g)).toLinearMap =
       (rightTransAlgHom g).toLinearMap ∘ₗ (f : B →ₐ[k] A).toLinearMap := by
     rw [rightTransAlgHom_toLinearMap_eq_conv, rightTransAlgHom_toLinearMap_eq_conv,
@@ -291,7 +292,7 @@ lemma bialgHom_rightTransAlgHom (f : B →ₐc[k] A) (g : WithConv (A →ₐ[k] 
 
 lemma bialgHom_leftTransAlgHom (f : B →ₐc[k] A) (g : WithConv (A →ₐ[k] k)) (b : B) :
     f (leftTransAlgHom (pointsComap f g) b) = leftTransAlgHom g (f b) := by
-  have hF : (f : B →ₐ[k] A).toLinearMap = (f : B →ₗc[k] A).toLinearMap := rfl
+  have hF : (f : B →ₐ[k] A).toLinearMap = f.toCoalgHom.toLinearMap := rfl
   have key : (f : B →ₐ[k] A).toLinearMap ∘ₗ (leftTransAlgHom (pointsComap f g)).toLinearMap =
       (leftTransAlgHom g).toLinearMap ∘ₗ (f : B →ₐ[k] A).toLinearMap := by
     rw [leftTransAlgHom_toLinearMap_eq_conv, leftTransAlgHom_toLinearMap_eq_conv,
@@ -319,6 +320,137 @@ theorem PointDerivation.map_Ad (f : B →ₐc[k] A) (g : WithConv (A →ₐ[k] k
 end Differential
 
 end Adjoint
+
+end GroupScheme
+
+end AlgebraicGeometry
+
+namespace AlgebraicGeometry
+
+namespace GroupScheme
+
+open CategoryTheory WithConv
+open scoped MonoidalCategory MonObj
+
+section AdAgreement
+
+/-! ### Agreement of `Ad` with `TangentGroup.adjoint`
+
+Under `affineTangentGroupEquiv` and the identification `Spec.mapMulEquiv : G(k) ≃* Points G (Spec k)`,
+the linear adjoint action `Ad` is the conjugation action `TangentGroup.adjoint` inside `G(k[ε])`
+(same orientation: `Ad g` corresponds to `x ↦ g x g⁻¹`). Consequently `TangentGroup.adjoint` is
+`k`-linear on point derivations. -/
+
+variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
+
+/-- The `k[ε]`-point `Spec k[ε] → Spec k → G` attached to a `k`-point `g`, as an algebra map. -/
+private noncomputable abbrev dualPt (g : WithConv (A →ₐ[k] k)) :
+    WithConv (A →ₐ[k] DualNumbers k) :=
+  toConv ((Algebra.ofId k (DualNumbers k)).comp g.ofConv)
+
+private lemma conjAlgEquiv_toLinearMap_eq_conv (g : WithConv (A →ₐ[k] k)) :
+    (conjAlgEquiv g).toAlgHom.toLinearMap =
+      ((toConv ((Algebra.ofId k A).toLinearMap ∘ₗ g.ofConv.toLinearMap) *
+        toConv (LinearMap.id : A →ₗ[k] A)) *
+          toConv ((Algebra.ofId k A).toLinearMap ∘ₗ (g⁻¹).ofConv.toLinearMap)).ofConv := by
+  have h : (conjAlgEquiv g).toAlgHom.toLinearMap =
+      (leftTransAlgHom g).toLinearMap ∘ₗ (rightTransAlgHom g⁻¹).toLinearMap := by
+    ext a; exact conjAlgEquiv_apply g a
+  rw [h, rightTransAlgHom_toLinearMap_eq_conv g⁻¹, LinearMap.algHom_comp_convMul_distrib,
+    ofConv_toConv, LinearMap.comp_id, algHom_comp_ofId_comp, leftTransAlgHom_toLinearMap_eq_conv g]
+
+private lemma dualPt_mul (g h : WithConv (A →ₐ[k] k)) : dualPt (g * h) = dualPt g * dualPt h := by
+  apply WithConv.ofConv_injective
+  apply AlgHom.toLinearMap_injective
+  change (Algebra.ofId k (DualNumbers k)).toLinearMap ∘ₗ
+      (toConv g.ofConv.toLinearMap * toConv h.ofConv.toLinearMap).ofConv = _
+  rw [LinearMap.algHom_comp_convMul_distrib]
+  rfl
+
+private lemma dualPt_one : dualPt (1 : WithConv (A →ₐ[k] k)) = 1 := by
+  apply WithConv.ofConv_injective
+  refine AlgHom.ext fun a => ?_
+  change algebraMap k (DualNumbers k) (algebraMap k k (Coalgebra.counit (R := k) a)) =
+    algebraMap k (DualNumbers k) (Coalgebra.counit (R := k) a)
+  rfl
+
+/-- On dual-number lifts, `Ad g` is conjugation by the constant point `g` in
+`WithConv (A →ₐ[k] k[ε])` (where `ι ∘ g⁻¹` is the convolution inverse of `ι ∘ g`). -/
+lemma toDualAlgHom_Ad (g : WithConv (A →ₐ[k] k)) (D : PointDerivation k A) :
+    toConv (Ad g D).toDualAlgHom =
+      toConv ((Algebra.ofId k (DualNumbers k)).comp g.ofConv) * toConv D.toDualAlgHom *
+        toConv ((Algebra.ofId k (DualNumbers k)).comp (g⁻¹).ofConv) := by
+  apply WithConv.ofConv_injective
+  apply AlgHom.toLinearMap_injective
+  have hL : (Ad g D).toDualAlgHom.toLinearMap =
+      D.toDualAlgHom.toLinearMap ∘ₗ (conjAlgEquiv g).toAlgHom.toLinearMap := by
+    ext a
+    · change TrivSqZeroExt.fst ((Ad g D).toDualAlgHom a) =
+        TrivSqZeroExt.fst (D.toDualAlgHom (conjAlgEquiv g a))
+      rw [PointDerivation.toDualAlgHom_fst, PointDerivation.toDualAlgHom_fst, counit_conjAlgEquiv]
+    · change TrivSqZeroExt.snd ((Ad g D).toDualAlgHom a) =
+        TrivSqZeroExt.snd (D.toDualAlgHom (conjAlgEquiv g a))
+      rw [PointDerivation.toDualAlgHom_snd, PointDerivation.toDualAlgHom_snd, Ad_apply]
+  have hι : ∀ h : WithConv (A →ₐ[k] k),
+      D.toDualAlgHom.toLinearMap ∘ₗ ((Algebra.ofId k A).toLinearMap ∘ₗ h.ofConv.toLinearMap) =
+        ((Algebra.ofId k (DualNumbers k)).comp h.ofConv).toLinearMap := by
+    intro h
+    refine LinearMap.ext fun a => ?_
+    change D.toDualAlgHom (algebraMap k A (h.ofConv a)) =
+      algebraMap k (DualNumbers k) (h.ofConv a)
+    exact D.toDualAlgHom.commutes _
+  rw [hL, conjAlgEquiv_toLinearMap_eq_conv, LinearMap.algHom_comp_convMul_distrib, ofConv_toConv,
+    LinearMap.algHom_comp_convMul_distrib, ofConv_toConv, ofConv_toConv, LinearMap.comp_id, hι, hι]
+  rfl
+
+/-- The constant `k[ε]`-point: `dualInclude` of `Spec.mapMulEquiv g` is `Spec` of `ι ∘ g`. -/
+lemma dualInclude_mapMulEquiv (g : WithConv (A →ₐ[k] k)) :
+    dualInclude k (Spec.mapMulEquiv (R := k) (S := A) (T := k) g) =
+      Spec.mapMulEquiv (toConv ((Algebra.ofId k (DualNumbers k)).comp g.ofConv)) := by
+  ext1
+  change Spec.map (CommRingCat.ofHom (algebraMap k (DualNumbers k))) ≫
+      Spec.map (CommRingCat.ofHom g.ofConv.toRingHom) =
+    Spec.map (CommRingCat.ofHom ((Algebra.ofId k (DualNumbers k)).comp g.ofConv).toRingHom)
+  rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
+  rfl
+
+/-- **`Ad` agrees with `TangentGroup.adjoint`**: under `affineTangentGroupEquiv` and
+`Spec.mapMulEquiv : G(k) ≃* Points G (Spec k)`, `Ad g` is conjugation by `g` inside `G(k[ε])`. -/
+theorem affineTangentGroupEquiv_Ad (g : WithConv (A →ₐ[k] k)) (D : PointDerivation k A) :
+    affineTangentGroupEquiv k A (Multiplicative.ofAdd (Ad g D)) =
+      TangentGroup.adjoint k _ (Spec.mapMulEquiv (R := k) (S := A) (T := k) g)
+        (affineTangentGroupEquiv k A (Multiplicative.ofAdd D)) := by
+  ext1
+  rw [TangentGroup.adjoint_apply_coe, dualInclude_mapMulEquiv]
+  change Spec.mapMulEquiv (toConv (Ad g D).toDualAlgHom) =
+    Spec.mapMulEquiv (dualPt g) * Spec.mapMulEquiv (toConv D.toDualAlgHom) *
+      (Spec.mapMulEquiv (R := k) (S := A) (T := DualNumbers k) (dualPt g))⁻¹
+  have hinv : (Spec.mapMulEquiv (R := k) (S := A) (T := DualNumbers k) (dualPt g))⁻¹ =
+      Spec.mapMulEquiv (dualPt g⁻¹) := by
+    apply inv_eq_of_mul_eq_one_right
+    rw [← map_mul, ← dualPt_mul, mul_inv_cancel, dualPt_one, map_one]
+  rw [hinv, ← map_mul, ← map_mul, toDualAlgHom_Ad]
+
+/-- Transported to point derivations, `TangentGroup.adjoint` is `Ad`. -/
+theorem toAdd_symm_affineTangentGroupEquiv_adjoint (g : WithConv (A →ₐ[k] k))
+    (D : PointDerivation k A) :
+    Multiplicative.toAdd ((affineTangentGroupEquiv k A).symm
+      (TangentGroup.adjoint k _ (Spec.mapMulEquiv (R := k) (S := A) (T := k) g)
+        (affineTangentGroupEquiv k A (Multiplicative.ofAdd D)))) = Ad g D := by
+  rw [← affineTangentGroupEquiv_Ad, MulEquiv.symm_apply_apply, toAdd_ofAdd]
+
+/-- Corollary: `TangentGroup.adjoint` is `k`-linear on point derivations. -/
+theorem TangentGroup.adjoint_affine_smul (g : WithConv (A →ₐ[k] k)) (c : k)
+    (D : PointDerivation k A) :
+    TangentGroup.adjoint k _ (Spec.mapMulEquiv (R := k) (S := A) (T := k) g)
+        (affineTangentGroupEquiv k A (Multiplicative.ofAdd (c • D))) =
+      affineTangentGroupEquiv k A (Multiplicative.ofAdd (c • Multiplicative.toAdd
+        ((affineTangentGroupEquiv k A).symm
+          (TangentGroup.adjoint k _ (Spec.mapMulEquiv (R := k) (S := A) (T := k) g)
+            (affineTangentGroupEquiv k A (Multiplicative.ofAdd D)))))) := by
+  rw [toAdd_symm_affineTangentGroupEquiv_adjoint, ← map_smul, affineTangentGroupEquiv_Ad]
+
+end AdAgreement
 
 end GroupScheme
 

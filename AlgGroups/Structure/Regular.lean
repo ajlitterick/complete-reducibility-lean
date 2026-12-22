@@ -585,15 +585,15 @@ theorem torusWeightProj_mem_pointDerivationKill
   have hEq : torusWeightProj I hT α D = pdWeightProj c (cocharLatticeOf I c hc α) D := by
     rw [← torusWeightProj_sum I hT hS (pdWeightProj c (cocharLatticeOf I c hc α) D)]
     rw [Finset.sum_eq_single α]
-    · rw [torusWeightProj_pdWeightProj I hT c hc, if_pos rfl]
+    · rw [torusWeightProj_pdWeightProj I hT c hc, ite_eq_left rfl]
     · intro β hβ hne
-      rw [torusWeightProj_pdWeightProj I hT c hc, if_neg]
+      rw [torusWeightProj_pdWeightProj I hT c hc, ite_eq_right]
       intro h
       have h1 := hy (β - α) (Finset.mem_image.mpr ⟨β, Finset.mem_erase.mpr ⟨hne, hβ⟩, rfl⟩)
       rw [map_sub, h, sub_self] at h1
       exact h1 rfl
     · intro hα
-      rw [torusWeightProj_pdWeightProj I hT c hc, if_pos rfl]
+      rw [torusWeightProj_pdWeightProj I hT c hc, ite_eq_left rfl]
       exact hS D α hα
   rw [hEq]
   intro a ha

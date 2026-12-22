@@ -134,7 +134,7 @@ private lemma mem_homogIdeal_C_of_mem_projSpaceToSpec {R : Type u} [CommRing R] 
       have := Finset.sum_eq_zero fun j (_ : j ∈ Finset.univ) => Nat.eq_zero_of_le_zero (h0 j)
       omega
     have hmon_eq : mon = (mon - Finsupp.single j 1) + Finsupp.single j 1 := by
-      ext l; simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
+      ext l; simp only [add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
       split_ifs with hlj
       · subst hlj; omega
       · simp
@@ -227,7 +227,7 @@ private lemma mvPolyMapGradedHom_irrelevant {R S : Type u} [CommRing R] [CommRin
   obtain ⟨i, hi⟩ := hex
   have hmon_eq : mon = (mon - Finsupp.single i 1) + Finsupp.single i 1 := by
     ext j
-    simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
+    simp only [add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
     split_ifs with hij
     · subst hij; omega
     · omega
@@ -709,7 +709,7 @@ theorem injective_of_unique_fibre_of_pointHomogeneous {A R : Type u}
       have : a ∈ n' := hs_min.1.2 (Ideal.subset_span ha)
       exact this
     · rintro q ⟨hq_prime, hq_le⟩ hq_m₀
-      have hcomap_prime : (Ideal.comap ψ'.toRingHom q).IsPrime := Ideal.comap_isPrime _ q
+      have hcomap_prime : (Ideal.comap ψ'.toRingHom q).IsPrime := Ideal.comap_isPrime q _
       have hcomap_ge : Ideal.span (s : Set A') ≤ Ideal.comap ψ'.toRingHom q := by
         rw [Ideal.span_le]
         intro a ha
@@ -872,9 +872,7 @@ lemma cocharPt_conj_dynCoeff (s : kˣ) (g : WithConv (A →ₐ[k] k)) (m : ℤ) 
       AddMonoidAlgebra.single m (g.ofConv (dynCoeff k c m a)) := by
     apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro n
     rw [orbitHom_coeff, dynCoeff_comp, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-    split_ifs
-    · rfl
-    · exact map_zero _
+    split_ifs <;> first | rfl | exact map_zero _ | (subst_vars; rfl) | (exfalso; omega)
   rw [hsingle, gmEvalUnit_single, mul_comm]
 
 lemma cocharPt_pow_conj_dynCoeff (s : kˣ) (n : ℕ) (g : WithConv (A →ₐ[k] k)) (m : ℤ) (a : A) :

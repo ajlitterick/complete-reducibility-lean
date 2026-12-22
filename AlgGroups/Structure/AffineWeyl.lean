@@ -890,25 +890,25 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
       have hs2 : ∑ i : Fin n, (if i.val + 1 = j.val then -u i else 0) =
           if 0 < j.val then -(j.val : ℤ) else 0 := by
         by_cases hj0 : 0 < j.val
-        · rw [if_pos hj0, Finset.sum_eq_single (⟨j.val - 1, by omega⟩ : Fin n)]
+        · rw [ite_eq_left hj0, Finset.sum_eq_single (⟨j.val - 1, by omega⟩ : Fin n)]
           · simp only [u, Nat.sub_add_cancel hj0, ↓reduceIte]; omega
           · intro i _ hi
             have : ¬ i.val + 1 = j.val := fun h => hi (Fin.ext (by dsimp; omega))
             simp [this]
           · intro h; exact absurd (Finset.mem_univ _) h
-        · rw [if_neg hj0]
-          exact Finset.sum_eq_zero fun i _ => by rw [if_neg (by omega)]
+        · rw [ite_eq_right hj0]
+          exact Finset.sum_eq_zero fun i _ => by rw [ite_eq_right (by omega)]
       have hs3 : ∑ i : Fin n, (if j.val + 1 = i.val then -u i else 0) =
           if j.val + 1 < n then -((j.val + 2 : ℕ) : ℤ) else 0 := by
         by_cases hj1 : j.val + 1 < n
-        · rw [if_pos hj1, Finset.sum_eq_single (⟨j.val + 1, hj1⟩ : Fin n)]
+        · rw [ite_eq_left hj1, Finset.sum_eq_single (⟨j.val + 1, hj1⟩ : Fin n)]
           · simp only [u, ↓reduceIte]; push_cast; ring
           · intro i _ hi
             have : ¬ j.val + 1 = i.val := fun h => hi (Fin.ext h.symm)
             simp [this]
           · intro h; exact absurd (Finset.mem_univ _) h
-        · rw [if_neg hj1]
-          exact Finset.sum_eq_zero fun i _ => by rw [if_neg (by omega)]
+        · rw [ite_eq_right hj1]
+          exact Finset.sum_eq_zero fun i _ => by rw [ite_eq_right (by omega)]
       rw [hs1, hs2, hs3]
       dsimp only [u]
       split_ifs <;> omega
@@ -973,27 +973,27 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
         have hs2 : ∑ i : Fin n, (if i.val + 1 = j.val then -u i else 0) =
             if 0 < j.val then -u ⟨j.val - 1, by omega⟩ else 0 := by
           by_cases hj0 : 0 < j.val
-          · rw [if_pos hj0, Finset.sum_eq_single (⟨j.val - 1, by omega⟩ : Fin n)]
+          · rw [ite_eq_left hj0, Finset.sum_eq_single (⟨j.val - 1, by omega⟩ : Fin n)]
             · simp [Nat.sub_add_cancel hj0]
-            · intro i _ hi; rw [if_neg (fun h => hi (Fin.ext (by dsimp; omega)))]
+            · intro i _ hi; rw [ite_eq_right (fun h => hi (Fin.ext (by dsimp; omega)))]
             · intro h; exact absurd (Finset.mem_univ _) h
-          · rw [if_neg hj0]
-            exact Finset.sum_eq_zero fun i _ => by rw [if_neg (by omega)]
+          · rw [ite_eq_right hj0]
+            exact Finset.sum_eq_zero fun i _ => by rw [ite_eq_right (by omega)]
         have hs3 : ∑ i : Fin n, (if j.val + 1 = i.val then -u i else 0) =
             -u ⟨j.val + 1, by omega⟩ := by
           rw [Finset.sum_eq_single (⟨j.val + 1, by omega⟩ : Fin n)]
           · simp
-          · intro i _ hi; rw [if_neg (fun h => hi (Fin.ext h.symm))]
+          · intro i _ hi; rw [ite_eq_right (fun h => hi (Fin.ext h.symm))]
           · intro h; exact absurd (Finset.mem_univ _) h
         rw [hs1, hs2, hs3]
         by_cases hj0 : 0 < j.val
-        · rw [if_pos hj0]
+        · rw [ite_eq_left hj0]
           have hpar : (j.val - 1) % 2 = (j.val + 1) % 2 := by omega
           have hueq : u ⟨j.val - 1, by omega⟩ = u ⟨j.val + 1, by omega⟩ := by
             simp only [u, hpar]
           rw [hueq]
           exact ⟨u j - u ⟨j.val + 1, by omega⟩, by ring⟩
-        · rw [if_neg hj0]
+        · rw [ite_eq_right hj0]
           have hj_eq : j.val = 0 := by omega
           have hu1 : u ⟨j.val + 1, by omega⟩ = 0 := by simp [u, hj_eq]
           rw [hu1]
@@ -1022,12 +1022,12 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
       · simp [hij]
       · simp only [hij, ↓reduceIte, hi₀]
         have hnot1 : ¬ (n - 1 + 1 = j.val) := by omega
-        rw [if_neg hnot1]
+        rw [ite_eq_right hnot1]
         by_cases h2 : j.val + 1 = n - 1
-        · rw [if_pos h2]; exact ⟨-1, by ring⟩
-        · rw [if_neg h2]; exact dvd_zero 2
+        · rw [ite_eq_left h2]; exact ⟨-1, by ring⟩
+        · rw [ite_eq_right h2]; exact dvd_zero 2
     have h1' : (CartanMatrix.C n *ᵥ v) i₀ = 1 :=
-      (hv i₀).trans (if_pos rfl)
+      (hv i₀).trans (ite_eq_left rfl)
     rw [h1'] at hrow_even
     omega
   | D n =>
@@ -1043,17 +1043,17 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
       let u : Fin n → ℤ := fun i =>
         if i.val < n - 2 then 2 * (i.val + 1 : ℤ)
         else if i.val = n - 2 then (n : ℤ) else (n - 2 : ℤ)
-      have hu : ∀ j : Fin n, (u ᵥ* CartanMatrix.D n) j = if j.val = n - 2 then 4 else 0 := by
+      have hu : ∀ j : Fin n, (u ᵥ* CartanMatrix.DBourbaki n) j = if j.val = n - 2 then 4 else 0 := by
         intro j
-        change ∑ i : Fin n, u i * CartanMatrix.D n i j = _
+        change ∑ i : Fin n, u i * CartanMatrix.DBourbaki n i j = _
         have hn2 : ¬ n ≤ 2 := by omega
         -- Split by `j.val`: `< n - 3`, `= n - 3`, `= n - 2`, `= n - 1`
         by_cases hj1 : j.val = n - 2
-        · rw [if_pos hj1]
-          have hterm : ∀ i : Fin n, u i * CartanMatrix.D n i j =
+        · rw [ite_eq_left hj1]
+          have hterm : ∀ i : Fin n, u i * CartanMatrix.DBourbaki n i j =
               (if i = j then 2 * u j else 0) + (if i.val = n - 3 then -u i else 0) := by
             intro i
-            simp only [CartanMatrix.D, Matrix.of_apply, hn2, ↓reduceIte]
+            simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
             by_cases hij : i = j
             · subst hij; simp [show ¬ i.val = n - 3 by omega]; ring
             · by_cases hi3 : i.val = n - 3
@@ -1068,19 +1068,19 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
           have hs2 : ∑ i : Fin n, (if i.val = n - 3 then -u i else 0) = -u ⟨n - 3, by omega⟩ := by
             rw [Finset.sum_eq_single (⟨n - 3, by omega⟩ : Fin n)]
             · simp
-            · intro i _ hi; rw [if_neg (fun h => hi (Fin.ext h))]
+            · intro i _ hi; rw [ite_eq_right (fun h => hi (Fin.ext h))]
             · intro h; exact absurd (Finset.mem_univ _) h
           rw [hs1, hs2]
           have huj : u j = (n : ℤ) := by simp [u, hj1]
           have hu3 : u ⟨n - 3, by omega⟩ = 2 * ((n - 3 : ℕ) + 1 : ℤ) := by
-            simp only [u, if_pos (by omega : n - 3 < n - 2)]
+            simp only [u, ite_eq_left (by omega : n - 3 < n - 2)]
           rw [huj, hu3]; omega
         · by_cases hj2 : j.val = n - 1
-          · rw [if_neg hj1]
-            have hterm : ∀ i : Fin n, u i * CartanMatrix.D n i j =
+          · rw [ite_eq_right hj1]
+            have hterm : ∀ i : Fin n, u i * CartanMatrix.DBourbaki n i j =
                 (if i = j then 2 * u j else 0) + (if i.val = n - 3 then -u i else 0) := by
               intro i
-              simp only [CartanMatrix.D, Matrix.of_apply, hn2, ↓reduceIte]
+              simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
               by_cases hij : i = j
               · subst hij; simp [show ¬ i.val = n - 3 by omega]; ring
               · by_cases hi3 : i.val = n - 3
@@ -1095,23 +1095,23 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
             have hs2 : ∑ i : Fin n, (if i.val = n - 3 then -u i else 0) = -u ⟨n - 3, by omega⟩ := by
               rw [Finset.sum_eq_single (⟨n - 3, by omega⟩ : Fin n)]
               · simp
-              · intro i _ hi; rw [if_neg (fun h => hi (Fin.ext h))]
+              · intro i _ hi; rw [ite_eq_right (fun h => hi (Fin.ext h))]
               · intro h; exact absurd (Finset.mem_univ _) h
             rw [hs1, hs2]
             have huj : u j = (n - 2 : ℤ) := by
-              simp only [u, if_neg (by omega : ¬ j.val < n - 2), if_neg hj1]
+              simp only [u, ite_eq_right (by omega : ¬ j.val < n - 2), ite_eq_right hj1]
             have hu3 : u ⟨n - 3, by omega⟩ = 2 * ((n - 3 : ℕ) + 1 : ℤ) := by
-              simp only [u, if_pos (by omega : n - 3 < n - 2)]
+              simp only [u, ite_eq_left (by omega : n - 3 < n - 2)]
             rw [huj, hu3]; omega
           · by_cases hj3 : j.val = n - 3
-            · rw [if_neg hj1]
-              have hterm : ∀ i : Fin n, u i * CartanMatrix.D n i j =
+            · rw [ite_eq_right hj1]
+              have hterm : ∀ i : Fin n, u i * CartanMatrix.DBourbaki n i j =
                   (if i = j then 2 * u j else 0) +
                   (if i.val + 1 = j.val then -u i else 0) +
                   (if i.val = n - 2 then -u i else 0) +
                   (if i.val = n - 1 then -u i else 0) := by
                 intro i
-                simp only [CartanMatrix.D, Matrix.of_apply, hn2, ↓reduceIte]
+                simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
                 by_cases hij : i = j
                 · subst hij; simp [show ¬ i.val + 1 = i.val by omega, show ¬ i.val = n - 2 by omega,
                     show ¬ i.val = n - 1 by omega]; ring
@@ -1131,36 +1131,36 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
               have hs2 : ∑ i : Fin n, (if i.val + 1 = j.val then -u i else 0) = -u ⟨n - 4, by omega⟩ := by
                 rw [Finset.sum_eq_single (⟨n - 4, by omega⟩ : Fin n)]
                 · simp [show n - 4 + 1 = j.val by omega]
-                · intro i _ hi; rw [if_neg (fun h => hi (Fin.ext (by dsimp; omega)))]
+                · intro i _ hi; rw [ite_eq_right (fun h => hi (Fin.ext (by dsimp; omega)))]
                 · intro h; exact absurd (Finset.mem_univ _) h
               have hs3 : ∑ i : Fin n, (if i.val = n - 2 then -u i else 0) = -u ⟨n - 2, by omega⟩ := by
                 rw [Finset.sum_eq_single (⟨n - 2, by omega⟩ : Fin n)]
                 · simp
-                · intro i _ hi; rw [if_neg (fun h => hi (Fin.ext h))]
+                · intro i _ hi; rw [ite_eq_right (fun h => hi (Fin.ext h))]
                 · intro h; exact absurd (Finset.mem_univ _) h
               have hs4 : ∑ i : Fin n, (if i.val = n - 1 then -u i else 0) = -u ⟨n - 1, by omega⟩ := by
                 rw [Finset.sum_eq_single (⟨n - 1, by omega⟩ : Fin n)]
                 · simp
-                · intro i _ hi; rw [if_neg (fun h => hi (Fin.ext h))]
+                · intro i _ hi; rw [ite_eq_right (fun h => hi (Fin.ext h))]
                 · intro h; exact absurd (Finset.mem_univ _) h
               rw [hs1, hs2, hs3, hs4]
               have huj : u j = 2 * ((n - 3 : ℕ) + 1 : ℤ) := by
-                simp only [u, if_pos (by omega : j.val < n - 2), hj3]
+                simp only [u, ite_eq_left (by omega : j.val < n - 2), hj3]
               have hu4 : u ⟨n - 4, by omega⟩ = 2 * ((n - 4 : ℕ) + 1 : ℤ) := by
-                simp only [u, if_pos (by omega : n - 4 < n - 2)]
+                simp only [u, ite_eq_left (by omega : n - 4 < n - 2)]
               have hu2 : u ⟨n - 2, by omega⟩ = (n : ℤ) := by
-                simp only [u, if_neg (by omega : ¬ n - 2 < n - 2), ↓reduceIte]
+                simp only [u, ite_eq_right (by omega : ¬ n - 2 < n - 2), ↓reduceIte]
               have hu1 : u ⟨n - 1, by omega⟩ = (n - 2 : ℤ) := by
-                simp only [u, if_neg (by omega : ¬ n - 1 < n - 2), if_neg (by omega : ¬ n - 1 = n - 2)]
+                simp only [u, ite_eq_right (by omega : ¬ n - 1 < n - 2), ite_eq_right (by omega : ¬ n - 1 = n - 2)]
               rw [huj, hu4, hu2, hu1]; omega
             · -- `j.val < n - 3`
-              rw [if_neg hj1]
-              have hterm : ∀ i : Fin n, u i * CartanMatrix.D n i j =
+              rw [ite_eq_right hj1]
+              have hterm : ∀ i : Fin n, u i * CartanMatrix.DBourbaki n i j =
                   (if i = j then 2 * u j else 0) +
                   (if i.val + 1 = j.val then -u i else 0) +
                   (if j.val + 1 = i.val then -u i else 0) := by
                 intro i
-                simp only [CartanMatrix.D, Matrix.of_apply, hn2, ↓reduceIte]
+                simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
                 by_cases hij : i = j
                 · subst hij; simp [show ¬ i.val + 1 = i.val by omega]; ring
                 · by_cases h1 : i.val + 1 = j.val
@@ -1177,38 +1177,38 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
               have hs2 : ∑ i : Fin n, (if i.val + 1 = j.val then -u i else 0) =
                   if 0 < j.val then -u ⟨j.val - 1, by omega⟩ else 0 := by
                 by_cases hj0 : 0 < j.val
-                · rw [if_pos hj0, Finset.sum_eq_single (⟨j.val - 1, by omega⟩ : Fin n)]
+                · rw [ite_eq_left hj0, Finset.sum_eq_single (⟨j.val - 1, by omega⟩ : Fin n)]
                   · simp [Nat.sub_add_cancel hj0]
-                  · intro i _ hi; rw [if_neg (fun h => hi (Fin.ext (by dsimp; omega)))]
+                  · intro i _ hi; rw [ite_eq_right (fun h => hi (Fin.ext (by dsimp; omega)))]
                   · intro h; exact absurd (Finset.mem_univ _) h
-                · rw [if_neg hj0]
-                  exact Finset.sum_eq_zero fun i _ => by rw [if_neg (by omega)]
+                · rw [ite_eq_right hj0]
+                  exact Finset.sum_eq_zero fun i _ => by rw [ite_eq_right (by omega)]
               have hs3 : ∑ i : Fin n, (if j.val + 1 = i.val then -u i else 0) =
                   -u ⟨j.val + 1, by omega⟩ := by
                 rw [Finset.sum_eq_single (⟨j.val + 1, by omega⟩ : Fin n)]
                 · simp
-                · intro i _ hi; rw [if_neg (fun h => hi (Fin.ext h.symm))]
+                · intro i _ hi; rw [ite_eq_right (fun h => hi (Fin.ext h.symm))]
                 · intro h; exact absurd (Finset.mem_univ _) h
               rw [hs1, hs2, hs3]
               have huj : u j = 2 * (j.val + 1 : ℤ) := by
-                simp only [u, if_pos (by omega : j.val < n - 2)]
+                simp only [u, ite_eq_left (by omega : j.val < n - 2)]
               have hu_next : u ⟨j.val + 1, by omega⟩ = 2 * ((j.val + 1 : ℕ) + 1 : ℤ) := by
-                simp only [u, if_pos (by omega : j.val + 1 < n - 2)]
+                simp only [u, ite_eq_left (by omega : j.val + 1 < n - 2)]
               by_cases hj0 : 0 < j.val
-              · rw [if_pos hj0]
+              · rw [ite_eq_left hj0]
                 have hu_prev : u ⟨j.val - 1, by omega⟩ = 2 * ((j.val - 1 : ℕ) + 1 : ℤ) := by
-                  simp only [u, if_pos (by omega : j.val - 1 < n - 2)]
+                  simp only [u, ite_eq_left (by omega : j.val - 1 < n - 2)]
                 rw [huj, hu_next, hu_prev]; omega
-              · rw [if_neg hj0, huj, hu_next]; omega
+              · rw [ite_eq_right hj0, huj, hu_next]; omega
       have hval := hdot u
-      change (u ᵥ* CartanMatrix.D n) ⬝ᵥ v = u i₀ at hval
+      change (u ᵥ* CartanMatrix.DBourbaki n) ⬝ᵥ v = u i₀ at hval
       simp only [dotProduct] at hval
       simp_rw [hu] at hval
       have hsum : ∑ j : Fin n, (if j.val = n - 2 then (4 : ℤ) else 0) * v j =
           4 * v ⟨n - 2, by omega⟩ := by
         rw [Finset.sum_eq_single (⟨n - 2, by omega⟩ : Fin n)]
         · simp
-        · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext h))]; simp
+        · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext h))]; simp
         · intro h; exact absurd (Finset.mem_univ _) h
       rw [hsum] at hval
       have hui₀ : u i₀ = 2 := by simp [u, hi₀, show (0 : ℕ) < n - 2 by omega]
@@ -1216,14 +1216,14 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
       omega
     · -- Case `i₀ ∈ {n - 2, n - 1}`: `u = e_{n-2} + e_{n-1}` gives `2 ∣ (u ᵥ* D n)_j` for all `j`!
       let u : Fin n → ℤ := fun i => if i.val = n - 2 ∨ i.val = n - 1 then 1 else 0
-      have hu_even : ∀ j : Fin n, (2 : ℤ) ∣ (u ᵥ* CartanMatrix.D n) j := by
+      have hu_even : ∀ j : Fin n, (2 : ℤ) ∣ (u ᵥ* CartanMatrix.DBourbaki n) j := by
         intro j
-        change (2 : ℤ) ∣ ∑ i : Fin n, u i * CartanMatrix.D n i j
-        have hsum : ∑ i : Fin n, u i * CartanMatrix.D n i j =
-            CartanMatrix.D n ⟨n - 2, by omega⟩ j + CartanMatrix.D n ⟨n - 1, by omega⟩ j := by
-          have hsub : ∀ i : Fin n, u i * CartanMatrix.D n i j =
-              (if i = ⟨n - 2, by omega⟩ then CartanMatrix.D n ⟨n - 2, by omega⟩ j else 0) +
-              (if i = ⟨n - 1, by omega⟩ then CartanMatrix.D n ⟨n - 1, by omega⟩ j else 0) := by
+        change (2 : ℤ) ∣ ∑ i : Fin n, u i * CartanMatrix.DBourbaki n i j
+        have hsum : ∑ i : Fin n, u i * CartanMatrix.DBourbaki n i j =
+            CartanMatrix.DBourbaki n ⟨n - 2, by omega⟩ j + CartanMatrix.DBourbaki n ⟨n - 1, by omega⟩ j := by
+          have hsub : ∀ i : Fin n, u i * CartanMatrix.DBourbaki n i j =
+              (if i = ⟨n - 2, by omega⟩ then CartanMatrix.DBourbaki n ⟨n - 2, by omega⟩ j else 0) +
+              (if i = ⟨n - 1, by omega⟩ then CartanMatrix.DBourbaki n ⟨n - 1, by omega⟩ j else 0) := by
             intro i
             by_cases h1 : i = ⟨n - 2, by omega⟩
             · subst h1; simp [u, show ¬ n - 2 = n - 1 by omega]
@@ -1231,13 +1231,13 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
               · subst h2; simp [u, h1]
               · have hu0 : u i = 0 := by
                   simp only [u]
-                  exact if_neg (fun h => h.elim (fun ha => h1 (Fin.ext ha)) (fun hb => h2 (Fin.ext hb)))
+                  exact ite_eq_right (fun h => h.elim (fun ha => h1 (Fin.ext ha)) (fun hb => h2 (Fin.ext hb)))
                 simp [h1, h2, hu0]
           simp_rw [hsub, Finset.sum_add_distrib]
           simp
         rw [hsum]
         have hn2 : ¬ n ≤ 2 := by omega
-        simp only [CartanMatrix.D, Matrix.of_apply, hn2, ↓reduceIte]
+        simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
         by_cases hj1 : j.val = n - 2
         · have heq1 : (⟨n - 2, by omega⟩ : Fin n) = j := Fin.ext hj1.symm
           have hne2 : (⟨n - 1, by omega⟩ : Fin n) ≠ j := fun h => by have := congrArg Fin.val h; dsimp at this; omega
@@ -1441,7 +1441,7 @@ theorem eq_zero_of_evalCorootQ_mem_closedAlcove (b : P.Base) {t : Y}
     rw [hmul_eq]
     by_cases hi : i = i₀
     · subst hi; simp [i₀, σ, hj₀_val]
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
       exact hother_zero (σ i) fun h => hi (σ.injective (by simpa [i₀, σ] using h))
   exact not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
     (compDynkinType_isCanonical b C) i₀ h1_td v hv
@@ -2020,10 +2020,10 @@ lemma exists_coroot_fundCoweight_of_isTorsionPrime
     let j₀ : Fin n := ⟨1, by omega⟩
     let c : Fin n → ℤ := fun j => if j.val = 0 ∨ j.val = n - 1 then 1 else 2
     refine ⟨j₀, c, by simp [SimpleDynkinType.highestRootCoeff, j₀],
-      by simp only [SimpleDynkinType.highestCorootCoeff, j₀]; exact if_neg (by omega), fun i => ?_⟩
+      by simp only [SimpleDynkinType.highestCorootCoeff, j₀]; exact ite_eq_right (by omega), fun i => ?_⟩
     change ∑ j : Fin n, CartanMatrix.B n i j * c j = if i = j₀ then 1 else 0
     by_cases hi_last : i.val = n - 1
-    · rw [if_neg (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
+    · rw [ite_eq_right (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
       have hrow : ∀ j : Fin n, CartanMatrix.B n i j * c j =
           (if j = i then 2 * c i else 0) + (if j.val = n - 2 then -c j else 0) := by
         intro j
@@ -2040,12 +2040,12 @@ lemma exists_coroot_fundCoweight_of_isTorsionPrime
       have hs2 : ∑ j : Fin n, (if j.val = n - 2 then -c j else 0) = -c ⟨n - 2, by omega⟩ := by
         rw [Finset.sum_eq_single (⟨n - 2, by omega⟩ : Fin n)]
         · simp
-        · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext h))]
+        · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext h))]
         · intro h; exact absurd (Finset.mem_univ _) h
       rw [hs1, hs2]
       have hci : c i = 1 := by simp [c, hi_last]
       have hc2 : c ⟨n - 2, by omega⟩ = 2 := by
-        simp only [c, if_neg (by omega : ¬ (n - 2 = 0 ∨ n - 2 = n - 1))]
+        simp only [c, ite_eq_right (by omega : ¬ (n - 2 = 0 ∨ n - 2 = n - 1))]
       rw [hci, hc2]; ring
     · by_cases hi_pen : i.val = n - 2
       · have hrow : ∀ j : Fin n, CartanMatrix.B n i j * c j =
@@ -2067,25 +2067,25 @@ lemma exists_coroot_fundCoweight_of_isTorsionPrime
         have hs2 : ∑ j : Fin n, (if j.val + 1 = i.val then -c j else 0) = -c ⟨n - 3, by omega⟩ := by
           rw [Finset.sum_eq_single (⟨n - 3, by omega⟩ : Fin n)]
           · simp [show n - 3 + 1 = i.val by omega]
-          · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext (by dsimp; omega)))]
+          · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext (by dsimp; omega)))]
           · intro h; exact absurd (Finset.mem_univ _) h
         have hs3 : ∑ j : Fin n, (if j.val = n - 1 then -2 * c j else 0) = -2 * c ⟨n - 1, by omega⟩ := by
           rw [Finset.sum_eq_single (⟨n - 1, by omega⟩ : Fin n)]
           · simp
-          · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext h))]
+          · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext h))]
           · intro h; exact absurd (Finset.mem_univ _) h
         rw [hs1, hs2, hs3]
-        have hci : c i = 2 := by simp only [c, if_neg (by omega : ¬ (i.val = 0 ∨ i.val = n - 1))]
+        have hci : c i = 2 := by simp only [c, ite_eq_right (by omega : ¬ (i.val = 0 ∨ i.val = n - 1))]
         have hcn : c ⟨n - 1, by omega⟩ = 1 := by simp [c]
         by_cases hn_eq3 : n = 3
         · have hij0 : i = j₀ := Fin.ext (by dsimp [j₀]; omega)
-          rw [if_pos hij0, hci, hcn]
+          rw [ite_eq_left hij0, hci, hcn]
           have hc0 : c ⟨n - 3, by omega⟩ = 1 := by simp [c, hn_eq3]
           rw [hc0]; ring
         · have hij0 : i ≠ j₀ := fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega
-          rw [if_neg hij0, hci, hcn]
+          rw [ite_eq_right hij0, hci, hcn]
           have hc0 : c ⟨n - 3, by omega⟩ = 2 := by
-            simp only [c, if_neg (by omega : ¬ (n - 3 = 0 ∨ n - 3 = n - 1))]
+            simp only [c, ite_eq_right (by omega : ¬ (n - 3 = 0 ∨ n - 3 = n - 1))]
           rw [hc0]; ring
       · -- `i.val < n - 2`
         have hrow : ∀ j : Fin n, CartanMatrix.B n i j * c j =
@@ -2106,36 +2106,36 @@ lemma exists_coroot_fundCoweight_of_isTorsionPrime
         have hs2 : ∑ j : Fin n, (if j.val + 1 = i.val then -c j else 0) =
             if 0 < i.val then -c ⟨i.val - 1, by omega⟩ else 0 := by
           by_cases hi0 : 0 < i.val
-          · rw [if_pos hi0, Finset.sum_eq_single (⟨i.val - 1, by omega⟩ : Fin n)]
+          · rw [ite_eq_left hi0, Finset.sum_eq_single (⟨i.val - 1, by omega⟩ : Fin n)]
             · simp [Nat.sub_add_cancel hi0]
-            · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext (by dsimp; omega)))]
+            · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext (by dsimp; omega)))]
             · intro h; exact absurd (Finset.mem_univ _) h
-          · rw [if_neg hi0]
-            exact Finset.sum_eq_zero fun j _ => by rw [if_neg (by omega)]
+          · rw [ite_eq_right hi0]
+            exact Finset.sum_eq_zero fun j _ => by rw [ite_eq_right (by omega)]
         have hs3 : ∑ j : Fin n, (if i.val + 1 = j.val then -c j else 0) = -c ⟨i.val + 1, by omega⟩ := by
           rw [Finset.sum_eq_single (⟨i.val + 1, by omega⟩ : Fin n)]
           · simp
-          · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext h.symm))]
+          · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext h.symm))]
           · intro h; exact absurd (Finset.mem_univ _) h
         rw [hs1, hs2, hs3]
         by_cases hi0 : i.val = 0
-        · rw [if_neg (by omega : ¬ 0 < i.val),
-            if_neg (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
+        · rw [ite_eq_right (by omega : ¬ 0 < i.val),
+            ite_eq_right (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
           have hci : c i = 1 := by simp [c, hi0]
           have hc1 : c ⟨i.val + 1, by omega⟩ = 2 := by
-            simp only [c, if_neg (by omega : ¬ (i.val + 1 = 0 ∨ i.val + 1 = n - 1))]
+            simp only [c, ite_eq_right (by omega : ¬ (i.val + 1 = 0 ∨ i.val + 1 = n - 1))]
           rw [hci, hc1]; ring
-        · rw [if_pos (by omega : 0 < i.val)]
-          have hci : c i = 2 := by simp only [c, if_neg (by omega : ¬ (i.val = 0 ∨ i.val = n - 1))]
+        · rw [ite_eq_left (by omega : 0 < i.val)]
+          have hci : c i = 2 := by simp only [c, ite_eq_right (by omega : ¬ (i.val = 0 ∨ i.val = n - 1))]
           have hcn : c ⟨i.val + 1, by omega⟩ = 2 := by
-            simp only [c, if_neg (by omega : ¬ (i.val + 1 = 0 ∨ i.val + 1 = n - 1))]
+            simp only [c, ite_eq_right (by omega : ¬ (i.val + 1 = 0 ∨ i.val + 1 = n - 1))]
           by_cases hi1 : i.val = 1
-          · rw [if_pos (Fin.ext hi1), hci, hcn]
+          · rw [ite_eq_left (Fin.ext hi1), hci, hcn]
             have hcp : c ⟨i.val - 1, by omega⟩ = 1 := by simp [c, hi1]
             rw [hcp]; ring
-          · rw [if_neg (fun h => hi1 (congrArg Fin.val h)), hci, hcn]
+          · rw [ite_eq_right (fun h => hi1 (congrArg Fin.val h)), hci, hcn]
             have hcp : c ⟨i.val - 1, by omega⟩ = 2 := by
-              simp only [c, if_neg (by omega : ¬ (i.val - 1 = 0 ∨ i.val - 1 = n - 1))]
+              simp only [c, ite_eq_right (by omega : ¬ (i.val - 1 = 0 ∨ i.val - 1 = n - 1))]
             rw [hcp]; ring
   | D n =>
     dsimp only [SimpleDynkinType.rank, SimpleDynkinType.IsTorsionPrime] at htor ⊢
@@ -2143,15 +2143,15 @@ lemma exists_coroot_fundCoweight_of_isTorsionPrime
     let j₀ : Fin n := ⟨1, by omega⟩
     let c : Fin n → ℤ := fun j => if j.val = 0 ∨ j.val = n - 2 ∨ j.val = n - 1 then 1 else 2
     refine ⟨j₀, c,
-      by simp only [SimpleDynkinType.highestRootCoeff, j₀]; exact if_neg (by omega),
-      by simp only [SimpleDynkinType.highestCorootCoeff, j₀]; exact if_neg (by omega), fun i => ?_⟩
-    change ∑ j : Fin n, CartanMatrix.D n i j * c j = if i = j₀ then 1 else 0
+      by simp only [SimpleDynkinType.highestRootCoeff, j₀]; exact ite_eq_right (by omega),
+      by simp only [SimpleDynkinType.highestCorootCoeff, j₀]; exact ite_eq_right (by omega), fun i => ?_⟩
+    change ∑ j : Fin n, CartanMatrix.DBourbaki n i j * c j = if i = j₀ then 1 else 0
     have hn2 : ¬ n ≤ 2 := by omega
     by_cases hi1 : i.val = n - 2
-    · rw [if_neg (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
-      have hrow : ∀ j : Fin n, CartanMatrix.D n i j * c j =
+    · rw [ite_eq_right (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
+      have hrow : ∀ j : Fin n, CartanMatrix.DBourbaki n i j * c j =
           (if j = i then 2 * c i else 0) + (if j.val = n - 3 then -c j else 0) := by
-        intro j; simp only [CartanMatrix.D, Matrix.of_apply, hn2, ↓reduceIte]
+        intro j; simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
         by_cases hij : i = j
         · subst hij; simp [show ¬ i.val = n - 3 by omega]
         · by_cases hj3 : j.val = n - 3
@@ -2166,18 +2166,18 @@ lemma exists_coroot_fundCoweight_of_isTorsionPrime
       have hs2 : ∑ j : Fin n, (if j.val = n - 3 then -c j else 0) = -c ⟨n - 3, by omega⟩ := by
         rw [Finset.sum_eq_single (⟨n - 3, by omega⟩ : Fin n)]
         · simp
-        · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext h))]
+        · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext h))]
         · intro h; exact absurd (Finset.mem_univ _) h
       rw [hs1, hs2]
       have hci : c i = 1 := by simp [c, hi1]
       have hc3 : c ⟨n - 3, by omega⟩ = 2 := by
-        simp only [c, if_neg (by omega : ¬ (n - 3 = 0 ∨ n - 3 = n - 2 ∨ n - 3 = n - 1))]
+        simp only [c, ite_eq_right (by omega : ¬ (n - 3 = 0 ∨ n - 3 = n - 2 ∨ n - 3 = n - 1))]
       rw [hci, hc3]; ring
     · by_cases hi2 : i.val = n - 1
-      · rw [if_neg (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
-        have hrow : ∀ j : Fin n, CartanMatrix.D n i j * c j =
+      · rw [ite_eq_right (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
+        have hrow : ∀ j : Fin n, CartanMatrix.DBourbaki n i j * c j =
             (if j = i then 2 * c i else 0) + (if j.val = n - 3 then -c j else 0) := by
-          intro j; simp only [CartanMatrix.D, Matrix.of_apply, hn2, ↓reduceIte]
+          intro j; simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
           by_cases hij : i = j
           · subst hij; simp [show ¬ i.val = n - 3 by omega]
           · by_cases hj3 : j.val = n - 3
@@ -2192,20 +2192,20 @@ lemma exists_coroot_fundCoweight_of_isTorsionPrime
         have hs2 : ∑ j : Fin n, (if j.val = n - 3 then -c j else 0) = -c ⟨n - 3, by omega⟩ := by
           rw [Finset.sum_eq_single (⟨n - 3, by omega⟩ : Fin n)]
           · simp
-          · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext h))]
+          · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext h))]
           · intro h; exact absurd (Finset.mem_univ _) h
         rw [hs1, hs2]
         have hci : c i = 1 := by simp [c, hi2]
         have hc3 : c ⟨n - 3, by omega⟩ = 2 := by
-          simp only [c, if_neg (by omega : ¬ (n - 3 = 0 ∨ n - 3 = n - 2 ∨ n - 3 = n - 1))]
+          simp only [c, ite_eq_right (by omega : ¬ (n - 3 = 0 ∨ n - 3 = n - 2 ∨ n - 3 = n - 1))]
         rw [hci, hc3]; ring
       · by_cases hi3 : i.val = n - 3
-        · have hrow : ∀ j : Fin n, CartanMatrix.D n i j * c j =
+        · have hrow : ∀ j : Fin n, CartanMatrix.DBourbaki n i j * c j =
               (if j = i then 2 * c i else 0) +
               (if j.val + 1 = i.val then -c j else 0) +
               (if j.val = n - 2 then -c j else 0) +
               (if j.val = n - 1 then -c j else 0) := by
-            intro j; simp only [CartanMatrix.D, Matrix.of_apply, hn2, ↓reduceIte]
+            intro j; simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
             by_cases hij : i = j
             · subst hij; simp [show ¬ i.val = n - 2 by omega, show ¬ i.val = n - 1 by omega]
             · by_cases h1 : j.val + 1 = i.val
@@ -2224,37 +2224,37 @@ lemma exists_coroot_fundCoweight_of_isTorsionPrime
           have hs2 : ∑ j : Fin n, (if j.val + 1 = i.val then -c j else 0) = -c ⟨n - 4, by omega⟩ := by
             rw [Finset.sum_eq_single (⟨n - 4, by omega⟩ : Fin n)]
             · simp [show n - 4 + 1 = i.val by omega]
-            · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext (by dsimp; omega)))]
+            · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext (by dsimp; omega)))]
             · intro h; exact absurd (Finset.mem_univ _) h
           have hs3 : ∑ j : Fin n, (if j.val = n - 2 then -c j else 0) = -c ⟨n - 2, by omega⟩ := by
             rw [Finset.sum_eq_single (⟨n - 2, by omega⟩ : Fin n)]
             · simp
-            · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext h))]
+            · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext h))]
             · intro h; exact absurd (Finset.mem_univ _) h
           have hs4 : ∑ j : Fin n, (if j.val = n - 1 then -c j else 0) = -c ⟨n - 1, by omega⟩ := by
             rw [Finset.sum_eq_single (⟨n - 1, by omega⟩ : Fin n)]
             · simp
-            · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext h))]
+            · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext h))]
             · intro h; exact absurd (Finset.mem_univ _) h
           rw [hs1, hs2, hs3, hs4]
           have hci : c i = 2 := by
-            simp only [c, if_neg (by omega : ¬ (i.val = 0 ∨ i.val = n - 2 ∨ i.val = n - 1))]
+            simp only [c, ite_eq_right (by omega : ¬ (i.val = 0 ∨ i.val = n - 2 ∨ i.val = n - 1))]
           have hc2 : c ⟨n - 2, by omega⟩ = 1 := by simp [c]
           have hc1 : c ⟨n - 1, by omega⟩ = 1 := by simp [c]
           by_cases hn4 : n = 4
-          · rw [if_pos (Fin.ext (by dsimp [j₀]; omega)), hci, hc2, hc1]
+          · rw [ite_eq_left (Fin.ext (by dsimp [j₀]; omega)), hci, hc2, hc1]
             have hc4 : c ⟨n - 4, by omega⟩ = 1 := by simp [c, hn4]
             rw [hc4]; ring
-          · rw [if_neg (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega), hci, hc2, hc1]
+          · rw [ite_eq_right (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega), hci, hc2, hc1]
             have hc4 : c ⟨n - 4, by omega⟩ = 2 := by
-              simp only [c, if_neg (by omega : ¬ (n - 4 = 0 ∨ n - 4 = n - 2 ∨ n - 4 = n - 1))]
+              simp only [c, ite_eq_right (by omega : ¬ (n - 4 = 0 ∨ n - 4 = n - 2 ∨ n - 4 = n - 1))]
             rw [hc4]; ring
         · -- `i.val < n - 3`
-          have hrow : ∀ j : Fin n, CartanMatrix.D n i j * c j =
+          have hrow : ∀ j : Fin n, CartanMatrix.DBourbaki n i j * c j =
               (if j = i then 2 * c i else 0) +
               (if j.val + 1 = i.val then -c j else 0) +
               (if i.val + 1 = j.val then -c j else 0) := by
-            intro j; simp only [CartanMatrix.D, Matrix.of_apply, hn2, ↓reduceIte]
+            intro j; simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
             by_cases hij : i = j
             · subst hij; simp
             · by_cases h1 : j.val + 1 = i.val
@@ -2271,37 +2271,37 @@ lemma exists_coroot_fundCoweight_of_isTorsionPrime
           have hs2 : ∑ j : Fin n, (if j.val + 1 = i.val then -c j else 0) =
               if 0 < i.val then -c ⟨i.val - 1, by omega⟩ else 0 := by
             by_cases hi0 : 0 < i.val
-            · rw [if_pos hi0, Finset.sum_eq_single (⟨i.val - 1, by omega⟩ : Fin n)]
+            · rw [ite_eq_left hi0, Finset.sum_eq_single (⟨i.val - 1, by omega⟩ : Fin n)]
               · simp [Nat.sub_add_cancel hi0]
-              · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext (by dsimp; omega)))]
+              · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext (by dsimp; omega)))]
               · intro h; exact absurd (Finset.mem_univ _) h
-            · rw [if_neg hi0]
-              exact Finset.sum_eq_zero fun j _ => by rw [if_neg (by omega)]
+            · rw [ite_eq_right hi0]
+              exact Finset.sum_eq_zero fun j _ => by rw [ite_eq_right (by omega)]
           have hs3 : ∑ j : Fin n, (if i.val + 1 = j.val then -c j else 0) = -c ⟨i.val + 1, by omega⟩ := by
             rw [Finset.sum_eq_single (⟨i.val + 1, by omega⟩ : Fin n)]
             · simp
-            · intro j _ hj; rw [if_neg (fun h => hj (Fin.ext h.symm))]
+            · intro j _ hj; rw [ite_eq_right (fun h => hj (Fin.ext h.symm))]
             · intro h; exact absurd (Finset.mem_univ _) h
           rw [hs1, hs2, hs3]
           by_cases hi0 : i.val = 0
-          · rw [if_neg (by omega : ¬ 0 < i.val),
-              if_neg (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
+          · rw [ite_eq_right (by omega : ¬ 0 < i.val),
+              ite_eq_right (fun h => by have := congrArg Fin.val h; dsimp [j₀] at this; omega)]
             have hci : c i = 1 := by simp [c, hi0]
             have hc1 : c ⟨i.val + 1, by omega⟩ = 2 := by
-              simp only [c, if_neg (by omega : ¬ (i.val + 1 = 0 ∨ i.val + 1 = n - 2 ∨ i.val + 1 = n - 1))]
+              simp only [c, ite_eq_right (by omega : ¬ (i.val + 1 = 0 ∨ i.val + 1 = n - 2 ∨ i.val + 1 = n - 1))]
             rw [hci, hc1]; ring
-          · rw [if_pos (by omega : 0 < i.val)]
+          · rw [ite_eq_left (by omega : 0 < i.val)]
             have hci : c i = 2 := by
-              simp only [c, if_neg (by omega : ¬ (i.val = 0 ∨ i.val = n - 2 ∨ i.val = n - 1))]
+              simp only [c, ite_eq_right (by omega : ¬ (i.val = 0 ∨ i.val = n - 2 ∨ i.val = n - 1))]
             have hcn : c ⟨i.val + 1, by omega⟩ = 2 := by
-              simp only [c, if_neg (by omega : ¬ (i.val + 1 = 0 ∨ i.val + 1 = n - 2 ∨ i.val + 1 = n - 1))]
+              simp only [c, ite_eq_right (by omega : ¬ (i.val + 1 = 0 ∨ i.val + 1 = n - 2 ∨ i.val + 1 = n - 1))]
             by_cases hi1' : i.val = 1
-            · rw [if_pos (Fin.ext hi1'), hci, hcn]
+            · rw [ite_eq_left (Fin.ext hi1'), hci, hcn]
               have hcp : c ⟨i.val - 1, by omega⟩ = 1 := by simp [c, hi1']
               rw [hcp]; ring
-            · rw [if_neg (fun h => hi1' (congrArg Fin.val h)), hci, hcn]
+            · rw [ite_eq_right (fun h => hi1' (congrArg Fin.val h)), hci, hcn]
               have hcp : c ⟨i.val - 1, by omega⟩ = 2 := by
-                simp only [c, if_neg (by omega : ¬ (i.val - 1 = 0 ∨ i.val - 1 = n - 2 ∨ i.val - 1 = n - 1))]
+                simp only [c, ite_eq_right (by omega : ¬ (i.val - 1 = 0 ∨ i.val - 1 = n - 2 ∨ i.val - 1 = n - 1))]
               rw [hcp]; ring
   | G2 =>
     dsimp only [SimpleDynkinType.rank, SimpleDynkinType.IsTorsionPrime] at htor ⊢
@@ -2381,10 +2381,10 @@ theorem exists_corootSpan_witness_of_comp_torsionPrime (b : P.Base) (C₀ : Comp
         rw [hi_eq, P.algebraMap_pairingIn ℤ j.1 (σ k).1.1, RootPairing.root_coroot_eq_pairing]
       rw [hsum, hmv i]
       by_cases hij : i = j₀
-      · subst hij; rw [if_pos rfl, if_pos hi_eq.symm]
-      · rw [if_neg hij, if_neg (fun h => hij (σ.injective (Subtype.ext (hi_eq.trans h))))]
+      · subst hij; rw [ite_eq_left rfl, ite_eq_left hi_eq.symm]
+      · rw [ite_eq_right hij, ite_eq_right (fun h => hij (σ.injective (Subtype.ext (hi_eq.trans h))))]
     · have hj_ne : j ≠ j_star.1 := fun h => hjC (h ▸ j_star.2)
-      rw [if_neg hj_ne]
+      rw [ite_eq_right hj_ne]
       refine Finset.sum_eq_zero fun k _ => ?_
       rw [map_zsmul, zsmul_eq_mul]
       have hpair0 : b.cartanMatrix j (σ k).1 = 0 := by
@@ -2490,11 +2490,11 @@ theorem exists_corootSpan_witness_of_comp_torsionPrime (b : P.Base) (C₀ : Comp
         have hv1 : v₁ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h1
         have hv2 : v₂ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h2
         have : (⟨v₁ + v₂, hv'⟩ : P.flip.rootSpan ℤ) = ⟨v₁, hv1⟩ + ⟨v₂, hv2⟩ := rfl
-        rw [this, map_add, Finsupp.add_apply]; exact dvd_add (ih1 hv1) (ih2 hv2)
+        rw [this, map_add, add_apply]; exact dvd_add (ih1 hv1) (ih2 hv2)
       · intro r v₁ h1 ih1 hv'
         have hv1 : v₁ ∈ P.flip.rootSpan ℤ := subsystemCorootSpan_le_corootSpan P _ h1
         have : (⟨r • v₁, hv'⟩ : P.flip.rootSpan ℤ) = r • ⟨v₁, hv1⟩ := rfl
-        rw [this, map_smul, Finsupp.smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (ih1 hv1) r
+        rw [this, map_smul, smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (ih1 hv1) r
     intro hmem
     have hdvd := hdiv_span (P.coroot j_star.1.1) hmem (Submodule.subset_span ⟨j_star.1.1, rfl⟩)
     have hself : b.flip.toWeightBasisInt.repr ⟨P.coroot j_star.1.1, Submodule.subset_span ⟨j_star.1.1, rfl⟩⟩ j' = 1 := by
@@ -2521,7 +2521,7 @@ theorem exists_corootSpan_witness_of_comp_torsionPrime (b : P.Base) (C₀ : Comp
     have hother_mem : ∀ j : b.support, j ≠ j_star.1 → j.1 ∈ Ψ := by
       intro j hj
       change (p : ℤ) ∣ P.toLinearMap (P.root j.1) z
-      rw [hz_simple j, if_neg hj]
+      rw [hz_simple j, ite_eq_right hj]
       exact dvd_zero _
     have hsum := coroot_eq_sum_corootCoeff b θ
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ j_star.1), hθ_cc] at hsum

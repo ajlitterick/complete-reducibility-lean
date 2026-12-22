@@ -326,13 +326,6 @@ open AlgebraicGeometry.GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
-lemma finsupp_sum_apply' {α β γ : Type*} [AddCommMonoid β]
-    (s : Finset γ) (F : γ → α →₀ β) (a : α) :
-    (∑ c ∈ s, F c) a = ∑ c ∈ s, F c a := by
-  induction s using Finset.cons_induction with
-  | empty => simp
-  | cons c s hc ih => rw [Finset.sum_cons, Finset.sum_cons, Finsupp.add_apply, ih]
-
 /-- A faithful unitriangular matrix presentation of the `k`-points of a unipotent affine algebraic
 group `Spec A`: a homomorphism `θ : G(k) → M_m(k)` into the unitriangular matrices, injective,
 whose entries `θ g i j = g (c i j)` are values of functions `c i j ∈ A` generating `A`. -/
@@ -370,7 +363,7 @@ theorem exists_unitriangular_presentation [Algebra.FiniteType k A] [_root_.IsRed
     rw [LinearMap.toMatrix_apply]
     change b.repr ((TensorProduct.rid k W.toSubmodule)
         (g.ofConv.toLinearMap.lTensor W.toSubmodule (W.toComodule.coact (b j)))) i = _
-    rw [W.toComodule.coact_basis b j, map_sum, map_sum, map_sum, finsupp_sum_apply']
+    rw [W.toComodule.coact_basis b j, map_sum, map_sum, map_sum, _root_.sum_apply]
     simp [TensorProduct.rid_tmul, b.repr_self, Finsupp.single_apply]
   have hinj : Function.Injective W.toComodule.toAutHom := by
     rw [injective_iff_map_eq_one]
@@ -393,7 +386,7 @@ theorem exists_unitriangular_presentation [Algebra.FiniteType k A] [_root_.IsRed
         rw [W.toComodule.coact_basis b j, map_sum] at hco
         have hlc := congrArg (TensorProduct.lid k A).toLinearMap
           (LinearMap.congr_fun (Coalgebra.rTensor_counit_comp_comul (R := k) (A := A)) (b j).1)
-        simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_coe,
+        simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap,
           TensorProduct.lid_tmul, one_smul] at hlc
         have hco' : Coalgebra.comul (R := k) (b j).1 =
             ∑ i : Fin m, (b i).1 ⊗ₜ[k] W.toComodule.matrixCoeff b i j := by
@@ -586,7 +579,7 @@ lemma eq_of_nat [CharZero k] {f g : k → k} (hf : IsPolyFun f) (hg : IsPolyFun 
     refine Polynomial.eq_of_infinite_eval_eq p q ?_
     refine Set.infinite_of_injective_forall_mem (f := (Nat.cast : ℕ → k)) Nat.cast_injective
       (fun t => ?_)
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     rw [← hp, ← hq, h]
   rw [hp, hq, hpq]
 
@@ -791,11 +784,11 @@ theorem exists_pow_eq_of_charZero [CharZero k] {m : ℕ}
     exact hzero _
   let e := Ideal.quotientKerAlgEquivOfSurjective hπ
   let h₀ : A →ₐ[k] k :=
-    (Ideal.Quotient.liftₐ (RingHom.ker π) ev (fun p hp => hkill p hp)).comp e.symm.toAlgHom
+    (Ideal.Quotient.liftₐ (RingHom.ker (π : MvPolynomial (Fin m × Fin m) k →+* A)) ev (fun p hp => hkill p hp)).comp e.symm.toAlgHom
   have hh₀ : ∀ p, h₀ (π p) = ev p := by
     intro p
     have : e.symm (π p) = Ideal.Quotient.mk _ p := e.symm_apply_eq.mpr rfl
-    show (Ideal.Quotient.liftₐ (RingHom.ker π) ev (fun p hp => hkill p hp)) (e.symm (π p)) = ev p
+    show (Ideal.Quotient.liftₐ (RingHom.ker (π : MvPolynomial (Fin m × Fin m) k →+* A)) ev (fun p hp => hkill p hp)) (e.symm (π p)) = ev p
     rw [this]
     rfl
   refine ⟨WithConv.toConv h₀, hinj ?_⟩

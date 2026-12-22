@@ -38,16 +38,16 @@ variable {B : Type u} [CommRing B] [HopfAlgebra k B]
 `𝔪 ^ 2`. -/
 lemma mem_ker_counit_sq_of_forall_pointDerivation {x : B}
     (hx : Coalgebra.counit (R := k) x = 0) (h : ∀ D : PointDerivation k B, D x = 0) :
-    x ∈ RingHom.ker (Bialgebra.counitAlgHom k B) ^ 2 := by
+    x ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ 2 := by
   by_contra hmem
-  let p : Submodule k B := (RingHom.ker (Bialgebra.counitAlgHom k B) ^ 2).restrictScalars k
+  let p : Submodule k B := (RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ 2).restrictScalars k
   have hxp : x ∉ p := hmem
   obtain ⟨f, hfx, hfp⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hxp inferInstance
   have hf0 : ∀ y ∈ p, f y = 0 := fun y hy =>
     (Submodule.eq_bot_iff _).mp hfp _ (Submodule.mem_map_of_mem hy)
   let r : B →ₗ[k] B := LinearMap.id - (Algebra.linearMap k B) ∘ₗ Coalgebra.counit (R := k)
   have hr : ∀ a : B, r a = a - algebraMap k B (Coalgebra.counit (R := k) a) := fun a => rfl
-  have hrm : ∀ a : B, r a ∈ RingHom.ker (Bialgebra.counitAlgHom k B) := fun a => by
+  have hrm : ∀ a : B, r a ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) := fun a => by
     rw [RingHom.mem_ker, hr]
     change Coalgebra.counit (R := k) (a - algebraMap k B (Coalgebra.counit (R := k) a)) = 0
     rw [map_sub, Bialgebra.counit_algebraMap]
@@ -63,7 +63,7 @@ lemma mem_ker_counit_sq_of_forall_pointDerivation {x : B}
           f (r a) * Coalgebra.counit (R := k) b
         rw [key, map_add, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul,
           hf0 (r a * r b) (by
-            change r a * r b ∈ RingHom.ker (Bialgebra.counitAlgHom k B) ^ 2
+            change r a * r b ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ 2
             rw [pow_two]; exact Ideal.mul_mem_mul (hrm a) (hrm b)), add_zero]
         ring }
   apply hfx
@@ -82,11 +82,12 @@ lemma diagConjCoeff_mul_diagConjCoeff (φ : B →ₐc[k] AddMonoidAlgebra k M) (
   change (diagUnivOrbit φ (diagConjCoeff φ p a * diagConjCoeff φ q b)).coeff m = _
   rw [map_mul, diagUnivOrbit_diagConjCoeff, diagUnivOrbit_diagConjCoeff,
     AddMonoidAlgebra.single_mul_single, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  <;> exact if_congr eq_comm rfl rfl
 
 /-- The weight components for a diagonalisable subgroup preserve the augmentation ideal. -/
 lemma diagConjCoeff_mem_ker_counit (φ : B →ₐc[k] AddMonoidAlgebra k M) (m : M) {b : B}
-    (hb : b ∈ RingHom.ker (Bialgebra.counitAlgHom k B)) :
-    diagConjCoeff φ m b ∈ RingHom.ker (Bialgebra.counitAlgHom k B) := by
+    (hb : b ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k)) :
+    diagConjCoeff φ m b ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) := by
   classical
   rw [RingHom.mem_ker] at hb ⊢
   change Coalgebra.counit (R := k) (diagConjCoeff φ m b) = 0
@@ -100,16 +101,16 @@ If its components of nonzero weight on `B` lie in `𝔪 ^ (j + 2)`, for `𝔪` t
 they lie in `𝔪 ^ (j + 3)`. -/
 lemma diagConjCoeff_mem_pow_succ (φ : B →ₐc[k] AddMonoidAlgebra k M) (j : ℕ)
     (h : ∀ m : M, m ≠ 0 → ∀ b : B,
-      diagConjCoeff φ m b ∈ RingHom.ker (Bialgebra.counitAlgHom k B) ^ (j + 2))
+      diagConjCoeff φ m b ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ (j + 2))
     {m : M} (hm : m ≠ 0) (b : B) :
-    diagConjCoeff φ m b ∈ RingHom.ker (Bialgebra.counitAlgHom k B) ^ (j + 3) := by
+    diagConjCoeff φ m b ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ (j + 3) := by
   classical
-  have step : ∀ y ∈ RingHom.ker (Bialgebra.counitAlgHom k B) ^ (j + 2),
-      diagConjCoeff φ m y ∈ RingHom.ker (Bialgebra.counitAlgHom k B) ^ (j + 3) := by
+  have step : ∀ y ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ (j + 2),
+      diagConjCoeff φ m y ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ (j + 3) := by
     intro y hy
     rw [show j + 2 = (j + 1) + 1 from rfl, pow_succ'] at hy
     refine Submodule.mul_induction_on hy (fun a ha b' hb' => ?_) (fun y₁ y₂ h₁ h₂ => ?_)
-    · have hb1 : b' ∈ RingHom.ker (Bialgebra.counitAlgHom k B) :=
+    · have hb1 : b' ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) :=
         Ideal.pow_le_self (Nat.succ_ne_zero j) hb'
       have hab : diagConjCoeff φ m (a * b') = diagConjCoeff φ m
           ((∑ p ∈ (diagUnivOrbit φ a).coeff.support, diagConjCoeff φ p a) *
@@ -130,7 +131,7 @@ lemma diagConjCoeff_mem_pow_succ (φ : B →ₐc[k] AddMonoidAlgebra k M) (j : �
       · exact Ideal.zero_mem _
     · rw [map_add]; exact Ideal.add_mem _ h₁ h₂
   have hfix : diagConjCoeff φ m (diagConjCoeff φ m b) = diagConjCoeff φ m b := by
-    rw [diagConjCoeff_comp, if_pos rfl]
+    rw [diagConjCoeff_comp, ite_eq_left rfl]
   rw [← hfix]
   exact step _ (h m hm b)
 
@@ -146,19 +147,19 @@ theorem diagConjCoeff_eq_zero_of_forall_pdDiagWeightProj_eq_zero [IsDomain B]
   classical
   have _ : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing k B
   have hpow : ∀ j : ℕ, ∀ m : M, m ≠ 0 → ∀ b : B,
-      diagConjCoeff φ m b ∈ RingHom.ker (Bialgebra.counitAlgHom k B) ^ (j + 2) := by
+      diagConjCoeff φ m b ∈ RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ (j + 2) := by
     intro j
     induction j with
     | zero =>
       intro m hm b
       refine mem_ker_counit_sq_of_forall_pointDerivation ?_ fun D => ?_
-      · rw [counit_diagConjCoeff, if_neg hm]
+      · rw [counit_diagConjCoeff, ite_eq_right hm]
       · change pdDiagWeightProj φ m D b = 0
         rw [h m hm D]; rfl
     | succ j ih => exact fun m hm b => diagConjCoeff_mem_pow_succ φ j ih hm b
-  have htop : RingHom.ker (Bialgebra.counitAlgHom k B) ≠ ⊤ := RingHom.ker_ne_top _
+  have htop : RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ≠ ⊤ := RingHom.ker_ne_top _
   have hbot := Ideal.iInf_pow_eq_bot_of_isDomain _ htop
-  have hmem : diagConjCoeff φ m b ∈ ⨅ i : ℕ, RingHom.ker (Bialgebra.counitAlgHom k B) ^ i := by
+  have hmem : diagConjCoeff φ m b ∈ ⨅ i : ℕ, RingHom.ker (Bialgebra.counitAlgHom k B : B →+* k) ^ i := by
     rw [Ideal.mem_iInf]
     intro i
     exact Ideal.pow_le_pow_right (Nat.le_add_right i 2) (hpow i m hm b)

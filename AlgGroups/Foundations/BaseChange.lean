@@ -149,8 +149,8 @@ noncomputable def baseChangePointsEquiv (f : S' ⟶ S) (G : Over S) [GrpObj G] (
     ext1
     dsimp [baseChangeFst]
     ext
-    · simp
-    · simpa [baseChange] using p.w.symm
+    · exact pullback.lift_fst _ _ _
+    · exact (pullback.lift_snd _ _ _).trans (by simpa [baseChange] using p.w.symm)
   right_inv q := by
     ext1
     simp [baseChangeFst]

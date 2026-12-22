@@ -9,12 +9,13 @@ For a group scheme `G` over `Spec R` (any commutative ring `R`), this file defin
 identity. This is the functor-of-points description of the tangent space of `G` at the identity,
 carrying the *group* structure inherited from `G(R[ε])`.
 
-**What is not here.** No Lie bracket is defined, and no `R`-module structure is put on
-`TangentGroup R G` itself, so `TangentGroup R G` is not shown to be a Lie algebra. (An `R`-module
-structure exists on the type `PointDerivation R A` below, and for affine `G = Spec A` the group
-`TangentGroup R G` is shown isomorphic to `Multiplicative (PointDerivation R A)`.) The statements
-about `GL_n` and `SL_n` are isomorphisms of groups with the additive groups of `n × n` matrices,
-resp. trace-zero matrices; they do not mention brackets. The module name `LieAlgebra` is historical.
+**Lie algebra structure.** This file gives the group `TangentGroup R G` and the `R`-module
+`PointDerivation R A`; for affine `G = Spec A` the group `TangentGroup R G` is isomorphic to
+`Multiplicative (PointDerivation R A)`. The Lie algebra structure lives on `PointDerivation R A`
+and is built in `AlgGroups.Foundations.Lie.*`: the linear adjoint action (`Lie.Adjoint`), the
+bracket and the `p`-power map (`Lie.Bracket`), finite-dimensionality (`Lie.Finite`) and
+`Lie GL_n ≅ gl_n` (`Lie.GL`). The statements about `GL_n` and `SL_n` in this file are
+isomorphisms of groups with the additive groups of `n × n` matrices, resp. trace-zero matrices.
 
 ## Main definitions and results
 
@@ -418,7 +419,7 @@ lemma toDualAlgHom_add (D₁ D₂ : PointDerivation R A) :
           (Coalgebra.counit (R := R) (A := A))) (Coalgebra.comul (R := R) a)
     rw [hval]
     simp only [LinearMap.comp_apply, Coalgebra.rTensor_counit_comul, LinearMap.lTensor_tmul,
-      LinearEquiv.coe_coe, TensorProduct.lid_tmul, one_smul]
+      LinearEquiv.coe_toLinearMap, TensorProduct.lid_tmul, one_smul]
   · -- Second coordinate (`snd`): `D₁(a) + D₂(a)`
     change TrivSqZeroExt.snd ((D₁ + D₂).toDualAlgHom a) =
       TrivSqZeroExt.snd ((WithConv.ofConv
@@ -437,7 +438,7 @@ lemma toDualAlgHom_add (D₁ D₂ : PointDerivation R A) :
         simp only [Algebra.TensorProduct.map_tmul, Algebra.TensorProduct.lmul'_apply_tmul,
           TrivSqZeroExt.snd_mul, toDualAlgHom_fst, toDualAlgHom_snd, LinearMap.add_apply,
           LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul,
-          LinearEquiv.coe_coe, TensorProduct.rid_tmul, TensorProduct.lid_tmul, smul_eq_mul,
+          LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, TensorProduct.lid_tmul, smul_eq_mul,
           op_smul_eq_smul]
         change Coalgebra.counit (R := R) x * D₂ y + Coalgebra.counit (R := R) y * D₁ x =
           Coalgebra.counit (R := R) y * D₁ x + Coalgebra.counit (R := R) x * D₂ y
@@ -449,7 +450,7 @@ lemma toDualAlgHom_add (D₁ D₂ : PointDerivation R A) :
         (Algebra.TensorProduct.map D₁.toDualAlgHom D₂.toDualAlgHom
           (Coalgebra.comul (R := R) a)))
     rw [hsnd]
-    simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     have h1 : (TensorProduct.rid R R)
         ((Coalgebra.counit (R := R) (A := A)).lTensor R (D₁.toLinearMap.rTensor A
           (Coalgebra.comul (R := R) a))) = D₁ a := by

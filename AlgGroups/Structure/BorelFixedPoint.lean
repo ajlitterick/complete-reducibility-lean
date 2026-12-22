@@ -332,7 +332,7 @@ private lemma exists_noether_one_dim (hdim : algDim A = 1) :
           simp [hp]
       map_mul' := map_mul _
       map_add' := map_add _
-      commutes' := fun r => by simp }
+      map_smul' := fun r p => map_smul _ r p }
   refine ⟨g.comp e.toAlgHom, hinj.comp e.injective, ?_⟩
   intro a
   obtain ⟨P, hPmon, hPa⟩ := hint a
@@ -1622,14 +1622,6 @@ open scoped commutatorElement MonObj
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
-private lemma finsupp_finset_sum_apply {idx α M : Type*} [AddCommMonoid M]
-    (s : Finset idx) (f : idx → α →₀ M) (a : α) :
-    (∑ i ∈ s, f i) a = ∑ i ∈ s, f i a := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert x s hx ih => simp [Finset.sum_insert hx]
-
 /-- If `A` is a finitely generated integral domain over `k = k̄` with `algDim A = 0`, then `Spec A`
 has only one `k`-point, so every `g : WithConv (A →ₐ[k] k)` equals `1`. -/
 lemma eq_one_of_algDim_eq_zero_of_isDomain {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k A]
@@ -1764,7 +1756,7 @@ lemma subcomoduleCoords_toAutHom {A V : Type u} [CommRing A] [HopfAlgebra k A]
       g.ofConv (W.toComodule.matrixCoeff bW i j) := by
     change bW.repr (TensorProduct.rid k W.toSubmodule
       (g.ofConv.toLinearMap.lTensor W.toSubmodule (W.toComodule.coact (bW j)))) i = _
-    rw [W.toComodule.coact_basis bW j, map_sum, map_sum, map_sum, finsupp_finset_sum_apply,
+    rw [W.toComodule.coact_basis bW j, map_sum, map_sum, map_sum, _root_.sum_apply,
       Finset.sum_eq_single i]
     · simp [TensorProduct.rid_tmul]
     · intro l _ hli; simp [TensorProduct.rid_tmul, hli.symm]
@@ -2277,7 +2269,7 @@ private lemma exists_codim_one_normal_of_unipotent {A : Type u} [CommRing A] [Is
     change g.ofConv (W.toComodule.matrixCoeff b i j) =
       b.repr (TensorProduct.rid k W.toSubmodule
         (g.ofConv.toLinearMap.lTensor W.toSubmodule (W.toComodule.coact (b j)))) i
-    rw [W.toComodule.coact_basis b j, map_sum, map_sum, map_sum, finsupp_finset_sum_apply,
+    rw [W.toComodule.coact_basis b j, map_sum, map_sum, map_sum, _root_.sum_apply,
       Finset.sum_eq_single i]
     · simp [TensorProduct.rid_tmul]
     · intro l _ hli; simp [TensorProduct.rid_tmul, hli.symm]
@@ -2955,14 +2947,11 @@ private lemma borel_fixed_point_descend_trivial_normal {A : Type u} [CommRing A]
                   change bW.repr (TensorProduct.rid k W
                     (h.ofConv.toLinearMap.lTensor W (Wsub.toComodule.coact (bW j)))) i = _
                   rw [Wsub.toComodule.coact_basis bW j, map_sum, map_sum, map_sum,
-                    finsupp_finset_sum_apply, Finset.sum_eq_single i]
+                    _root_.sum_apply, Finset.sum_eq_single i]
                   · simp [TensorProduct.rid_tmul]
                   · intro l _ hli; simp [TensorProduct.rid_tmul, hli.symm]
                   · intro hi; exact absurd (Finset.mem_univ i) hi
                 rw [← hcoeff, htriv, bW.repr_self, Finsupp.single_apply, Matrix.one_apply]
-                by_cases hij : i = j
-                · subst hij; simp
-                · simp [hij, Ne.symm hij]
               exact congrArg WithConv.ofConv hgl
             exact AlgHom.congr_fun hcomp x
           change (π_hom h).ofConv z = 0
@@ -3080,7 +3069,7 @@ theorem algDim_diagHopf_diagM (s : ℕ) : algDim (DiagHopf k (DiagM.{u} s)) = s 
             rw [mul_one, mul_one] at h0
             exact Int.ofNat.inj h0)
           rw [Finsupp.single_eq_of_ne (Ne.symm hne), ite_eq_right (fun heq => absurd heq h)]
-      rw [finsupp_finset_sum_apply] at hcoeff
+      rw [_root_.sum_apply] at hcoeff
       simp_rw [hsingle] at hcoeff
       change (∑ i ∈ p.support, if i = n then p.coeff i else 0) = 0 at hcoeff
       by_cases hn : n ∈ p.support
@@ -3109,8 +3098,9 @@ theorem algDim_diagHopf_diagM (s : ℕ) : algDim (DiagHopf k (DiagM.{u} s)) = s 
               intro v
               rw [AddMonoidAlgebra.smul_single, smul_eq_mul, mul_one, AddMonoidAlgebra.coeff_single,
                 Finsupp.single_apply]
+              exact if_congr eq_comm rfl rfl
             change z.coeff w = (∑ v ∈ supp, (z.coeff v • AddMonoidAlgebra.single v (1 : k)).coeff) w
-            rw [finsupp_finset_sum_apply]
+            rw [_root_.sum_apply]
             simp_rw [hterm]
             by_cases hw : w ∈ supp
             · rw [Finset.sum_eq_single w]
@@ -3359,7 +3349,7 @@ theorem borel_fixed_point {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k 
             | zero => simp
             | succ n ihn =>
               rw [pow_succ', mul_apply_eq_comp, ihn, map_smul, LinearMap.sub_apply,
-                one_apply_eq_self, LinearEquiv.coe_coe, hc]
+                one_apply_eq_self, LinearEquiv.coe_toLinearMap, hc]
               rw [show c • v₁ - v₁ = (c - 1) • v₁ by rw [sub_smul, one_smul], smul_smul, ← pow_succ]
           have h0 : (c - 1) ^ r • v₁ = 0 := by
             rw [← hpow r, hr]; rfl
@@ -3864,7 +3854,7 @@ theorem lie_kolchin_common_eigenvector {A V : Type u} [CommRing A] [IsDomain A] 
     rw [map_smul, map_smul, Pi.smul_apply, smul_eq_mul]
     have hcoeff : bV.equivFun (ρ.toAutHom g (bV j)) i = g.ofConv (ρ.matrixCoeff bV i j) := by
       change bV.repr (TensorProduct.rid k V (g.ofConv.toLinearMap.lTensor V (ρ.coact (bV j)))) i = _
-      rw [ρ.coact_basis bV j, map_sum, map_sum, map_sum, finsupp_finset_sum_apply,
+      rw [ρ.coact_basis bV j, map_sum, map_sum, map_sum, _root_.sum_apply,
         Finset.sum_eq_single i]
       · simp [TensorProduct.rid_tmul]
       · intro l _ hli; simp [TensorProduct.rid_tmul, hli.symm]
@@ -3942,7 +3932,7 @@ theorem lie_kolchin_upperTriangular_basis {A V : Type u} [CommRing A] [IsDomain 
         coassoc := by
           apply Submodule.linearMap_qext L
           apply LinearMap.ext; intro v
-          simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+          simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
           change (TensorProduct.assoc k (V ⧸ L) A A) ((coactQ.rTensor A) (coactQ (mkQ v))) =
             (Coalgebra.comul (R := k) (A := A)).lTensor (V ⧸ L) (coactQ (mkQ v))
           rw [hcoactQ_mk]
@@ -4040,7 +4030,7 @@ theorem lie_kolchin_upperTriangular_basis {A V : Type u} [CommRing A] [IsDomain 
         rw [hb_eq 0]
         change b.repr (ρ.toAutHom g v₀) i'.succ = 0
         obtain ⟨c, _, hc⟩ := hv₀_eig g
-        rw [hc, map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+        rw [hc, map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
         have hv₀_b : v₀ = b 0 := (hb_eq 0).symm
         rw [hv₀_b, b.repr_self, Finsupp.single_eq_of_ne (Fin.succ_ne_zero i'), mul_zero]
       · intro hji'
@@ -4059,9 +4049,9 @@ theorem lie_kolchin_upperTriangular_basis {A V : Type u} [CommRing A] [IsDomain 
             refine hq.trans (Finset.sum_congr rfl fun r _ => ?_)
             rw [map_smul, hb_eq r.succ]; change b.repr u r.succ • mkQ (liftV r) = _
             rw [show mkQ (liftV r) = bQ r from hliftV r]
-          rw [hq', map_sum, finsupp_finset_sum_apply, Finset.sum_eq_single i']
+          rw [hq', map_sum, _root_.sum_apply, Finset.sum_eq_single i']
           · simp
-          · intro r _ hri'; rw [map_smul, Finsupp.coe_smul, Pi.smul_apply, bQ.repr_self,
+          · intro r _ hri'; rw [map_smul, FunLike.coe_smul, Pi.smul_apply, bQ.repr_self,
               Finsupp.single_eq_of_ne hri'.symm, smul_zero]
           · intro hi'; exact absurd (Finset.mem_univ i') hi'
         change b.repr (ρ.toAutHom g (b j'.succ)) i'.succ = 0

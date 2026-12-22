@@ -75,7 +75,7 @@ private lemma evalEnd_mul_aux (ρ : Comodule R A V) (g₁ g₂ : A →ₐ[R] R) 
       ρ.evalEnd g₁ ∘ₗ ρ.evalEnd g₂ := by
   ext v
   have hco := LinearMap.congr_fun ρ.coassoc v
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hco
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hco
   -- Apply `rid ∘ₗ (rid ∘ₗ g₁) ⊗ g₂` (evaluated via `lmul' ∘ (g₁ ⊗ g₂)`) to both sides of `hco`
   let F : V ⊗[R] (A ⊗[R] A) →ₗ[R] V :=
     (TensorProduct.rid R V).toLinearMap ∘ₗ
@@ -93,12 +93,12 @@ private lemma evalEnd_mul_aux (ρ : Comodule R A V) (g₁ g₂ : A →ₐ[R] R) 
         ρ.evalEnd g₁ ∘ₗ (TensorProduct.rid R V).toLinearMap ∘ₗ g₂.toLinearMap.lTensor V := by
       apply TensorProduct.ext'
       intro w a₂
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.rTensor_tmul,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.rTensor_tmul,
         LinearMap.lTensor_tmul, TensorProduct.rid_tmul, map_smul, evalEnd]
       generalize ρ.coact w = z
       induction z using TensorProduct.inductionOn with
       | tmul u a₁ =>
-        simp only [F, LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.assoc_tmul,
+        simp only [F, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul,
           LinearMap.lTensor_tmul, TensorProduct.map_tmul, Algebra.TensorProduct.lmul'_apply_tmul,
           TensorProduct.rid_tmul, AlgHom.toLinearMap_apply, mul_smul]
         exact smul_comm _ _ _
@@ -155,6 +155,7 @@ lemma coeffLM_single [DecidableEq M] (m m' : M) (r : R) :
     coeffLM R m (AddMonoidAlgebra.single m' r) = if m' = m then r else 0 := by
   change (AddMonoidAlgebra.single m' r).coeff m = _
   rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 lemma coeffLM_single_same (m : M) (r : R) :
     coeffLM R m (AddMonoidAlgebra.single m r) = r := by
@@ -242,7 +243,7 @@ private lemma tensor_eq_finsupp_sum (z : V ⊗[R] AddMonoidAlgebra R M) :
       exact hadd h₁ h₂
     | single m r =>
       refine ⟨{m}, ?_⟩
-      simp only [Finset.sum_singleton, LinearEquiv.coe_coe, LinearMap.lTensor_tmul,
+      simp only [Finset.sum_singleton, LinearEquiv.coe_toLinearMap, LinearMap.lTensor_tmul,
         coeffLM_single_same, TensorProduct.rid_tmul]
       rw [TensorProduct.smul_tmul, AddMonoidAlgebra.smul_single, smul_eq_mul, mul_one]
   | add x y hx hy =>
@@ -275,7 +276,7 @@ lemma coact_weightProj (ρ : Comodule R (AddMonoidAlgebra R M) V) (m : M) (v : V
     ρ.coact (weightProj ρ m v) = weightProj ρ m v ⊗ₜ[R] AddMonoidAlgebra.single m (1 : R) := by
   classical
   have hco := LinearMap.congr_fun ρ.coassoc v
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hco
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hco
   -- Apply `id_V ⊗ id_{R[M]} ⊗ coeff_m` to both sides of `hco`
   let G : V ⊗[R] (AddMonoidAlgebra R M ⊗[R] AddMonoidAlgebra R M) →ₗ[R]
       V ⊗[R] AddMonoidAlgebra R M :=
@@ -289,7 +290,7 @@ lemma coact_weightProj (ρ : Comodule R (AddMonoidAlgebra R M) V) (m : M) (v : V
         ρ.coact ∘ₗ (TensorProduct.rid R V).toLinearMap ∘ₗ (coeffLM R m).lTensor V := by
       apply TensorProduct.ext'
       intro w f
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.rTensor_tmul,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.rTensor_tmul,
         LinearMap.lTensor_tmul, TensorProduct.rid_tmul, map_smul]
       generalize ρ.coact w = z
       induction z using TensorProduct.inductionOn with
@@ -355,7 +356,7 @@ lemma sum_weightProj_eq (ρ : Comodule R (AddMonoidAlgebra R M) V) (v : V) :
   obtain ⟨s, hs⟩ := coact_eq_sum_weightProj ρ v
   refine ⟨s, ?_⟩
   have hc := LinearMap.congr_fun ρ.counit v
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at hc
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at hc
   rw [hs, map_sum, map_sum] at hc
   conv_rhs => rw [← hc]
   refine Finset.sum_congr rfl fun m _ => ?_
@@ -665,10 +666,12 @@ def IsLinearlyCompletelyReducible {K H V : Type*} [Field K] [Group H]
 def GL.toLinearEquivHom (K : Type*) [Field K] (n : Type*) [Fintype n] [DecidableEq n] :
     Matrix.GeneralLinearGroup n K →* ((n → K) ≃ₗ[K] (n → K)) where
   toFun g := LinearEquiv.ofLinearMap (Matrix.toLin' g.1) (Matrix.toLin' g⁻¹.1)
-    (by rw [← Matrix.toLin'_mul, Units.mul_inv]; exact Matrix.toLin'_one)
-    (by rw [← Matrix.toLin'_mul, Units.inv_mul]; exact Matrix.toLin'_one)
+    (by change Matrix.mulVecLin g.1 ∘ₗ Matrix.mulVecLin g⁻¹.1 = _
+        rw [← Matrix.mulVecLin_mul, Units.mul_inv]; exact Matrix.mulVecLin_one)
+    (by change Matrix.mulVecLin g⁻¹.1 ∘ₗ Matrix.mulVecLin g.1 = _
+        rw [← Matrix.mulVecLin_mul, Units.inv_mul]; exact Matrix.mulVecLin_one)
   map_one' := by ext v i; simp
-  map_mul' g₁ g₂ := by ext v i; simp [Matrix.toLin'_mul]
+  map_mul' g₁ g₂ := by ext v i; simp [Matrix.mulVecLin_mul]
 
 /-- A subgroup `H ≤ GL(n, K)` acts completely reducibly on `K^n` if every `H`-invariant subspace
 of `n → K` has an `H`-invariant complement. -/

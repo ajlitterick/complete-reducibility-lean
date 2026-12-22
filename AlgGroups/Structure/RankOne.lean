@@ -874,7 +874,7 @@ lemma pdWeightSpace_eq_iSup_of_finrank_eq_one
     (h1 : Module.finrank k ↥(⨆ β, ⨆ (_ : q β), pdWeightSpace I hT β) = 1)
     {β : CharLattice k I} (hq : q β) (hβ : pdWeightSpace I hT β ≠ ⊥) :
     pdWeightSpace I hT β = ⨆ β, ⨆ (_ : q β), pdWeightSpace I hT β := by
-  obtain ⟨hfin, _⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A)
+  have hfin : Module.Finite k (PointDerivation k (A)) := inferInstance
   have hle : pdWeightSpace I hT β ≤ ⨆ β, ⨆ (_ : q β), pdWeightSpace I hT β :=
     le_iSup₂_of_le (f := fun β (_ : q β) => pdWeightSpace I hT β) β hq le_rfl
   refine Submodule.eq_of_le_of_finrank_le hle ?_
@@ -950,9 +950,9 @@ lemma finrank_iSup_pdWeightSpace_neg_eq_one_of_algDim
   have _ : Algebra.FiniteType k
       ((A ⧸ J) ⧸ dynamicParabolicIdeal k (A ⧸ J) (cocharRestrict J c hcJ)) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
-  obtain ⟨hfinG, _⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A)
-  obtain ⟨_, hdimH⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ J)
-  obtain ⟨_, hdimP⟩ := algDim_eq_finrank_pointDerivation (k := k)
+  have hfinG : Module.Finite k (PointDerivation k (A)) := inferInstance
+  have hdimH := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ J)
+  have hdimP := algDim_eq_finrank_pointDerivation (k := k)
     (A := (A ⧸ J) ⧸ dynamicParabolicIdeal k (A ⧸ J) (cocharRestrict J c hcJ))
   have e1 : Module.finrank k (PointDerivation k (A ⧸ J)) =
       Module.finrank k ↥(pointDerivationKill (k := k) J) :=

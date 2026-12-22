@@ -17,8 +17,9 @@ Let `G = Spec A` be a (possibly non-connected) reductive group over an algebraic
   `R_u`-conjugate, applied to `K`), and Bate–Martin–Röhrle–Tange, *Complete reducibility and
   conjugacy classes of tuples in algebraic groups and Lie algebras*, Math. Z. 269 (2011),
   Lemma 3.3(i). **The proof here differs** and does not use either of them (see below).
-* `lemma26iiStatement`: Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle is a theorem
-  (`Lemma26iiStatement k A K` holds for all `K`).
+* Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle is a theorem for reductive `K`: see
+  `leviConjugacyImpliesUnipotentConjCondition_of_isReductive` in `CompleteReducibility.LeviConjugacyCR`
+  (`LeviConjugacyImpliesUnipotentConjCondition k A K` holds for all `K`).
 * `isRelativelyGCompletelyReducible_iff_unipotentConjCondition_of_isReductive`: the equivalence
   of Lemma 2.6(ii) without the `LeviConjugacy` hypothesis.
 * `exists_dynamicUnipotent_dynamicLevi_conj_eq`: the case `K = G`: if `P_λ = P_ν` then some
@@ -267,7 +268,7 @@ theorem isReductive_quotient_identityComponentIdeal
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective r
       exact hx a (by rwa [Ideal.mem_comap])
     let φ : A →ₐc[k] (A ⧸ J₀) :=
-      (Bialgebra.Quotient.mkBialgHom (R := k) J₀).comp (conjBialgEquiv g : A →ₐc[k] A)
+      (Bialgebra.Quotient.mkBialgHom (R := k) J₀).comp (conjBialgEquiv g).toBialgHom
     have hφs : Function.Surjective φ :=
       Ideal.Quotient.mk_surjective.comp (conjBialgEquiv g).surjective
     have hker : RingHom.ker φ.toAlgHom.toRingHom = J₀ := by
@@ -279,7 +280,7 @@ theorem isReductive_quotient_identityComponentIdeal
     have h1 := killsIdeal_unipotentRadicalIdeal_pullPts ε hx₀
     intro a ha
     have h2 := h1 (Ideal.Quotient.mk J₀ a) (by rwa [Ideal.mem_comap] at ha)
-    have h3 : (pullPts (ε : (A ⧸ J₀) →ₐc[k] (A ⧸ J₀)) k x₀).ofConv (Ideal.Quotient.mk J₀ a) =
+    have h3 : (pullPts ε.toBialgHom k x₀).ofConv (Ideal.Quotient.mk J₀ a) =
         (g * kPointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k) J₀) x₀ * g⁻¹).ofConv a := by
       have h4 := AlgHom.congr_fun (comp_conjAlgEquiv
         (kPointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k) J₀) x₀) g) a

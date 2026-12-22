@@ -1,5 +1,5 @@
 import AlgGroups.Structure.UnipotentRadicalParabolic
-import AlgGroups.Structure.Lemma62
+import AlgGroups.Structure.Dynamic.ParabolicIntersection
 
 /-!
 # Unipotent radicals relative to a subgroup, and the relative form of Lemma 2.6(ii)
@@ -31,8 +31,8 @@ finite type (not necessarily connected, and reductive only where stated).  This 
   `Γ ≤ G(k)` with `σ(kˣ) ⊆ Γ ⊆ P_σ` and `L_σ(Γ)` reductive.
 * `mem_unipotentRadicalOfPoints_parabolic_inf_iff_of_commute`: **(E1)** for `G` reductive and
   commuting `c, d`, `R_u(P_c ∩ P_d) = (L_c ∩ U_d)(U_c ∩ L_d)(U_c ∩ U_d)`.
-* `lemma62iii_unipotentRadical`: **(E)** the last clause of Lemma 6.2(iii) of
-  Bate–Martin–Röhrle, under the hypotheses of `BMR.Lemma62iii` (`T` a maximal split torus in `L_c`
+* `unipotentRadical_parabolicIntersection_decomposition`: **(E)** the last clause of Lemma 6.2(iii) of
+  Bate–Martin–Röhrle, under the hypotheses of `BMR.ParabolicIntersectionDecomposition` (`T` a maximal split torus in `L_c`
   and `L_d`): `P_c ∩ P_d = {l a b v}` and `R_u(P_c ∩ P_d) = {a b v}`.
 
 ## Proof outline
@@ -56,7 +56,7 @@ finite type (not necessarily connected, and reductive only where stated).  This 
   of `c`.  So `R_u(Γ) = Γ ∩ U_σ` (`mem_unipotentRadicalOf_iff_of_isReductive_levi`, which is (R)
   applied to `A ⧸ vanishingIdeal Γ` and `σ`).
 * **(E)**: `cocharEval_commute_of_isMaximalSplitTorus` (`BMR.cocharEval_commute_of_levi_le`) gives the
-  commutation of `c, d` from `T`, and (E1) and `BMR.lemma62iii` finish.
+  commutation of `c, d` from `T`, and (E1) and `BMR.parabolicIntersection_decomposition` finish.
 -/
 
 set_option linter.unusedSectionVars false
@@ -626,7 +626,7 @@ Let `G` be reductive, `c, d ∈ Y(G)` and `T` a maximal split torus of `G` conta
 `L_d`.  Then `P_c ∩ P_d` is the set of products `l a b v`, with `l ∈ L_c ∩ L_d`, `a ∈ L_c ∩ U_d`,
 `b ∈ U_c ∩ L_d`, `v ∈ U_c ∩ U_d` (equation (6.3)), and `R_u(P_c ∩ P_d)` is the set of products
 `a b v`. -/
-theorem lemma62iii_unipotentRadical (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem unipotentRadical_parabolicIntersection_decomposition (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
     (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
     (T : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) (hT : T.IsMaximalSplitTorus k)
     (hc : T ≤ dynamicLeviScheme k A c) (hd : T ≤ dynamicLeviScheme k A d) :
@@ -642,7 +642,7 @@ theorem lemma62iii_unipotentRadical (hred : IsReductive k ((Spec ↧A).asOver (S
         ∃ b ∈ dynamicUnipotent k A c ⊓ dynamicLevi k A d,
         ∃ v ∈ dynamicUnipotent k A c ⊓ dynamicUnipotent k A d, g = a * b * v) := by
   have _ := finiteType_of_isReductive hred
-  refine ⟨fun g => ⟨fun hg => lemma62iii c d T hT hc hd g hg, ?_⟩, fun g =>
+  refine ⟨fun g => ⟨fun hg => parabolicIntersection_decomposition c d T hT hc hd g hg, ?_⟩, fun g =>
     mem_unipotentRadicalOfPoints_parabolic_inf_iff_of_commute hred c d
       (cocharEval_commute_of_isMaximalSplitTorus c d T hT hc hd) g⟩
   rintro ⟨l, hl, a, ha, b, hb, v, hv, rfl⟩

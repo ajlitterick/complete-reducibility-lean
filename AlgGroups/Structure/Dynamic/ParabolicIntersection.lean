@@ -1,5 +1,5 @@
 import AlgGroups.Structure.LeviConjugacy
-import AlgGroups.Structure.BMRLemma62
+import AlgGroups.Structure.Dynamic.ParabolicLeviStatements
 
 /-!
 # Lemma 6.2 of Bate–Martin–Röhrle, parts (i) and (iii), and half of (ii)
@@ -8,11 +8,11 @@ Let `G = Spec A` be an affine algebraic group over an algebraically closed field
 necessarily connected, and write `P_c`, `L_c`, `U_c` for the dynamic subgroups of a cocharacter
 `c` (`dynamicParabolic`, `dynamicLevi`, `dynamicUnipotent`).  This file proves the statements of
 Bate–Martin–Röhrle, *A geometric approach to complete reducibility*, Invent. Math. 161 (2005),
-Lemma 6.2, that are recorded as propositions in `AlgGroups.Structure.BMRLemma62`.
+Lemma 6.2, that are recorded as propositions in `AlgGroups.Structure.Dynamic.ParabolicLeviStatements`.
 
 ## Main results
 
-* `lemma62iii`: `BMR.Lemma62iii k A`, for `G` of finite type (neither reductive nor reduced is
+* `parabolicIntersection_decomposition`: `BMR.ParabolicIntersectionDecomposition k A`, for `G` of finite type (neither reductive nor reduced is
   needed).
 * `exists_decomp_of_commute`: the core of (iii) on `k`-points.  If `c(s)` and `d(t)` commute for
   all `s, t`, every `g ∈ P_c ∩ P_d` is `l a b v` with `l ∈ L_c ∩ L_d`, `a ∈ L_c ∩ U_d`,
@@ -21,7 +21,7 @@ Lemma 6.2, that are recorded as propositions in `AlgGroups.Structure.BMRLemma62`
   `σ(t) = c(t) d(t)` for `t ∈ kˣ`, then `U_σ ∩ P_c ∩ P_d = (L_c ∩ U_d)(U_c ∩ L_d)(U_c ∩ U_d)`.
 * `maximalToriConjugateInParabolics`: `BMR.MaximalToriConjugateInParabolics k A`, for `G` of finite
   type.
-* `exists_commutative_subgroup_of_cocharEval_commute`, `exists_lemma62i`: Lemma 6.2(i) in its
+* `exists_commutative_subgroup_of_cocharEval_commute`, `exists_dynamicParabolic_nsmul_add_eq_of_commute`: Lemma 6.2(i) in its
   literal form.  If `λ(s)` and `μ(t)` commute for all `s, t ∈ kˣ` then `λ, μ` factor through the
   Zariski closure `T` of the group they generate, which is a commutative closed subgroup scheme,
   and the library's proof of (i) for commutative `T` applies.
@@ -29,7 +29,7 @@ Lemma 6.2, that are recorded as propositions in `AlgGroups.Structure.BMRLemma62`
   `σ(t) = λ(t) μ(t)`, and `U_σ ∩ P_λ ∩ P_μ = (L_λ ∩ U_μ)(U_λ ∩ L_μ)(U_λ ∩ U_μ)`.
 * `isRParabolic_of_exists_cocharacter_levi`: the easy direction of (ii).  For `μ ∈ Y(L_λ)`, the
   group `P_μ(L_λ) ⋉ R_u(P_λ)` is R-parabolic and contained in `P_λ`.  The other direction of
-  (ii), and `Lemma62ii` itself, are in `AlgGroups.Structure.Lemma62ii`.
+  (ii), and `ParabolicsInParabolicDescription` itself, are in `AlgGroups.Structure.Dynamic.ParabolicsInParabolic`.
 
 ## Proof outline
 
@@ -42,7 +42,7 @@ Lemma 6.2, that are recorded as propositions in `AlgGroups.Structure.BMRLemma62`
   and `d(t) ∈ L_c`.  Taking the limit along `c`, then along `d`, then along `d` again, using
   `P_d`, `L_c`, `U_c` respectively as the closed subgroup, gives `g = ℓ₁ w`, `ℓ₁ = ℓ₂ a`,
   `w = b v` with the required memberships.
-* **(iii), step 3** (`cocharFactorsThrough_of_dynamicLeviIdeal_le'`, `lemma62iii`).  If a maximal
+* **(iii), step 3** (`cocharFactorsThrough_of_dynamicLeviIdeal_le_of_commute`, `parabolicIntersection_decomposition`).  If a maximal
   torus `T` lies in `L_c` then `c` factors through `T`: pass to the identity component, which is
   connected, and use the corresponding statement for connected groups.  Then `c(s), d(t)` lie in
   the torus `T`, so commute.
@@ -205,7 +205,7 @@ section Tori
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
 /-- A cocharacter factors through the identity component. -/
-lemma cocharFactorsThrough_identityComponentIdeal' [Algebra.FiniteType k A]
+lemma cocharFactorsThrough_identityComponentIdeal_of_mem [Algebra.FiniteType k A]
     (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
     CocharFactorsThrough (identityComponentIdeal k A) c := by
   have _ : (RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom).IsHopfIdeal k :=
@@ -234,7 +234,7 @@ lemma dynamicLeviIdeal_cocharRestrict_le_map (J : Ideal A) [J.IsHopfIdeal k]
 
 /-- **A maximal torus whose group contains `L_c` carries `c`.**  If `T = Spec (A ⧸ I)` is a
 maximal torus of `G` (not necessarily connected) with `T ≤ L_c`, then `c` factors through `T`. -/
-lemma cocharFactorsThrough_of_dynamicLeviIdeal_le' [Algebra.FiniteType k A]
+lemma cocharFactorsThrough_of_dynamicLeviIdeal_le_of_commute [Algebra.FiniteType k A]
     (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {I : Ideal A}
     (hT : IsMaxTorusIdeal k A I) (hle : dynamicLeviIdeal k A c ≤ I) :
     CocharFactorsThrough I c := by
@@ -242,7 +242,7 @@ lemma cocharFactorsThrough_of_dynamicLeviIdeal_le' [Algebra.FiniteType k A]
   have _ := hT.isDomain
   have hprime : I.IsPrime := (Ideal.Quotient.isDomain_iff_prime I).mp hT.isDomain
   have hJI : identityComponentIdeal k A ≤ I := identityComponentIdeal_le_of_isPrime I
-  have hc₀ := cocharFactorsThrough_identityComponentIdeal' c
+  have hc₀ := cocharFactorsThrough_identityComponentIdeal_of_mem c
   have hT' := hT.map_mk (identityComponentIdeal k A) hJI
   have hle' : dynamicLeviIdeal k (A ⧸ identityComponentIdeal k A)
       (cocharRestrict (identityComponentIdeal k A) c hc₀) ≤
@@ -262,9 +262,9 @@ lemma cocharEval_commute_of_levi_le [Algebra.FiniteType k A] {I : Ideal A}
   have _ := hT.isHopfIdeal
   exact mul_comm_of_killsIdeal_isTorus I hT.isTorus
     ((cocharFactorsThrough_iff_forall_cocharEval I c).mp
-      (cocharFactorsThrough_of_dynamicLeviIdeal_le' c hT hc) s)
+      (cocharFactorsThrough_of_dynamicLeviIdeal_le_of_commute c hT hc) s)
     ((cocharFactorsThrough_iff_forall_cocharEval I d).mp
-      (cocharFactorsThrough_of_dynamicLeviIdeal_le' d hT hd) t)
+      (cocharFactorsThrough_of_dynamicLeviIdeal_le_of_commute d hT hd) t)
 
 omit [IsAlgClosed k] in
 /-- If two closed subgroup schemes have the same `T`-points for all `T`, then `H' ≤ H`. -/
@@ -333,7 +333,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
   [Algebra.FiniteType k A]
 
 /-- **Lemma 6.2(iii)** of Bate–Martin–Röhrle, equation (6.3). -/
-theorem lemma62iii : Lemma62iii k A := by
+theorem parabolicIntersection_decomposition : ParabolicIntersectionDecomposition k A := by
   intro c d T hT hc hd g hg
   obtain ⟨I, hIh, hI, hTI, hIT⟩ := exists_isMaxTorusIdeal_of_isMaximalSplitTorus T hT
   have hcI : dynamicLeviIdeal k A c ≤ I :=
@@ -465,7 +465,7 @@ lemma killsIdeal_parabolic_sigma (hcomm : CocharsCommute (R := k) c d) (hn : IsC
       simp [h3]
 
 /-- `U_d ∩ P_c ≤ U_σ`. -/
-lemma killsIdeal_unipotent_sigma_left (hcomm : CocharsCommute (R := k) c d)
+private lemma killsIdeal_unipotent_sigma_left (hcomm : CocharsCommute (R := k) c d)
     (hn : IsComb k c d σ 1) {g : WithConv (A →ₐ[k] k)}
     (hc : KillsIdeal k A (dynamicParabolicIdeal k A c) g)
     (hd : KillsIdeal k A (dynamicUnipotentIdeal k A d) g) :
@@ -498,7 +498,7 @@ lemma isComb_one_symm (hcomm : CocharsCommute (R := k) c d) (hn : IsComb k c d �
 
 omit [IsAlgClosed k] in
 /-- `U_c ∩ P_d ≤ U_σ`. -/
-lemma killsIdeal_unipotent_sigma_right (hcomm : CocharsCommute (R := k) c d)
+private lemma killsIdeal_unipotent_sigma_right (hcomm : CocharsCommute (R := k) c d)
     (hn : IsComb k c d σ 1) {g : WithConv (A →ₐ[k] k)}
     (hc : KillsIdeal k A (dynamicUnipotentIdeal k A c) g)
     (hd : KillsIdeal k A (dynamicParabolicIdeal k A d) g) :
@@ -506,7 +506,7 @@ lemma killsIdeal_unipotent_sigma_right (hcomm : CocharsCommute (R := k) c d)
   killsIdeal_unipotent_sigma_left (cocharsCommute_symm hcomm) (isComb_one_symm hcomm hn) hd hc
 
 /-- **Lemma 6.2(iii), the form with `σ = c + d`**, on `k`-points. -/
-theorem killsIdeal_unipotent_sigma_iff (hcomm : CocharsCommute (R := k) c d)
+private theorem killsIdeal_unipotent_sigma_iff (hcomm : CocharsCommute (R := k) c d)
     (hσ : ∀ t : kˣ, cocharEval (k := k) σ t = cocharEval (k := k) c t * cocharEval (k := k) d t)
     {g : WithConv (A →ₐ[k] k)} :
     (KillsIdeal k A (dynamicUnipotentIdeal k A σ) g ∧
@@ -768,8 +768,7 @@ lemma isCocomm_quotient_vanishingIdeal (Γ : Subgroup (WithConv (A →ₐ[k] k))
         (Algebra.TensorProduct.lmul' k) (Algebra.TensorProduct.map
           (vanishingIdealLift k A Γ h₁) (vanishingIdealLift k A Γ h₂) w) := by
     intro g₁ g₂ h₁ h₂ w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
+    induction w using TensorProduct.inductionOn with
     | tmul x y => simp [evalLeftAlgHom_tmul, smul_eq_mul]
     | add x y hx hy => simp only [map_add, hx, hy]
   have hcommz : ∀ (φ₁ φ₂ : (A ⧸ I) →ₐ[k] k) (w : (A ⧸ I) ⊗[k] (A ⧸ I)),
@@ -777,8 +776,7 @@ lemma isCocomm_quotient_vanishingIdeal (Γ : Subgroup (WithConv (A →ₐ[k] k))
         (TensorProduct.comm k (A ⧸ I) (A ⧸ I) w)) =
       (Algebra.TensorProduct.lmul' k) (Algebra.TensorProduct.map φ₂ φ₁ w) := by
     intro φ₁ φ₂ w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
+    induction w using TensorProduct.inductionOn with
     | tmul x y => simp [mul_comm]
     | add x y hx hy => simp only [map_add, hx, hy]
   have hgz : ∀ (g₁ g₂ : WithConv (A →ₐ[k] k)) (h₁ : g₁ ∈ Γ) (h₂ : g₂ ∈ Γ),
@@ -874,7 +872,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 all `s, t ∈ kˣ`, then `λ, μ` factor through a commutative closed subgroup scheme `T` (as `c', d'`),
 and for all large `m` the cocharacter `ν_m = m c' + d'` (so `ν_m(t) = λ(t)ᵐ μ(t)`) satisfies
 `P_{ν_m} = (P_μ ∩ L_λ) R_u(P_λ)`, `L_{ν_m} = L_λ ∩ L_μ` and `P_{ν_m} ≤ P_λ`. -/
-theorem exists_lemma62i [Algebra.FiniteType k A]
+theorem exists_dynamicParabolic_nsmul_add_eq_of_commute [Algebra.FiniteType k A]
     (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
     (hcd : ∀ s t : kˣ, cocharEval (k := k) c s * cocharEval (k := k) d t =
       cocharEval (k := k) d t * cocharEval (k := k) c s) :
@@ -938,7 +936,7 @@ theorem isRParabolic_of_exists_cocharacter_levi [Algebra.FiniteType k A]
     have h := mapMulEquiv_cocharEval_mem (dynamicLeviScheme k A c) d t
     rw [dynamicLeviScheme_pointsSubgroup] at h
     exact (killsIdeal_dynamicLeviIdeal_iff_commute c _).mp ((killsIdeal_levi_iff_mem c _).mpr h) s
-  obtain ⟨T, hT, c', d', hc, hd, m₀, hm₀⟩ := exists_lemma62i c _ hcd
+  obtain ⟨T, hT, c', d', hc, hd, m₀, hm₀⟩ := exists_dynamicParabolic_nsmul_add_eq_of_commute c _ hcd
   obtain ⟨_, hP, _, hle⟩ := hm₀ m₀ le_rfl
   exact ⟨⟨_, hQ.trans hP.symm⟩, hQ ▸ hP ▸ hle⟩
 

@@ -1,4 +1,4 @@
-import AlgGroups.Structure.Lemma62
+import AlgGroups.Structure.Dynamic.ParabolicIntersection
 
 /-!
 # Lemma 6.2(ii) of Bate–Martin–Röhrle: the direction "R-parabolic in `P_c` implies `P_d(L_c) R_u(P_c)`"
@@ -7,11 +7,11 @@ Let `G = Spec A` be a reductive group over an algebraically closed field `k`, no
 connected, and write `P_c`, `L_c`, `U_c` for the dynamic subgroups of a cocharacter `c`.  The
 converse direction of Bate–Martin–Röhrle, *A geometric approach to complete reducibility*,
 Invent. Math. 161 (2005), Lemma 6.2(ii) is `isRParabolic_of_exists_cocharacter_levi` in
-`AlgGroups.Structure.Lemma62`.
+`AlgGroups.Structure.Dynamic.ParabolicIntersection`.
 
 ## Main results
 
-* `lemma62ii`: `BMR.Lemma62ii k A` for reductive `G`: `Q` is R-parabolic with `Q ≤ P_c` iff
+* `parabolicsInParabolic_description`: `BMR.ParabolicsInParabolicDescription k A` for reductive `G`: `Q` is R-parabolic with `Q ≤ P_c` iff
   `Q = (P_d ⊓ L_c) ⊔ U_c` for some cocharacter `d` of the subgroup scheme `L_c`.
 * `dynamicUnipotent_le_of_dynamicParabolic_le`: if `P_ν ≤ P_c` then `U_c ≤ P_ν` (on `k`-points).
   The paper uses the stronger `R_u(P_c) ≤ R_u(P_ν)`; only `U_c ≤ P_ν` is proved and needed here.
@@ -25,7 +25,7 @@ Invent. Math. 161 (2005), Lemma 6.2(ii) is `isRParabolic_of_exists_cocharacter_l
 * **Key lemma, connected case.**  `G` connected reductive, `T` a maximal torus, `c, ν` through
   `T` with `P_ν ≤ P_c`.  By the root criterion `dynamicParabolicIdeal_le_dynamicParabolicIdeal_iff`
   this says: `ν(α) ≥ 0` implies `c(α) ≥ 0` for every root `α`.  For `M` large let `e = M c + ν`.
-  Lemma 6.2(i) (`exists_lemma62i`) gives `U_c ≤ P_e`, because `P_e = (P_ν ∩ L_c) U_c`; its cocharacter
+  Lemma 6.2(i) (`exists_dynamicParabolic_nsmul_add_eq_of_commute`) gives `U_c ≤ P_e`, because `P_e = (P_ν ∩ L_c) U_c`; its cocharacter
   `σ_M(t) = c(t)ᴹ ν(t)` has class `M c + ν` in `Y(T)`
   (`cocharFactorsThrough_and_cocharLatticeOf_of_cocharEval`, by evaluating on group-like elements of
   `A ⧸ I`).  For `M` large, `α(e)` has the sign of `α(c)`, and equals `α(ν)` when `α(c) = 0`.
@@ -45,7 +45,7 @@ Invent. Math. 161 (2005), Lemma 6.2(ii) is `isRParabolic_of_exists_cocharacter_l
   exchanged, `q = l v` with `l ∈ L_c`, `v ∈ U_c`, and `q c(s) q⁻¹ = u c(s) u⁻¹` for
   `u = l v l⁻¹ ∈ U_c`.  This lies in the torus `T_ν`, so commutes with `ν(t)`; hence `u⁻¹ ν(t) u`
   commutes with `c(s)`.
-* **`lemma62ii`, `⇒`.**  Let `Q = P_ν ≤ P_c`.  Then `U_c ≤ P_ν`.  With `u` as above, `d₀ = u⁻¹ ν u`
+* **`parabolicsInParabolic_description`, `⇒`.**  Let `Q = P_ν ≤ P_c`.  Then `U_c ≤ P_ν`.  With `u` as above, `d₀ = u⁻¹ ν u`
   has `P_{d₀} = u⁻¹ P_ν u = P_ν` (as `u ∈ U_c ≤ P_ν`) and its image commutes with `c`, so lies in
   `L_c`: `d₀` is a cocharacter `d` of the subgroup scheme `L_c`
   (`exists_cocharacter_of_cocharFactorsThrough`).  Finally `P_ν = (P_ν ∩ L_c) U_c`: for
@@ -197,7 +197,7 @@ theorem killsIdeal_parabolic_of_killsIdeal_unipotent_connected
       ((cocharFactorsThrough_iff_forall_cocharEval I ν).mp hν t)
   obtain ⟨N, hN⟩ := exists_nat_forall_smul_add_sign (finite_rootSet I hT.isTorus).toFinset
     (cocharLatticeOf I c hc) (cocharLatticeOf I ν hν)
-  obtain ⟨T, hTc, c', d', hc', hd', m₀, hm₀⟩ := exists_lemma62i c ν hcomm
+  obtain ⟨T, hTc, c', d', hc', hd', m₀, hm₀⟩ := exists_dynamicParabolic_nsmul_add_eq_of_commute c ν hcomm
   obtain ⟨hσeval, hσP, -, -⟩ := hm₀ (max m₀ N) (le_max_left _ _)
   obtain ⟨hσ', hσclass⟩ := cocharFactorsThrough_and_cocharLatticeOf_of_cocharEval I c ν _ hc hν
     (max m₀ N) hσeval
@@ -235,7 +235,7 @@ attribute [local instance] finiteType_quotient
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A] in
 /-- `U_H(c)` is the image of `U_G(c)` for a cocharacter `c` of the closed subgroup
 `H = Spec (A ⧸ J)`. -/
-lemma map_mk_dynamicUnipotentIdeal_aux (J : Ideal A) [J.IsHopfIdeal k]
+private lemma map_mk_dynamicUnipotentIdeal_aux (J : Ideal A) [J.IsHopfIdeal k]
     (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough J c) :
     Ideal.map (Ideal.Quotient.mk J) (dynamicUnipotentIdeal k A c) =
       dynamicUnipotentIdeal k (A ⧸ J) (cocharRestrict J c hc) := by
@@ -278,7 +278,7 @@ lemma _root_.AlgebraicGeometry.GroupScheme.IsMaxTorusIdeal.comap_identityCompone
 
 /-- The key lemma for cocharacters `c, ν` of `G` that factor through a maximal torus of `G°`:
 restrict to `G°`, apply the connected case, and pull back (`U_c ≤ G°` since `U_c` is connected). -/
-theorem killsIdeal_parabolic_of_killsIdeal_unipotent_of_le
+private theorem killsIdeal_parabolic_of_killsIdeal_unipotent_of_le
     (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
     (c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
     {I : Ideal (A ⧸ identityComponentIdeal k A)}
@@ -325,7 +325,7 @@ attribute [local instance] finiteType_quotient
 
 omit [_root_.IsReduced A] in
 /-- Maximal tori of `G` contained in `P_c` are conjugate by a point of `P_c`. -/
-theorem exists_killsIdeal_parabolic_conj (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private theorem exists_killsIdeal_parabolic_conj (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
     {I₁ I₂ : Ideal A} (h₁ : IsMaxTorusIdeal k A I₁) (h₂ : IsMaxTorusIdeal k A I₂)
     (hP₁ : dynamicParabolicIdeal k A c ≤ I₁) (hP₂ : dynamicParabolicIdeal k A c ≤ I₂) :
     ∃ q : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicParabolicIdeal k A c) q ∧
@@ -354,7 +354,7 @@ theorem exists_killsIdeal_parabolic_conj (c : Cocharacter k ((Spec ↧A).asOver 
 
 /-- Maximal tori `T_c`, `T_ν` of `G` through which `c`, `ν` factor, when `P_ν ≤ P_c`; both lie in
 `P_c`, and both are the preimages of maximal tori of `G°`. -/
-theorem exists_isMaxTorusIdeal_pair (c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private theorem exists_isMaxTorusIdeal_pair (c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
     (hle : ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicParabolicIdeal k A ν) g →
       KillsIdeal k A (dynamicParabolicIdeal k A c) g) :
     ∃ Ic Iν : Ideal (A ⧸ identityComponentIdeal k A),
@@ -365,14 +365,14 @@ theorem exists_isMaxTorusIdeal_pair (c ν : Cocharacter k ((Spec ↧A).asOver (S
       dynamicParabolicIdeal k A c ≤ Ic.comap (Ideal.Quotient.mk (identityComponentIdeal k A)) ∧
       dynamicParabolicIdeal k A c ≤ Iν.comap (Ideal.Quotient.mk (identityComponentIdeal k A)) := by
   set J := identityComponentIdeal k A with hJ
-  have hcJ := cocharFactorsThrough_identityComponentIdeal' c
-  have hνJ := cocharFactorsThrough_identityComponentIdeal' ν
+  have hcJ := cocharFactorsThrough_identityComponentIdeal_of_mem c
+  have hνJ := cocharFactorsThrough_identityComponentIdeal_of_mem ν
   obtain ⟨Ic, hIc, hLc⟩ := exists_isMaxTorusIdeal_dynamicLeviIdeal_le (k := k) (A := A ⧸ J)
     (cocharRestrict J c hcJ)
   obtain ⟨Iν, hIν, hLν⟩ := exists_isMaxTorusIdeal_dynamicLeviIdeal_le (k := k) (A := A ⧸ J)
     (cocharRestrict J ν hνJ)
-  have hcI := cocharFactorsThrough_of_dynamicLeviIdeal_le' _ hIc hLc
-  have hνI := cocharFactorsThrough_of_dynamicLeviIdeal_le' _ hIν hLν
+  have hcI := cocharFactorsThrough_of_dynamicLeviIdeal_le_of_commute _ hIc hLc
+  have hνI := cocharFactorsThrough_of_dynamicLeviIdeal_le_of_commute _ hIν hLν
   have hTc := IsMaxTorusIdeal.comap_identityComponentIdeal hIc
   have hTν := IsMaxTorusIdeal.comap_identityComponentIdeal hIν
   have hcT : CocharFactorsThrough (Ic.comap (Ideal.Quotient.mk J)) c := fun a ha => by
@@ -404,7 +404,7 @@ theorem killsIdeal_parabolic_of_killsIdeal_unipotent
     {g : WithConv (A →ₐ[k] k)} (hg : KillsIdeal k A (dynamicUnipotentIdeal k A c) g) :
     KillsIdeal k A (dynamicParabolicIdeal k A ν) g := by
   set J := identityComponentIdeal k A with hJ
-  have hcJ := cocharFactorsThrough_identityComponentIdeal' c
+  have hcJ := cocharFactorsThrough_identityComponentIdeal_of_mem c
   obtain ⟨Ic, Iν, hIc, hIν, hcT, hνT, hPc, hPν⟩ := exists_isMaxTorusIdeal_pair c ν hle
   have hTc := IsMaxTorusIdeal.comap_identityComponentIdeal hIc
   have hTν := IsMaxTorusIdeal.comap_identityComponentIdeal hIν
@@ -415,7 +415,7 @@ theorem killsIdeal_parabolic_of_killsIdeal_unipotent
     intro lam
     rw [cocharEval_cocharConj]
     exact hq _ ((cocharFactorsThrough_iff_forall_cocharEval _ ν).mp hνT lam)
-  have hν'J := cocharFactorsThrough_identityComponentIdeal' (cocharConj q ν)
+  have hν'J := cocharFactorsThrough_identityComponentIdeal_of_mem (cocharConj q ν)
   have hν'I := cocharFactorsThrough_cocharRestrict Ic (fun a ha => ha) hν'T hν'J
   have hqP' : q ∈ killSubgroup (k := k) (dynamicParabolicIdeal k A c) :=
     (mem_killSubgroup_iff _ _).mpr hqP
@@ -500,7 +500,7 @@ theorem dynamicUnipotent_le_of_dynamicParabolic_le
 /-- **Lemma 6.2(ii)** of Bate–Martin–Röhrle for a reductive group `G`, not necessarily
 connected: a subgroup `Q` is an R-parabolic subgroup contained in `P_c` if and only if
 `Q = P_d(L_c) ⋉ R_u(P_c)` for some cocharacter `d` of `L_c`. -/
-theorem lemma62ii (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) : Lemma62ii k A := by
+theorem parabolicsInParabolic_description (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) : ParabolicsInParabolicDescription k A := by
   have := finiteType_of_isReductive hred
   have := isReduced_of_isReductive hred
   intro c Q

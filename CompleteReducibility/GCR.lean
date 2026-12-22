@@ -79,7 +79,7 @@ Definition 2.1) is `IsRelativelyGCompletelyReducible` in `CompleteReducibility.R
 `S = Y(K)` and `K` the points of a closed subgroup scheme, the present condition is the one in
 their Lemma 2.6(ii); it implies the published one
 (`isRelativelyGCompletelyReducible_of_unipotent_conj`), and the converse is Lemma 2.6(ii) for
-reductive `K` (`lemma26iiStatement` in `AlgGroups.Structure.LeviConjugacy`). -/
+reductive `K` (`leviConjugacyImpliesUnipotentConjCondition_of_isReductive` in `CompleteReducibility.LeviConjugacyCR`). -/
 def UnipotentConjCondition
     (S : Set (Cocharacter R ((Spec ↧A).asOver (Spec ↧R))))
     (K H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=
@@ -255,7 +255,7 @@ noncomputable def GL.cocharComodule (c : Cocharacter K (GLScheme K n)) :
       apply LinearMap.ext; intro v
       let term : n → n → n → (n → K) ⊗[K] (GmHopf K ⊗[K] GmHopf K) :=
         fun a i j => (v j • Pi.single a (1 : K)) ⊗ₜ[K] (mat a i ⊗ₜ[K] mat i j)
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, coact, LinearMap.coe_mk,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, coact, LinearMap.coe_mk,
         AddHom.coe_mk, map_sum, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul]
       have hLHS :
           ∑ i : n, ∑ j : n,
@@ -295,7 +295,7 @@ noncomputable def GL.cocharComodule (c : Cocharacter K (GLScheme K n)) :
     counit := by
       apply LinearMap.ext; intro v
       funext a
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply, coact,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, coact,
         LinearMap.coe_mk, AddHom.coe_mk, map_sum, LinearMap.lTensor_tmul, TensorProduct.rid_tmul,
         hmat_counit, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
       rw [Finset.sum_eq_single a]
@@ -362,7 +362,7 @@ lemma GL.mem_weightSpace_cocharComodule_iff (c : Cocharacter K (GLScheme K n))
   have hproj_rhs : ∀ i : n,
       proj i (v ⊗ₜ[K] AddMonoidAlgebra.single m (1 : K)) = AddMonoidAlgebra.single m (v i) := by
     intro i
-    simp only [proj, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.rTensor_tmul,
+    simp only [proj, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.rTensor_tmul,
       LinearMap.proj_apply, TensorProduct.lid_tmul, AddMonoidAlgebra.smul_single, smul_eq_mul,
       mul_one]
   constructor
@@ -400,11 +400,13 @@ private noncomputable def glOfLinearEquiv (M : Matrix n n K) (e : (n → K) ≃�
   let Minv : Matrix n n K := LinearMap.toMatrix' e.symm.toLinearMap
   have h1 : M * Minv = 1 := by
     apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, hM, Matrix.toLin'_toMatrix', Matrix.toLin'_one]
+    change Matrix.mulVecLin (M * Minv) = Matrix.mulVecLin 1
+    rw [Matrix.mulVecLin_mul, show Matrix.mulVecLin M = e.toLinearMap from hM, LinearMap.mulVecLin_toMatrix', Matrix.mulVecLin_one]
     ext v; simp
   have h2 : Minv * M = 1 := by
     apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, hM, Matrix.toLin'_toMatrix', Matrix.toLin'_one]
+    change Matrix.mulVecLin (Minv * M) = Matrix.mulVecLin 1
+    rw [Matrix.mulVecLin_mul, show Matrix.mulVecLin M = e.toLinearMap from hM, LinearMap.mulVecLin_toMatrix', Matrix.mulVecLin_one]
     ext v; simp
   ⟨⟨M, Minv, h1, h2⟩, rfl⟩
 
@@ -461,8 +463,8 @@ theorem GL.exists_conj_cocharOfWeights (c : Cocharacter K (GLScheme K n)) :
   have hg_lin : Matrix.toLin' gMat = B.equivFun.symm.toLinearMap := by
     apply (Pi.basisFun K n).ext; intro j
     funext i
-    simp only [gMat, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Pi.basisFun_apply,
-      LinearEquiv.coe_coe, Module.Basis.equivFun_symm_apply, Matrix.of_apply, Pi.single_apply,
+    simp only [gMat, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Pi.basisFun_apply,
+      LinearEquiv.coe_toLinearMap, Module.Basis.equivFun_symm_apply, Matrix.of_apply, Pi.single_apply,
       mul_ite, mul_one, mul_zero, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
       Finset.mem_univ, ↓reduceIte, Finset.sum_apply]
     symm
@@ -1067,8 +1069,8 @@ theorem GL.isGCompletelyReducible_iff_isLinearlyCompletelyReducible
     have hg_lin : Matrix.toLin' gMat = B.equivFun.symm.toLinearMap := by
       apply (Pi.basisFun K n).ext; intro j
       funext i
-      simp only [gMat, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Pi.basisFun_apply,
-        LinearEquiv.coe_coe, Module.Basis.equivFun_symm_apply, Matrix.of_apply, Pi.single_apply,
+      simp only [gMat, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Pi.basisFun_apply,
+        LinearEquiv.coe_toLinearMap, Module.Basis.equivFun_symm_apply, Matrix.of_apply, Pi.single_apply,
         mul_ite, mul_one, mul_zero, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
         Finset.mem_univ, ↓reduceIte, Finset.sum_apply]
       symm

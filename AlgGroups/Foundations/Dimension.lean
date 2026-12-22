@@ -1560,7 +1560,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
         have hx2a : x₂ (listProdHom (k := k) C g L₂ a₂) = Coalgebra.counit (R := k) a₂ :=
           AlgHom.congr_fun hx₂ a₂
         simp only [ev, LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.lTensor_tmul,
-          LinearEquiv.coe_coe, TensorProduct.rid_tmul, AlgHom.toLinearMap_apply,
+          LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, AlgHom.toLinearMap_apply,
           Algebra.TensorProduct.lift_tmul, AlgHom.id_apply, AlgHom.comp_apply,
           Algebra.ofId_apply, hx2a, Algebra.smul_def, map_mul, AlgHom.commutes, mul_comm]
       have hstep := LinearMap.congr_fun hmap (Coalgebra.comul (R := k) b)
@@ -1592,7 +1592,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
         have hx1a : x₁ (listProdHom (k := k) C g L₁ a₁) = Coalgebra.counit (R := k) a₁ :=
           AlgHom.congr_fun hx₁ a₁
         simp only [ev, LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.rTensor_tmul,
-          LinearEquiv.coe_coe, TensorProduct.lid_tmul, AlgHom.toLinearMap_apply,
+          LinearEquiv.coe_toLinearMap, TensorProduct.lid_tmul, AlgHom.toLinearMap_apply,
           Algebra.TensorProduct.lift_tmul, AlgHom.id_apply, AlgHom.comp_apply,
           Algebra.ofId_apply, hx1a, Algebra.smul_def, map_mul, AlgHom.commutes]
       have hstep := LinearMap.congr_fun hmap (Coalgebra.comul (R := k) b)
@@ -2446,11 +2446,11 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
         by_cases hm : m ∈ ((Pa a).coeff n).support
         · rw [Finset.sum_eq_single m]
           · simp [MvPolynomial.coeff_monomial, hcLift_eq]
-          · intro m' _ hm'ne; simp [MvPolynomial.coeff_monomial, hm'ne]
+          · intro m' _ hm'ne; simp [MvPolynomial.coeff_monomial, hm'ne, Ne.symm hm'ne]
           · intro hnot; exact absurd hm hnot
         · rw [Finset.sum_eq_zero (fun m' hm' => by
               have hne : m' ≠ m := fun h => hm (h ▸ hm')
-              simp [MvPolynomial.coeff_monomial, hne]),
+              simp [MvPolynomial.coeff_monomial, hne, Ne.symm hne]),
             map_zero]
           exact (MvPolynomial.notMem_support_iff.mp hm).symm
       let Qa : Polynomial (MvPolynomial (Fin r) Bs) :=
@@ -2881,11 +2881,11 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
       refine Submodule.span_induction ?_ ?_ ?_ ?_ hw
       · rintro _ ⟨q, hq, rfl⟩ i
         have hsmul : φt q = q • (1 : At) := by rw [Algebra.smul_def, mul_one]; rfl
-        rw [hsmul, map_smul, Finsupp.smul_apply, smul_eq_mul]
+        rw [hsmul, map_smul, smul_apply, smul_eq_mul]
         exact Ideal.mul_mem_right _ J_Rt hq
       · intro i; simp
       · intro w₁ w₂ _ _ h₁ h₂ i
-        rw [map_add, Finsupp.add_apply]
+        rw [map_add, add_apply]
         exact Ideal.add_mem _ (h₁ i) (h₂ i)
       · intro c w _ hw i
         have hdecomp : w = ∑ j : Fin n, bFree.repr w j • bFree j := (bFree.sum_repr w).symm
@@ -2902,10 +2902,10 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
           intro s F
           induction s using Finset.induction with
           | empty => simp
-          | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Finsupp.add_apply, ih]
+          | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, add_apply, ih]
         rw [hcw, map_sum, hsum_app]
         refine Ideal.sum_mem J_Rt fun j _ => ?_
-        rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+        rw [map_smul, smul_apply, smul_eq_mul]
         exact Ideal.mul_mem_right _ J_Rt (hw j)
     have hru : r₀ • bFree i₀ ∈ Ideal.map φt J_Rt := by
       change φt r₀ * bFree i₀ ∈ Ideal.map φt J_Rt
@@ -3396,7 +3396,7 @@ theorem algDim_eq_algDim_ker_add_algDim_image {k A B : Type u} [Field k] [IsAlgC
       have hex_p : ∃ p ∈ minimalPrimes A, Ideal.comap φ.toAlgHom.toRingHom p ≤ Q := by
         by_contra hnone
         push Not at hnone
-        simp only [IsConcreteLE.not_le_iff_exists] at hnone
+        simp only [not_le_iff_exists_mem_notMem] at hnone
         choose b hb using hnone
         let S : Finset (Ideal A) := hfin.toFinset
         let prod_b : B := ∏ p ∈ S.attach, b p.1 (hfin.mem_toFinset.mp p.2)

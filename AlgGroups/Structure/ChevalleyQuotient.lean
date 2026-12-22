@@ -68,14 +68,6 @@ namespace GroupScheme
 
 section CompoundAndChevalley
 
-private lemma finsupp_finset_sum_apply {α β γ : Type*} [AddCommMonoid β]
-    (s : Finset γ) (F : γ → α →₀ β) (a : α) :
-    (∑ c ∈ s, F c) a = ∑ c ∈ s, F c a := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert c s hc ih => rw [Finset.sum_insert hc, Finsupp.add_apply, ih, Finset.sum_insert hc]
-
 /-- Index type for `d`-element subsets of `Fin n`. -/
 abbrev PowCard (n d : ℕ) : Type := { s : Finset (Fin n) // s.card = d }
 
@@ -778,7 +770,7 @@ theorem chevalley_semi_invariant {k A : Type u} [Field k] [CommRing A] [HopfAlge
         rw [hsub, Submodule.coe_sub]
         exact J.sub_mem hw x.1.2
       have hx2_zero : x.2 = 0 := Subtype.ext (hWcompl.disjoint.le_bot ⟨hx2_mem, x.2.2⟩)
-      rw [hx2_zero, map_zero, Finsupp.zero_apply]
+      rw [hx2_zero, map_zero, zero_apply]
     · intro hall
       have hx2_zero : x.2 = 0 := by
         apply b₁.repr.injective; rw [map_zero]; ext r
@@ -828,14 +820,14 @@ theorem chevalley_semi_invariant {k A : Type u} [Field k] [CommRing A] [HopfAlge
           exact hsum
         have h0 := (hW₀_eq w).mp hwJ s
         simp only [w, map_sum, map_smul, b.repr_self] at h0
-        rw [finsupp_finset_sum_apply] at h0
-        simp only [Finsupp.smul_apply, Finsupp.single_apply] at h0
+        rw [_root_.sum_apply] at h0
+        simp only [smul_apply, Finsupp.single_apply] at h0
         rw [Finset.sum_eq_single s] at h0
         · simpa using h0
         · intro t _ hts
           have hne : Fin.natAdd d t ≠ Fin.natAdd d s := fun h => hts (Fin.ext (by
             have := congrArg Fin.val h; simp at this; omega))
-          simp [hne]
+          simp [hne, hne.symm]
         · intro hnot; exact absurd hs hnot
       -- Extend `Submodule.span k (range ...)` to a functional `φ : (A ⧸ J) →ₗ[k] k`!
       let bQ : Module.Basis (Fin d₁) k (Submodule.span k (Set.range fun s : Fin d₁ =>
@@ -850,7 +842,7 @@ theorem chevalley_semi_invariant {k A : Type u} [Field k] [CommRing A] [HopfAlge
             (bQ s : A ⧸ J) := congrArg Subtype.val (Module.Basis.span_apply hlin s).symm
         have he : eQ (bQ s, (0 : Qcompl)) = (bQ s : A ⧸ J) := by simp [eQ]
         rw [hmem, ← he]
-        simp [φ, Module.Basis.coord_apply, Finsupp.single_apply]
+        simp [φ, Module.Basis.coord_apply, Finsupp.single_apply, eq_comm]
       have hφ_castAdd : ∀ s : Fin d, φ (Ideal.Quotient.mk J (b (Fin.castAdd d₁ s)).1) = 0 := fun s => by
         rw [Ideal.Quotient.eq_zero_iff_mem.mpr (hb_lt s), map_zero]
       -- Apply `(TensorProduct.lid k T) ∘ (φ.rTensor T)` to `hzero_tens`!
@@ -902,12 +894,12 @@ theorem chevalley_semi_invariant {k A : Type u} [Field k] [CommRing A] [HopfAlge
             apply TensorProduct.ext'; intro a₁ a₂
             simp [TensorProduct.lid_tmul, map_smul]
           have h1 := LinearMap.congr_fun hm (Coalgebra.comul (R := k) (b (Fin.castAdd d₁ j)).1)
-          simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, LinearEquiv.coe_coe] at h1
+          simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, LinearEquiv.coe_toLinearMap] at h1
           rw [h1]
           have hc := congrArg (TensorProduct.lid k A).toLinearMap
             (LinearMap.congr_fun (Coalgebra.rTensor_counit_comp_comul (R := k) (A := A))
               (b (Fin.castAdd d₁ j)).1)
-          simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_coe,
+          simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap,
             TensorProduct.lid_tmul, one_smul] at hc
           rw [hc]
         rw [← hlhs, hco, map_sum, map_sum]
@@ -1486,7 +1478,7 @@ theorem exists_affine_quotient_of_normal {A : Type u} [CommRing A] [HopfAlgebra 
       (endComodule W₀.toComodule bW₀).toAutHom g f ∈ S₀_sub := by
     intro g f hf ψ w hw
     rw [hend_act g f]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     have hw1 : W₀.toComodule.toAutHom g⁻¹ w ∈ E (conjChar g⁻¹ ψ) := hE_conj g⁻¹ ψ w hw
     have hw2 : toMat.symm f (W₀.toComodule.toAutHom g⁻¹ w) ∈ E (conjChar g⁻¹ ψ) :=
       hf (conjChar g⁻¹ ψ) _ hw1
@@ -1635,7 +1627,7 @@ theorem exists_affine_quotient_of_normal {A : Type u} [CommRing A] [HopfAlgebra 
           simp [Pχ]
         rw [hPv₀, hφ_v₀, one_smul]
       have heval := LinearMap.congr_fun hconj_T (W₀.toComodule.toAutHom g v₀W)
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at heval
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at heval
       have hcancel : W₀.toComodule.toAutHom g⁻¹ (W₀.toComodule.toAutHom g v₀W) = v₀W := by
         rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
       rw [hcancel, hTv₀, hT_apply] at heval
@@ -1659,7 +1651,7 @@ theorem exists_affine_quotient_of_normal {A : Type u} [CommRing A] [HopfAlgebra 
         refine iSup_le fun ψ => ?_
         intro w hw
         rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, LinearMap.comp_apply,
-          LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe]
+          LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap]
         let hg : H_pts := ⟨g, hkill⟩
         have hginv : W₀.toComodule.toAutHom g⁻¹ w = ((χ : H_pts →* kˣ) 1 : k) • W₀.toComodule.toAutHom g⁻¹ w := by
           simp
@@ -2587,7 +2579,7 @@ private lemma mvPolynomial_fin1_eq_C_mul_X_pow {A : Type*} [CommRing A] {d : ℕ
   · have h1 : Finsupp.single (0 : Fin 1) d ≠ m := fun h => hmd (by
       have := congrArg (fun f : Fin 1 →₀ ℕ => f 0) h
       simpa using this.symm)
-    simp only [h1, ↓reduceIte, mul_zero]
+    simp only [h1, Ne.symm h1, ↓reduceIte, mul_zero]
     by_contra hne
     have hwt : (Finsupp.weight (fun _ : Fin 1 => (1 : ℕ))) m = d := hp hne
     rw [← Finsupp.degree_eq_weight_one] at hwt

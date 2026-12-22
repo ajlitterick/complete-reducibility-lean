@@ -65,46 +65,46 @@ the image under `ε` of the unipotent radical ideal of `C`. -/
 lemma unipotentRadicalIdeal_le_comap_symm {C D : Type u} [CommRing C] [HopfAlgebra k C]
     [Algebra.FiniteType k C] [_root_.IsReduced C] [CommRing D] [HopfAlgebra k D]
     [Algebra.FiniteType k D] [_root_.IsReduced D] (ε : C ≃ₐc[k] D) :
-    unipotentRadicalIdeal k D ≤ Ideal.comap ε.symm (unipotentRadicalIdeal k C) := by
+    unipotentRadicalIdeal k D ≤ Ideal.comap (ε.symm : D →+* C) (unipotentRadicalIdeal k C) := by
   obtain ⟨hdom, hnorm, hunip, -⟩ := unipotentRadical_spec (k := k) (A := C)
   obtain ⟨-, -, -, hmax⟩ := unipotentRadical_spec (k := k) (A := D)
   let φ : D →ₐc[k] (C ⧸ unipotentRadicalIdeal k C) :=
     (Bialgebra.Quotient.mkBialgHom (unipotentRadicalIdeal k C)).comp ε.symm.toBialgHom
   have hker : RingHom.ker φ.toAlgHom.toRingHom =
-      Ideal.comap ε.symm (unipotentRadicalIdeal k C) := by
+      Ideal.comap (ε.symm : D →+* C) (unipotentRadicalIdeal k C) := by
     ext a; exact Ideal.Quotient.eq_zero_iff_mem
-  have hhopf : (Ideal.comap ε.symm (unipotentRadicalIdeal k C)).IsHopfIdeal k :=
+  have hhopf : (Ideal.comap (ε.symm : D →+* C) (unipotentRadicalIdeal k C)).IsHopfIdeal k :=
     hker ▸ isHopfIdeal_ker_bialgHom φ
-  let eq : (D ⧸ Ideal.comap ε.symm (unipotentRadicalIdeal k C)) ≃ₐc[k]
+  let eq : (D ⧸ Ideal.comap (ε.symm : D →+* C) (unipotentRadicalIdeal k C)) ≃ₐc[k]
       (C ⧸ unipotentRadicalIdeal k C) :=
     quotBialgEquivOfKerEq φ (Ideal.Quotient.mk_surjective.comp ε.symm.surjective) _ hker
-  have hdomJ : IsDomain (D ⧸ Ideal.comap ε.symm (unipotentRadicalIdeal k C)) :=
+  have hdomJ : IsDomain (D ⧸ Ideal.comap (ε.symm : D →+* C) (unipotentRadicalIdeal k C)) :=
     Function.Injective.isDomain eq.toAlgEquiv.toRingEquiv.toRingHom eq.toAlgEquiv.injective
   have hnormJ : (ClosedSubgroupScheme.ofHopfIdeal k D
-      (Ideal.comap ε.symm (unipotentRadicalIdeal k C))).IsNormal := by
+      (Ideal.comap (ε.symm : D →+* C) (unipotentRadicalIdeal k C))).IsNormal := by
     apply isNormal_ofHopfIdeal_of_conj
     intro g x hx
-    have hx' : KillsIdeal k C (unipotentRadicalIdeal k C) (pullPts (ε : C →ₐc[k] D) k x) := by
+    have hx' : KillsIdeal k C (unipotentRadicalIdeal k C) (pullPts ε.toBialgHom k x) := by
       intro c hc
       refine hx (ε c) ?_
       change ε.symm (ε c) ∈ unipotentRadicalIdeal k C
       rwa [ε.symm_apply_apply]
     have h := killsIdeal_conj_of_isNormal (unipotentRadicalIdeal k C) hnorm
-      (pullPts (ε : C →ₐc[k] D) k g) hx'
+      (pullPts ε.toBialgHom k g) hx'
     rw [← map_inv, ← map_mul, ← map_mul] at h
     intro d hd
     have h2 : (g * x * g⁻¹).ofConv (ε (ε.symm d)) = 0 := h (ε.symm d) hd
     rwa [ε.apply_symm_apply] at h2
   have hunipJ : IsUnipotent k (ClosedSubgroupScheme.ofHopfIdeal k D
-      (Ideal.comap ε.symm (unipotentRadicalIdeal k C))).carrier := by
+      (Ideal.comap (ε.symm : D →+* C) (unipotentRadicalIdeal k C))).carrier := by
     have hV : IsUnipotent k ((Spec ↧(C ⧸ unipotentRadicalIdeal k C)).asOver (Spec ↧k)) := hunip
     have : IsClosedImmersion (ofBialgHom eq.symm.toBialgHom).left :=
       isClosedImmersion_ofBialgHom_of_surjective _ eq.symm.surjective
-    have hW : IsUnipotent k ((Spec ↧(D ⧸ Ideal.comap ε.symm
+    have hW : IsUnipotent k ((Spec ↧(D ⧸ Ideal.comap (ε.symm : D →+* C)
         (unipotentRadicalIdeal k C))).asOver (Spec ↧k)) :=
       isUnipotent_of_closedImmersion (ofBialgHom eq.symm.toBialgHom) hV
     exact hW
-  have hle := hmax (Ideal.comap ε.symm (unipotentRadicalIdeal k C)) hdomJ hnormJ hunipJ
+  have hle := hmax (Ideal.comap (ε.symm : D →+* C) (unipotentRadicalIdeal k C)) hdomJ hnormJ hunipJ
   exact (ClosedSubgroupScheme.ofHopfIdeal_le_ofHopfIdeal_iff _ _).mp hle
 
 /-- **Reductivity is invariant under isomorphism**: if `C ≃ D` as bialgebras and `Spec D` is
@@ -122,7 +122,7 @@ theorem isReductive_of_bialgEquiv {C D : Type u} [CommRing C] [HopfAlgebra k C]
     have h1 : ε a ∈ unipotentRadicalIdeal k D := by
       rw [hD]
       change Coalgebra.counit (R := k) (ε a) = 0
-      have h2 := LinearMap.congr_fun (ε : C →ₐc[k] D).counit_comp a
+      have h2 := LinearMap.congr_fun ε.toBialgHom.counit_comp a
       exact h2.trans ha
     have h3 : ε.symm (ε a) ∈ unipotentRadicalIdeal k C := unipotentRadicalIdeal_le_comap_symm ε h1
     rwa [ε.symm_apply_apply] at h3
@@ -281,8 +281,8 @@ lemma commonFixedIdentityIdeal_singleton (σ : A →ₐc[k] A) :
 lemma map_mem_fixedIdentityIdeal_of_commute (σ τ : A →ₐc[k] A)
     (hc : ∀ a, σ (τ a) = τ (σ a)) {a : A} (ha : a ∈ fixedIdentityIdeal σ) :
     τ a ∈ fixedIdentityIdeal σ := by
-  have hP : (Ideal.comap τ (fixedIdentityIdeal σ)).IsPrime := Ideal.comap_isPrime _ _
-  refine closureIdentityIdeal_le (fixedPoints σ) (Ideal.comap τ (fixedIdentityIdeal σ)) ?_ ?_ ha
+  have hP : (Ideal.comap (τ : A →+* A) (fixedIdentityIdeal σ)).IsPrime := Ideal.comap_isPrime _ _
+  refine closureIdentityIdeal_le (fixedPoints σ) (Ideal.comap (τ : A →+* A) (fixedIdentityIdeal σ)) ?_ ?_ ha
   · intro b hb
     apply fixedPointsIdeal_le_fixedIdentityIdeal σ
     intro g hg
@@ -696,17 +696,17 @@ variable {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k A] [Algebra.Finit
 of `E` in `G(k)`. -/
 lemma commonFixedPoints_conj_eq_centralizer (E : Set (WithConv (A →ₐ[k] k))) :
     commonFixedPoints ((fun x : WithConv (A →ₐ[k] k) =>
-      ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A)) '' E) = Subgroup.centralizer E := by
+      (conjBialgEquiv x : A ≃ₐc[k] A).toBialgHom) '' E) = Subgroup.centralizer E := by
   ext g
   rw [mem_commonFixedPoints_iff, Subgroup.mem_centralizer_iff]
   constructor
   · intro h x hx
-    have h1 : pullPts ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A) k g = g :=
+    have h1 : pullPts (conjBialgEquiv x : A ≃ₐc[k] A).toBialgHom k g = g :=
       h _ ⟨x, hx, rfl⟩
     rw [pullPts_conjBialgEquiv] at h1
     exact mul_inv_eq_iff_eq_mul.mp h1
   · rintro h _ ⟨x, hx, rfl⟩
-    change pullPts ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A) k g = g
+    change pullPts (conjBialgEquiv x : A ≃ₐc[k] A).toBialgHom k g = g
     rw [pullPts_conjBialgEquiv]
     exact mul_inv_eq_iff_eq_mul.mpr (h x hx)
 
@@ -722,7 +722,7 @@ theorem isReductive_centralizer_identityComponent_of_finite
       IsReductive k ((Spec ↧(A ⧸ centralizerIdentityIdeal k A
         (E : Set (WithConv (A →ₐ[k] k))))).asOver (Spec ↧k)) := by
   have h := isReductive_commonFixedPoints_identityComponent hred
-    ((fun x : WithConv (A →ₐ[k] k) => ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A)) ''
+    ((fun x : WithConv (A →ₐ[k] k) => (conjBialgEquiv x : A ≃ₐc[k] A).toBialgHom) ''
       (E : Set (WithConv (A →ₐ[k] k))))
     ((Set.toFinite (E : Set (WithConv (A →ₐ[k] k)))).image _)
     (by
@@ -731,7 +731,7 @@ theorem isReductive_centralizer_identityComponent_of_finite
       have hx1 : x ^ Nat.card E = 1 := by
         have h1 := congrArg Subtype.val (pow_card_eq_one' (G := E) (x := ⟨x, hx⟩))
         rwa [Subgroup.coe_pow, Subgroup.coe_one] at h1
-      change (⇑((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A))^[Nat.card E] a = a
+      change (⇑(conjBialgEquiv x : A ≃ₐc[k] A).toBialgHom)^[Nat.card E] a = a
       rw [conjBialgEquiv_iterate, hx1, conjAlgEquiv_one])
     (by
       rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ a

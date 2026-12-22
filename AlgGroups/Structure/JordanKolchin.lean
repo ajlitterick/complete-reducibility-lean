@@ -59,13 +59,6 @@ namespace GroupScheme
 
 section LinearAlgebraHelpers
 
-private lemma finsupp_finset_sum_apply {α β γ : Type*} [AddCommMonoid β]
-    (s : Finset γ) (F : γ → α →₀ β) (a : α) :
-    (∑ c ∈ s, F c) a = ∑ c ∈ s, F c a := by
-  induction s using Finset.cons_induction with
-  | empty => simp
-  | cons c s hc ih => rw [Finset.sum_cons, Finset.sum_cons, Finsupp.add_apply, ih]
-
 variable {k : Type u} [Field k]
 
 /-- If the eigenspaces of `f : Module.End k V` span `V` (where `V` is finite-dimensional),
@@ -1003,9 +996,9 @@ theorem kolchin_upperUnitriangular_basis [IsAlgClosed k] {V : Type*} [AddCommGro
         refine Finset.sum_congr rfl fun l _ => ?_
         rw [map_smul, hb_apply l.succ]; exact congrArg (_ • ·) (hw l)
       have hrepr := congrArg (fun q => bQ.repr q i') hmkQ
-      rw [map_sum, finsupp_finset_sum_apply] at hrepr
-      simp only [map_smul, Finsupp.smul_apply, Module.Basis.repr_self, smul_eq_mul,
-        Finsupp.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+      rw [map_sum, _root_.sum_apply] at hrepr
+      simp only [map_smul, smul_apply, Module.Basis.repr_self, smul_eq_mul,
+        Finsupp.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.sum_ite_eq,
         Finset.mem_univ, ↓reduceIte] at hrepr
       exact hrepr.symm
     refine ⟨fun i => ?_, fun i j hij => ?_⟩
@@ -1397,7 +1390,7 @@ private lemma regularSubcomoduleMulMap_intertwine
         regularSubcomoduleMulMap W₁ W₂ := by
   apply TensorProduct.ext'; intro x y
   apply Subtype.ext
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.congr_tmul]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.congr_tmul]
   rw [regularSubcomoduleMulMap_tmul_val, regularSubcomodule_toAutHom_apply,
     regularSubcomodule_toAutHom_apply, regularSubcomodule_toAutHom_apply,
     regularSubcomoduleMulMap_tmul_val, map_mul]
@@ -1409,7 +1402,7 @@ private lemma tensorCongr_mul {V W : Type*} [AddCommGroup V] [Module k V]
       TensorProduct.congr f₁ g₁ * TensorProduct.congr f₂ g₂ := by
   apply LinearEquiv.toLinearMap_injective
   apply TensorProduct.ext'; intro x y
-  simp only [LinearEquiv.coe_coe, mul_apply_eq_comp, TensorProduct.congr_tmul]
+  simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, TensorProduct.congr_tmul]
 
 /-- Abstract tensor-product intertwining for multiplicative Jordan–Chevalley, keeping `V₁, V₂, V₃`
 abstract so typeclass synthesis on `V₁ ⊗[k] V₂` never encounters concrete `Submodule` diamonds. -/
@@ -1476,13 +1469,13 @@ private lemma jordanEnd_mul (g : WithConv (A →ₐ[k] k)) (a b : A) :
     Subtype.ext (regularSubcomoduleMulMap_tmul_val W₁ W₂ _ _)
   constructor
   · have hval := congrArg Subtype.val (LinearMap.congr_fun hint.1 (⟨a, ha⟩ ⊗ₜ[k] ⟨b, hb⟩))
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.congr_tmul] at hval
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.congr_tmul] at hval
     rw [regularSubcomoduleMulMap_tmul_val, hmab] at hval
     rw [jordanSEnd_eq W₃ g ⟨a * b, Submodule.subset_span ⟨a, ha, b, hb, rfl⟩⟩,
       jordanSEnd_eq W₁ g ⟨a, ha⟩, jordanSEnd_eq W₂ g ⟨b, hb⟩]
     exact hval.symm
   · have hval := congrArg Subtype.val (LinearMap.congr_fun hint.2 (⟨a, ha⟩ ⊗ₜ[k] ⟨b, hb⟩))
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.congr_tmul] at hval
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.congr_tmul] at hval
     rw [regularSubcomoduleMulMap_tmul_val, hmab] at hval
     rw [jordanUEnd_eq W₃ g ⟨a * b, Submodule.subset_span ⟨a, ha, b, hb, rfl⟩⟩,
       jordanUEnd_eq W₁ g ⟨a, ha⟩, jordanUEnd_eq W₂ g ⟨b, hb⟩]
@@ -1709,7 +1702,7 @@ private lemma rightTransAlgHom_jordan (g : WithConv (A →ₐ[k] k)) :
             simp only [map_add, TensorProduct.tmul_add, hu, hv]
         exact LinearMap.congr_fun hm (Coalgebra.comul (R := k) w.1)
       rw [hL, hR, hcoassoc]
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     -- Apply `mul_jordan_chevalley_intertwine` to `ΔW`!
     have hspW := subcomoduleJordan_spec W g
     have hspW' := subcomoduleJordan_spec W' g
@@ -1753,7 +1746,7 @@ private lemma rightTransAlgHom_jordan (g : WithConv (A →ₐ[k] k)) :
           TensorProduct.map W.toSubmodule.subtype W'.toSubmodule.subtype := by
         apply TensorProduct.ext'; intro x y
         simp only [ev, LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply,
-          LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul,
+          LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul,
           Submodule.coe_subtype, AlgHom.toLinearMap_apply]
         congr 1
         change Coalgebra.counit (R := k) (subcomoduleJordanS W' g y).1 =
@@ -1775,7 +1768,7 @@ private lemma rightTransAlgHom_jordan (g : WithConv (A →ₐ[k] k)) :
           TensorProduct.map W.toSubmodule.subtype W'.toSubmodule.subtype := by
         apply TensorProduct.ext'; intro x y
         simp only [ev, LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply,
-          LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul,
+          LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul,
           Submodule.coe_subtype, AlgHom.toLinearMap_apply]
         congr 1
         change Coalgebra.counit (R := k) (subcomoduleJordanU W' g y).1 =
@@ -1787,11 +1780,11 @@ private lemma rightTransAlgHom_jordan (g : WithConv (A →ₐ[k] k)) :
       simpa only [LinearMap.comp_apply, hΔW_eq] using h1
     constructor
     · have h1 := LinearMap.congr_fun hint.1 ⟨a, ha⟩
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h1
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h1
       rw [← hS_step, ← h1, hev_Δ]
       exact (jordanSEnd_eq W g ⟨a, ha⟩).symm
     · have h1 := LinearMap.congr_fun hint.2 ⟨a, ha⟩
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h1
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h1
       rw [← hU_step, ← h1, hev_Δ]
       exact (jordanUEnd_eq W g ⟨a, ha⟩).symm
   exact ⟨AlgHom.ext fun a => (hpt a).1, AlgHom.ext fun a => (hpt a).2⟩
@@ -1884,7 +1877,7 @@ theorem jordan_comodule {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensi
       exact LinearMap.congr_fun hm (ρ.coact v)
     change ρ.coact (ρ.evalEnd h.ofConv v) = _
     rw [hL, hR, hcoassoc]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
   obtain ⟨sV, uV, hsV, huV, hcV, heqV, _, _⟩ := exists_mul_jordan_chevalley (ρ.toAutHom g)
   have hspW := subcomoduleJordan_spec W g
   have hint := mul_jordan_chevalley_intertwine
@@ -1928,7 +1921,7 @@ theorem jordan_comodule {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensi
           TensorProduct.map LinearMap.id W.toSubmodule.subtype := by
       apply TensorProduct.ext'; intro x y
       simp only [ev, LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply,
-        LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul, Submodule.coe_subtype,
+        LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, Submodule.coe_subtype,
         AlgHom.toLinearMap_apply]
       congr 1
       change Coalgebra.counit (R := k) (subcomoduleJordanS W g y).1 =
@@ -1950,7 +1943,7 @@ theorem jordan_comodule {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensi
           TensorProduct.map LinearMap.id W.toSubmodule.subtype := by
       apply TensorProduct.ext'; intro x y
       simp only [ev, LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply,
-        LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul, Submodule.coe_subtype,
+        LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, Submodule.coe_subtype,
         AlgHom.toLinearMap_apply]
       congr 1
       change Coalgebra.counit (R := k) (subcomoduleJordanU W g y).1 =
@@ -2572,7 +2565,7 @@ theorem isUnipotent_iff_forall_isUnipotentPoint [Algebra.FiniteType k A] [_root_
         counit := by
           apply eStd.ext; intro j
           simp only [LinearMap.comp_apply, Module.Basis.constr_basis, map_sum,
-            LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul,
+            LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul,
             LinearMap.id_apply]
           change ∑ i, glCounit k (Fin m) (glX k (Fin m) i j) • eStd i = eStd j
           simp [glCounit_glX] }
@@ -2650,7 +2643,7 @@ theorem isUnipotent_iff_forall_isUnipotentPoint [Algebra.FiniteType k A] [_root_
           rw [W.toComodule.coact_basis b j, map_sum] at hco
           have hlc := congrArg (TensorProduct.lid k A).toLinearMap
             (LinearMap.congr_fun (Coalgebra.rTensor_counit_comp_comul (R := k) (A := A)) (b j).1)
-          simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_coe,
+          simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap,
             TensorProduct.lid_tmul, one_smul] at hlc
           have hco' : Coalgebra.comul (R := k) (b j).1 =
               ∑ i : Fin m, (b i).1 ⊗ₜ[k] W.toComodule.matrixCoeff b i j := by
@@ -2678,7 +2671,7 @@ theorem isUnipotent_iff_forall_isUnipotentPoint [Algebra.FiniteType k A] [_root_
       change g.ofConv (W.toComodule.matrixCoeff b i j) =
         b.repr ((TensorProduct.rid k W.toSubmodule)
           (g.ofConv.toLinearMap.lTensor W.toSubmodule (W.toComodule.coact (b j)))) i
-      rw [W.toComodule.coact_basis b j, map_sum, map_sum, map_sum, finsupp_finset_sum_apply]
+      rw [W.toComodule.coact_basis b j, map_sum, map_sum, map_sum, _root_.sum_apply]
       simp [TensorProduct.rid_tmul, b.repr_self, Finsupp.single_apply]
     have hkill : ∀ x ∈ unipotentIdeal k m, f x = 0 := by
       intro x hx
@@ -3237,7 +3230,7 @@ theorem isUnipotentPoint_iff_forall_nilpotent {k A : Type u} [Field k] [IsAlgClo
       intro w
       rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp,
         LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
-        Submodule.coe_sub, LinearEquiv.coe_coe, regularSubcomodule_toAutHom_apply, ih w]
+        Submodule.coe_sub, LinearEquiv.coe_toLinearMap, regularSubcomodule_toAutHom_apply, ih w]
       rfl
   constructor
   · intro hg a

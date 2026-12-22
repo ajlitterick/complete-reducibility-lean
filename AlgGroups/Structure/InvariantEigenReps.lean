@@ -257,7 +257,7 @@ lemma eq_one_of_isUnipotentPoint_eigen {m : ℕ} (τ : Comodule k A (Fin m → k
       have h1 : ((τ.toAutHom u).toLinearMap - 1) w = (c - 1) • w := by
         change τ.toAutHom u w - w = _
         rw [h, sub_smul, one_smul]
-      rw [pow_succ, Module.End.mul_apply, h1, map_smul, ih, smul_smul, pow_succ, mul_comm]
+      rw [pow_succ, mul_apply_eq_comp, h1, map_smul, ih, smul_smul, pow_succ, mul_comm]
   have h2 := hpow N
   rw [hN, LinearMap.zero_apply] at h2
   have h3 : (c - 1) ^ N = 0 := by
@@ -720,11 +720,11 @@ theorem hasInvariantEigenReps_of_stable_maxTorus (σ : A →ₐc[k] A) {n : ℕ}
 /-- **`HasInvariantEigenReps` for connected reductive groups.** -/
 theorem hasInvariantEigenReps (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
     (e : A ≃ₐc[k] A) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0)
-    (hσn : ∀ a, (e : A →ₐc[k] A)^[n] a = a) {I_B : Ideal A} (hB : IsBorelIdeal k A I_B)
+    (hσn : ∀ a, e.toBialgHom^[n] a = a) {I_B : Ideal A} (hB : IsBorelIdeal k A I_B)
     (hσB : ∀ g : WithConv (A →ₐ[k] k),
-      KillsIdeal k A I_B (pullPts (e : A →ₐc[k] A) k g) ↔ KillsIdeal k A I_B g) :
-    HasInvariantEigenReps k (e : A →ₐc[k] A) I_B := by
-  have hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts (e : A →ₐc[k] A) k)^[n] g = g := fun g => by
+      KillsIdeal k A I_B (pullPts e.toBialgHom k g) ↔ KillsIdeal k A I_B g) :
+    HasInvariantEigenReps k e.toBialgHom I_B := by
+  have hen : ∀ g : WithConv (A →ₐ[k] k), (pullPts e.toBialgHom k)^[n] g = g := fun g => by
     apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
     rw [pullPts_iterate, hσn]
   obtain ⟨I_T, hT, hle, hσT⟩ := exists_stable_maxTorus_in_stable_borel hred e hn hnk hen hB hσB
@@ -734,8 +734,8 @@ theorem hasInvariantEigenReps (hred : IsReductive k ((Spec ↧A).asOver (Spec �
 connected reductive and `σ` an automorphism with `σⁿ = 1`, `(n : k) ≠ 0`. -/
 theorem fixedRadicalInStableBorels (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
     (e : A ≃ₐc[k] A) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0)
-    (hσn : ∀ a, (e : A →ₐc[k] A)^[n] a = a) :
-    FixedRadicalInStableBorels k (e : A →ₐc[k] A) :=
+    (hσn : ∀ a, e.toBialgHom^[n] a = a) :
+    FixedRadicalInStableBorels k e.toBialgHom :=
   fixedRadicalInStableBorels_of_hasInvariantEigenReps e hn hnk
     (fun g => by
       apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
@@ -761,9 +761,9 @@ connected reductive. Here `C_G(x)° = Spec (A ⧸ fixedIdentityIdeal σ)`, `σ` 
 theorem isReductive_centralizer_identityComponent
     (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
     (x : WithConv (A →ₐ[k] k)) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0) (hx : x ^ n = 1) :
-    IsDomain (A ⧸ fixedIdentityIdeal ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A)) ∧
+    IsDomain (A ⧸ fixedIdentityIdeal (conjBialgEquiv x : A ≃ₐc[k] A).toBialgHom) ∧
       IsReductive k ((Spec ↧(A ⧸ fixedIdentityIdeal
-        ((conjBialgEquiv x : A ≃ₐc[k] A) : A →ₐc[k] A))).asOver (Spec ↧k)) :=
+        (conjBialgEquiv x : A ≃ₐc[k] A).toBialgHom)).asOver (Spec ↧k)) :=
   isReductive_fixedPoints_identityComponent_of_isReductive hred _ hn hnk
     (fun a => by rw [conjBialgEquiv_iterate, hx, conjAlgEquiv_one])
 

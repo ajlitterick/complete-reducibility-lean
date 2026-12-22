@@ -1,5 +1,7 @@
 import AlgGroups.Structure.Herpel
 import AlgGroups.Structure.CentralizerE
+import Mathlib.GroupTheory.FiniteAbelian.Duality
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 /-!
 # The scheme-theoretic centre and derived subgroup of a connected reductive group
@@ -57,9 +59,9 @@ variable {k : Type u} [Field k]
 private lemma finite_and_card_rootsOfUnity_le {q : ℕ} (hq : 0 < q) :
     let U : Subgroup kˣ :=
       { carrier := {u : kˣ | u ^ q = 1}
-        mul_mem' := fun ha hb => by simp only [Set.mem_setOf_eq, mul_pow] at ha hb ⊢; rw [ha, hb, one_mul]
+        mul_mem' := fun ha hb => by simp only [Set.mem_ofPred_eq, mul_pow] at ha hb ⊢; rw [ha, hb, one_mul]
         one_mem' := by simp
-        inv_mem' := fun ha => by simp only [Set.mem_setOf_eq, inv_pow] at ha ⊢; rw [ha, inv_one] }
+        inv_mem' := fun ha => by simp only [Set.mem_ofPred_eq, inv_pow] at ha ⊢; rw [ha, inv_one] }
     Finite U ∧ Nat.card U ≤ q := by
   classical
   intro U
@@ -93,51 +95,6 @@ private lemma finite_and_card_rootsOfUnity_le {q : ℕ} (hq : 0 < q) :
     _ ≤ P.natDegree := Polynomial.card_roots' P
     _ ≤ q := hdeg
 
-/-- When `k` is algebraically closed and `(q : k) ≠ 0`, there are exactly `q` elements of `kˣ`
-satisfying `u ^ q = 1`. -/
-private lemma card_rootsOfUnity_eq [IsAlgClosed k] {q : ℕ} (hq : 0 < q) (hqk : (q : k) ≠ 0) :
-    let U : Subgroup kˣ :=
-      { carrier := {u : kˣ | u ^ q = 1}
-        mul_mem' := fun ha hb => by simp only [Set.mem_setOf_eq, mul_pow] at ha hb ⊢; rw [ha, hb, one_mul]
-        one_mem' := by simp
-        inv_mem' := fun ha => by simp only [Set.mem_setOf_eq, inv_pow] at ha ⊢; rw [ha, inv_one] }
-    Nat.card U = q := by
-  classical
-  intro U
-  let P : Polynomial k := Polynomial.X ^ q - Polynomial.C (1 : k)
-  have hsep : P.Separable := Polynomial.separable_X_pow_sub_C (1 : k) hqk one_ne_zero
-  have hP_ne : P ≠ 0 := hsep.ne_zero
-  have hdeg : P.natDegree = q := Polynomial.natDegree_X_pow_sub_C (1 : k)
-  have hsplit : P.Splits := IsAlgClosed.splits P
-  have hroots_card : P.roots.card = q := by
-    rw [← Polynomial.Splits.natDegree_eq_card_roots hsplit, hdeg]
-  have hnodup : P.roots.Nodup := Polynomial.nodup_roots hsep
-  have hfin_card : P.roots.toFinset.card = q := by
-    rw [Multiset.toFinset_card_of_nodup hnodup, hroots_card]
-  have hmem_ne : ∀ r ∈ P.roots.toFinset, r ≠ 0 := by
-    intro r hr rfl
-    have h0 := (Polynomial.mem_roots hP_ne).mp (Multiset.mem_toFinset.mp hr)
-    simp only [Polynomial.IsRoot, P, Polynomial.eval_sub, Polynomial.eval_pow,
-      Polynomial.eval_X, Polynomial.eval_C, zero_pow hq.ne', zero_sub, neg_eq_zero] at h0
-    exact one_ne_zero h0
-  let e : U ≃ P.roots.toFinset :=
-    { toFun := fun u => ⟨(u.1 : k), Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP_ne).mpr (by
-        simp only [Polynomial.IsRoot, P, Polynomial.eval_sub, Polynomial.eval_pow,
-          Polynomial.eval_X, Polynomial.eval_C]
-        have hu : (u.1 : k) ^ q = 1 := by
-          have h1 : (u.1 ^ q : kˣ) = 1 := u.2
-          simpa [Units.val_pow_eq_pow_val] using congrArg Units.val h1
-        rw [hu, sub_self]))⟩
-      invFun := fun r => ⟨Units.mk0 r.1 (hmem_ne r.1 r.2), by
-        apply Units.ext
-        have h0 := (Polynomial.mem_roots hP_ne).mp (Multiset.mem_toFinset.mp r.2)
-        simp only [Polynomial.IsRoot, P, Polynomial.eval_sub, Polynomial.eval_pow,
-          Polynomial.eval_X, Polynomial.eval_C, sub_eq_zero] at h0
-        simpa using h0⟩
-      left_inv := fun u => Subtype.ext (Units.ext rfl)
-      right_inv := fun r => Subtype.ext rfl }
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, hfin_card]
-
 /-- For a cyclic group `H = ⟨x⟩` of prime order `q`, `H →* kˣ` is finite and its cardinality
 divides `q`. -/
 private lemma finite_and_card_hom_zpowers_prime_dvd {G : Type*} [CommGroup G]
@@ -146,9 +103,9 @@ private lemma finite_and_card_hom_zpowers_prime_dvd {G : Type*} [CommGroup G]
   let H := Subgroup.zpowers x
   let U : Subgroup kˣ :=
     { carrier := {u : kˣ | u ^ q = 1}
-      mul_mem' := fun ha hb => by simp only [Set.mem_setOf_eq, mul_pow] at ha hb ⊢; rw [ha, hb, one_mul]
+      mul_mem' := fun ha hb => by simp only [Set.mem_ofPred_eq, mul_pow] at ha hb ⊢; rw [ha, hb, one_mul]
       one_mem' := by simp
-      inv_mem' := fun ha => by simp only [Set.mem_setOf_eq, inv_pow] at ha ⊢; rw [ha, inv_one] }
+      inv_mem' := fun ha => by simp only [Set.mem_ofPred_eq, inv_pow] at ha ⊢; rw [ha, inv_one] }
   have ⟨hU_fin, hU_le⟩ := finite_and_card_rootsOfUnity_le (k := k) hq.pos
   have hxpow : (⟨x, Subgroup.mem_zpowers x⟩ : H) ^ q = 1 := by
     apply Subtype.ext
@@ -194,69 +151,6 @@ private lemma finite_and_card_hom_zpowers_prime_dvd {G : Type*} [CommGroup G]
     rw [hrq] at hr_dvd
     have heq : Nat.card (H →* kˣ) = q := Nat.le_antisymm hle (Nat.le_of_dvd Nat.card_pos hr_dvd)
     rw [heq]
-
-/-- For a cyclic group `H = ⟨x⟩` of prime order `q` with `(q : k) ≠ 0` over `k = k̄`,
-`Nat.card (H →* kˣ) = q`. -/
-private lemma card_hom_zpowers_prime_eq [IsAlgClosed k] {G : Type*} [CommGroup G]
-    (x : G) {q : ℕ} (hq : q.Prime) (hqk : (q : k) ≠ 0) (hx : orderOf x = q) :
-    Nat.card (Subgroup.zpowers x →* kˣ) = q := by
-  let H := Subgroup.zpowers x
-  let U : Subgroup kˣ :=
-    { carrier := {u : kˣ | u ^ q = 1}
-      mul_mem' := fun ha hb => by simp only [Set.mem_setOf_eq, mul_pow] at ha hb ⊢; rw [ha, hb, one_mul]
-      one_mem' := by simp
-      inv_mem' := fun ha => by simp only [Set.mem_setOf_eq, inv_pow] at ha ⊢; rw [ha, inv_one] }
-  have hxpow : (⟨x, Subgroup.mem_zpowers x⟩ : H) ^ q = 1 := by
-    apply Subtype.ext
-    simp only [Subgroup.coe_pow, Subgroup.coe_one]
-    rw [← hx, pow_orderOf_eq_one]
-  let ev : (H →* kˣ) →* U :=
-    { toFun := fun φ => ⟨φ ⟨x, Subgroup.mem_zpowers x⟩, by
-        change (φ ⟨x, Subgroup.mem_zpowers x⟩) ^ q = 1
-        rw [← map_pow, hxpow, map_one]⟩
-      map_one' := Subtype.ext rfl
-      map_mul' := fun φ ψ => Subtype.ext rfl }
-  have hev_inj : Function.Injective ev := by
-    intro φ ψ h
-    ext ⟨y, hy⟩
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have h1 : φ ⟨x, Subgroup.mem_zpowers x⟩ = ψ ⟨x, Subgroup.mem_zpowers x⟩ :=
-      congrArg Subtype.val h
-    have hz : (⟨x ^ n, ⟨n, rfl⟩⟩ : H) = (⟨x, Subgroup.mem_zpowers x⟩ : H) ^ n := by
-      apply Subtype.ext; simp
-    rw [hz, map_zpow, map_zpow, h1]
-  have hev_surj : Function.Surjective ev := by
-    intro ⟨u, hu⟩
-    have hmod : ∀ n m : ℤ, x ^ n = x ^ m → u ^ n = u ^ m := by
-      intro n m hnm
-      have hdvd : (q : ℤ) ∣ n - m := by
-        rw [← hx, orderOf_dvd_iff_zpow_eq_one, zpow_sub, hnm, mul_inv_cancel]
-      obtain ⟨t, ht⟩ := hdvd
-      have h1 : u ^ (n - m) = 1 := by
-        rw [ht, zpow_mul, zpow_natCast, hu, one_zpow]
-      rwa [zpow_sub, mul_inv_eq_one] at h1
-    let φ : H →* kˣ :=
-      { toFun := fun y => u ^ (Subgroup.mem_zpowers_iff.mp y.2).choose
-        map_one' := by
-          have h1 : x ^ (Subgroup.mem_zpowers_iff.mp (1 : H).2).choose = x ^ (0 : ℤ) := by
-            rw [zpow_zero]; exact (Subgroup.mem_zpowers_iff.mp (1 : H).2).choose_spec
-          rw [hmod _ 0 h1, zpow_zero]
-        map_mul' := fun y₁ y₂ => by
-          let n₁ := (Subgroup.mem_zpowers_iff.mp y₁.2).choose
-          let n₂ := (Subgroup.mem_zpowers_iff.mp y₂.2).choose
-          let n₁₂ := (Subgroup.mem_zpowers_iff.mp (y₁ * y₂).2).choose
-          have hn₁ : x ^ n₁ = y₁.1 := (Subgroup.mem_zpowers_iff.mp y₁.2).choose_spec
-          have hn₂ : x ^ n₂ = y₂.1 := (Subgroup.mem_zpowers_iff.mp y₂.2).choose_spec
-          have hn₁₂ : x ^ n₁₂ = y₁.1 * y₂.1 := (Subgroup.mem_zpowers_iff.mp (y₁ * y₂).2).choose_spec
-          have heq : x ^ n₁₂ = x ^ (n₁ + n₂) := by rw [hn₁₂, zpow_add, hn₁, hn₂]
-          rw [hmod _ _ heq, zpow_add] }
-    refine ⟨φ, Subtype.ext ?_⟩
-    change u ^ (Subgroup.mem_zpowers_iff.mp (Subgroup.mem_zpowers x)).choose = u
-    have h1 : x ^ (Subgroup.mem_zpowers_iff.mp (Subgroup.mem_zpowers x)).choose = x ^ (1 : ℤ) := by
-      rw [zpow_one]; exact (Subgroup.mem_zpowers_iff.mp (Subgroup.mem_zpowers x)).choose_spec
-    rw [hmod _ 1 h1, zpow_one]
-  rw [Nat.card_congr (Equiv.ofBijective ev ⟨hev_inj, hev_surj⟩)]
-  exact card_rootsOfUnity_eq hq.pos hqk
 
 /-- **Cardinality bound for the dual of a finite abelian group**: for any finite commutative
 group `G` and any field `k`, `G →* kˣ` is finite and `|G →* kˣ| ∣ |G|`. -/
@@ -349,85 +243,11 @@ theorem card_monoidHom_units_dvd (G : Type*) [CommGroup G] [Finite G] :
 `Nat.card (G →* kˣ) = Nat.card G`. -/
 theorem card_monoidHom_units_eq [IsAlgClosed k] (G : Type u) [CommGroup G] [Finite G]
     (hG : (Nat.card G : k) ≠ 0) : Nat.card (G →* kˣ) = Nat.card G := by
-  suffices h : ∀ n : ℕ, ∀ (G : Type u) [CommGroup G] [Finite G], Nat.card G = n →
-      (n : k) ≠ 0 → Nat.card (G →* kˣ) = n by
-    exact h (Nat.card G) G rfl hG
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    intro G _ _ hcard hnk
-    by_cases hn1 : n ≤ 1
-    · have hpos : 0 < n := hcard ▸ Nat.card_pos
-      have hn : n = 1 := by omega
-      have : Subsingleton G := (Nat.card_eq_one_iff_exists.mp (hcard.trans hn)).elim fun x hx =>
-        ⟨fun a b => (hx a).trans (hx b).symm⟩
-      have : Subsingleton (G →* kˣ) := ⟨fun f g => by ext x; rw [Subsingleton.elim x 1, map_one, map_one]⟩
-      rw [Nat.card_unique, hn]
-    · obtain ⟨q, hq_prime, hq_dvd⟩ := Nat.exists_prime_and_dvd (by omega : n ≠ 1)
-      have : Fact q.Prime := ⟨hq_prime⟩
-      let : Fintype G := Fintype.ofFinite G
-      obtain ⟨x, hx_ord⟩ := exists_prime_orderOf_dvd_card q
-        (Nat.card_eq_fintype_card (α := G) ▸ (hcard.symm ▸ hq_dvd))
-      let H := Subgroup.zpowers x
-      have hH_card : Nat.card H = q := by rw [Nat.card_zpowers, hx_ord]
-      have hQ_mul : Nat.card (G ⧸ H) * q = n := by
-        rw [← hH_card, ← hcard, mul_comm, ← Subgroup.index_eq_card, Subgroup.card_mul_index]
-      have hQ_lt : Nat.card (G ⧸ H) < n := by
-        have h1 : 1 < q := hq_prime.one_lt
-        have hpos : 0 < Nat.card (G ⧸ H) := Nat.card_pos
-        nlinarith
-      have hQk : (Nat.card (G ⧸ H) : k) ≠ 0 := by
-        intro h0; apply hnk; rw [← hQ_mul, Nat.cast_mul, h0, zero_mul]
-      have hqk : (q : k) ≠ 0 := by
-        intro h0; apply hnk; rw [← hQ_mul, Nat.cast_mul, h0, mul_zero]
-      have hQ_eq := ih (Nat.card (G ⧸ H)) hQ_lt (G ⧸ H) rfl hQk
-      have hH_eq := card_hom_zpowers_prime_eq (k := k) x hq_prime hqk hx_ord
-      let res : (G →* kˣ) →* (H →* kˣ) :=
-        { toFun := fun φ => φ.comp H.subtype
-          map_one' := by ext y; rfl
-          map_mul' := fun φ ψ => by ext y; rfl }
-      -- `res` is surjective because `Additive kˣ` is divisible!
-      have hres_surj : Function.Surjective res := by
-        intro ψ
-        let M_add : AddSubgroup (Additive G) :=
-          { carrier := {a : Additive G | Additive.toMul a ∈ H}
-            zero_mem' := H.one_mem
-            add_mem' := fun ha hb => H.mul_mem ha hb
-            neg_mem' := fun ha => H.inv_mem ha }
-        let ψ_add : M_add →+ Additive kˣ :=
-          { toFun := fun a => Additive.ofMul (ψ ⟨Additive.toMul a.1, a.2⟩)
-            map_zero' := by change Additive.ofMul (ψ 1) = 0; rw [map_one]; rfl
-            map_add' := fun a b => by
-              change Additive.ofMul (ψ (⟨Additive.toMul a.1, a.2⟩ * ⟨Additive.toMul b.1, b.2⟩)) = _
-              rw [map_mul]; rfl }
-        obtain ⟨F, hF⟩ := exists_addHom_extend M_add ψ_add
-        refine ⟨{ toFun := fun g => Additive.toMul (F (Additive.ofMul g))
-                  map_one' := by change Additive.toMul (F 0) = 1; rw [map_zero]; rfl
-                  map_mul' := fun g₁ g₂ => by
-                    change Additive.toMul (F (Additive.ofMul g₁ + Additive.ofMul g₂)) = _
-                    rw [map_add]; rfl }, ?_⟩
-        apply MonoidHom.ext; rintro ⟨y, hy⟩
-        exact congrArg Additive.toMul (hF ⟨Additive.ofMul y, hy⟩)
-      let eKer : res.ker ≃ ((G ⧸ H) →* kˣ) :=
-        { toFun := fun φ => QuotientGroup.lift H φ.1 fun y hy =>
-            congrArg (fun f : H →* kˣ => f ⟨y, hy⟩) φ.2
-          invFun := fun ψ => ⟨ψ.comp (QuotientGroup.mk' H), by
-            apply MonoidHom.ext; rintro ⟨y, hy⟩
-            change ψ (QuotientGroup.mk y) = 1
-            rw [(QuotientGroup.eq_one_iff y).mpr hy, map_one]⟩
-          left_inv := fun φ => by ext g; rfl
-          right_inv := fun ψ => by
-            apply MonoidHom.ext; intro z
-            induction z using QuotientGroup.induction_on with | _ g => rfl }
-      haveI : Finite (G →* kˣ) := finite_monoidHom_units (k := k) G
-      have hrange_eq : res.range = ⊤ := MonoidHom.range_eq_top.mpr hres_surj
-      have hmul : Nat.card (G →* kˣ) = Nat.card res.ker * Nat.card (H →* kˣ) := by
-        rw [← Subgroup.card_mul_index res.ker]
-        congr 1
-        have h1 : Nat.card ((G →* kˣ) ⧸ res.ker) = Nat.card res.range :=
-          Nat.card_congr (QuotientGroup.quotientKerEquivRange res).toEquiv
-        rw [Subgroup.index_eq_card, h1, hrange_eq, Nat.card_congr Subgroup.topEquiv.toEquiv]
-      rw [hmul, Nat.card_congr eKer, hQ_eq, hH_eq, hQ_mul]
+  have : NeZero ((Monoid.exponent G : ℕ) : k) := by
+    refine ⟨fun h => hG ?_⟩
+    obtain ⟨c, hc⟩ := Group.exponent_dvd_nat_card (G := G)
+    rw [hc]; push_cast; rw [h, zero_mul]
+  exact CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity G k
 
 /-- The `k`-points of `D_k(M) = Spec k[M]` are canonically isomorphic to `Multiplicative M →* kˣ`. -/
 noncomputable def kPointsDiagEquiv (M : Type u) [AddCommGroup M] :
@@ -467,30 +287,22 @@ noncomputable def kPointsDiagEquiv (M : Type u) [AddCommGroup M] :
     rw [AddMonoidAlgebra.comul_single]
     simp
 
-private lemma finsupp_sum_apply {α M R : Type*} [AddCommMonoid R]
-    (s : Finset α) (f : α → M →₀ R) (n : M) :
-    (∑ i ∈ s, f i) n = ∑ i ∈ s, f i n := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Finsupp.add_apply, ih]
-
 /-- Every element of `AddMonoidAlgebra R M` is the finite sum of its singletons. -/
 private lemma addMonoidAlgebra_as_sum {R : Type*} {M : Type*} [Semiring R]
     (p : AddMonoidAlgebra R M) :
     p = ∑ m ∈ p.coeff.support, AddMonoidAlgebra.single m (p.coeff m) := by
   classical
   ext n
-  rw [AddMonoidAlgebra.coeff_sum, finsupp_sum_apply]
+  rw [AddMonoidAlgebra.coeff_sum, _root_.sum_apply]
   by_cases hn : n ∈ p.coeff.support
   · rw [Finset.sum_eq_single n]
     · simp [AddMonoidAlgebra.coeff_single]
-    · intro m _ hmn; simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, if_neg hmn]
+    · intro m _ hmn; simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, ite_eq_right hmn.symm]
     · intro hnot; exact absurd hn hnot
   · rw [Finsupp.notMem_support_iff.mp hn]
     exact (Finset.sum_eq_zero fun m hm => by
       have hmn : m ≠ n := fun h => hn (h ▸ hm)
-      simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, if_neg hmn]).symm
+      simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, ite_eq_right hmn.symm]).symm
 
 private lemma mapDomainAlgHom_comp_apply {R : Type*} {M N P : Type*} [CommSemiring R]
     [AddMonoid M] [AddMonoid N] [AddMonoid P]
@@ -508,26 +320,9 @@ private lemma mapDomainAlgHom_comp_apply {R : Type*} {M N P : Type*} [CommSemiri
 lemma finrank_addMonoidAlgebra (M : Type u) [AddCommGroup M] [Finite M] :
     Module.finrank k (AddMonoidAlgebra k M) = Nat.card M := by
   classical
-  let : Fintype M := Fintype.ofFinite M
-  let e : AddMonoidAlgebra k M ≃ₗ[k] (M →₀ k) :=
-    { toFun := AddMonoidAlgebra.coeff
-      invFun := fun f => ∑ m ∈ f.support, AddMonoidAlgebra.single m (f m)
-      left_inv := fun p => (addMonoidAlgebra_as_sum p).symm
-      right_inv := fun f => by
-        ext n
-        rw [AddMonoidAlgebra.coeff_sum, finsupp_sum_apply]
-        by_cases hn : n ∈ f.support
-        · rw [Finset.sum_eq_single n]
-          · simp [AddMonoidAlgebra.coeff_single]
-          · intro m _ hmn; simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, if_neg hmn]
-          · intro hnot; exact absurd hn hnot
-        · rw [Finsupp.notMem_support_iff.mp hn]
-          exact Finset.sum_eq_zero fun m hm => by
-            have hmn : m ≠ n := fun h => hn (h ▸ hm)
-            simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, if_neg hmn]
-      map_add' := fun p q => AddMonoidAlgebra.coeff_add p q
-      map_smul' := fun c p => AddMonoidAlgebra.coeff_smul c p }
-  rw [e.finrank_eq, Module.finrank_finsupp_self, Nat.card_eq_fintype_card]
+  have : Fintype M := Fintype.ofFinite M
+  rw [(AddMonoidAlgebra.coeffLinearEquiv k).finrank_eq, Module.finrank_finsupp_self,
+    Nat.card_eq_fintype_card]
 
 end FiniteAbelianDuals
 
@@ -668,7 +463,7 @@ theorem ker_kerCharHom_rootSpan_eq_centerIdeal
       obtain ⟨D, hD, hD0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hα.2
       have hD' := (mem_pdWeightSpace_iff I hT.isTorus α D).mp hD
       obtain ⟨a, ha⟩ : ∃ a : A, D a ≠ 0 := by
-        by_contra h; push_neg at h
+        by_contra h; push Not at h
         exact hD0 (PointDerivation.ext fun a => by rw [h a]; rfl)
       rw [← hD', torusWeightProj_apply] at ha
       set b : A := diagConjCoeff (M := CharLattice k I) (torusChar I hT.isTorus) α a
@@ -1115,7 +910,7 @@ theorem radicalIdeal_eq_ker_counit_iff_finite
       have hc := congrArg (fun f : AddMonoidAlgebra k _ => f.coeff z) hsingle
       classical
       rw [AddMonoidAlgebra.coeff_single, AddMonoidAlgebra.coeff_single,
-        Finsupp.single_eq_same, Finsupp.single_apply, if_neg (Ne.symm hz)] at hc
+        Finsupp.single_eq_same, Finsupp.single_apply, ite_eq_right hz] at hc
       exact one_ne_zero hc
     have htor_top : AddCommGroup.torsion Q = ⊤ := by
       rw [eq_top_iff]; intro q _
@@ -1518,39 +1313,39 @@ theorem isReductive_derivedSubgroup
 private lemma radicalIdeal_le_comap_symm {C D : Type u} [CommRing C] [HopfAlgebra k C]
     [Algebra.FiniteType k C] [IsDomain C] [CommRing D] [HopfAlgebra k D]
     [Algebra.FiniteType k D] [IsDomain D] (ε : C ≃ₐc[k] D) :
-    radicalIdeal k D ≤ Ideal.comap ε.symm (radicalIdeal k C) := by
+    radicalIdeal k D ≤ Ideal.comap (ε.symm : D →+* C) (radicalIdeal k C) := by
   obtain ⟨hdom, hnorm, hsolv, -⟩ := radical_spec (k := k) (A := C)
   obtain ⟨-, -, -, hmax⟩ := radical_spec (k := k) (A := D)
   let φ : D →ₐc[k] (C ⧸ radicalIdeal k C) :=
     (Bialgebra.Quotient.mkBialgHom (radicalIdeal k C)).comp ε.symm.toBialgHom
   have hker : RingHom.ker φ.toAlgHom.toRingHom =
-      Ideal.comap ε.symm (radicalIdeal k C) := by
+      Ideal.comap (ε.symm : D →+* C) (radicalIdeal k C) := by
     ext a; exact Ideal.Quotient.eq_zero_iff_mem
-  haveI : (Ideal.comap ε.symm (radicalIdeal k C)).IsHopfIdeal k :=
+  haveI : (Ideal.comap (ε.symm : D →+* C) (radicalIdeal k C)).IsHopfIdeal k :=
     hker ▸ isHopfIdeal_ker_bialgHom φ
-  let eq : (D ⧸ Ideal.comap ε.symm (radicalIdeal k C)) ≃ₐc[k]
+  let eq : (D ⧸ Ideal.comap (ε.symm : D →+* C) (radicalIdeal k C)) ≃ₐc[k]
       (C ⧸ radicalIdeal k C) :=
     quotBialgEquivOfKerEq φ (Ideal.Quotient.mk_surjective.comp ε.symm.surjective) _ hker
-  have hdomJ : IsDomain (D ⧸ Ideal.comap ε.symm (radicalIdeal k C)) :=
+  have hdomJ : IsDomain (D ⧸ Ideal.comap (ε.symm : D →+* C) (radicalIdeal k C)) :=
     Function.Injective.isDomain eq.toAlgEquiv.toRingEquiv.toRingHom eq.injective
   have hnormJ : (ClosedSubgroupScheme.ofHopfIdeal k D
-      (Ideal.comap ε.symm (radicalIdeal k C))).IsNormal := by
+      (Ideal.comap (ε.symm : D →+* C) (radicalIdeal k C))).IsNormal := by
     apply isNormal_ofHopfIdeal_of_conj
     intro g x hx
-    have hx' : KillsIdeal k C (radicalIdeal k C) (pullPts (ε : C →ₐc[k] D) k x) := fun c hc => by
+    have hx' : KillsIdeal k C (radicalIdeal k C) (pullPts ε.toBialgHom k x) := fun c hc => by
       refine hx (ε c) ?_
       change ε.symm (ε c) ∈ radicalIdeal k C
       rwa [ε.symm_apply_apply]
     have h := killsIdeal_conj_of_isNormal (radicalIdeal k C) hnorm
-      (pullPts (ε : C →ₐc[k] D) k g) hx'
+      (pullPts ε.toBialgHom k g) hx'
     rw [← map_inv, ← map_mul, ← map_mul] at h
     intro d hd
     have h2 : (g * x * g⁻¹).ofConv (ε (ε.symm d)) = 0 := h (ε.symm d) hd
     rwa [ε.apply_symm_apply] at h2
   have hsolvJ : Group.IsSolvable
-      (WithConv ((D ⧸ Ideal.comap ε.symm (radicalIdeal k C)) →ₐ[k] k)) :=
+      (WithConv ((D ⧸ Ideal.comap (ε.symm : D →+* C) (radicalIdeal k C)) →ₐ[k] k)) :=
     isSolvable_of_bialgEquiv eq hsolv
-  exact hmax (Ideal.comap ε.symm (radicalIdeal k C)) hdomJ hnormJ hsolvJ
+  exact hmax (Ideal.comap (ε.symm : D →+* C) (radicalIdeal k C)) hdomJ hnormJ hsolvJ
 
 /-- **The derived subgroup `[H, H]` of a connected reductive group `H` is semisimple**:
 `R([H, H]) = 1`. -/
@@ -1831,7 +1626,7 @@ theorem radicalIdeal_derivedSubgroup_eq_ker_counit
       exact weightProj_mem_weightSpace ρM m (ρ.toAutHom g v)
     -- Restrict `ρ.toAutHom` to `W` and take determinant `H(k) →* kˣ`!
     let ρW : WithConv (A →ₐ[k] k) →* (W ≃ₗ[k] W) :=
-      { toFun := fun g => LinearEquiv.ofLinear
+      { toFun := fun g => LinearEquiv.ofLinearMap
           ((ρ.toAutHom g).toLinearMap.restrict (fun v hv => hW_inv g v hv))
           ((ρ.toAutHom g⁻¹).toLinearMap.restrict (fun v hv => hW_inv g⁻¹ v hv))
           (by
@@ -2200,7 +1995,7 @@ theorem pdWeightSpace_le_pointDerivationKill_derivedIdeal
     rw [torusWeightProj_pdWeightProj I hT c hc β m D]
     split_ifs with hβ
     · have hβα : β ≠ α := fun h => hm (by rw [← hβ, h, hcy])
-      rw [← hD_self, torusWeightProj_comp, if_neg hβα]
+      rw [← hD_self, torusWeightProj_comp, ite_eq_right hβα]
     · rfl
   have hD_conj : D (conjAlgEquiv t a) = (lam : k) ^ (y α) * D a := by
     have hsum_a : a = ∑ m ∈ (diagUnivOrbit (M := ULift.{u} ℤ) (cocharULift c) a).coeff.support,
@@ -2350,9 +2145,9 @@ lemma derivedCharRes_surjective (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸
   rw [addMonoidAlgebra_as_sum w, map_sum] at h1
   have hc := congrArg (fun f : AddMonoidAlgebra k (CharLattice k I') => f.coeff y) h1
   rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same, AddMonoidAlgebra.coeff_sum,
-    finsupp_sum_apply] at hc
+    _root_.sum_apply] at hc
   by_contra hnone
-  push_neg at hnone
+  push Not at hnone
   have h0 : ∑ x ∈ w.coeff.support,
       (AddMonoidAlgebra.mapDomainAlgHom k k (derivedCharRes I I' hle)
         (AddMonoidAlgebra.single x (w.coeff x))).coeff y = 0 := by
@@ -2442,7 +2237,7 @@ theorem derivedCharRes_bijOn_rootSet (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (
       split_ifs with hν
       · have hνα : ν ≠ α := fun h => hβ (by rw [← hν, h])
         change torusWeightProj I hT.isTorus ν (pdRestrict D E) = 0
-        rw [← hE_self, torusWeightProj_comp, if_neg hνα]
+        rw [← hE_self, torusWeightProj_comp, ite_eq_right hνα]
       · rfl
     have hsum := torusWeightProj_sum I' hT'.isTorus hS' E
     conv_rhs => rw [← hsum]
@@ -2489,7 +2284,7 @@ theorem derivedCharRes_bijOn_rootSet (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (
     obtain ⟨S, hS⟩ := exists_finset_torusWeightProj_eq_zero I hT.isTorus
     have hsum := torusWeightProj_sum I hT.isTorus hS (pdRestrict D E)
     have hex : ∃ α ∈ S, torusWeightProj I hT.isTorus α (pdRestrict D E) ≠ 0 := by
-      by_contra hall; push_neg at hall
+      by_contra hall; push Not at hall
       have h0 : pdRestrict D E = 0 := by rw [← hsum]; exact Finset.sum_eq_zero hall
       exact hE0 (hpd_inj (h0.trans hpd_zero.symm))
     obtain ⟨α, _, hα_ne⟩ := hex
@@ -2500,7 +2295,7 @@ theorem derivedCharRes_bijOn_rootSet (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (
       change pdDiagWeightProj (M := CharLattice k I) (torusChar I hT.isTorus) α
         (pdDiagWeightProj (M := CharLattice k I') φ' β (pdRestrict D E)) = 0
       rw [pdDiagWeightProj_mapDomain_comp (M := CharLattice k I) (N := CharLattice k I')
-        (torusChar I hT.isTorus) res φ' hφ'_eq α β (pdRestrict D E), if_neg hne]
+        (torusChar I hT.isTorus) res φ' hφ'_eq α β (pdRestrict D E), ite_eq_right hne]
     have hα_ne0 : α ≠ 0 := fun h0 => hβ.1 (by rw [← hres_eq, h0, map_zero])
     refine ⟨α, ⟨hα_ne0, fun hbot => hα_ne ((Submodule.mem_bot k).mp
       (hbot ▸ torusWeightProj_mem_pdWeightSpace I hT.isTorus α (pdRestrict D E)))⟩, hres_eq⟩
@@ -2662,7 +2457,7 @@ lemma centralizerIdeal_derivedMaxTorus_eq (I : Ideal A) [I.IsHopfIdeal k] [IsDom
           hcomp_char α' ν (pdRestrict C E)
         have hne : eChar.symm.toAddMonoidHom α' ≠ ν := fun h => hα' (by
           change α' = eChar ν; rw [← h]; exact (eChar.apply_symm_apply α').symm)
-        rw [if_neg hne, ← hpd_comp, hE_self] at h2
+        rw [ite_eq_right hne, ← hpd_comp, hE_self] at h2
         exact h2
       have hsum := torusWeightProj_sum I hT.isTorus hS (pdRestrict C E)
       conv_rhs => rw [← hsum]
@@ -2711,7 +2506,7 @@ lemma centralizerIdeal_derivedMaxTorus_eq (I : Ideal A) [I.IsHopfIdeal k] [IsDom
       hcomp_J' α 0 (pdRestrict C E)
     have hne0 : (eJ'_char.symm.toAddMonoidHom.comp (derivedCharRes I I' hle)) α ≠ 0 :=
       fun h0 => hres_ne0 (eJ'_char.symm.injective (h0.trans (map_zero eJ'_char.symm).symm))
-    rw [if_neg hne0] at hproj
+    rw [ite_eq_right hne0] at hproj
     have hself0 : pdDiagWeightProj (M := CharLattice k J') (torusChar J' hJ'_tor) 0 (pdRestrict C E) =
         pdRestrict C E :=
       (mem_pdWeightSpace_iff J' hJ'_tor 0 _).mp hDE_zero_J'
@@ -2737,7 +2532,7 @@ lemma centralizerIdeal_derivedMaxTorus_eq (I : Ideal A) [I.IsHopfIdeal k] [IsDom
       (cocharLatticeULift I_C c0 hc0) (cocharULift c0) (cocharULift_eq_mapDomain I_C hIC_max.isTorus c0 hc0)]
     have hzero : cocharLatticeULift I_C c0 hc0 m = ULift.up 0 := by
       simp [cocharLatticeULift, hc0_eq]; rfl
-    rw [hzero, if_neg (fun h => hn (congrArg ULift.down h.symm))]
+    rw [hzero, ite_eq_right (fun h => hn (congrArg ULift.down h.symm))]
   have hIC_bot : I_C = ⊥ := hlevi0.symm.trans hc0_triv
   apply le_antisymm hCI
   intro a ha

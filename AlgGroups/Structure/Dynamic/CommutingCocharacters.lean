@@ -193,14 +193,14 @@ lemma swapTwo_coeff (z : GmHopf (GmHopf A)) (i j : ℤ) :
     | zero => simp
     | add x y hx hy =>
       rw [AddMonoidAlgebra.single_add, map_add]
-      simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply] at hx hy ⊢
+      simp only [AddMonoidAlgebra.coeff_add, add_apply] at hx hy ⊢
       rw [hx, hy]
     | single j₀ b =>
       rw [swapTwo_single]
       simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
       by_cases hi : i₀ = i <;> by_cases hj : j₀ = j <;>
-        simp only [hi, hj, ite_true, ite_false, AddMonoidAlgebra.coeff_single,
-          Finsupp.single_apply, AddMonoidAlgebra.coeff_zero] <;> simp
+        simp [hi, hj, @eq_comm _ j j₀, @eq_comm _ i i₀, AddMonoidAlgebra.coeff_single,
+          Finsupp.single_apply, ← LaurentPolynomial.single_eq_C_mul_T]
 
 lemma swapTwo_varOut :
     Units.map ((swapTwo (R := R) (A := A) : GmHopf (GmHopf A) →ₐ[R] GmHopf (GmHopf A)) :
@@ -311,7 +311,7 @@ lemma specTwo_coeff (m : ℕ) (z : GmHopf (GmHopf A)) (n : ℤ) :
   induction z using AddMonoidAlgebra.induction_linear with
   | zero => simp
   | add x y hx hy =>
-    rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hx, hy,
+    rw [map_add, AddMonoidAlgebra.coeff_add, add_apply, hx, hy,
       AddMonoidAlgebra.coeff_add, Finsupp.sum_add_index']
     · intro i; simp
     · intro i w₁ w₂; simp [sub_eq_add_neg]
@@ -395,9 +395,6 @@ lemma dynCoeff_algebraMap (n : ℤ) (r : R) :
   have : algebraMap R (GmHopf A) r = AddMonoidAlgebra.single (0 : ℤ) (algebraMap R A r) := by
     simp
   rw [this, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-  by_cases h : n = 0
-  · subst h; simp
-  · simp [h, Ne.symm h]
 
 /-- Evaluation at `t = 1` is the sum of the coefficients. -/
 lemma evalOneT_eq_sum (T : Type u) [CommRing T] [Algebra R T] (z : GmHopf T) :
@@ -447,9 +444,6 @@ lemma counit_dynCoeff (n : ℤ) (a : A) :
   have : algebraMap R (GmHopf R) (Coalgebra.counit (R := R) a) =
       AddMonoidAlgebra.single (0 : ℤ) (Coalgebra.counit (R := R) a) := by simp
   rw [this, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-  by_cases hn : n = 0
-  · subst hn; simp
-  · simp [hn, Ne.symm hn]
 
 /-- The product formula `γ_n (a b) = ∑_{p + q = n} γ_p a γ_q b`, over a finite set of pairs. -/
 lemma exists_dynCoeff_mul (n : ℤ) (a b : A) :

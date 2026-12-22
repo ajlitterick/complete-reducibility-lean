@@ -84,7 +84,7 @@ lemma polyToLaurent_coeff_ofNat (p : Polynomial R) (k : ℕ) :
     (polyToLaurent R p).coeff (k : ℤ) = p.coeff k := by
   induction p using Polynomial.induction_on' with
   | add f g hf hg =>
-    rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, Polynomial.coeff_add, hf, hg]
+    rw [map_add, AddMonoidAlgebra.coeff_add, add_apply, Polynomial.coeff_add, hf, hg]
   | monomial n r =>
     rw [polyToLaurent_monomial, AddMonoidAlgebra.coeff_single, Polynomial.coeff_monomial]
     by_cases h : n = k
@@ -96,7 +96,7 @@ lemma polyToLaurent_coeff_negSucc (p : Polynomial R) (k : ℕ) :
     (polyToLaurent R p).coeff (Int.negSucc k) = 0 := by
   induction p using Polynomial.induction_on' with
   | add f g hf hg =>
-    rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hf, hg, add_zero]
+    rw [map_add, AddMonoidAlgebra.coeff_add, add_apply, hf, hg, add_zero]
   | monomial n r =>
     rw [polyToLaurent_monomial, AddMonoidAlgebra.coeff_single]
     exact Finsupp.single_eq_of_ne (by omega)
@@ -441,8 +441,8 @@ lemma eq_const_of_mem_range_and_inv (x : Points ((Spec ↧A).asOver (Spec ↧R))
       induction f using AddMonoidAlgebra.induction_linear with
       | zero => simp
       | add f₁ f₂ hf₁ hf₂ =>
-        rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-          AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hf₁, hf₂]
+        rw [map_add, AddMonoidAlgebra.coeff_add, add_apply,
+          AddMonoidAlgebra.coeff_add, add_apply, hf₁, hf₂]
       | single m r =>
         rw [powAlgHom_neg_one_single, AddMonoidAlgebra.coeff_single, AddMonoidAlgebra.coeff_single]
         by_cases hmn : -m = n
@@ -579,7 +579,7 @@ private lemma id_tensor_polyToLaurent_injective :
             rw [hxs, map_sum, map_sum]
             refine Finset.sum_eq_zero fun m' hm' => ?_
             have hne : m' ≠ m := fun h => hmx (h ▸ hm')
-            simp only [LinearEquiv.coe_coe, LinearMap.rTensor_tmul, coeffLM_single_of_ne hne,
+            simp only [LinearEquiv.coe_toLinearMap, LinearMap.rTensor_tmul, coeffLM_single_of_ne hne,
               TensorProduct.lid_tmul, zero_smul]
           rw [h0, TensorProduct.tmul_zero]
         have hy' : y = ∑ m ∈ sx ∪ sy, AddMonoidAlgebra.single m (1 : R) ⊗ₜ[R]
@@ -592,7 +592,7 @@ private lemma id_tensor_polyToLaurent_injective :
             rw [hys, map_sum, map_sum]
             refine Finset.sum_eq_zero fun m' hm' => ?_
             have hne : m' ≠ m := fun h => hmy (h ▸ hm')
-            simp only [LinearEquiv.coe_coe, LinearMap.rTensor_tmul, coeffLM_single_of_ne hne,
+            simp only [LinearEquiv.coe_toLinearMap, LinearMap.rTensor_tmul, coeffLM_single_of_ne hne,
               TensorProduct.lid_tmul, zero_smul]
           rw [h0, TensorProduct.tmul_zero]
         conv_lhs => rw [hx', hy']
@@ -608,7 +608,7 @@ private lemma id_tensor_polyToLaurent_injective :
           exact hadd h₁ h₂
         | single m r =>
           refine ⟨{m}, ?_⟩
-          simp only [Finset.sum_singleton, LinearEquiv.coe_coe, LinearMap.rTensor_tmul,
+          simp only [Finset.sum_singleton, LinearEquiv.coe_toLinearMap, LinearMap.rTensor_tmul,
             coeffLM_single_same, TensorProduct.lid_tmul]
           rw [← TensorProduct.smul_tmul, AddMonoidAlgebra.smul_single, smul_eq_mul, mul_one]
       | add x y hx hy => exact hadd hx hy

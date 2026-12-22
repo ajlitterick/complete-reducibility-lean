@@ -2545,7 +2545,7 @@ theorem orbit_isProjectiveClosed_of_max_stabLine {A : Type u} [CommRing A] [IsDo
           rw [← eval_orbitCoord]; rfl
         rw [hev j, hev i₀]
       exact AlgHom.congr_fun hcomp p
-    have hker_sub : ∀ p : MvPolynomial (Fin m) k, p ∈ RingHom.ker chart_v.rangeRestrict →
+    have hker_sub : ∀ p : MvPolynomial (Fin m) k, p ∈ RingHom.ker (chart_v.rangeRestrict : MvPolynomial (Fin m) k →+* chart_v.range) →
         chart_w.rangeRestrict p = 0 := by
       intro p hp
       apply Subtype.ext
@@ -2564,12 +2564,12 @@ theorem orbit_isProjectiveClosed_of_max_stabLine {A : Type u} [CommRing A] [IsDo
       exact hnil.eq_zero
     let eRv := Ideal.quotientKerAlgEquivOfSurjective (f := chart_v.rangeRestrict) chart_v.rangeRestrict_surjective
     let π : Rv →ₐ[k] Rw :=
-      (Ideal.Quotient.liftₐ (RingHom.ker chart_v.rangeRestrict) chart_w.rangeRestrict
+      (Ideal.Quotient.liftₐ (RingHom.ker (chart_v.rangeRestrict : MvPolynomial (Fin m) k →+* chart_v.range)) chart_w.rangeRestrict
         hker_sub).comp eRv.symm.toAlgHom
     have hπ_apply : ∀ p : MvPolynomial (Fin m) k, π (chart_v.rangeRestrict p) = chart_w.rangeRestrict p := fun p => by
       have hsymm : eRv.symm (chart_v.rangeRestrict p) = Ideal.Quotient.mk _ p :=
         eRv.symm_apply_eq.mpr rfl
-      change (Ideal.Quotient.liftₐ (RingHom.ker chart_v.rangeRestrict) chart_w.rangeRestrict hker_sub)
+      change (Ideal.Quotient.liftₐ (RingHom.ker (chart_v.rangeRestrict : MvPolynomial (Fin m) k →+* chart_v.range)) chart_w.rangeRestrict hker_sub)
         (eRv.symm (chart_v.rangeRestrict p)) = _
       rw [hsymm]; rfl
     have hπ_surj : Function.Surjective π := by
@@ -2946,7 +2946,7 @@ theorem exists_borelIdeal_and_conjugate_le {A : Type u} [CommRing A] [IsDomain A
     have hbot_hopf : (⊥ : Ideal A).IsHopfIdeal k := by
       convert isHopfIdeal_ker_bialgHom (BialgHom.id k A); ext x; simp
     let eBot : (A ⧸ (⊥ : Ideal A)) ≃ₐ[k] A :=
-      AlgEquiv.ofRingEquiv (f := RingEquiv.quotientBot A) (fun _ => rfl)
+      AlgEquiv.ofCommutes (RingEquiv.quotientBot A) (fun _ => rfl)
     have hbot_dom : IsDomain (A ⧸ (⊥ : Ideal A)) := Function.Injective.isDomain eBot.toRingHom eBot.injective
     have hbot_solv : Group.IsSolvable (WithConv ((A ⧸ (⊥ : Ideal A)) →ₐ[k] k)) := by
       refine Group.isSolvable_of_comm fun x₁ x₂ => ?_
@@ -3448,7 +3448,7 @@ lemma isProjectiveClosed_exists_homogeneous {m : ℕ} {Z : Set (Fin m → k)}
               exact Nat.eq_zero_of_le_zero (by
                 rw [← hsum0]
                 exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))
-            simp [Ne.symm hm, hdeg_ne]
+            simp [hdeg_ne, hm]
         rw [heq, MvPolynomial.eval_C] at hv0
         rw [heq, hv0, map_zero]
       have hsum : f = ∑ i ∈ Finset.range (f.totalDegree + 1), MvPolynomial.homogeneousComponent i f :=
@@ -3715,7 +3715,7 @@ theorem exists_borel_closed_orbit_rep {A : Type u} [CommRing A] [IsDomain A] [Ho
       have hker2_bot : RingHom.ker q₂.toRingHom = ⊥ :=
         eq_bot_of_algDim_quotient_eq (k := k) (I := RingHom.ker q₂.toRingHom) hker2_ne
           (by
-            change algDim ((A ⧸ J) ⧸ RingHom.ker q₂) = algDim (A ⧸ J)
+            change algDim ((A ⧸ J) ⧸ RingHom.ker (q₂ : (A ⧸ J) →+* (A ⧸ I_B₀))) = algDim (A ⧸ J)
             rw [algDim_eq_of_ringEquiv eQ2.toRingEquiv, hdim_eq])
       apply le_antisymm hJ_le
       intro a ha
@@ -3828,7 +3828,7 @@ theorem exists_borel_closed_orbit_rep {A : Type u} [CommRing A] [IsDomain A] [Ho
       Function.Injective.isDomain (RingEquiv.quotientBot A).toRingHom (RingEquiv.quotientBot A).injective
     have hbot_solv : Group.IsSolvable (WithConv ((A ⧸ (⊥ : Ideal A)) →ₐ[k] k)) := by
       let eBotAlg : (A ⧸ (⊥ : Ideal A)) ≃ₐ[k] A :=
-        AlgEquiv.ofRingEquiv (f := RingEquiv.quotientBot A) (fun _ => rfl)
+        AlgEquiv.ofCommutes (RingEquiv.quotientBot A) (fun _ => rfl)
       let eB : (A ⧸ (⊥ : Ideal A)) ≃ₐc[k] A :=
         { __ := eBotAlg
           map_smul' := map_smul eBotAlg
@@ -4183,7 +4183,7 @@ theorem projSpace_closedPoint_eq_projPoint {N : ℕ} (y : projSpace k N)
       have hmon_add : mon - Finsupp.single i 1 + Finsupp.single i 1 = mon := by
         ext j
         by_cases hji : j = i
-        · subst hji; simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_eq_same]; omega
+        · subst hji; simp only [add_apply, Finsupp.tsub_apply, Finsupp.single_eq_same]; omega
         · simp [hji]
       rw [MvPolynomial.X, MvPolynomial.monomial_mul_monomial, mul_one, hmon_add]
     rw [hmon_eq]
@@ -4362,7 +4362,7 @@ lemma mem_of_projPoint_mem_closure_projSpaceOrbit {A : Type u} [CommRing A] [IsD
       · have h1 : Finsupp.single (0 : Fin 1) e = mon := by rw [← hme, ← hmon]
         simp [h1]
       · have h1 : Finsupp.single (0 : Fin 1) e ≠ mon := fun h => hme (by simpa using congrArg (fun m => m 0) h.symm)
-        simp only [h1, ↓reduceIte]
+        simp only [Ne.symm h1, ↓reduceIte]
         by_contra hnz
         have hd0 : ∑ i : Fin 1, mon i = e := by
           rw [mul_zero] at hnz
@@ -4510,7 +4510,7 @@ private lemma projVecGradedHom_irrelevant_aux {A : Type u} [CommRing A] [Algebra
     · have h1 : Finsupp.single (0 : Fin 1) d = mon := by rw [← hme, ← hmon]
       simp [h1]
     · have h1 : Finsupp.single (0 : Fin 1) d ≠ mon := fun h => hme (by simpa using congrArg (fun m => m 0) h.symm)
-      simp only [h1, ↓reduceIte]
+      simp only [Ne.symm h1, ↓reduceIte]
       by_contra hnz
       have hd0 : ∑ l : Fin 1, mon l = d := by
         rw [mul_zero] at hnz
@@ -4812,7 +4812,7 @@ theorem isUnipotent_of_trivial_maximalTorus {A : Type u} [CommRing A] [IsDomain 
         · have h1 : Finsupp.single (0 : Fin 1) e = mon := by rw [← hme, ← hmon]
           simp [h1]
         · have h1 : Finsupp.single (0 : Fin 1) e ≠ mon := fun h => hme (by simpa using congrArg (fun m => m 0) h.symm)
-          simp only [h1, ↓reduceIte]
+          simp only [Ne.symm h1, ↓reduceIte]
           by_contra hnz
           have hd0 : ∑ l : Fin 1, mon l = e := by
             rw [mul_zero] at hnz
@@ -5397,7 +5397,7 @@ theorem isSolvable_of_central_maximalTorus {A : Type u} [CommRing A] [IsDomain A
     isUnipotent_of_trivial_maximalTorus I_Bbar ⟨hBb_hopf, hBb_dom, hBb_solv, hBb_min⟩ hBbar_unip
   have _ : Group.IsSolvable (WithConv (Abar →ₐ[k] k)) := by
     let eBotAlg : (Abar ⧸ (⊥ : Ideal Abar)) ≃ₐ[k] Abar :=
-      AlgEquiv.ofRingEquiv (f := RingEquiv.quotientBot Abar) (fun _ => rfl)
+      AlgEquiv.ofCommutes (RingEquiv.quotientBot Abar) (fun _ => rfl)
     let eB_alg : Abar ≃ₐ[k] (Abar ⧸ I_Bbar) :=
       eBotAlg.symm.trans (Ideal.quotientEquivAlgOfEq k hIBbar_bot.symm)
     let eB : Abar ≃ₐc[k] (Abar ⧸ I_Bbar) :=
@@ -5795,7 +5795,7 @@ private lemma mem_homogIdeal_C_of_mem_projSpaceToSpec {R : Type u} [CommRing R] 
       have := Finset.sum_eq_zero fun j (_ : j ∈ Finset.univ) => Nat.eq_zero_of_le_zero (h0 j)
       omega
     have hmon_eq : mon = (mon - Finsupp.single j 1) + Finsupp.single j 1 := by
-      ext l; simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
+      ext l; simp only [add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
       split_ifs with hlj
       · subst hlj; omega
       · simp
@@ -5888,7 +5888,7 @@ private lemma mvPolyMapGradedHom_irrelevant {R S : Type u} [CommRing R] [CommRin
   obtain ⟨i, hi⟩ := hex
   have hmon_eq : mon = (mon - Finsupp.single i 1) + Finsupp.single i 1 := by
     ext j
-    simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
+    simp only [add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
     split_ifs with hij
     · subst hij; omega
     · omega
@@ -6462,7 +6462,7 @@ lemma finite_torus_inter_conjugacyClass {A : Type u} [CommRing A] [IsDomain A] [
     have heig : eigFun (g⁻¹ * t₀ * g) i = c := by
       dsimp only [eigFun]
       change b.repr ((W.toComodule.toAutHom (g⁻¹ * t₀ * g)).toLinearMap (b i)) i = c
-      rw [hc, map_smul, Finsupp.smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_eq_same, mul_one]
+      rw [hc, map_smul, smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_eq_same, mul_one]
     rw [heig]
     change c ∈ P₀.roots.toFinset
     rw [Multiset.mem_toFinset, Polynomial.mem_roots hP₀_ne, Polynomial.IsRoot.def]
@@ -6471,7 +6471,7 @@ lemma finite_torus_inter_conjugacyClass {A : Type u} [CommRing A] [IsDomain A] [
       have hconj : (W.toComodule.toAutHom (g⁻¹ * t₀ * g)).toLinearMap =
           (W.toComodule.toAutHom g).symm.conj (W.toComodule.toAutHom t₀).toLinearMap := by
         apply LinearMap.ext; intro v
-        simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+        simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.symm_symm]
         have hmul := map_mul W.toComodule.toAutHom (g⁻¹ * t₀) g
         have hmul2 := map_mul W.toComodule.toAutHom g⁻¹ t₀
@@ -6513,11 +6513,11 @@ lemma finite_torus_inter_conjugacyClass {A : Type u} [CommRing A] [IsDomain A] [
     have h1 : eigFun t₁ i = c₁ := by
       dsimp only [eigFun]
       change b.repr ((W.toComodule.toAutHom t₁).toLinearMap (b i)) i = c₁
-      rw [hc₁, map_smul, Finsupp.smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_eq_same, mul_one]
+      rw [hc₁, map_smul, smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_eq_same, mul_one]
     have h2 : eigFun t₂ i = c₂ := by
       dsimp only [eigFun]
       change b.repr ((W.toComodule.toAutHom t₂).toLinearMap (b i)) i = c₂
-      rw [hc₂, map_smul, Finsupp.smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_eq_same, mul_one]
+      rw [hc₂, map_smul, smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_eq_same, mul_one]
     have hc12 : c₁ = c₂ := h1.symm.trans ((congrFun heq i).trans h2)
     change (W.toComodule.toAutHom t₁).toLinearMap (b i) = (W.toComodule.toAutHom t₂).toLinearMap (b i)
     rw [hc₁, hc₂, hc12]
@@ -6801,8 +6801,9 @@ lemma centralizerSet_identityComponent_eq_of_regular_torus {A M : Type u} [CommR
     have hI_eq : I_C = diagCentralizerIdeal k A φT := centralizerIdeal_eq_diagCentralizerIdeal I_T eT
     rwa [hI_eq]
   -- Step 3: Compare dimensions via `algDim_eq_finrank_pointDerivation` and conclude `I_C0 = I_C`!
-  obtain ⟨_, hdimC0⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C0)
-  obtain ⟨hfinC, hdimC⟩ := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C)
+  have hdimC0 := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C0)
+  have hfinC : Module.Finite k (PointDerivation k (A ⧸ I_C)) := inferInstance
+  have hdimC := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I_C)
   let eC0 := pointDerivationQuotEquiv (k := k) I_C0
   let eC := pointDerivationQuotEquiv (k := k) I_C
   have _ : Module.Finite k (pointDerivationKill (k := k) I_C) := Module.Finite.equiv eC
@@ -6990,14 +6991,14 @@ private lemma conj_centralizerSet_identityComponent_mem_centralizer {A : Type u}
     have hp'_min : p' ∈ minimalPrimes (A ⧸ I_Ct'_rad) := by
       have h0_min := identityComponentIdeal_mem_minimalPrimes k (A ⧸ I_Ct₀_rad)
       have _ : (identityComponentIdeal k (A ⧸ I_Ct₀_rad)).IsPrime := h0_min.1.1
-      refine ⟨⟨Ideal.comap_isPrime e_rad.toRingHom _, bot_le⟩, fun r hr hrle => ?_⟩
+      refine ⟨⟨Ideal.comap_isPrime _ e_rad.toRingHom, bot_le⟩, fun r hr hrle => ?_⟩
       have _ : r.IsPrime := hr.1
       let r' : Ideal (A ⧸ I_Ct₀_rad) := Ideal.comap e_rad.symm.toRingHom r
       have hr'_le : r' ≤ identityComponentIdeal k (A ⧸ I_Ct₀_rad) := fun x hx => by
         have h1 : e_rad (e_rad.symm x) ∈ identityComponentIdeal k (A ⧸ I_Ct₀_rad) := hrle hx
         rwa [e_rad.apply_symm_apply] at h1
       have h0_le : identityComponentIdeal k (A ⧸ I_Ct₀_rad) ≤ r' :=
-        h0_min.2 ⟨Ideal.comap_isPrime e_rad.symm.toRingHom r, bot_le⟩ hr'_le
+        h0_min.2 ⟨Ideal.comap_isPrime r e_rad.symm.toRingHom, bot_le⟩ hr'_le
       intro x hx
       have h1 : e_rad.symm (e_rad x) ∈ r := h0_le hx
       rwa [e_rad.symm_apply_apply] at h1
@@ -7108,7 +7109,7 @@ theorem exists_conj_mem_borel {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebr
             simp [AddMonoidAlgebra.coeff_single]
           map_mul' := fun x y => by rw [AddMonoidAlgebra.single_mul_single, add_zero]
           map_add' := fun x y => by rw [AddMonoidAlgebra.single_add]
-          commutes' := fun c => rfl }
+          map_smul' := fun c x => by simp }
     let e0 : (A ⧸ I_triv) ≃ₐc[k] DiagHopf k (DiagM 0) :=
       { __ := e0_alg
         map_smul' := map_smul e0_alg
@@ -7457,7 +7458,7 @@ theorem exists_conj_mem_borel {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebr
         LinearEquiv.ofBijective (Matrix.mulVecLin matQ) ⟨hinj, LinearMap.surjective_of_injective hinj⟩
       let matInv : Matrix (Fin r) (Fin r) ℚ := LinearMap.toMatrix' eQ_lin.symm.toLinearMap
       have hmul1 : matInv * matQ = 1 := by
-        have hmatQ : LinearMap.toMatrix' (Matrix.mulVecLin matQ) = matQ := LinearMap.toMatrix'_toLin' matQ
+        have hmatQ : LinearMap.toMatrix' (Matrix.mulVecLin matQ) = matQ := Matrix.toMatrix'_mulVecLin matQ
         dsimp only [matInv]
         rw [← hmatQ, ← LinearMap.toMatrix'_comp]
         have hcomp : eQ_lin.symm.toLinearMap.comp (Matrix.mulVecLin matQ) = LinearMap.id := by
@@ -8014,6 +8015,7 @@ theorem exists_conj_mem_borel {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebr
       rw [← algDim_quotient_radical Iy, ← algDim_eq_of_ringEquiv hJF_eq]
     have hdim_fib' : algDim (A ⊗[k] B) = algDim R_im + algDim ((A ⊗[k] B) ⧸ Iy) := hdim_fib
     have hdim_R_ge : algDim A ≤ algDim R_im := by omega
+    change Function.Injective conjMap.toRingHom
     rw [RingHom.injective_iff_ker_eq_bot]
     by_contra hker_ne
     have hker_ne_top : RingHom.ker conjMap.toRingHom ≠ ⊤ := by

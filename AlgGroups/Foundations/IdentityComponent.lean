@@ -141,7 +141,7 @@ lemma nontrivial_tensorProduct_of_field [Nontrivial A] [Nontrivial B] :
     (TensorProduct.lid k k).toLinearMap ∘ₗ TensorProduct.map (bA.coord i) (bB.coord j)
   refine nontrivial_of_ne (1 ⊗ₜ[k] 1) 0 fun h => ?_
   have hf := congrArg f h
-  simp only [f, LinearMap.comp_apply, TensorProduct.map_tmul, LinearEquiv.coe_coe,
+  simp only [f, LinearMap.comp_apply, TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap,
     TensorProduct.lid_tmul, smul_eq_mul, map_zero] at hf
   exact mul_ne_zero hi hj hf
 
@@ -813,7 +813,7 @@ theorem Comodule.exists_fg_subcomodule_mem {V : Type*} [AddCommGroup V] [Module 
     simp only [LinearMap.comp_apply, LinearMap.id_apply] at hc
     rw [← hc, hs, map_sum, map_sum]
     refine Submodule.sum_mem Wsub fun i hi => ?_
-    simp only [LinearEquiv.coe_coe, LinearMap.lTensor_tmul, TensorProduct.rid_tmul]
+    simp only [LinearEquiv.coe_toLinearMap, LinearMap.lTensor_tmul, TensorProduct.rid_tmul]
     exact Submodule.smul_mem Wsub _ (Submodule.subset_span ⟨i, hi, rfl⟩)
   have hcoactW : ∀ w ∈ Wsub, ρ.coact w ∈ LinearMap.range (Wsub.subtype.rTensor A) := by
     intro w hw
@@ -829,7 +829,7 @@ theorem Comodule.exists_fg_subcomodule_mem {V : Type*} [AddCommGroup V] [Module 
         rw [hs, map_sum, map_sum, map_sum]
         conv_rhs => rw [map_sum, map_sum]
         refine Finset.sum_congr rfl fun i _ => ?_
-        simp only [proj, LinearMap.comp_apply, LinearEquiv.coe_coe,
+        simp only [proj, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.symm_apply_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul,
           TensorProduct.rid_tmul, tensorBasisCoord_tmul, map_smul]
       have hRHS : proj ((Coalgebra.comul (R := k) (A := A)).lTensor V (ρ.coact v)) ∈
@@ -966,7 +966,7 @@ noncomputable def Comodule.Subcomodule.toComodule {V : Type*} [AddCommGroup V] [
             W.toSubmodule.subtype.rTensor A := by
         apply TensorProduct.ext'; intro u a; rfl
       rw [← LinearMap.comp_apply, hcomm, LinearMap.comp_apply, hcoactW]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hL, hR]
     exact LinearMap.congr_fun ρ.coassoc w.1
   · apply LinearMap.ext; intro w
@@ -1040,7 +1040,7 @@ lemma Comodule.comul_matrixCoeff {V : Type*} [AddCommGroup V] [Module k V]
   have hproj_tmul : ∀ (l : n) (z : A ⊗[k] A),
       proj (b l ⊗ₜ[k] z) = if l = i then z else 0 := by
     intro l z
-    simp only [proj, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.rTensor_tmul,
+    simp only [proj, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.rTensor_tmul,
       Module.Basis.coord_apply, Module.Basis.repr_self, TensorProduct.lid_tmul]
     by_cases h : l = i
     · subst h; simp
@@ -1074,14 +1074,11 @@ lemma Comodule.counit_matrixCoeff {V : Type*} [AddCommGroup V] [Module k V]
     Coalgebra.counit (R := k) (ρ.matrixCoeff b i j) = if i = j then 1 else 0 := by
   have hc := congrArg (b.coord i) (LinearMap.congr_fun ρ.counit (b j))
   simp only [LinearMap.comp_apply, LinearMap.id_apply, ρ.coact_basis b j, map_sum,
-    LinearEquiv.coe_coe, LinearMap.lTensor_tmul, TensorProduct.rid_tmul, map_smul,
+    LinearEquiv.coe_toLinearMap, LinearMap.lTensor_tmul, TensorProduct.rid_tmul, map_smul,
     Module.Basis.coord_apply, Module.Basis.repr_self, smul_eq_mul] at hc
   rw [Finset.sum_eq_single i] at hc
   · simp only [Finsupp.single_eq_same, mul_one] at hc
     rw [hc, Finsupp.single_apply]
-    by_cases h : i = j
-    · subst h; simp
-    · simp [h, Ne.symm h]
   · intro l _ hli
     simp [Finsupp.single_eq_of_ne (Ne.symm hli)]
   · intro hi; exact absurd (Finset.mem_univ i) hi
@@ -1192,7 +1189,7 @@ theorem exists_closedImmersion_GLScheme [Algebra.FiniteType k A] :
           rw [W.toComodule.coact_basis b j, map_sum] at hco
           have hlc := congrArg (TensorProduct.lid k A).toLinearMap
             (LinearMap.congr_fun (Coalgebra.rTensor_counit_comp_comul (R := k) (A := A)) (b j).1)
-          simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_coe,
+          simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap,
             TensorProduct.lid_tmul, one_smul] at hlc
           have hco' : Coalgebra.comul (R := k) (b j).1 =
               ∑ i : Fin m, (b i).1 ⊗ₜ[k] W.toComodule.matrixCoeff b i j := by
@@ -1327,7 +1324,7 @@ lemma leftTransAlgHom_mul (g₁ g₂ : WithConv (A →ₐ[k] k)) :
           g₁.ofConv.toLinearMap.rTensor A := by
       apply TensorProduct.ext'; intro x y
       simp only [F, LinearMap.comp_apply, LinearMap.lTensor_tmul, LinearMap.rTensor_tmul,
-        TensorProduct.map_tmul, LinearEquiv.coe_coe, TensorProduct.lid_tmul, map_smul,
+        TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.lid_tmul, map_smul,
         AlgHom.toLinearMap_apply]
       congr 1
       exact (LinearMap.congr_fun (leftTransAlgHom_toLinearMap g₂) y).symm
@@ -1341,7 +1338,7 @@ lemma leftTransAlgHom_mul (g₁ g₂ : WithConv (A →ₐ[k] k)) :
           (Coalgebra.comul (R := k) (A := A)).rTensor A =
         (TensorProduct.lid k A).toLinearMap ∘ₗ (g₁ * g₂).ofConv.toLinearMap.rTensor A := by
       apply TensorProduct.ext'; intro x y
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.rTensor_tmul,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.rTensor_tmul,
         TensorProduct.lid_tmul, AlgHom.toLinearMap_apply]
       have hconv : (g₁ * g₂).ofConv x =
           (Algebra.TensorProduct.lmul' k)
@@ -1351,7 +1348,7 @@ lemma leftTransAlgHom_mul (g₁ g₂ : WithConv (A →ₐ[k] k)) :
       induction z using TensorProduct.inductionOn with
       | tmul x₁ x₂ =>
         simp only [F, LinearMap.comp_apply, TensorProduct.assoc_tmul, TensorProduct.map_tmul,
-          LinearMap.id_apply, LinearEquiv.coe_coe, TensorProduct.lid_tmul, AlgHom.toLinearMap_apply,
+          LinearMap.id_apply, LinearEquiv.coe_toLinearMap, TensorProduct.lid_tmul, AlgHom.toLinearMap_apply,
           Algebra.TensorProduct.map_tmul, Algebra.TensorProduct.lmul'_apply_tmul, mul_smul]
       | add z₁ z₂ hz₁ hz₂ =>
         rw [TensorProduct.add_tmul, map_add, map_add, map_add, map_add, add_smul, hz₁, hz₂]
@@ -1566,7 +1563,7 @@ lemma comap_mem_minimalPrimes_iff {A : Type*} [CommRing A] (e : A ≃+* A) (p : 
       Ideal.comap f.toRingHom q ∈ minimalPrimes A := by
     intro f q hq
     have : q.IsPrime := hq.1.1
-    refine ⟨⟨Ideal.comap_isPrime f.toRingHom q, bot_le⟩, fun r hr hrle => ?_⟩
+    refine ⟨⟨inferInstance, bot_le⟩, fun r hr hrle => ?_⟩
     have : r.IsPrime := hr.1
     have hmap : Ideal.comap f.symm.toRingHom r ≤ q := by
       intro x hx
@@ -1574,7 +1571,7 @@ lemma comap_mem_minimalPrimes_iff {A : Type*} [CommRing A] (e : A ≃+* A) (p : 
       have hfx : f (f.symm x) ∈ q := hrle hx'
       simpa using hfx
     have hqle : q ≤ Ideal.comap f.symm.toRingHom r :=
-      hq.2 ⟨Ideal.comap_isPrime f.symm.toRingHom r, bot_le⟩ hmap
+      hq.2 ⟨Ideal.comap_isPrime r f.symm.toRingHom, bot_le⟩ hmap
     intro x hx
     have hfx : f.symm (f x) ∈ r := hqle hx
     simpa using hfx
