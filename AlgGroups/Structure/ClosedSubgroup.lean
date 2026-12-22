@@ -84,7 +84,7 @@ lemma ideal_top : (⊤ : ClosedSubgroup k A).ideal = ⊥ := rfl
 noncomputable def points (H : ClosedSubgroup k A) : Subgroup (GPoints k A) :=
   killSubgroup (k := k) H.ideal
 
-instance : CoeOut (ClosedSubgroup k A) (Subgroup (GPoints k A)) := ⟨points⟩
+noncomputable instance : CoeOut (ClosedSubgroup k A) (Subgroup (GPoints k A)) := ⟨points⟩
 
 instance : Membership (GPoints k A) (ClosedSubgroup k A) := ⟨fun H g => g ∈ H.points⟩
 
