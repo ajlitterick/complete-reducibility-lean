@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a branch replaces the run in progress there. On master a run in progress finishes first, so
+# that frequent pushes do not stop every build before it ends.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  layers:
+    name: Layers and module list
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_layers.py
+      - run: python3 scripts/module_list.py --check
+
+  build:
+    name: Build and axiom audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      # Installs Lean, fetches Mathlib's compiled files and runs `lake build`.
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
+          lint: false
+      - name: Axiom audit
+        run: lake env lean scripts/AxiomAudit.lean
