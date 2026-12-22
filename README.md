@@ -319,6 +319,7 @@ One line each; the header of each file gives the statements and any cited hypoth
 | `RootSubgroups/WeylS3` | The subgroup `⟨α^∨(ζ), n_α(1)⟩ ≅ S₃` in characteristic `2`. |
 | `SimpleFactors/FactorLie` | Root spaces of a component lie in the Lie algebra of its simple factor. |
 | `SimpleFactors/OfType` | If `G` has canonical Dynkin type `t`, every simple factor of `G` has type `t`. |
+| `SimpleFactors/Simple` | A group of canonical Dynkin type has one simple factor; if its centre is finite, its radical is trivial (`radicalPoints_eq_bot_of_finite`) and its closed connected normal subgroups are `1` and `G` (`IsOfDynkinType.eq_bot_or_eq_top_of_normal`). |
 | `SimpleFactors/ProjectionCentralizer` | Projections to a simple factor preserve centralising a torus. |
 | `SimpleFactors/ProjectionFixed` | Fixed points and parabolics under the projection to a simple factor. |
 | `SimpleFactors/ProjectionReductive` | Connected projections of reductive subgroups are reductive. |
@@ -342,6 +343,8 @@ One line each; the header of each file gives the statements and any cited hypoth
 | `CitedSeparability` | Separability and reductive pairs (cited). |
 | `CitedSubgroupStructure` | Subgroup structure and complete reducibility (cited). |
 | `ClassicalGCR` | `G`-complete reducibility in the classical groups, in terms of `V = k^n`. |
+| `LeviConjugate` | A `G`-cr subgroup of `P_c(k)` is `U_c(k)`-conjugate into `L_c(k)` (`exists_uniSubgroup_conj_le_leviSubgroup_of_isGCompletelyReducible`). |
+| `SpecialLinearCR` | `SL_n` is reductive for any finite index type; a closed subgroup of `SL_n` is `SL_n`-cr iff it is `GL_n`-cr, iff `k^n` is semisimple (`sl_iff`, `isCRInClosed_slGroupIdeal_iff`). No cited input. |
 | `DescentLevi` | Descent of conjugacy into a Levi subgroup. |
 | `FlagVarietyCharts` | Charts of `(G/P_λ)^J` at its rational points. |
 | `FlagVarietyComponents` | The connected components of `(G/P_λ)^J`. |

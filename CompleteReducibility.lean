@@ -2,6 +2,7 @@ import AlgGroups
 import CompleteReducibility.GCR
 import CompleteReducibility.OptimalCocharacter
 import CompleteReducibility.LeviConjugacyCR
+import CompleteReducibility.LeviConjugate
 import CompleteReducibility.MathlibBridge
 import CompleteReducibility.RelativeCR
 import CompleteReducibility.ReductivePair
@@ -22,6 +23,7 @@ import CompleteReducibility.CommutingProducts
 import CompleteReducibility.CitedProducts
 import CompleteReducibility.CommutingReductive
 import CompleteReducibility.SimpleFactorCR
+import CompleteReducibility.SpecialLinearCR
 import CompleteReducibility.BialgEquivTransportCR
 import CompleteReducibility.BlockReductivePair
 import CompleteReducibility.BlockReductivePairB

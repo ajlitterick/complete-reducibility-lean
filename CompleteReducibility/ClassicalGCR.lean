@@ -16,9 +16,7 @@ defines, for such a pair `(I, K')`:
 * `pullMatrixGroup k n I K'`: its `k`-points as a subgroup of `GL_n(k)`;
 
 and proves that `IsCRInGL` is semisimplicity of `V` (`isCRInGL_iff_isSemisimpleRepresentation`,
-from Serre's theorem for `GL_n`), and the case `G = SL(V)` of the classical equivalence
-(`isCRInClosed_slGroupIdeal_iff`), modulo `GCRIffNormalSubgroupCR` (Bate–Martin–Röhrle,
-J. reine angew. Math. 621 (2008), Prop. 2.8).
+from Serre's theorem for `GL_n`). The case `G = SL(V)` is in `CompleteReducibility.SpecialLinearCR`.
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -102,31 +100,6 @@ lemma det_eq_one_of_killsIdeal_slGroupIdeal (g : WithConv (GLHopf k n →ₐ[k] 
   have := hg _ hmem
   rw [map_sub, map_one, eval_detPoly, sub_eq_zero] at this
   exact this
-
-/-- **Complete reducibility in `SL(V)`**: for `G = SL(V)` and `K'` a closed subgroup of `G`, `K'` is
-`G`-completely reducible iff `k^n` is a semisimple representation of its points. This uses
-`GCRIffNormalSubgroupCR` (Bate–Martin–Röhrle, J. reine angew. Math. 621 (2008), Prop. 2.8) for the
-normal subgroup `SL(V) ≤ GL(V)`. -/
-theorem isCRInClosed_slGroupIdeal_iff (hP : GCRIffNormalSubgroupCR k (GLHopf k n))
-    (K' : Ideal (GLHopf k n ⧸ slGroupIdeal k n)) [K'.IsHopfIdeal k] :
-    IsCRInClosed k n (slGroupIdeal k n) K' ↔
-      (GL.representation k (pullMatrixGroup k n (slGroupIdeal k n) K')).IsSemisimpleRepresentation := by
-  rw [← isCRInGL_iff_isSemisimpleRepresentation]
-  refine (hP inferInstance (slGroupIdeal k n) inferInstance ?_ K').symm
-  intro g m hm
-  rw [mem_killSubgroup_iff] at hm ⊢
-  intro a ha
-  have hdet := det_eq_one_of_killsIdeal_slGroupIdeal k n m hm
-  -- the conjugate has determinant `1`, hence lies in `SL_n(k)` and kills the vanishing ideal
-  have hconj : g * m * g⁻¹ ∈ matrixPoints k n (slGroup k n) := by
-    refine ⟨(GLHopf.pointsEquiv k k n) (g * m * g⁻¹), ?_, by simp⟩
-    change Matrix.GeneralLinearGroup.det ((GLHopf.pointsEquiv k k n) (g * m * g⁻¹)) = 1
-    apply Units.ext
-    simp only [map_mul, map_inv, Matrix.GeneralLinearGroup.val_det_apply, Units.val_mul]
-    rw [hdet, mul_one, ← Matrix.GeneralLinearGroup.val_det_apply]
-    simp only [Units.val_one, Units.val_inv_eq_inv_val]
-    exact mul_inv_cancel₀ (Units.ne_zero _)
-  exact ha _ hconj
 
 end ClassicalGCR
 

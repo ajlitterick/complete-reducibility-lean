@@ -24,11 +24,9 @@ section RootDatum
 
 variable {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y] {P : RootDatum ι X Y} [P.IsCrystallographic]
 
-/-- If the Cartan matrix of `b` is that of a canonical type `t`, every component
-of the Dynkin diagram of `b` has type `t`. -/
-theorem compDynkinType_eq_of_cartanMatrix (b : P.Base) {t : SimpleDynkinType} (ht : t.IsCanonical) (e : Fin t.rank ≃ b.support)
-    (he : b.cartanMatrix.submatrix e e = t.cartanMatrix) (C : Component b) :
-    compDynkinType b C = t := by
+/-- If the Cartan matrix of `b` is that of a canonical type, the Dynkin diagram of `b` is connected. -/
+theorem subsingleton_component_of_cartanMatrix (b : P.Base) {t : SimpleDynkinType} (ht : t.IsCanonical) (e : Fin t.rank ≃ b.support)
+    (he : b.cartanMatrix.submatrix e e = t.cartanMatrix) : Subsingleton (Component b) := by
   have hconn : ∀ i j : b.support, cartanRel b i j := by
     intro i j
     have h := (Matrix.isIndecomposable_iff_reflTransGen _).1 (SimpleDynkinType.isIndecomposable_cartanMatrix ht) (e.symm i) (e.symm j)
@@ -39,9 +37,18 @@ theorem compDynkinType_eq_of_cartanMatrix (b : P.Base) {t : SimpleDynkinType} (h
       | refl => exact .refl
       | tail _ hac ih => rw [← he] at hac; exact ih.tail hac
     simpa using h2 h
-  have hall : ∀ i : b.support, Quotient.mk (cartanSetoid b) i = C := by
-    obtain ⟨j, rfl⟩ := Quotient.exists_rep C
-    exact fun i => Quotient.sound (hconn i j)
+  refine ⟨fun C D => ?_⟩
+  obtain ⟨i, rfl⟩ := Quotient.exists_rep C
+  obtain ⟨j, rfl⟩ := Quotient.exists_rep D
+  exact Quotient.sound (hconn i j)
+
+/-- If the Cartan matrix of `b` is that of a canonical type `t`, every component
+of the Dynkin diagram of `b` has type `t`. -/
+theorem compDynkinType_eq_of_cartanMatrix (b : P.Base) {t : SimpleDynkinType} (ht : t.IsCanonical) (e : Fin t.rank ≃ b.support)
+    (he : b.cartanMatrix.submatrix e e = t.cartanMatrix) (C : Component b) :
+    compDynkinType b C = t := by
+  have := subsingleton_component_of_cartanMatrix b ht e he
+  have hall : ∀ i : b.support, Quotient.mk (cartanSetoid b) i = C := fun i => Subsingleton.elim (α := Component b) _ _
   let f : compSupport b C ≃ b.support := Equiv.subtypeUnivEquiv hall
   refine SimpleDynkinType.eq_of_cartanMatrix_submatrix_eq (compDynkinType_isCanonical b C) ht
     (((compEquiv b C).trans f).trans e.symm) ?_
