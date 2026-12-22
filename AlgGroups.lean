@@ -149,6 +149,8 @@ import AlgGroups.Structure.SimpleFactors.Classification
 import AlgGroups.Structure.SimpleFactors.TupleHopf
 import AlgGroups.Structure.SimpleFactors.CentralProduct
 import AlgGroups.Structure.SimpleFactors.Isogeny
+import AlgGroups.Structure.SimpleFactors.FactorSimple
+import AlgGroups.Structure.SimpleFactors.RankOneCover
 import AlgGroups.Structure.SimpleFactors.Projection
 import AlgGroups.Foundations.ClassicalForms
 import AlgGroups.Foundations.ClassicalGroups

@@ -46,7 +46,7 @@ The library is organised in layers (`AlgGroups`, then `ReductiveReps`, then `Com
 | `AlgGroups.Foundations` | group schemes over a base, base change, closed subgroup schemes, actions, `𝔾ₐ`, `𝔾ₘ`, `GL_n`, `SL_n`, diagonalisable groups, comodules, the tangent group, identity component, dimension, `IsReductive`, `GL_n` reductive |
 | `AlgGroups.RootData` | Dynkin types and prime tables, root subsets of a root datum, classification of finite Cartan matrices (imports Mathlib only) |
 | `AlgGroups.Structure` | everything else of the general theory; `Structure.Dynamic` holds the dynamic subgroups `P_λ`, `L_λ`, `U_λ`, R-parabolic and R-Levi subgroups |
-| `ReductiveReps` | representation theory of reductive groups (in the namespace `Representation`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, semisimple modules of connected reductive groups, and semisimple tensor products for `SL₂` and its Frobenius kernels |
+| `ReductiveReps` | representation theory of reductive groups (in the namespace `Representation`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, commuting sets of operators, semisimple modules of connected reductive groups and their simple factors, and semisimple tensor products for `SL₂` and its Frobenius kernels |
 | `CompleteReducibility` | general complete reducibility: `G`-complete reducibility, relative and scheme-theoretic versions, comparisons with Mathlib, optimal cocharacters, reductivity of centralisers, reductive pairs, closed orbits of tuples |
 
 Further rules:
@@ -321,6 +321,8 @@ One line each; the header of each file gives the statements and any cited hypoth
 | `SimpleFactors/FactorLie` | Root spaces of a component lie in the Lie algebra of its simple factor. |
 | `SimpleFactors/OfType` | If `G` has canonical Dynkin type `t`, every simple factor of `G` has type `t`. |
 | `SimpleFactors/Simple` | A group of canonical Dynkin type has one simple factor; if its centre is finite, its radical is trivial (`radicalPoints_eq_bot_of_finite`) and its closed connected normal subgroups are `1` and `G` (`IsOfDynkinType.eq_bot_or_eq_top_of_normal`). |
+| `SimpleFactors/FactorSimple` | A simple factor, as a group in its own right, is simple: its closed connected normal subgroups are trivial or everything (`simpleFactor_eq_bot_or_eq_top_of_normal`), and it is perfect (`derivedPoints_simpleFactor_eq_top`). |
+| `SimpleFactors/RankOneCover` | A perfect connected reductive group whose maximal tori have dimension at most one is the image of `SL₂` on `k`-points (`exists_sl2_surjective_of_finrank_charLattice_le_one`). |
 | `SimpleFactors/ProjectionCentralizer` | Projections to a simple factor preserve centralising a torus. |
 | `SimpleFactors/ProjectionFixed` | Fixed points and parabolics under the projection to a simple factor. |
 | `SimpleFactors/ProjectionReductive` | Connected projections of reductive subgroups are reductive. |

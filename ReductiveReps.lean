@@ -9,6 +9,9 @@ import ReductiveReps.Isotypic
 import ReductiveReps.TensorForms
 import ReductiveReps.ComoduleTensor
 import ReductiveReps.SL2.TensorFactor
+import ReductiveReps.CommutingOperators
+import ReductiveReps.ComodulePoints
+import ReductiveReps.SimpleFactors
 
 /-!
 # Representation theory of reductive groups
@@ -29,4 +32,8 @@ A separate library for modules of reductive groups. It may import `AlgGroups`, b
 * `ReductiveReps.ComoduleTensor`: tensor products of comodules, and restriction along a homomorphism of groups.
 * `ReductiveReps.SL2.TensorFactor`: for `p > 2` and `K` equal to `SL₂` or one of its Frobenius kernels, `E` is semisimple if `E ⊗ C` is
   semisimple and `C ≠ 0`. The other files in `ReductiveReps/SL2` contain the proof, in terms of divided power operators.
+* `ReductiveReps.CommutingOperators`: a space which is semisimple for each of finitely many commuting sets of operators is semisimple for their union.
+* `ReductiveReps.SimpleFactors`: a module for a connected reductive group is semisimple if it is semisimple for each simple factor.
+* `ReductiveReps.ComodulePoints`: a comodule is completely reducible iff the representation of the group of `k`-points is semisimple; the theorem on
+  tensor factors for `SL₂(k)`.
 -/
