@@ -44,7 +44,8 @@ theorem leviSubgroupCR_of_normal [IsDomain A] (hN : NormalSubgroupGCROfGCR k A) 
   have hCM : centralizerIdentity S.points ≤ M := by
     have : IsDomain (A ⧸ centralizerIdentityIdeal k A (S.points : Set (GPoints k A))) :=
       isDomain_centralizerIdentityIdeal k A _
-    refine le_of_forall_killsIdeal (k := k) (dynamicLeviIdeal k A c) _ fun g hg => ?_
+    refine le_of_forall_killsIdeal (k := k) (dynamicLeviIdeal k A c)
+      (centralizerIdentityIdeal k A (S.points : Set (GPoints k A))) fun g hg => ?_
     refine (killsIdeal_dynamicLeviIdeal_iff_commute c g).2 fun lam => ?_
     exact Subgroup.mem_centralizer_iff.1 (mem_centralizer_of_killsIdeal_centralizerIdentityIdeal hg) _
       ((mem_killSubgroup_iff _ _).2 (killsIdeal_cocharImageIdeal_cocharEval c lam))
@@ -68,7 +69,7 @@ theorem leviSubgroupCR_of_normal [IsDomain A] (hN : NormalSubgroupGCROfGCR k A) 
     rwa [sup_bot_eq] at h
   have hXM : X.map M.incl ≤ M.points := M.range_incl ▸ Subgroup.map_le_range M.incl X
   change GroupScheme.IsGCR X ↔ GroupScheme.IsGCR (X.map M.incl)
-  rw [← isCRIn_map_incl]
+  refine Iff.trans (isCRIn_map_incl (H := M) (Y := X)).symm ?_
   constructor
   · intro h
     have h1 := isGCR_sup_of_isCRIn hG hM hSgcr hCM
