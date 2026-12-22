@@ -3340,7 +3340,7 @@ attribute [local instance] instGradedAlgebraMvPolynomialHomogeneous
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
 omit [IsAlgClosed k] in
-private lemma weight_one_eq_sum {m : ℕ} (mon : Fin m →₀ ℕ) :
+lemma weight_one_eq_sum {m : ℕ} (mon : Fin m →₀ ℕ) :
     Finsupp.weight (1 : Fin m → ℕ) mon = ∑ i : Fin m, mon i := by
   rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (fun _ => by simp)]
   simp
@@ -5687,7 +5687,7 @@ theorem centralizer_maximalTorus_solvable {A : Type u} [CommRing A] [IsDomain A]
 /-! ### Piece 3D: Closedness of `⋃_{h ∈ G(k)} h B(k) h⁻¹` via `ℙ^N_A ⟶ Spec A` -/
 
 omit [IsAlgClosed k] in
-private lemma projMap_congr_aux {R S σ τ : Type u} [CommRing R] [SetLike σ R] [AddSubgroupClass σ R]
+lemma projMap_congr_aux {R S σ τ : Type u} [CommRing R] [SetLike σ R] [AddSubgroupClass σ R]
     [CommRing S] [SetLike τ S] [AddSubgroupClass τ S]
     {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
     {f g : 𝒜 →+*ᵍ ℬ} (h : f = g) (hf : ℬ₊ ≤ 𝒜₊.map f) (hg : ℬ₊ ≤ 𝒜₊.map g) :
@@ -5697,7 +5697,7 @@ private lemma projMap_congr_aux {R S σ τ : Type u} [CommRing R] [SetLike σ R]
 omit [IsAlgClosed k] in
 /-- Any nonempty closed subset of a Noetherian `T₀` topological space (e.g. a Noetherian scheme)
 contains a closed point. -/
-private lemma exists_closedPoint_mem_of_isClosed_nonempty {X : Type u} [TopologicalSpace X]
+lemma exists_closedPoint_mem_of_isClosed_nonempty {X : Type u} [TopologicalSpace X]
     [T0Space X] [TopologicalSpace.NoetherianSpace X]
     {C : Set X} (hC_cl : IsClosed C) (hC_ne : C.Nonempty) :
     ∃ x₀ ∈ C, IsClosed ({x₀} : Set X) := by
@@ -5775,7 +5775,7 @@ lemma projPoint_smul {N : ℕ} (c : k) (hc : c ≠ 0) (v : Fin (N + 1) → k) (h
 omit [IsAlgClosed k] in
 /-- For any commutative ring `R`, point `z ∈ ℙ^N_R`, and element `a ∈ R` lying in the image prime
 `(projSpaceToSpec R N z).asIdeal`, the constant polynomial `C a` lies in `z.asHomogeneousIdeal`. -/
-private lemma mem_homogIdeal_C_of_mem_projSpaceToSpec {R : Type u} [CommRing R] {N : ℕ}
+lemma mem_homogIdeal_C_of_mem_projSpaceToSpec {R : Type u} [CommRing R] {N : ℕ}
     (z : projSpace R N) {a : R} (ha : a ∈ ((projSpaceToSpec R N).base z).asIdeal) :
     (MvPolynomial.C a : MvPolynomial (Fin (N + 1)) R) ∈ z.asHomogeneousIdeal.toIdeal := by
   classical
@@ -5858,7 +5858,7 @@ private lemma mem_homogIdeal_C_of_mem_projSpaceToSpec {R : Type u} [CommRing R] 
 
 omit [IsAlgClosed k] in
 /-- Graded ring homomorphism `R[X₀,...,X_N] →+*ᵍ S[X₀,...,X_N]` induced by a ring homomorphism `ψ : R →+* S`. -/
-private noncomputable def mvPolyMapGradedHom {R S : Type u} [CommRing R] [CommRing S]
+noncomputable def mvPolyMapGradedHom {R S : Type u} [CommRing R] [CommRing S]
     (N : ℕ) (ψ : R →+* S) :
     MvPolynomial.homogeneousSubmodule (Fin (N + 1)) R →+*ᵍ
       MvPolynomial.homogeneousSubmodule (Fin (N + 1)) S where
@@ -5870,7 +5870,7 @@ private noncomputable def mvPolyMapGradedHom {R S : Type u} [CommRing R] [CommRi
     exact hp fun h0 => hmon (by rw [h0, map_zero])
 
 omit [IsAlgClosed k] in
-private lemma mvPolyMapGradedHom_irrelevant {R S : Type u} [CommRing R] [CommRing S]
+lemma mvPolyMapGradedHom_irrelevant {R S : Type u} [CommRing R] [CommRing S]
     (N : ℕ) (ψ : R →+* S) :
     (MvPolynomial.homogeneousSubmodule (Fin (N + 1)) S)₊ ≤
       (MvPolynomial.homogeneousSubmodule (Fin (N + 1)) R)₊.map (mvPolyMapGradedHom N ψ) := by
@@ -5905,13 +5905,13 @@ private lemma mvPolyMapGradedHom_irrelevant {R S : Type u} [CommRing R] [CommRin
 
 omit [IsAlgClosed k] in
 /-- Base-change morphism `ℙ^N_S ⟶ ℙ^N_R` induced by a ring homomorphism `ψ : R →+* S`. -/
-private noncomputable def projSpaceBaseChange {R S : Type u} [CommRing R] [CommRing S]
+noncomputable def projSpaceBaseChange {R S : Type u} [CommRing R] [CommRing S]
     (N : ℕ) (ψ : R →+* S) :
     projSpace S N ⟶ projSpace R N :=
   Proj.map (mvPolyMapGradedHom N ψ) (mvPolyMapGradedHom_irrelevant N ψ)
 
 omit [IsAlgClosed k] in
-private lemma projSpaceBaseChange_comp {R S T : Type u} [CommRing R] [CommRing S] [CommRing T]
+lemma projSpaceBaseChange_comp {R S T : Type u} [CommRing R] [CommRing S] [CommRing T]
     (N : ℕ) (ψ₁ : R →+* S) (ψ₂ : S →+* T) :
     projSpaceBaseChange N (ψ₂.comp ψ₁) = projSpaceBaseChange N ψ₂ ≫ projSpaceBaseChange N ψ₁ := by
   rw [projSpaceBaseChange, projSpaceBaseChange, projSpaceBaseChange, ← Proj.map_comp]
@@ -5920,7 +5920,7 @@ private lemma projSpaceBaseChange_comp {R S T : Type u} [CommRing R] [CommRing S
   exact (MvPolynomial.map_map ψ₁ ψ₂ p).symm
 
 omit [IsAlgClosed k] in
-private lemma projSpaceBaseChange_id {R : Type u} [CommRing R] (N : ℕ) :
+lemma projSpaceBaseChange_id {R : Type u} [CommRing R] (N : ℕ) :
     projSpaceBaseChange N (RingHom.id R) = 𝟙 (projSpace R N) := by
   rw [projSpaceBaseChange]
   have h1 : mvPolyMapGradedHom N (RingHom.id R) = GradedRingHom.id _ := by
@@ -5928,7 +5928,7 @@ private lemma projSpaceBaseChange_id {R : Type u} [CommRing R] (N : ℕ) :
   rw [projMap_congr_aux h1 _ (by simp), Proj.map_id]
 
 omit [IsAlgClosed k] in
-private lemma projSpaceBaseChange_toSpec {R S : Type u} [CommRing R] [CommRing S]
+lemma projSpaceBaseChange_toSpec {R S : Type u} [CommRing R] [CommRing S]
     (N : ℕ) (ψ : R →+* S) :
     projSpaceBaseChange N ψ ≫ projSpaceToSpec R N =
       projSpaceToSpec S N ≫ Spec.map (CommRingCat.ofHom ψ) := by
@@ -5942,7 +5942,7 @@ private lemma projSpaceBaseChange_toSpec {R S : Type u} [CommRing R] [CommRing S
   exact MvPolynomial.map_C ψ r
 
 omit [IsAlgClosed k] in
-private lemma projSpaceBaseChange_projSpaceAct {R S : Type u} [CommRing R] [CommRing S]
+lemma projSpaceBaseChange_projSpaceAct {R S : Type u} [CommRing R] [CommRing S]
     (N : ℕ) (ψ : R →+* S) (M : Matrix.GeneralLinearGroup (Fin (N + 1)) R) :
     projSpaceBaseChange N ψ ≫ projSpaceAct M =
       projSpaceAct (Matrix.GeneralLinearGroup.map ψ M) ≫ projSpaceBaseChange N ψ := by
