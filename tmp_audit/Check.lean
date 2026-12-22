@@ -5,27 +5,93 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.GroupScheme WithConv
 open scoped MonoidalCategory MonObj
 universe u
 namespace AuditCheck
+open AlgebraicGeometry.GroupScheme.ClosedSubgroup
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
--- the cited covering theorem is proved
-theorem borelCover [IsDomain A] : MalleTestermanBorelCover k A := fun I_B hB g => by
-  obtain ⟨h, hh⟩ := exists_conj_mem_borel I_B hB g
-  exact ⟨h⁻¹, by rwa [inv_inv]⟩
+/-- `⟨Y, S(k)⟩`, as in the lemmas on centralising tori, is `S ⊔ Y`. -/
+lemma closure_eq (I : Ideal A) [I.IsHopfIdeal k] (Y : Subgroup (GPoints k A)) :
+    Subgroup.closure (((Y.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom : Subgroup _) : Set _) ∪
+      {p | ∃ s : WithConv (A →ₐ[k] k), KillsIdeal k A I s ∧ Spec.mapMulEquiv (R := k) (S := A) (T := k) s = p}) =
+    (killSubgroup (k := k) I ⊔ Y).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom := by
+  apply le_antisymm
+  · rw [Subgroup.closure_le]
+    rintro p (⟨y, hy, rfl⟩ | ⟨s, hs, rfl⟩)
+    · exact ⟨y, (le_sup_right : Y ≤ killSubgroup (k := k) I ⊔ Y) hy, rfl⟩
+    · exact ⟨s, (le_sup_left : killSubgroup (k := k) I ≤ killSubgroup (k := k) I ⊔ Y)
+        ((mem_killSubgroup_iff I s).2 hs), rfl⟩
+  · rw [Subgroup.map_le_iff_le_comap]
+    refine sup_le (fun s hs => ?_) (fun y hy => ?_)
+    · exact Subgroup.subset_closure (Or.inr ⟨s, (mem_killSubgroup_iff I s).1 hs, rfl⟩)
+    · exact Subgroup.subset_closure (Or.inl ⟨y, hy, rfl⟩)
 
--- Mathlib's instance is found
-example (I : Ideal A) : Algebra.FiniteType k (A ⧸ I) := inferInstance
-example (I : Ideal A) (J : Ideal (A ⧸ I)) : Algebra.FiniteType k ((A ⧸ I) ⧸ J) := inferInstance
-
--- IsLinearlyReductive's conditions are those of Comodule
-example {V : Type u} [AddCommGroup V] [Module k V] (ρ : Comodule k A V) : RationalModule.IsCoaction ρ.coact :=
-  ⟨ρ.coassoc, ρ.counit⟩
-
--- the short name for closed subgroups is ambiguous when Mathlib's is in scope
-#check @AlgebraicGeometry.GroupScheme.ClosedSubgroup
-#check @_root_.ClosedSubgroup
-
--- 1 and composites count as good characteristics
-example {ι X Y : Type u} [Finite ι] [AddCommGroup X] [AddCommGroup Y] (P : RootDatum ι X Y) [P.IsReduced] :
-    True := trivial
+theorem leviSubgroupCR_of_normal [IsDomain A] (hN : NormalSubgroupGCROfGCR k A) : LeviSubgroupCR k A := by
+  intro hG c X _
+  let S : ClosedSubgroup k A := of (k := k) (cocharImageIdeal k c)
+  let M : ClosedSubgroup k A := of (k := k) (dynamicLeviIdeal k A c)
+  have hS : IsTorusIdeal k A (cocharImageIdeal k c) := isTorusIdeal_cocharImageIdeal c
+  have hM : M.IsReductive := isReductive_dynamicLevi_of_isReductive hG c
+  -- `S` and `M` commute
+  have hSM : ∀ s ∈ S.points, ∀ m ∈ M.points, s * m = m * s := by
+    intro s hs m hm
+    have h1 : centralizerPtsIdeal M.points ≤ cocharImageIdeal k c :=
+      centralizerPtsIdeal_le_cocharImageIdeal M.points c fun lam x hx =>
+        ((killsIdeal_dynamicLeviIdeal_iff_commute c x).1 ((mem_killSubgroup_iff _ x).1 hx) lam).symm
+    have h2 := (killsIdeal_centralizerPtsIdeal_iff M.points s).1
+      (fun a ha => (mem_killSubgroup_iff _ s).1 hs a (h1 ha))
+    first
+      | exact h2 m hm
+      | exact (h2 m hm).symm
+      | exact (Subgroup.mem_centralizer_iff.1 h2 m hm).symm
+  -- `C_G(S)° ≤ M`
+  have hCM : centralizerIdentity S.points ≤ M := by
+    have : IsDomain (A ⧸ centralizerIdentityIdeal k A (S.points : Set (GPoints k A))) :=
+      isDomain_centralizerIdentityIdeal k A _
+    refine le_of_forall_killsIdeal (k := k) (dynamicLeviIdeal k A c) _ fun g hg => ?_
+    refine (killsIdeal_dynamicLeviIdeal_iff_commute c g).2 fun lam => ?_
+    exact Subgroup.mem_centralizer_iff.1 (mem_centralizer_of_killsIdeal_centralizerIdentityIdeal hg) _
+      ((mem_killSubgroup_iff _ _).2 (killsIdeal_cocharImageIdeal_cocharEval c lam))
+  have hMC : M.points ≤ Subgroup.centralizer (S.points : Set (GPoints k A)) := fun m hm =>
+    Subgroup.mem_centralizer_iff.2 fun s hs => hSM s hs m hm
+  -- adjoining `S` to a `G`-cr subgroup of `M`
+  have hadj : ∀ Y : Subgroup (GPoints k A), Y ≤ M.points → GroupScheme.IsGCR Y →
+      GroupScheme.IsGCR (S.points ⊔ Y) := by
+    intro Y hY hcr
+    have h := isGCompletelyReducible_closure_union_of_isTorus_commute _ hcr _ hS (by
+      rintro s hs _ ⟨y, hy, rfl⟩
+      exact Commute.map (hSM s ((mem_killSubgroup_iff _ s).2 hs) y (hY hy))
+        (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)
+    rw [closure_eq] at h
+    exact h
+  have hSgcr : GroupScheme.IsGCR S.points := by
+    have h := hadj ⊥ bot_le (by
+      unfold GroupScheme.IsGCR
+      rw [Subgroup.map_bot]
+      exact fun d _ => ⟨_, ⟨d, rfl, rfl⟩, bot_le⟩)
+    rwa [sup_bot_eq] at h
+  have hXM : X.map M.incl ≤ M.points := M.range_incl ▸ Subgroup.map_le_range M.incl X
+  change GroupScheme.IsGCR X ↔ GroupScheme.IsGCR (X.map M.incl)
+  rw [← isCRIn_map_incl]
+  constructor
+  · intro h
+    have h1 := isGCR_sup_of_isCRIn hG hM hSgcr hCM
+      (hMC.trans fun m hm => Subgroup.mem_normalizer_iff.2 fun s => by
+        have hc := Subgroup.mem_centralizer_iff.1 hm
+        constructor
+        · intro hs
+          rw [← hc s hs, mul_inv_cancel_right]; exact hs
+        · intro hs
+          have h3 := hc _ hs
+          have h4 : m * s * m⁻¹ = s := by
+            have : m * s = m * (m * s * m⁻¹) := by rw [← h3]; group
+            exact (mul_left_cancel this).symm
+          rwa [h4] at hs) hXM h
+    refine isGCompletelyReducible_of_closure_union_of_isTorus_commute hN hG _ _ hS ?_ ?_
+    · rintro s hs _ ⟨y, hy, rfl⟩
+      exact Commute.map (hSM s ((mem_killSubgroup_iff _ s).2 hs) y (hXM hy))
+        (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom
+    · rw [closure_eq]
+      exact h1
+  · intro h
+    exact isCRIn_of_isGCR_sup hG hCM hMC hXM (hadj _ hXM h)
 end AuditCheck
-#print axioms AuditCheck.borelCover
+#print axioms AuditCheck.leviSubgroupCR_of_normal

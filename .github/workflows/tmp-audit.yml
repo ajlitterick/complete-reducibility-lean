@@ -26,4 +26,4 @@ jobs:
           find AlgGroups ReductiveReps CompleteReducibility -name '*.lean' | xargs sed -i -E '/^attribute \[local instance\]/ s/ finiteType_quotient\b//; /^attribute \[local instance\]( in)?[[:space:]]*$/d'
           git diff --stat | tail -1
       - uses: leanprover/lean-action@v1
-        with: {build: true, test: false, lint: false, use-github-cache: false, build-args: "--keep-going"}
+        with: {build: true, test: false, lint: false, use-github-cache: false}
