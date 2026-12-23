@@ -188,7 +188,7 @@ def LSTExample248 : Prop :=
           ((killSubgroup (k := k) J).map
             (Spec.mapMulEquiv (R := k) (S := A ⧸ IK) (T := k)).toMonoidHom)
 
-/-- **`E₆` as a derived Levi subgroup of `E₇`, `E₈` (standard fact, source to be fixed).** A group
+/-- **`E₆` as a derived Levi subgroup of `E₇`, `E₈`.** This is meant for `s = E₇, E₈` only, and is false for example for `s = G₂`. A group
 `G` of type `E₇` (resp. `E₈`) has a `G`-hereditary closed subgroup of type `E₆`: the derived group
 of a Levi subgroup (`G`-hereditary in the sense of `IsGHereditaryHom`). Not a citation: the existence of the Levi subgroup with derived group of type
 `E₆` is proved (`e6DerivedLeviType`, via `AlgGroups.Structure.LeviRootDatum`). -/
