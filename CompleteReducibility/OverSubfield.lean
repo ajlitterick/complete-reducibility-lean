@@ -19,7 +19,7 @@ Subgroups are subgroups of `G(k)`, as in `CompleteReducibility.GCR`.
   cocharacter `μ` over `F` with `P_λ = P_μ` and `H ≤ L_μ`.
 * `ParabolicOverSubfieldIsDynamic F k A₀`: the cited statement that, for `G` connected reductive, every
   R-parabolic subgroup of `G` defined over `F` is `P_λ` for a cocharacter `λ` over `F` (Springer,
-  Lemma 15.1.2(ii)). It is not proved; theorems that use it take it as a hypothesis.
+  Lemma 15.1.2(ii)). Theorems in this file take it as a hypothesis; it is proved in `CompleteReducibility.ParabolicOverSubfield`.
 
 ## Main statements
 
