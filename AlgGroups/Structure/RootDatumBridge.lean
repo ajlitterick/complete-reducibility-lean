@@ -20,12 +20,12 @@ and the classification of indecomposable finite-type Cartan matrices proved in
      finite free `ℤ`-module `X`.
    * `reductiveRootDatum`: the Mathlib `RootDatum` of a connected reductive group `G = Spec A`
      with maximal torus `T = Spec (A ⧸ I)`.
-   * `weylGroupToRootDatumAut`, `weylGroupEquivRootDatum`: the Weyl group `W(G, T)` maps
+   * `LatticeReflectionDatum.toRootDatumAut`, `weylGroupEquivRootDatum`: the Weyl group `W(G, T)` maps
      isomorphically onto `(reductiveRootDatum I hred hT).weylGroup`, compatibly with the actions
      on `X(T)` and `Y(T)`.
 
 2. **Bases and Cartan matrices for any finite reduced `RootDatum`**:
-   * `exists_regular_covector`: every finite `RootDatum` on a finite-rank free lattice has a
+   * `exists_regular_covector_of_free`: every finite `RootDatum` on a finite-rank free lattice has a
      regular covector `f : X →+ ℤ`.
    * `nonempty_base_of_rootDatum`: every finite reduced `RootDatum` over `ℤ` admits a
      `RootPairing.Base` (without requiring `[P.IsRootSystem]` or field coefficients).
@@ -47,7 +47,7 @@ and the classification of indecomposable finite-type Cartan matrices proved in
 
 4. **Intrinsic prime predicates and agreement with Dynkin tables**:
    * `IsClosedSubsystem`: symmetric subset of roots closed under root addition.
-   * `IsBadPrimeRootDatum`, `IsGoodPrimeRootDatum`, `IsVeryGoodPrimeRootDatum`,
+   * `IsBadPrimeRootDatum`, `IsGoodCharRootDatum`, `IsVeryGoodCharRootDatum`,
      `IsTorsionPrimeRootSystem`, `IsTorsionPrimeRootDatum`: intrinsic predicates via highest
      root/coroot coefficients and torsion of `Y ⧸ ℤΦ^∨`.
    * Equivalence with `SimpleDynkinType.{IsBadPrime, IsGoodChar, IsVeryGoodChar, IsTorsionPrime}`
@@ -2073,14 +2073,13 @@ def IsBadPrimeRootDatum (P : RootDatum ι X Y) [P.IsReduced] (p : ℕ) : Prop :=
   p.Prime ∧ ∃ (b : P.Base) (C : Component b) (j : compSupport b C),
     (p : ℤ) ∣ rootCoeff b (highestRootOfComp b C) j.1
 
-/-- **Intrinsic definition of good prime** of a finite reduced `RootDatum P`: `p` is prime and
-not a bad prime (or `p = 0` for good characteristic; here we keep both `IsGoodPrimeRootDatum`
-for primes and `IsGoodCharRootDatum` for characteristics). -/
+/-- **Good characteristic** for a finite reduced `RootDatum P`: `p` is not a bad prime. It is meant for `p = 0` or `p` prime;
+as defined it also holds for `1` and for every composite number, so theorems must assume that `p` is prime where this matters. -/
 def IsGoodCharRootDatum (P : RootDatum ι X Y) [P.IsReduced] (p : ℕ) : Prop :=
   ¬ IsBadPrimeRootDatum P p
 
-/-- **Intrinsic definition of very good prime** of a finite reduced `RootDatum P`: `p` is a good
-prime AND `p` does not divide `|det C_Φ|` for a base `b` (equivalently for every base `b`,
+/-- **Very good characteristic** for a finite reduced `RootDatum P`, for `p = 0` or `p` prime (see `IsGoodCharRootDatum`): `p` is
+good and, if `p ≠ 0`, does not divide `|det C_Φ|` for a base `b` (equivalently for every base `b`,
 `p` is very good for every irreducible component `compDynkinType b C`). -/
 def IsVeryGoodCharRootDatum (P : RootDatum ι X Y) [P.IsReduced] (p : ℕ) : Prop :=
   IsGoodCharRootDatum P p ∧

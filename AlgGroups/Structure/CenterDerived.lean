@@ -18,7 +18,7 @@ of `H` with character lattice `X(T) = CharLattice k I` and root system `Φ = roo
    equality holds: `Nat.card (G →* kˣ) = Nat.card G`.
 
 2. **Scheme-theoretic centre `Z(H) ≅ D_k(X(T) / ℤΦ)`** (`centerBialgEquiv`, `centerPointsEquiv`,
-   `finrank_center_eq_card`, `card_centerPoints_dvd`, `radicalBialgEquiv`,
+   `finrank_center_eq_card`, `card_centerPoints_dvd`,
    `radicalIdeal_eq_ker_counit_iff_finite`, `card_centerModRadical_dvd_torsion`):
    * `centerIdeal k A` is the kernel of `kerCharHom I hT.isTorus (QuotientAddGroup.mk' ℤΦ)`, so
      `(A ⧸ centerIdeal k A) ≃ₐc[k] k[X(T) ⧸ ℤΦ]` scheme-theoretically in any characteristic.
@@ -27,8 +27,7 @@ of `H` with character lattice `X(T) = CharLattice k I` and root system `Φ = roo
 
 3. **The derived subgroup `[H, H]` and divisibility of `|Z([H, H])|`**
    (`isReductive_derivedSubgroup`, `radicalIdeal_derivedSubgroup_eq_ker_counit`,
-   `exists_maxTorus_derived_le`, `card_centerDerived_dvd_derivedRootQuot`,
-   `finrank_centerDerived_eq_derivedRootQuot`, `card_centerDerived_dvd_det`,
+   `exists_maxTorus_derived_le`, `derived_center_divisibility`, `card_centerDerived_dvd_det`,
    `card_centerDerived_dvd_rootQuot_of_finite`, `not_dvd_centerDerived_of_isVeryGood`):
    * `[H, H]` is connected, reduced, normal in `H`, reductive, and semisimple (`R([H, H]) = 1`).
    * `[H, H]` has a maximal torus `T' ≤ T` with `Φ([H, H], T') ≃ Φ(H, T)` preserving all Cartan

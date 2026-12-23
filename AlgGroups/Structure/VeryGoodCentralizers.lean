@@ -18,7 +18,7 @@ lemma on elementary abelian `p`-subgroups of `T` for very good `p`.
 * **(b)** `p` does not divide the order of the fundamental group of `[H, H]`
   (`not_dvd_fundamentalGroup_derived_of_isVeryGood`), nor that of `H` itself
   (`not_dvd_fundamentalGroup_of_isVeryGood`); the centre half is
-  `AlgGroups.Structure.CenterDerived.not_dvd_centerDerived_of_isVeryGood`.
+  `not_dvd_centerDerived_of_isVeryGood`.
 * **(d)** For a finite abelian `p`-subgroup `E ≤ T(k)`, the set `Φ_E = {α ∈ Φ : α(E) = 1}`
   satisfies `Φ_E = Φ ∩ ℚΦ_E` (`rootsTrivialOnClosed_of_isVeryGood`), and `C_H(E)` is a Levi
   subgroup of `H` containing `T` (`centralizer_isLevi_and_normalizer_le_of_isVeryGood`), proper

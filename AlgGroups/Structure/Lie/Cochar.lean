@@ -10,7 +10,7 @@ For a cocharacter `γ` of `G = Spec A`, with comorphism `cocharBialgHom γ : A �
 
 ## Main results
 
-* `cocharDer_apply`, `cocharDer_apply_of_groupLike`: `dγ(1)(a) = Σₙ cₙ n` where
+* `cocharDer_apply`, `cocharDer_groupLike`: `dγ(1)(a) = Σₙ cₙ n` where
   `γ^*(a) = Σₙ cₙ tⁿ`; on a character `χ` of a torus `T` through which `γ` factors,
   `dγ(1)(χ) = ⟨χ, γ⟩` (`cocharDer_groupLike`, pairing of `cocharLatticeOf`).
 * `cocharDer_mem_pointDerivationKill`: if `γ` factors through `Spec (A ⧸ I)`, `dγ(1)` kills `I`.

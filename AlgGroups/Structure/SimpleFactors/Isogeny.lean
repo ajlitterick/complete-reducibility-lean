@@ -40,12 +40,14 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
   {B A' : Type u} [CommRing B] [HopfAlgebra k B] [CommRing A'] [HopfAlgebra k A']
 
 /-- **L18**: `f : B →ₐc[k] A'` (the comorphism of a homomorphism `Spec A' → Spec B`) is an
-**isogeny**: the induced map on `k`-points is surjective with finite kernel. -/
+**isogeny** on `k`-points: the induced map on `k`-points is surjective with finite kernel. -/
 def IsIsogeny (f : B →ₐc[k] A') : Prop :=
   Function.Surjective (kPointsPullHom f) ∧
     ((kPointsPullHom f).ker : Set (WithConv (A' →ₐ[k] k))).Finite
 
-/-- **L18**: a **central isogeny**: an isogeny whose kernel (on `k`-points) is central. -/
+/-- **L18**: a **central isogeny** on `k`-points: an isogeny whose kernel on `k`-points is central. This is weaker than the usual
+scheme-theoretic notion: a Frobenius endomorphism satisfies it, as its kernel has only one `k`-point. For the stronger notion, with
+isomorphisms of root spaces, see `IsCentralIsogenyData`. -/
 def IsCentralIsogeny (f : B →ₐc[k] A') : Prop :=
   IsIsogeny f ∧ (kPointsPullHom f).ker ≤ Subgroup.center (WithConv (A' →ₐ[k] k))
 

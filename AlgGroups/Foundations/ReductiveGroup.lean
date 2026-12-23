@@ -3,8 +3,7 @@ import AlgGroups.Foundations.Linear
 /-!
 # Unipotent and reductive group schemes over a field
 
-`AlgGroups.RootData.PrimeTables` and `AlgGroups.Structure.Dynamic.RParabolic` contain root-datum combinatorics and R-parabolic subgroups but no
-definition of a reductive group. This file supplies one, phrased with Mathlib's
+This file defines unipotent and reductive group schemes, phrased with Mathlib's
 `AlgebraicGeometry.Smooth`, `AlgebraicGeometry.GeometricallyConnected`,
 `AlgebraicGeometry.IsAffine` and `AlgebraicGeometry.IsClosedImmersion`.
 
@@ -16,8 +15,8 @@ definition of a reductive group. This file supplies one, phrased with Mathlib's
 * `ClosedSubgroupScheme.IsReductive`: a closed subgroup scheme whose underlying group scheme is
   reductive.
 
-The only example proved reductive is `GL_n` over a field (`isReductive_GLScheme` in
-`AlgGroups.Foundations.GLReductive.Main`).
+`GL_n` over a field is reductive (`isReductive_GLScheme` in `AlgGroups.Foundations.GLReductive.Main`); so are `SL_n`, `Sp(V)` and
+`SO(V)` over an algebraically closed field (`AlgGroups.Structure.Classical`).
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

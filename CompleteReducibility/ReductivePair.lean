@@ -198,11 +198,13 @@ end LimitImage
 
 section FixedDim
 
-/-- **Fixed points of the unipotent radical** (stated, not proved): for `G = Spec A` reductive
+/-- **Fixed points of the unipotent radical** (a hypothesis; it can fail in characteristic `2`, see below): for `G = Spec A` reductive
 (possibly disconnected) over `k = k̄`, every cocharacter `λ`, and every `G`-completely reducible
 `J ≤ L_λ(k)`, `dim Q^J = dim Lie(Q)^J` where `Q = U_G(λ)`.
 `Q^J` is the reduced centraliser; its dimension is `algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J))`.
-Used only as a hypothesis (never an axiom). -/
+
+By `isGCompletelyReducible_of_isReductivePair` it fails for the group of type `G₂` in characteristic `2` of
+`GCRFiniteNotCRInReductivePairG2`. Do not assume it for every group without excluding characteristic `2`. -/
 def UnipotentFixedDimEqLieFixed (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A]
     [HopfAlgebra k A] [Algebra.FiniteType k A] : Prop :=
   IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
@@ -413,9 +415,9 @@ variable [IsAlgClosed k] [Algebra.FiniteType k A]
 local notation "pull" => kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) I_H)
 
 variable (k A) in
-/-- **Fixed points of the unipotent radical, for a class of subgroups** (stated, not proved): for
+/-- **Fixed points of the unipotent radical, for a class of subgroups** (a hypothesis, which can fail in characteristic `2`): for
 `G = Spec A` over `k = k̄`, every cocharacter `λ`, and every `G`-completely reducible `J ≤ L_λ(k)`
-in the class `𝒞`, `dim Q^J = dim Lie(Q)^J` where `Q = U_G(λ)`. For `𝒞` all subgroups and `G` connected reductive it is
+in the class `𝒞`, `dim Q^J = dim Lie(Q)^J` where `Q = U_G(λ)`. For `𝒞` all subgroups and `G` reductive it is
 `UnipotentFixedDimEqLieFixed` (`unipotentFixedDimEqLieFixedOn_of_unipotentFixedDimEqLieFixed`).
 `Q^J` is the reduced centraliser, of dimension `algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J))`. -/
 def UnipotentFixedDimEqLieFixedOn (𝒞 : Subgroup (WithConv (A →ₐ[k] k)) → Prop) : Prop :=

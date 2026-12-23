@@ -14,7 +14,7 @@ maximal torus, `λ` a cocharacter of `G` factoring through `T`, and `α_1, …, 
   the derivatives (`d (x_1 ⋯ x_N) = ∑ d x_i`), for any functional satisfying Leibniz at a point.
 * `rootDer`: the root derivation `D_α = dx_α(0) ∈ 𝔤_α`, nonzero (`rootDer_ne_zero`), in `𝔤_α`
   (`rootDer_mem_pdWeightSpace`).
-* (S2.d) `derAt_prodPt`: for `d` a derivation of `k[X_1, …, X_N]` at `0`,
+* `IsDerAt.prodPt`: for `d` a derivation of `k[X_1, …, X_N]` at `0`,
   `d ∘ μ* = ∑ d(X_i) D_{α_i}`; `linearIndependent_rootDer` and
   `pointDerivationKill_dynamicUnipotentIdeal_eq_span_rootDer`: the `D_{α_i}` form a basis of
   `Lie U_G(λ)`; `span_cotangent_prodComorph`: the images under `μ*` of generators of `k[U_G(λ)]`

@@ -12,10 +12,10 @@ Coordinates: `V = k^{N ⊕ N}` with `N = Fin (a+b)`, the basis vector `e_c` has 
   defined as `Sp ⊓ ⨅ s, centralizer (diag(s on V_1, 1 on V_2))`; `mem_blockSp_iff`.
 * `blockIdeal a b k`: the Hopf ideal of `H = (blockSp)°`; `spConnIdeal ≤ blockIdeal ≤ spTorusIdeal`
   (`H ⊆ G`, `T ⊆ H`).
-* `mem_subgroupRootSet_block_iff`: for the maximal torus `T` of `G` and `I_H = blockIdeal.map mk`,
+* `mem_blockRootSet_iff`: for the maximal torus `T` of `G` and `I_H = blockIdeal.map mk`,
   `α ≠ 0 ∧ pdWeightSpace α ⊓ pointDerivationKill I_H ≠ ⊥` (the body of `subgroupRootSet`) iff
   `spPsi α ∈ Φ_C(a+b)` has support inside one block, i.e. is a root of `Φ(V_1)` or of `Φ(V_2)`.
-* `block_rootSet_closed`: this set is closed under addition inside `Φ_C(a+b)`.
+* `blockRootSet_closed`: this set is closed under addition inside `Φ_C(a+b)`.
 -/
 
 open Polynomial

@@ -116,7 +116,8 @@ noncomputable def centralizerIdentity (X : Subgroup (GPoints k A)) : ClosedSubgr
   of (centralizerIdentityIdeal k A (X : Set (GPoints k A)))
 
 /-- `isGCompletelyReducible_of_isReductivePair`: for a reductive pair `(G, H)` and a subgroup `X ≤ H(k)`, if `X` is
-`G`-completely reducible then it is `H`-completely reducible. -/
+`G`-completely reducible then it is `H`-completely reducible, assuming the dimension equality `UnipotentFixedDimEqLieFixed`. That
+assumption cannot be dropped: it fails for `G₂` in characteristic `2` (see `GCRFiniteNotCRInReductivePairG2`). -/
 theorem isCRIn_of_isReductivePair {H : ClosedSubgroup k A} {X : Subgroup (GPoints k A)}
     (hfix : UnipotentFixedDimEqLieFixed k A) (hG : GroupScheme.IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
     [_root_.IsReduced (A ⧸ H.ideal)] (hpair : IsReductivePair (k := k) H.ideal)

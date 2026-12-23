@@ -14,8 +14,7 @@ import AlgGroups.Foundations.IdentityComponent
   `CentralizerGCROfGCR` (Bate–Martin–Röhrle, Invent. Math. 161 (2005), Cor. 3.17: `C_G(H)` is
   `G`-cr) and `IdentityComponentReductiveOfGCR` (ibid., §2.4: a `G`-cr subgroup has reductive
   identity component), applied to Zariski closures.
-* `isReductive_centralizerIdentity_of_cited`: the closed-subgroup form (formerly the cited
-  hypothesis `CentralizerIdentityReductiveOfGCR`).
+* `isReductive_centralizerIdentity_of_cited`: the closed-subgroup form.
 * `lieCentralizerRed_eq_lieCentralizerIdentity`: `Lie(C_G(J)_red) = Lie(C_G(J)°)`.
 -/
 
@@ -68,8 +67,7 @@ theorem isReductive_centralizerIdentity_of_isGCompletelyReducible
   exact key _ _ heq h
 
 /-- **`C_G(H)°` is reductive for `G`-completely reducible closed `H`** (the closed-subgroup form,
-formerly the cited hypothesis `CentralizerIdentityReductiveOfGCR`, now derived from
-`CentralizerGCROfGCR` and `IdentityComponentReductiveOfGCR`). Let `G = Spec A` be
+derived from `CentralizerGCROfGCR` and `IdentityComponentReductiveOfGCR`). Let `G = Spec A` be
 reductive and `H = killSubgroup K` a closed subgroup. If `H` is `G`-completely reducible then
 `C_G(H)°` is reductive. -/
 theorem isReductive_centralizerIdentity_of_cited

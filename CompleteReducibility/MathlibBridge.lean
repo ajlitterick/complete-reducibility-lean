@@ -22,7 +22,7 @@ Consequences, stated purely in Mathlib terms on the representation-theoretic sid
 * `GL.isRelativelyGCompletelyReducible_top_iff_isSemisimpleRepresentation`: the case
   `K = G = GL(V)` of relative complete reducibility.
 
-Notions with no Mathlib counterpart at Mathlib `v4.37.0-rc1`: comodules over a Hopf algebra
+Notions with no Mathlib counterpart at Mathlib `v4.37.1`: comodules over a Hopf algebra
 (`Comodule`), unipotent and reductive group schemes, the dynamic subgroups `P_λ`, `L_λ`, `U_λ`,
 and non-abelian `H¹` (`TwistedH1`).
 -/

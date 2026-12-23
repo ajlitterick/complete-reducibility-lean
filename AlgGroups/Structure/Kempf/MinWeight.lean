@@ -8,7 +8,7 @@ import AlgGroups.Structure.Lie.WeightSpaceMap
 For a cocharacter `c` of `G = Spec A` and `v ∈ Lie G = PointDerivation k A`, `minWeight c v` is the
 least `n` with `pdWeightProj c n v ≠ 0` (junk value `0` for `v = 0`).
 
-* `minWeight_spec`, `minWeight_le`: characterisation of `minWeight` for `v ≠ 0`.
+* `pdWeightProj_minWeight_ne_zero`, `minWeight_le`: characterisation of `minWeight` for `v ≠ 0`.
 * `pdWeightProj_cocharConj_Ad` and `minWeight_cocharConj_Ad`: equivariance under `G(k)`.
 * `minWeight_smul`: invariance under nonzero scalars.
 * `mem_iSup_dynWeightSpace_ge_iff`: `v ∈ ⨆_{m ≥ n} dynWeightSpace c m ↔ ∀ m < n, pdWeightProj c m v = 0`.

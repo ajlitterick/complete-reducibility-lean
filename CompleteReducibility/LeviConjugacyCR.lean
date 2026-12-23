@@ -6,8 +6,6 @@ import CompleteReducibility.RelativeCR
 
 Relative complete reducibility via conjugacy of R-Levi subgroups
 (`AlgGroups.Structure.LeviConjugacy`).
-
-(Split on 2026-12-20 from `Structure/LeviConjugacy.lean`; no content changed.)
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

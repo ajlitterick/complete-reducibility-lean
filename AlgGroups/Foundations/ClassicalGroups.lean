@@ -14,7 +14,7 @@ then given the structure of a closed subgroup of `GL_n` by its vanishing ideal, 
 * `invariantGroup`: the matrices fixing a function of `m` vectors;
 * `spGroup ω`, `oGroup q`, `slGroup`: the point groups;
 * `matrixGroupIdeal S`: the Hopf ideal of the Zariski closure of a point group `S ≤ GL_n(k)`;
-* `spIdeal ω`, `oIdeal q`, `slIdeal'`: the ideals of `Sp(V, ω)`, `O(V, q)`, `SL(V)`;
+* `spIdeal ω`, `oIdeal q`, `slGroupIdeal`: the ideals of `Sp(V, ω)`, `O(V, q)`, `SL(V)`;
 * `soIdeal q`: the ideal of `SO(V, q) = O(V, q)°`, the identity component (kernel of
   `GLHopf k n → GLHopf k n ⧸ I(O) → (GLHopf k n ⧸ I(O)) ⧸ I(O)°`).
 

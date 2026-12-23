@@ -9,10 +9,10 @@ import AlgGroups.Structure.CocharImage
 `T = Spec (A ⧸ I)` a maximal torus. For `n ∈ N_G(T)(k)` with Weyl class `w` and a root `α`
 (here `w • α` is the root `n⁻¹`-twisted action of `W(G, T)` on `X(T)`):
 
-* `rootLeviIdeal_smul`: `n C_α n⁻¹ = C_{w α}`.
+* `comap_conjAlgEquiv_rootLeviIdeal`: `n C_α n⁻¹ = C_{w α}`.
 * `comap_conjAlgEquiv_rootSubgroupIdeal_smul`: **`n U_α n⁻¹ = U_{w α}`** as closed subgroups.
 * `exists_conj_rootPt_smul`: **`n x_α(u) n⁻¹ = x_{wα}(c u)`** for some `c ∈ kˣ`.
-* `Ad_pdWeightSpace_smul`: **`Ad(n) 𝔤_α = 𝔤_{wα}`**.
+* `map_Ad_pdWeightSpace_smul`: **`Ad(n) 𝔤_α = 𝔤_{wα}`**.
 
 These generalise `comap_conjAlgEquiv_rootSubgroupIdeal` and `exists_conj_rootPt_eq` (the case
 `w α = -α`, `n ∈ C_α`).

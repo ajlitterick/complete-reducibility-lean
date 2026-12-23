@@ -19,7 +19,7 @@ centralizers/normalizers/centers, and the rigidity theorem for tori:
      subgroup scheme of `D_k(M)` (for finitely generated `M`) is a split torus.
 
 2. **Tori vs. split tori over algebraically closed fields & characterization of tori**:
-   * `diagHopfBaseChangeIso`: `S ⊗[R] R[M] ≅ S[M]` as Hopf algebras over `S`.
+   * `diagHopfBaseChangeEquiv`: `S ⊗[R] R[M] ≅ S[M]` as Hopf algebras over `S`.
    * `isTorus_iff_isSplitTorus_of_isAlgClosed`: over `k = k̄`, `IsTorus k G ↔ IsSplitTorus k G`
      (and `T.IsMaximalTorus k ↔ T.IsMaximalSplitTorus k`).
    * `exists_diagHopf_bialgEquiv_of_comm_semisimple` and `isSplitTorus_of_comm_connected_semisimple`: a smooth
@@ -1604,10 +1604,11 @@ theorem exists_simultaneous_block_jordan_basis {V : Type*} [AddCommGroup V] [Mod
 /-- **Jordan decomposition of smooth commutative affine algebraic groups**: for any smooth
 (reduced, finite-type) commutative affine group scheme `G = Spec A` over `k = k̄`, there exists
 a `k`-bialgebra endomorphism `π_s : A →ₐc[k] A` inducing `g ↦ g_s` on `G(k)`, and:
-- `G_s = zariskiClosure {g | IsSemisimplePoint g}` is smooth diagonalisable (a split torus if
-  `IsDomain A`),
-- `G_u = zariskiClosure {g | IsUnipotentPoint g}` is smooth unipotent (connected if `IsDomain A`),
-- `G(k) = G_s(k) × G_u(k)` and `A ≃ₐc[k] (A / I_s) ⊗[k] (A / I_u)`! -/
+- `G_s = zariskiClosure {g | IsSemisimplePoint g}` is smooth diagonalisable,
+- `G_u = zariskiClosure {g | IsUnipotentPoint g}` is smooth unipotent,
+- `A ≃ₐc[k] (A / I_s) ⊗[k] (A / I_u)`.
+
+(If `A` is a domain, `G_s` is a split torus and `G_u` is connected; this is not part of the statement.) -/
 theorem comm_semisimple_unipotent_decomp {A : Type u} [CommRing A] [HopfAlgebra k A]
     [Algebra.FiniteType k A] [_root_.IsReduced A]
     (hcomm : ∀ g h : WithConv (A →ₐ[k] k), g * h = h * g) :

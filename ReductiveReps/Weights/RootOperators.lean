@@ -9,7 +9,7 @@ Let `G = Spec A` be connected reductive with maximal torus `T = Spec (A ⧸ I)` 
 
 * `exists_rootOps`: for a root `α` there are operators `X n` with `ρ (x_α(a)) = ∑ a ^ n • X n`, and `X n` maps the weight space of `μ` to that
   of `μ + n • α`.
-* `rootOps_mul`: `X m * X n = (m + n).choose m • X (m + n)`.
+* `IsRootOps.mul`: `X m * X n = (m + n).choose m • X (m + n)`.
 -/
 
 universe u

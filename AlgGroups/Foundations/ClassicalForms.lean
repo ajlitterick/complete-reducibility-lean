@@ -40,7 +40,8 @@ variable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
 /-- A quadratic form is *nonsingular* if its polar radical meets its zero set only in `0`:
 every `v` with `Q v = 0` and `polar Q v = 0` is zero. This is Mathlib's `Q.radical = ⊥`, and in
 characteristic `≠ 2` means the polar form is nondegenerate. In characteristic 2 it allows a
-(necessarily one-dimensional, when the space is finite-dimensional) defect. -/
+defect (a nonzero radical of the polar form), of dimension at most one if `k` is perfect and `V` is finite-dimensional. Over an
+imperfect field the defect can be larger: `x² + t y²` over `𝔽₂(t)` is nonsingular in this sense, with polar form zero. -/
 def IsNonsingular (Q : QuadraticForm k V) : Prop :=
   ∀ v : V, Q v = 0 → Q.polarBilin v = 0 → v = 0
 

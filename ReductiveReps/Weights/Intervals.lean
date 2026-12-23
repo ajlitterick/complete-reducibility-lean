@@ -9,7 +9,7 @@ import Mathlib.Tactic
 For `X ≤ Y` in a modular lattice, `Compl X Y` says that the interval `[X, Y]` is complemented. In the lattice of submodules of a module this means that
 `Y / X` is semisimple.
 
-* `Compl.sup`, `Compl.of_covBy`, `Compl.exists_covBy_covBy`: a sum of semisimple modules is semisimple; a module `U / R` with `S / R` simple and `U / S`
+* `Compl.sup`, `compl_of_covBy`, `exists_covBy_covBy`: a sum of semisimple modules is semisimple; a module `U / R` with `S / R` simple and `U / S`
   semisimple is semisimple if this holds for all extensions `Q / R` with `Q / S` simple; a nonsemisimple module has a nonsemisimple subquotient of length two.
 * `Duality`: an involution `o` of the lattice which reverses the order (`X ↦ X^⊥`), and a family of additive functions `m` (the dimensions of the
   weight spaces) with `m (o X) = m ⊤ - m X`.

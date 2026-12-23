@@ -16,10 +16,10 @@ Math. Soc. 362 (2010), no. 9, 4283–4311, Section 7.
 
 ## Main results
 
-* `closure_pair_mulEquiv_dihedral`, `nonempty_closure_pair_mulEquiv_perm_fin_three`: group theory:
+* `nonempty_closure_pair_mulEquiv_dihedral`, `nonempty_closure_pair_mulEquiv_perm_fin_three`: group theory:
   if `t³ = 1`, `t ≠ 1`, `w² = 1`, `w t w⁻¹ = t⁻¹` and `w ∉ {1, t, t²}` then
   `⟨t, w⟩ ≅ D₃ ≅ S₃`.
-* `cocharEval_ne_one_of_pairing`: `γ(ζ) ≠ 1` if `ζ ^ ⟨χ, γ⟩ ≠ 1` for some character `χ`.
+* `cocharEval_ne_one_of_zpow_ne_one`: `γ(ζ) ≠ 1` if `ζ ^ ⟨χ, γ⟩ ≠ 1` for some character `χ`.
 * `exists_steinM_coroot_S3`: the subgroup `⟨α^∨(ζ), n_α(1)⟩` is isomorphic to `S₃`.
 -/
 

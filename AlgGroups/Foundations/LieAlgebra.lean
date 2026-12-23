@@ -166,7 +166,8 @@ lemma TangentGroup.diff_comp {G H K : Over (Spec ↧R)} [GrpObj G] [GrpObj H] [G
   ext x; simp [homPoints]
 
 /-- The conjugation action `G(R) →* MulAut (TangentGroup R G)` inside `G(R[ε])` (via `G(R) → G(R[ε])`).
-This is the adjoint action as an action by group automorphisms; `R`-linearity is not proved. -/
+This is the adjoint action as an action by group automorphisms; for `G` affine over a field it
+is linear (`TangentGroup.adjoint_affine_smul`). -/
 noncomputable def TangentGroup.adjoint (G : Over (Spec ↧R)) [GrpObj G] :
     Points G (baseSpec R) →* MulAut (TangentGroup R G) where
   toFun g :=

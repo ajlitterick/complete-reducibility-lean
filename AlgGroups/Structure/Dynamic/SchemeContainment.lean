@@ -8,8 +8,6 @@ import AlgGroups.Structure.Dynamic.RParabolic
 `L_λ ≤ P_λ` and `U_λ ≤ P_λ` as schemes; over an algebraically closed field, containment of a
 reduced subgroup scheme of finite type in `P_λ`, `L_λ`, `U_λ` is detected on rational points;
 the class `DynamicParabolicsReduced` and its consequences.
-
-(Split on 2026-12-20 from the former `SchemeCR.lean`; no content changed.)
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

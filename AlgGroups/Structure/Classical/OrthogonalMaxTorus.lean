@@ -7,10 +7,10 @@ import AlgGroups.Structure.MatrixGroup.MaxTorus
 
 For `A = k[SO(q)] = GLHopf k n ⧸ soIdeal q` with `q = qD` or `qB` (any characteristic, including
 `qB` in characteristic 2), the image of `wtTorusIdeal (orthWeights{D,B} n)` is a maximal torus
-ideal (`isMaxTorusIdeal_map_orthTorusD`, `isMaxTorusIdeal_map_orthTorusB`).
+ideal (`isMaxTorusIdeal_torusIdealD`, `isMaxTorusIdeal_torusIdealB`).
 
 Proof, via the criterion `isMaxTorusIdeal_map_wtTorusIdeal`:
-* a point of `SO` kills `oIdeal`, hence lies in `O(q)` (`mem_oGroup_of_kills_oIdeal_D/B`);
+* a point of `SO` kills `oIdeal`, hence lies in `O(q)` (`mem_oGroup_of_kills_D`, `mem_oGroup_of_kills_B`);
 * the weights are pairwise distinct, so some torus point separates any two indices, and a point
   commuting with `T(k)` is diagonal (`diag_of_commute`);
 * a diagonal point of `O(q_D)` has `g_{ii} g_{i'i'} = 1`, so lies in `T(k)`; a diagonal point of

@@ -37,7 +37,7 @@ The global statement on the scheme `G/P` is in `CompleteReducibility.FlagVariety
   `levelTransporterIdeal c J = I_Q ⊔ centralizerPtsIdeal J`, i.e. `{u ∈ Q : u⁻¹Ju ≤ L} = Q^J`
   scheme-theoretically.
 * `dynStable_centralizerPtsIdeal`: for `J ≤ L_λ(k)` the ideal of `C_G(J)` is `λ`-homogeneous.
-* `finrank_pointDerivationKill_cellFixed`: `dim Lie(Q^J) = dim (Lie G)^J ∩ Lie Q`.
+* `finrank_pointDerivationKill_cellFixedIdeal`: `dim Lie(Q^J) = dim (Lie G)^J ∩ Lie Q`.
 * `exists_aeval_bijective_cellFixed` (**`Q^J` is an affine space**): if
   `dim Q^J = dim (Lie G)^J ∩ Lie Q`, then `k[Q^J] ≅ k[X₁, …, X_d]` via homogeneous generators.
 * `algDim_cellFixed_eq_iff_isReduced`: over `k = k̄`,

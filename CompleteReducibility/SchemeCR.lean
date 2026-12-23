@@ -40,7 +40,8 @@ Let `k` be an algebraically closed field and let `H` be reduced and locally of f
 
 The last hypothesis is needed to pass from `P_λ(k) = P_ν(k)` to `P_λ = P_ν`. For smooth `G` the
 scheme `P_λ` is smooth, hence reduced (Conrad–Gabber–Prasad, *Pseudo-reductive groups*,
-Proposition 2.1.8), but that theorem is not formalised here, so the hypothesis is explicit.
+Proposition 2.1.8). For `G` reduced of finite type over an algebraically closed field this is the instance
+`dynamicParabolicsReduced_of_isReduced` in `AlgGroups.Structure.Dynamic.ParabolicsReduced`; import that file to use it.
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

@@ -4,8 +4,8 @@ import AlgGroups.Structure.Dynamic.RParabolic
 # `G`-complete reducibility via R-parabolic subgroups, and the case of `GL_n`
 
 For an affine group scheme `G = Spec A` over a commutative ring `R`, this file defines (using the
-R-parabolic and R-Levi subgroups of `G(R)` from `Reductive.lean`, which in turn come from the
-dynamic subgroups of `Dynamic.lean`):
+R-parabolic and R-Levi subgroups of `G(R)` from `AlgGroups.Structure.Dynamic.RParabolic`, which in turn come from the
+dynamic subgroups of `AlgGroups.Structure.Dynamic.Dynamic`):
 
 * `IsGCompletelyReducible`: Serre's definition of `G`-complete reducibility, in the formulation of
   Bate–Martin–Röhrle with R-parabolic subgroups defined by cocharacters over `R`;

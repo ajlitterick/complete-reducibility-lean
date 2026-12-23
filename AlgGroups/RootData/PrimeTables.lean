@@ -8,8 +8,6 @@ import Mathlib.LinearAlgebra.RootSystem.Defs
    `AlgGroups.RootData.DynkinClassification`).
 2. `parabolicRoots`, `leviRoots`, `unipotentRoots` of a Mathlib `RootDatum` and a cocharacter,
    with their closure properties.
-
-(Split on 2026-12-20 from the former `Reductive.lean`; no content changed.)
 -/
 
 
@@ -56,8 +54,9 @@ def isExceptional : SimpleDynkinType → Prop
   | _ => False
 
 /-- The bad primes of a simple Dynkin type, written out as a table. (A prime is bad if it divides a
-coefficient of the highest root in a simple root basis; this definition is by cases and the
-connection with highest roots is not formalised.)
+coefficient of the highest root in a simple root basis; this definition is by cases, and
+`isBadPrime_iff_exists_dvd_highestRootCoeff` proves that it agrees.) It is meant for canonical types; for example `B 1` and `D 3` have the
+types `A 1` and `A 3`, but the table gives `2` for them.
 * none for `A_n`,
 * `2` for `B_n, C_n, D_n`,
 * `2, 3` for `G_2, F_4, E_6, E_7`,

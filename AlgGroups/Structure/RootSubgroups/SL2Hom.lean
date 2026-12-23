@@ -40,7 +40,7 @@ We construct the comorphism `φ^* : A →ₐ[k] S` of the morphism `φ_α : SL�
 which is an identity of `G`-valued points of the reduced finitely generated algebra
 `k[t, a, b][(tb)⁻¹]`, so it suffices to check it at `k`-points, where it is the Steinberg calculus
 (`steinM_mul_cellPt`). The gluing lemma `SL2.glue` (`S = S[1/x₀₀] ∩ S[1/x₁₀]`) then produces `φ^*`.
-The bialgebra-hom property is not proved here.
+That `φ^*` is a bialgebra map is proved in `AlgGroups.Structure.RootSubgroups.SL2Bialg`.
 -/
 
 open CategoryTheory AlgebraicGeometry

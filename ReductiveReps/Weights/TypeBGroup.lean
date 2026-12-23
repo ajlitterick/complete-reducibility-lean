@@ -9,7 +9,7 @@ import AlgGroups.Structure.RootSubgroups.WeylElements
 
 Let `G = Spec A` be a semisimple group with maximal torus `T`, of type `B_r` or `G_2`. Then `-1` lies in the Weyl group; let `n ∈ N_G(T)(k)` be a representative.
 
-* `isTypeB`: the coordinates of `RootPairing.TypeB` for a group of type `B_r`.
+* `exists_isTypeB`: the coordinates of `IsTypeB` for a group of type `B_r`.
 * `exists_actsAsNeg_B`, `exists_actsAsNeg_G2`: `-1` lies in the Weyl group.
 * `torusVal_sq_of_even`: a character with even coordinates takes the value `1` at `n ^ 2`.
 * `torusVal_sq_G2`: for `G_2` every character takes the value `1` at `n ^ 2`, so `n ^ 2 = 1`. The same holds for `B_3`: see `TypeB3`.

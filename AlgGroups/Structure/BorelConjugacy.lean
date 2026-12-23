@@ -3018,8 +3018,7 @@ theorem exists_borelIdeal_le_of_solvable {A : Type u} [CommRing A] [IsDomain A] 
     change conjAlgEquiv g⁻¹ (conjAlgEquiv g a) ∈ K at this
     rwa [conjAlgEquiv_inv_apply] at this
 
-/-- Every torus of `G = Spec A` is contained in a Borel subgroup of `G`, and every torus of `G` is
-conjugate into any given Borel subgroup `I_B`. -/
+/-- The group of `k`-points of a torus is solvable (it is commutative). -/
 lemma torus_solvable {A : Type u} [CommRing A] [HopfAlgebra k A]
     (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) :
     Group.IsSolvable (WithConv ((A ⧸ I) →ₐ[k] k)) := by

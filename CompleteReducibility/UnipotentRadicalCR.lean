@@ -3,8 +3,6 @@ import CompleteReducibility.LeviConjugacyCR
 
 /-!
 # Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle with `R_u(P_c(K))`
-
-(Split on 2026-12-20 from `Structure/UnipotentRadicalRelative.lean`; no content changed.)
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

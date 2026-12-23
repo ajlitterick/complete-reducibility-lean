@@ -15,8 +15,8 @@ For a closed subgroup scheme `T` of a group scheme `G` over `Spec R`:
 * `ClosedSubgroupScheme.IsSplitTorus R T`: the group scheme `T.carrier` is isomorphic, as a group
   scheme, to `SplitTorus R r` for some `r`.
 * `ClosedSubgroupScheme.IsTorus K T` (`R = K` a field): `T.carrier` becomes a split torus after base
-  change to `AlgebraicClosure K`.  Over an algebraically closed field every torus is split, but that
-  equivalence is not proved in this file.
+  change to `AlgebraicClosure K`.  Over an algebraically closed field every torus is split
+  (`isTorus_iff_isSplitTorus_of_isAlgClosed` in `AlgGroups.Structure.ToriRigidity`).
 * `ClosedSubgroupScheme.IsMaximalSplitTorus R T`, `ClosedSubgroupScheme.IsMaximalTorus K T`:
   `T` is a (split) torus, and every (split) torus `T'` with `T ≤ T'` satisfies `T' ≤ T`.  Here `≤`
   is the containment preorder of closed subgroup schemes of `G` from `SubgroupOrder.lean`.
@@ -27,10 +27,10 @@ For a closed subgroup scheme `T` of a group scheme `G` over `Spec R`:
 * `ClosedSubgroupScheme.IsRoot R T α` and `ClosedSubgroupScheme.roots R T`: `α ≠ 0` and a root
   subgroup for `α` exists.
 
-`IsRoot` is the usual notion of root for a split reductive group with a split maximal torus (this
-agreement is not proved here).  For general `G` the roots are usually defined as the nonzero weights
-of `T` on the Lie algebra of `G`; this library cannot yet express that, and the two notions differ
-for non-reductive `G`.
+`IsRoot` is the usual notion of root for a reductive group with a maximal torus.  The notion used in the rest of the library is
+`rootSet` (`AlgGroups.Structure.Roots`), the nonzero weights of `T` on the Lie algebra of `G`; for `G` connected reductive over
+`k = k̄` the two agree (`roots_eq_image_rootSet` in `AlgGroups.Structure.RootSubgroups.Comparison`).  They differ for
+non-reductive `G`.
 
 ## Results for `GL_m`
 
@@ -176,7 +176,7 @@ def IsSplitTorus (R : Type u) [CommRing R] {G : Over (Spec ↧R)} [GrpObj G]
 
 /-- A closed subgroup scheme `T` of a group scheme `G` over a field `K` is a torus if `T.carrier`
 becomes a split torus after base change to `AlgebraicClosure K`.  (Over an algebraically closed
-field every torus is split; this equivalence is not proved here.) -/
+field every torus is split: `isTorus_iff_isSplitTorus_of_isAlgClosed`.) -/
 def IsTorus (K : Type u) [Field K] {G : Over (Spec ↧K)} [GrpObj G]
     (T : ClosedSubgroupScheme G) : Prop :=
   GroupScheme.IsTorus K T.carrier
@@ -221,10 +221,9 @@ structure RootSubgroup (R : Type u) [CommRing R] {G : Over (Spec ↧R)} [GrpObj 
 attribute [instance] RootSubgroup.isMonHom RootSubgroup.isClosedImmersion
 
 /-- A character `α` of a closed subgroup scheme `T` of `G` is a *root* if `α ≠ 0` and there is a
-root subgroup for `α` (see `RootSubgroup`).  For a split reductive group `G` with a split maximal
-torus `T` this is the usual notion of root (this agreement is not proved here).  For general `G`
-the roots are usually defined as the nonzero weights of `T` on the Lie algebra of `G`; this library
-cannot yet express that, and the two notions differ for non-reductive `G`. -/
+root subgroup for `α` (see `RootSubgroup`).  For `G` connected reductive over an algebraically closed field and `T` a maximal
+torus these are the nonzero weights of `T` on the Lie algebra of `G` (`rootSet`), by `roots_eq_image_rootSet`; the two notions
+differ for non-reductive `G`. -/
 def IsRoot (R : Type u) [CommRing R] {G : Over (Spec ↧R)} [GrpObj G]
     (T : ClosedSubgroupScheme G) (α : Character R T.carrier) : Prop :=
   α ≠ 0 ∧ Nonempty (RootSubgroup R T α)

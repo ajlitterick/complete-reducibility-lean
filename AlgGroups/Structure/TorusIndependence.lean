@@ -7,7 +7,7 @@ import AlgGroups.Structure.LeviWeyl
 
 If `σ : A ≃ₐc[k] A` is a Hopf automorphism (e.g. conjugation `conjBialgEquiv g`) and `I, I'` are
 torus ideals with `I' = σ⁻¹ I`, then `σ` induces an isomorphism `ψ : X(T') ≃ X(T)` carrying the
-root set of `T'` onto that of `T` (`rootSet_image_charLatticeEquiv`).  Combined with conjugacy of
+root set of `T'` onto that of `T` (`charLatticeEquivOfComap_image_rootSet`).  Combined with conjugacy of
 maximal tori (`maximalTori_conjugate`) and the model theorems of `RootDatumOfModel`, this shows
 that the Dynkin type and simple connectedness (for the classical models) do not depend on the
 maximal torus.

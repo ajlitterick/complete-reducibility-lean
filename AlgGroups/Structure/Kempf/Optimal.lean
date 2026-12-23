@@ -17,7 +17,10 @@ for every `v ≠ 0` that is unstable (some `μ` has `m(v, μ) > 0`),
 * (b) all optimal cocharacters `γ` have the same parabolic subgroup `P_γ` (as ideals);
 * (c) the set of optimal cocharacters is stable under conjugation by `P_γ(k)` for `γ` optimal.
 
-It is a named proposition, used only as a hypothesis (never an axiom), like the dimension equality `UnipotentFixedDimEqLieFixed`.
+It is a proposition about `G` and `N`. **It does not contain the conditions under which it is true**: `G` connected reductive, and `N`
+the length of an invariant form. It is false for some groups which are not reductive (for example `𝔾ₘ` acting on
+`V₁ ⊕ V₋₁`) and for some lengths. So do not assume it for every group: use `kempfOptimal_of_form` or `kempfOptimal_weylLength`
+(`AlgGroups.Structure.Kempf.KempfTheorem`), which prove it, or the guarded form `KempfOptimalOfInvariantForm`.
 
 **Indivisibility.** Kempf's set `Λ_x` consists of the *indivisible* optimal cocharacters. The
 library has no scalar multiples `n • γ` of cocharacters of a noncommutative `G` and no notion of
@@ -29,8 +32,7 @@ and `N (nγ) = n N γ`), and `P_{nγ} = P_γ`; for (c), `p ∈ P_γ` preserves t
 
 **Which lengths.** Kempf's theorem holds when `N` is the `G`-invariant extension to `Y(G)` of
 (the square root of) a Weyl-group-invariant positive definite quadratic form on `Y(T)`, `T` a
-maximal torus (Kempf, p. 305). Such a form is not constructed in the library, so `KempfOptimal` is
-stated for the given `N`. `IsConjInvariantLength N` records the properties of `N` used here.
+maximal torus (Kempf, p. 305). `weylLength` (`AlgGroups.Structure.WeylLength`) is such an `N`. `IsConjInvariantLength N` records the properties of `N` used here.
 -/
 
 universe u
@@ -72,7 +74,10 @@ Lemma 3.2(c) and Theorem 3.4), for the adjoint action on `Lie G` and the closed 
 for the length `N` (see the module docstring: true for `N` coming from a Weyl-invariant positive
 definite form on `Y(T)`; the indivisibility in Kempf's `Λ_x` is dropped). For `v ≠ 0` unstable:
 (a) an optimal `γ` exists; (b) optimal cocharacters share `P_γ`; (c) the optimal set is stable
-under conjugation by `P_γ(k)`, `γ` optimal. Used only as a hypothesis. -/
+under conjugation by `P_γ(k)`, `γ` optimal.
+
+The conditions on `G` (connected reductive) and on `N` are **not** part of this definition, and without them it can be false; see the
+module docstring. -/
 def KempfOptimal (N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ) : Prop :=
   ∀ v : PointDerivation k A, v ≠ 0 →
     (∃ μ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), 0 < minWeight μ v) →

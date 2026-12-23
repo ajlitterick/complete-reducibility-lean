@@ -10,8 +10,6 @@ import AlgGroups.Foundations.Subgroup
 * `ClosedSubgroupScheme.cocharacter`: a cocharacter of a closed subgroup scheme `K` as one of `G`.
 * `LeviConjugacy`: conjugacy of R-Levi subgroups, as a property of `K ≤ G` (proved in
   `AlgGroups.Structure.LeviConjugacy`).
-
-(Split on 2026-12-20 from the former `Reductive.lean` and `RelativeCR.lean`; no content changed.)
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -160,8 +158,8 @@ theorem dynamicParabolic_conj_of_mem (c : Cocharacter R ((Spec ↧A).asOver (Spe
     exact mul_mem (mul_mem (inv_mem hp) h) hp
 
 /-- For any `u ∈ U_G(c)`, the conjugate `u L_G(c) u⁻¹` is an R-Levi subgroup of the same
-R-parabolic `P_G(c)`. (Only this direction is proved; not that every R-Levi of `P_G(c)` is of this
-form.) -/
+R-parabolic `P_G(c)`. (Conversely, for `G` reductive over an algebraically closed field every R-Levi subgroup of `P_G(c)` is of this
+form: `exists_dynamicUnipotent_dynamicLevi_conj_eq`.) -/
 theorem isRLeviOf_conj_of_mem_unipotent (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
     {u : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)}
     (hu : u ∈ dynamicUnipotent R A c) :

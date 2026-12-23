@@ -9,13 +9,16 @@ import AlgGroups.RootData.LeviSubsystems
 /-!
 # Sub-bases of root data cut out by a sub-diagram
 
-Abstract root-datum part of the passage from a base `b` of a root datum `P` and a set of simple
+The passage from a base `b` of a root datum `P` and a set of simple
 roots `ε : κ → b.support` to the root datum `P'` of the derived group of a Levi subgroup.
 
-`exists_subBase`: let `res : X →+ X'` be surjective and `Φ` a set of roots of `P` containing the
+`SubBaseData`, `subBase`, `cartanMatrix_subBase` (root data only): let `res : X →+ X'` be surjective and `Φ` a set of roots of `P` containing the
 simple roots `ε s` and with coefficients vanishing outside `range ε`.  Suppose `res` maps `Φ`
 onto the roots of `P'` compatibly with coroots.  Then `P'` has a base `b'` indexed by `κ`
 whose Cartan matrix is the submatrix of that of `b` on `ε`.
+
+`exists_levi_derived_subBase` and `exists_levi_derived_isOfDynkinType` apply this to the derived group of a Levi subgroup of a
+connected reductive group, and `exists_levi_derived_E6_of_E7`, `exists_levi_derived_E6_of_E8` to `E₆` in `E₇` and `E₈`.
 -/
 
 open RootPairing

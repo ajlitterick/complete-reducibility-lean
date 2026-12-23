@@ -19,7 +19,7 @@ reduced closed subgroup of `GL_{2n}` with Hopf ideal `spIdeal ω_std`.
   `isTorusIdeal_map_spTorusIdeal`: its image in `A_Sp` is a torus ideal.
 * `IsSpMat E`: `Eᵀ J + J E = 0`. `rootCurve E` is the curve `1 + X E`; if `E² = 0` and `E ∈ sp`,
   it lies in `Sp` and each of its points lies in `Sp°` (`rootElem_kills_spConnIdeal`).
-* `exists_rootMat`: for each `α ∈ Φ_C` (`ClassicalRoots.PhiC n`) there is `E` with `E² = 0`,
+* `exists_isRootMat`: for each `α ∈ Φ_C` (`ClassicalRoots.PhiC n`) there is `E` with `E² = 0`,
   `E ∈ sp`, `E_ab ≠ 0 → w a - w b = α` and some entry equal to `1`.
 -/
 

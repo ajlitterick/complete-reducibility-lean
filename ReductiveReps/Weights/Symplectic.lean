@@ -11,7 +11,7 @@ Let `G` be a semisimple group in characteristic not two and let `n ∈ N_G(T)(k)
 are semisimple (`AllSS`).
 
 * `sq_apply_of_torusVal`: `z` acts on `V` trivially if all characters take the value `1` at `z`.
-* `minusSub`: the submodule on which `z` acts as `-1`; `minus_not_semisimple`: if `V` is not semisimple and `dim V < 2 b`, then this submodule is not
+* `eigenSub`: the submodule on which `z` acts by a given sign; `minus_not_semisimple`: if `V` is not semisimple and `dim V < 2 b`, then the submodule for `-1` is not
   semisimple.
 * `isSemisimple_of_B_large`: for type `B_r`, `r ≥ 3`, a module whose weights have nonzero coordinates and whose dimension is less than `r 2 ^ r` is semisimple.
 * `two_mul_le_of_G2`, `two_mul_le_of_B3`, `two_mul_le_of_B`: `dim V ≥ 2 b` if `V` is not semisimple, for the types `G_2`, `B_3`, and `B_r` with

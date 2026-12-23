@@ -7,8 +7,10 @@ import AlgGroups.Structure.SimplyConnected
 For a connected reductive group `G = Spec A` with maximal torus `T = Spec (A ⧸ I)` whose root datum
 has type `E₈` (`IsOfDynkinType I hred hT .E8`) and whose coroots span `Y(T)` (`IsSimplyConnected`):
 
-* `rootsIrreducible_of_isOfDynkinType_E8`: the root system is irreducible (`RootsIrreducible`);
-* `exists_weylInvariantForm_normalisation_E8`: some `s : ℚ` gives `s (α^∨, α^∨) = 2` for every
+`e8_rootsIrreducible_and_normalisation` proves two things:
+
+* the root system is irreducible (`RootsIrreducible`);
+* some `s : ℚ` gives `s (α^∨, α^∨) = 2` for every
   coroot and `s (γ, γ) ∈ 2ℤ` for every `γ ∈ Y(T)`.
 
 The proof: the Cartan matrix of `E₈` is symmetric and connected, so all simple coroots have the

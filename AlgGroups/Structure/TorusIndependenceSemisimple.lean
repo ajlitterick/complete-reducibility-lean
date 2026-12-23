@@ -16,8 +16,8 @@ Conjugacy of maximal tori gives `ψ : X(T'') ≃ X(T')` mapping roots onto roots
 root-datum combinatorics over `ℤ`:
 
 * a root datum on a finite free `ℤ`-module is semisimple (no nonzero vector orthogonal to all
-  coroots) iff `X ⧸ ℤΦ` is torsion (`exists_smul_mem_rootSpan_of_semisimple`,
-  `semisimple_of_exists_smul_mem_rootSpan`); the second condition only involves roots, so it is
+  coroots) iff `X ⧸ ℤΦ` is torsion (`rootSpanTorsion_of_semisimple`,
+  `semisimple_of_rootSpanTorsion`); the second condition only involves roots, so it is
   transported by `ψ`;
 * when `X ⧸ ℤΦ` is torsion, coroots are determined by roots (Mathlib's
   `Module.Dual.eq_of_preReflection_mapsTo'`, extended from `ℤΦ` to `X` by torsion-freeness), so

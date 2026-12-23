@@ -278,7 +278,7 @@ lemma comap_map_mk_eq_sup (I J : Ideal A) :
 
 /-- **(B) for `K = Spec (A ⧸ J)`, on points.**  If `Spec (A ⧸ J)` is reductive and `c` is a
 cocharacter of `G` factoring through it, then `R_u(P_c(G)(k) ∩ K(k)) = U_c(G)(k) ∩ K(k)`.  Here
-`P_c(K) = P_c(G) ∩ K` (`dynamicParabolic_inf_pointsSubgroup`), so `R_u(P_c(G)(k) ∩ K(k))` is the
+`P_c(K) = P_c(G) ∩ K` (`dynamicParabolic_inf_pointsSubgroup_iff`), so `R_u(P_c(G)(k) ∩ K(k))` is the
 unipotent radical of `P_c(K)`. -/
 theorem dynamicUnipotent_inf_eq_unipotentRadicalOfPoints_ofHopfIdeal (J : Ideal A)
     [J.IsHopfIdeal k] (hJ : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)))

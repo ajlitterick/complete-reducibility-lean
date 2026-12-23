@@ -7,8 +7,8 @@ import AlgGroups.Structure.CocharImage
 * `exists_eq_cocharOfWeightsWt`: a cocharacter of `G = GL_n / J` factoring through the diagonal
   weight torus `wtTorusIdeal w` (with `w` spanning `ℤ^r`) is `cocharOfWeightsWt y ν`,
   `ν_i = ⟨y, w_i⟩`, for some `y ∈ ℤ^r`.
-* `exists_cocharConj_eq_cocharOfWeightsWt_sp`: every cocharacter of `Sp_{2n}°` is conjugate to
-  such a diagonal cocharacter.
+* `exists_cocharConj_eq_spCochar`: every cocharacter of `Sp_{2n}°` is conjugate to
+  such a diagonal cocharacter (`spCochar`).
 * `exists_spPoint_fromBlocks`: for `Q, R` with `Rᵀ Q = 1`, the matrix `diag(Q, R)` is a `k`-point of
   `Sp_{2n}°` (products of transvections and diagonal matrices).
 -/

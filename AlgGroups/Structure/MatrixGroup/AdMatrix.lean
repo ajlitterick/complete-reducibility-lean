@@ -9,7 +9,7 @@ For a bialgebra map `π : GLHopf k n →ₐc[k] A` (e.g. `A = GLHopf k n ⧸ J`)
 point derivation `D` of `A`, with `Mg = (g(π X_ij))` and `X = (D(π X_ij))`:
 
 * `ptMatrix_mul`, `ptMatrix_one`, `ptMatrix_inv`: `g ↦ Mg` is a group homomorphism, `M_{g⁻¹} = Mg⁻¹`.
-* `Ad_matrix`: `(Ad g D)(π X_ij) = (Mg * X * Mg⁻¹)_ij`.
+* `Ad_glX`: `(Ad g D)(π X_ij) = (Mg * X * Mg⁻¹)_ij`.
 * `glToMatrix_Ad`: for `GL_n` itself, `glToMatrix (Ad g D) = Mg * glToMatrix D * Mg⁻¹`.
 * `glToMatrix_map_Ad`: for `G = Spec (GLHopf ⧸ J)`, the same for `Lie G ↪ gl_n`.
 -/

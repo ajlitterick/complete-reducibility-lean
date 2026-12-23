@@ -1686,8 +1686,9 @@ theorem minimalPrimes_pairwise_isCoprime {p₁ p₂ : Ideal A}
   obtain ⟨p, _, huniq⟩ := existsUnique_minimalPrime_le_ker k A (WithConv.toConv φ)
   exact hne ((huniq p₁ ⟨hp₁, hp₁le⟩).trans (huniq p₂ ⟨hp₂, hp₂le⟩).symm)
 
-/-- The defining prime Hopf ideal `p₀` of the identity component `G°` of `Spec A`: the unique
-minimal prime of `A` contained in the augmentation ideal `ker ε`. -/
+/-- The defining prime Hopf ideal `p₀` of the reduced identity component `(G°)_red` of `G = Spec A`: the unique
+minimal prime of `A` contained in the augmentation ideal `ker ε`. If `A` is reduced this is `G°`; for `G = μ_p` in
+characteristic `p` it is the trivial group, although `G° = μ_p`. -/
 noncomputable def identityComponentIdeal : Ideal A :=
   Classical.choose (existsUnique_minimalPrime_le_ker k A (1 : WithConv (A →ₐ[k] k)))
 
@@ -1788,8 +1789,8 @@ instance isHopfIdeal_identityComponentIdeal :
     exact hqle (hqp₀.symm ▸ hx)
   exact { counit_eq_zero := hcounit, map_mkQ_comul_eq_zero := hcomul, antipode_mem := hanti }
 
-/-- The **identity component** `G° = Spec (A ⧸ p₀)` of a finite-type affine group scheme
-`G = Spec A` over an algebraically closed field `k`. -/
+/-- The **reduced identity component** `Spec (A ⧸ p₀)` of a finite-type affine group scheme
+`G = Spec A` over an algebraically closed field `k`. It is `G°` if `A` is reduced, and `(G°)_red` in general. -/
 noncomputable def identityComponent : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)) :=
   ClosedSubgroupScheme.ofHopfIdeal k A (identityComponentIdeal k A)
 
@@ -2131,7 +2132,7 @@ variable (k A : Type u) [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
 /-- For any closed subgroup scheme `H` of `Spec A` (with `A` finitely generated over `k = k̄`),
-the Hopf ideal cutting out `H°` inside `A`: the preimage of `identityComponentIdeal k (A ⧸ I_H)`
+the Hopf ideal cutting out `(H°)_red` inside `A`: the preimage of `identityComponentIdeal k (A ⧸ I_H)`
 where `I_H = vanishingIdeal k A (H(k))`. -/
 noncomputable def ClosedSubgroupScheme.identityComponentIdeal
     (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) : Ideal A :=
@@ -2160,7 +2161,7 @@ instance ClosedSubgroupScheme.isHopfIdeal_identityComponentIdeal
   rw [← hker]
   exact isHopfIdeal_ker_bialgHom f
 
-/-- The identity component `H°` of an arbitrary closed subgroup scheme `H` of `Spec A`. -/
+/-- The reduced identity component `(H°)_red` of an arbitrary closed subgroup scheme `H` of `Spec A`. -/
 noncomputable def ClosedSubgroupScheme.identityComponent
     (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
     ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)) :=

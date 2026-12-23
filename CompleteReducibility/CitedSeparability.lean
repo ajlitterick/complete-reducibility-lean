@@ -102,9 +102,10 @@ def SeparableInCentraliserOfSeparable [IsDomain A] : Prop :=
 
 /-- **`G`-cr is `H`-cr for `H° = C_G(S)°`, `S` linearly reductive (cited).** Let `G = Spec A` be a
 connected reductive group over `k = k̄` and `S = killSubgroup I_S` a closed subgroup of `G` that is
-linearly reductive. Let `H = Spec (A ⧸ I_H)` be a closed subgroup whose identity component is
+linearly reductive. Let `H = Spec (A ⧸ I_H)` be a reduced closed subgroup whose identity component is
 `C_G(S)°` (as the Zariski closures of the groups of `k`-points), and `K` a closed subgroup of `H`
-normalised by `S`. Then `H` is reductive and `K` is `G`-completely reducible if and only if `K`
+normalised by `S`. (Without "reduced" the statement is false in characteristic `p > 0`: take `G = SL₂`, `S = T` a maximal
+torus and `H = T·G₁` with `G₁` the first Frobenius kernel; then `H(k) = T(k)`, but `H` is not smooth.) Then `H` is reductive and `K` is `G`-completely reducible if and only if `K`
 is `H`-completely reducible.
 
 Source: M. Bate, B. Martin, G. Röhrle, R. Tange, *Complete reducibility and separability*, Trans.
@@ -116,7 +117,7 @@ by conjugation is encoded). Generalises Bate–Martin–Röhrle, Invent. Math. 1
 def GCRIffCRInGroupBetweenCentraliser [IsDomain A] : Prop :=
   IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
     ∀ (I_S : Ideal A) [I_S.IsHopfIdeal k], IsLinearlyReductive k (A ⧸ I_S) →
-    ∀ (I_H : Ideal A) [I_H.IsHopfIdeal k],
+    ∀ (I_H : Ideal A) [I_H.IsHopfIdeal k], _root_.IsReduced (A ⧸ I_H) →
       closureIdentityIdeal (killSubgroup (k := k) I_H) =
         closureIdentityIdeal (Subgroup.centralizer
           ((killSubgroup (k := k) I_S : Subgroup (WithConv (A →ₐ[k] k))) :

@@ -21,7 +21,7 @@ schemes following Mathlib's conventions (`Over S` with `GrpObj`).
   points of `G`.
 * `AlgebraicGeometry.GroupScheme.closedPointsGroup`: for a locally-of-finite-type group scheme
   over an algebraically closed field `K`, the induced group structure on `closedPoints G.left`.
-* `AlgebraicGeometry.GroupScheme.pointEquivClosedPointMulEquiv`: the canonical group isomorphism
+* `AlgebraicGeometry.GroupScheme.kPointsMulEquivClosedPoints`: the canonical group isomorphism
   between `K`-points and closed points over an algebraically closed field `K`.
 
 ## Main results

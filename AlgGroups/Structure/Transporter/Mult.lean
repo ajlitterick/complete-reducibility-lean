@@ -16,16 +16,13 @@ Ingredients for `Transporter/Main.lean`, stated without quotients.
   `0` is a combination of them.
 * `coeff_convMul_ofConv`: the linear coefficients of a convolution product `P * Q` of pointed
   algebra maps into `k[X]` add.
-* `mem_weightedHomogeneousSubmodule_of_aeval_bijective`: an isomorphism `k[X] ≅ B` onto a graded
-  algebra sending `Xₛ` to a homogeneous element of degree `wₛ` carries `Bₙ` to
-  weighted-homogeneous polynomials of degree `n`.
-* `exists_unipotentChart` (**coordinates on `U_H(λ)`**): for a reduced closed subgroup
+* `UnipotentChart`, `nonempty_unipotentChart` (**coordinates on `U_H(λ)`**): for a reduced closed subgroup
   `H = Spec (A ⧸ I)` through which `λ` factors, there is a surjection
   `P : k[U_G(λ)] → k[X₁, …, X_d]` with kernel the ideal of `U_H(λ)`, pointed, and graded for
   positive variable weights.
-* `pointDerivation_eq_sum_of_chart`: in such coordinates every tangent vector to `U_H(λ)` at `1`
+* `UnipotentChart.pointDerivation_eq_sum`: in such coordinates every tangent vector to `U_H(λ)` at `1`
   is `∑ₛ D(zₛ) ∂ₛ`.
-* `convMul_mem_weightedHomogeneousSubmodule`: the comorphism of the multiplication map
+* `mulComorph_isWeightedHomogeneous`: the comorphism of the multiplication map
   `U_{H₁}(λ) × U_{H₂}(λ) → U_G(λ)` is graded.
 * `lieFixed_inf_le_of_algDim_eq` (**S1**): under the dimension hypothesis,
   `(Lie Q)^J ≤ Lie Γ`, `Γ = U_{C_G(J)_red}(λ)`.

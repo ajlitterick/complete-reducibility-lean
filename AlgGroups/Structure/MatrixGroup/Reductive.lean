@@ -12,7 +12,7 @@ is a normal subgroup of unipotent elements, so by Kolchin's theorem `V^N` is non
 nonzero stable subspace; `V^N` is stable, so its stable complement is zero, whence `N` acts
 trivially and `N = 1`.
 
-* `unipotentRadicalPoints_normal`, `isUnipotentPoint_of_mem_unipotentRadicalPoints`: the points of
+* `unipotentRadicalPoints_normal_and_unipotent`: the points of
   the unipotent radical form a normal subgroup of unipotent points;
 * `unipotentRadicalPoints_eq_bot_of_semisimple`: the generic statement for a comodule;
 * `stdComodule`: the natural comodule `k^n` of a quotient Hopf algebra of `GLHopf k n`;
