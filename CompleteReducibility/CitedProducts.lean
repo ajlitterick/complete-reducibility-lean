@@ -5,7 +5,7 @@ import AlgGroups.Structure.SimpleFactors.Projection
 # Complete reducibility and the simple factors (cited)
 
 `ProductCRViaIsogeny k A`: the second assertion of Bate–Martin–Röhrle 2008, Lemma 4.2, stated as a proposition about a fixed connected reductive group `G = Spec A`
-over `k = k̄`. It is not proved; theorems that use it take it as a hypothesis.
+over `k = k̄`. It is not proved in this library; theorems that use it take it as a hypothesis.
 
 Notation (`AlgGroups.Structure.SimpleFactors`). Fix a maximal torus `T = Spec (A ⧸ I)`. The simple
 factors of `G` are the closed subgroups `H_C = Spec (A ⧸ simpleFactorIdeal I hred hT C)` generated

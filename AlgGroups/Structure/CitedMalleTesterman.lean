@@ -6,9 +6,9 @@ import AlgGroups.Foundations.ReductiveGroup
 # Cited results from Malle–Testerman
 
 Two theorems from G. Malle and D. Testerman, *Linear algebraic groups and finite groups of Lie
-type*, Cambridge Stud. Adv. Math. 133, Cambridge University Press, 2011 (`MT`), recorded as named
-hypotheses (`Prop`s about the fixed group `G = Spec A` over `k = k̄`). They are
-`MT` Theorems 6.10 and 17.10, used in `CompleteReducibility.UnipotentCentraliser`.
+type*, Cambridge Stud. Adv. Math. 133, Cambridge University Press, 2011 (`MT`), stated as
+propositions about the fixed group `G = Spec A` over `k = k̄`: `MT` Theorems 6.10 and 17.10, used in
+`CompleteReducibility.UnipotentCentraliser`. Both are proved in later files, named in the docstrings.
 
 * `MalleTestermanBorelCover k A` (`MT` Theorem 6.10): for a connected `G` and a Borel subgroup `B`,
   `G = ⋃_{g ∈ G} g⁻¹ B g`.
@@ -49,7 +49,9 @@ subgroup `B`. Then `G = ⋃_{g ∈ G} g⁻¹ B g`." Here `G = Spec A` is connect
 every `g ∈ G(k)` there is `x ∈ G(k)` with `x g x⁻¹ ∈ B(k)`, i.e. `g ∈ x⁻¹ B x`.
 
 (G. Malle, D. Testerman, *Linear algebraic groups and finite groups of Lie type*, Cambridge Stud.
-Adv. Math. 133, Cambridge University Press, 2011, Theorem 6.10.) -/
+Adv. Math. 133, Cambridge University Press, 2011, Theorem 6.10.)
+
+Proved: `malleTestermanBorelCover` in `AlgGroups.Structure.BorelCover`. -/
 def MalleTestermanBorelCover (k A : Type u) [Field k] [IsAlgClosed k] [CommRing A]
     [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A] : Prop :=
   ∀ I_B : Ideal A, IsBorelIdeal k A I_B →
@@ -67,7 +69,9 @@ reductive `G` these are exactly the parabolic subgroups and their unipotent radi
 `N_G(U)` as the normaliser of `U(k)` in `G(k)`.
 
 (G. Malle, D. Testerman, *Linear algebraic groups and finite groups of Lie type*, Cambridge Stud.
-Adv. Math. 133, Cambridge University Press, 2011, Theorem 17.10.) -/
+Adv. Math. 133, Cambridge University Press, 2011, Theorem 17.10.)
+
+Proved: `malleTestermanBorelTits` in `CompleteReducibility.BorelTits`. -/
 def MalleTestermanBorelTits (k A : Type u) [Field k] [IsAlgClosed k] [CommRing A]
     [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A] : Prop :=
   IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →

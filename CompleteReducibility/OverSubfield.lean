@@ -17,7 +17,7 @@ Subgroups are subgroups of `G(k)`, as in `CompleteReducibility.GCR`.
   (Bate–Martin–Röhrle–Tange 2013, Definition 5.1; Bate–Herpel–Martin–Röhrle 2017, Definition 9.1).
 * `CocharacterCriterionOver F H`: for every cocharacter `λ` over `F` with `H ≤ P_λ` there is a
   cocharacter `μ` over `F` with `P_λ = P_μ` and `H ≤ L_μ`.
-* `ParabolicOverSubfieldIsDynamic F k A₀`: the cited statement that, for `G` connected reductive, every
+* `ParabolicOverSubfieldIsDynamic F k A₀`: the statement that, for `G` connected reductive, every
   R-parabolic subgroup of `G` defined over `F` is `P_λ` for a cocharacter `λ` over `F` (Springer,
   Lemma 15.1.2(ii)). Theorems in this file take it as a hypothesis; it is proved in `CompleteReducibility.ParabolicOverSubfield`.
 
@@ -121,7 +121,7 @@ def CocharacterCriterionOver
         H ≤ dynamicLevi k (k ⊗[F] A₀) (cocharExt k μ₀)
 
 variable (k A₀) in
-/-- **Parabolic subgroups defined over a subfield come from cocharacters over it (cited).** Let `k` be
+/-- **Parabolic subgroups defined over a subfield come from cocharacters over it.** Let `k` be
 an algebraically closed field and `F` any subfield of `k`. Let `G = Spec (k ⊗[F] A₀)` be a connected
 reductive group, defined over `F`. If `P` is an R-parabolic subgroup of `G` (that is, `P = P_σ` for
 some cocharacter `σ` of `G` over `k`) which is defined over `F`, then `P = P_λ` for some cocharacter
@@ -131,7 +131,9 @@ Source: T. A. Springer, *Linear Algebraic Groups*, 2nd ed., Birkhäuser, 1998, L
 pp. 252–253: for `G` connected reductive, the subgroups `P(λ)` with `λ` a cocharacter defined over `F`
 are exactly the parabolic subgroups defined over `F`. The source speaks of parabolic subgroups; the
 statement here is for the R-parabolic subgroups `P_σ`, which for `G` connected are the parabolic
-subgroups (Proposition 8.4.5 there). "Defined over `F`" is as in 1.3.7 there. -/
+subgroups (Proposition 8.4.5 there). "Defined over `F`" is as in 1.3.7 there.
+
+Proved: `parabolicOverSubfieldIsDynamic` in `CompleteReducibility.ParabolicOverSubfield`. -/
 def ParabolicOverSubfieldIsDynamic [IsAlgClosed k] [Algebra.FiniteType F A₀]
     [IsDomain (k ⊗[F] A₀)] : Prop :=
   IsReductive k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k)) →
@@ -211,7 +213,7 @@ of `G(k)`. If for every cocharacter `λ` over `F` with `H ≤ P_λ` there is a c
 
 For `G` connected this is the "if" direction of Lemma 5.2 of M. Bate, B. Martin, G. Röhrle, R. Tange,
 *Closed orbits and uniform S-instability in geometric invariant theory*, Trans. Amer. Math. Soc. 365
-(2013), no. 7, 3643–3673. It is deduced here from the cited `ParabolicOverSubfieldIsDynamic`. -/
+(2013), no. 7, 3643–3673. It is deduced here from `ParabolicOverSubfieldIsDynamic`. -/
 theorem isGCompletelyReducibleOver_of_cocharacterCriterionOver [IsAlgClosed k]
     [Algebra.FiniteType F A₀] [IsDomain (k ⊗[F] A₀)]
     (hpar : ParabolicOverSubfieldIsDynamic F k A₀)
@@ -263,7 +265,7 @@ theorem cocharacterCriterionOver_of_unipotent_conj
 
 /-- Let `G` be connected reductive and defined over a subfield `F` of `k`, and let `H` be any subgroup
 of `G(k)`. If for every cocharacter `λ` over `F` with `H ≤ P_λ` there is `u ∈ U_λ(F)` with
-`H ≤ L_{u · λ}`, then `H` is `G`-completely reducible over `F`. Uses the cited
+`H ≤ L_{u · λ}`, then `H` is `G`-completely reducible over `F`. Uses
 `ParabolicOverSubfieldIsDynamic`. -/
 theorem isGCompletelyReducibleOver_of_unipotent_conj [IsAlgClosed k]
     [Algebra.FiniteType F A₀] [IsDomain (k ⊗[F] A₀)]

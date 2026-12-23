@@ -2,7 +2,7 @@ import AlgGroups.Structure.Kempf.MinWeight
 import AlgGroups.Structure.Dynamic.RParabolic
 
 /-!
-# Kempf's optimal cocharacters, as a named hypothesis
+# Kempf's optimal cocharacters: definitions and the statement of the theorem
 
 For `G = Spec A` and a "length" `N : Y(G) → ℝ`, the *Kempf ratio* of `v ∈ Lie G` at a cocharacter
 `γ` is `kempfRatio N v γ = m(v, γ) / N γ`, where `m(v, γ) = minWeight γ v` is the least weight of
@@ -47,7 +47,8 @@ section Kempf
 variable (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A]
 
 /-- A length function on cocharacters: zero on the trivial cocharacter, positive on nontrivial
-ones, and invariant under conjugation by `G(k)`. -/
+ones, and invariant under conjugation by `G(k)`. It is not required that `N (nγ) = n N γ`, so this does not suffice for Kempf's
+theorem. -/
 def IsConjInvariantLength (N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ) : Prop :=
   N (trivialCocharacter k _) = 0 ∧
     (∀ γ, γ ≠ trivialCocharacter k _ → 0 < N γ) ∧

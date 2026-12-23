@@ -2,7 +2,7 @@ import CompleteReducibility.GCR
 import AlgGroups.Structure.CentralizerE
 
 /-!
-# `G`-complete reducibility under an isogeny (cited)
+# `G`-complete reducibility under an isogeny
 
 * `GCRUnderNonDegenerateEpi k`: for an isogeny `π : G₁ → G₂` of connected reductive groups (a
   surjective homomorphism with finite kernel), a closed subgroup `H₁ ≤ G₁` is `G₁`-completely
@@ -14,7 +14,7 @@ Unlike `GCRUnderCentralIsogeny` (`CompleteReducibility.CitedIsogenyCR`), the sou
 simply connected, so that the statement also applies to the restriction of a covering map
 `G̃ → G` to a connected reductive subgroup of `G̃`.
 
-A cited statement (a `Prop`, never an axiom): theorems that use it take it as a hypothesis.
+Stated as a named proposition. It is proved, as `gcrUnderNonDegenerateEpi`, in `CompleteReducibility.EpimorphismCR`.
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -25,7 +25,7 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-/-- **Complete reducibility under a non-degenerate epimorphism, isogeny case (cited).** Let
+/-- **Complete reducibility under a non-degenerate epimorphism, isogeny case.** Let
 `π : G₁ = Spec A₁ → G₂ = Spec A₂` be a homomorphism of connected reductive groups over `k = k̄` with
 comorphism `f : A₂ →ₐc[k] A₁` injective (`π` is dominant, hence surjective) and with finitely many
 `k`-points in its kernel. Write `π = kPointsPullHom f : G₁(k) → G₂(k)` on `k`-points. Then
@@ -47,7 +47,9 @@ particular, an isogeny (an epimorphism with finite kernel) is non-degenerate".
 Only the case of a finite kernel (and connected `G₁`, `G₂`) is encoded. The kernel is that of the
 map on `k`-points, as the source works with varieties. The kernel hypothesis cannot be dropped: for
 the projection `SL₂ × SL₂ → SL₂` and a non-completely reducible subgroup `H₁` of the kernel, `π(H₁)`
-is trivial, hence completely reducible. -/
+is trivial, hence completely reducible.
+
+Proved: `gcrUnderNonDegenerateEpi` in `CompleteReducibility.EpimorphismCR`. -/
 def GCRUnderNonDegenerateEpi (k : Type u) [Field k] [IsAlgClosed k] : Prop :=
   ∀ (A₂ : Type u) [CommRing A₂] [HopfAlgebra k A₂] [Algebra.FiniteType k A₂] [IsDomain A₂]
     (A₁ : Type u) [CommRing A₁] [HopfAlgebra k A₁] [Algebra.FiniteType k A₁] [IsDomain A₁],

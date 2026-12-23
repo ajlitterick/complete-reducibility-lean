@@ -27,7 +27,8 @@ namespace GroupScheme
 variable (k : Type u) [Field k]
 
 /-- **Restricted nullcone in weight `≥ 2`.** For `G = Spec A`, a cocharacter `τ` and `p = char k`:
-every `x ∈ Lie G` with `x^[p] = 0` is `G(k)`-conjugate into `⨁_{n ≥ 2} Lie(G)_n(τ)`. -/
+every `x ∈ Lie G` with `x^[p] = 0` is `G(k)`-conjugate into `⨁_{n ≥ 2} Lie(G)_n(τ)`. This is a condition on `τ`, not a theorem: it
+fails for `τ` trivial as soon as some `x ≠ 0` has `x^[p] = 0`. -/
 def RestrictedNullconeInWeightGeTwo (A : Type u) [CommRing A] [HopfAlgebra k A]
     (τ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (p : ℕ) [Fact p.Prime] [CharP k p] : Prop :=
   ∀ x : PointDerivation k A, PointDerivation.pPow p x = 0 →

@@ -593,7 +593,7 @@ section TypeA
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 variable (hred hT) in
-/-- The roots `r i j`, `i ≠ j`, form a union of components of type `A` of the root system, with `r i j = e_i - e_j` in the usual coordinates: the other
+/-- The roots `r i j`, `i ≠ j`, form a component of type `A` of the root system (or are absent, if `ι` has at most one element), with `r i j = e_i - e_j` in the usual coordinates: the other
 roots are orthogonal to them. -/
 structure IsTypeAFamily (r : ι → ι → CharLattice k I) : Prop where
   mem : ∀ i j, i ≠ j → r i j ∈ rootSet I hT.isTorus

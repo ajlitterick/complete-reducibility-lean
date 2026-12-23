@@ -31,12 +31,13 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
   {A' : Type u} [CommRing A'] [HopfAlgebra k A'] [Algebra.FiniteType k A'] [IsDomain A']
   {f : A →ₐc[k] A'}
 
-/-- The kernel of an isogeny is central. -/
+/-- If the group of `k`-points of the kernel is finite, it is central. Nothing is said about the scheme-theoretic kernel, which need not be
+central (Frobenius on `SL₂`). -/
 theorem mem_center_of_finite_ker (hfin : ((kPointsPullHom (k := k) f).ker : Set (WithConv (A' →ₐ[k] k))).Finite) {z : WithConv (A' →ₐ[k] k)}
     (hz : kPointsPullHom (k := k) f z = 1) : z ∈ Subgroup.center (WithConv (A' →ₐ[k] k)) :=
   Subgroup.mem_center_iff.2 fun g => (mul_comm_of_finite_normal _ hfin (MonoidHom.mem_ker.2 hz) g).symm
 
-/-- The image of a torus is a torus. -/
+/-- The image of a maximal torus is a torus. -/
 theorem isTorus_pushIdeal_of_isTorus (f : A →ₐc[k] A') (I' : Ideal A') [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')] (hT' : IsMaxTorusIdeal k A' I') :
     IsTorus k ((Spec ↧(A ⧸ pushIdeal f I')).asOver (Spec ↧k)) := by
   have hpt : ∀ y : WithConv (A →ₐ[k] k), KillsIdeal k A (pushIdeal f I') y → ∃ x, KillsIdeal k A' I' x ∧ kPointsPullHom f x = y :=

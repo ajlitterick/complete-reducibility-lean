@@ -57,7 +57,7 @@ lemma LatticeModel.rootSet_eq_preimage_of_image_eq (hΦ : φ '' rootSet I hT.isT
   rw [← hΦ]; exact (φ.injective.preimage_image _).symm
 
 /-- **The coroots of `reductiveRootDatum` are the model coroots.**  If an isomorphism
-`φ : X(T) ≃ ℤ^n` carries the root set of `(G, T)` onto the root set of the classical model `M`, then
+`φ : X(T) ≃ ℤ^n` carries the root set of `(G, T)` onto the root set of the model `M`, then
 `α^∨(x) = φ x ⬝ coroot (φ α)`. -/
 theorem LatticeModel.reductiveRootDatum_coroot_eq_dot (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
     (α : rootSet I hT.isTorus) :
@@ -92,7 +92,7 @@ theorem LatticeModel.reductiveRootDatum_pairing_eq_model (hΦ : φ '' rootSet I 
   rfl
 
 /-- **Dynkin type from a model.**  If `φ : X(T) ≃ ℤ^n` carries the root set of `(G, T)` onto the root
-set of a classical model `M` of type `t`, then `(G, T)` is of Dynkin type `t`. -/
+set of a model `M` of type `t`, then `(G, T)` is of Dynkin type `t`. -/
 theorem LatticeModel.isOfDynkinType_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ) :
     IsOfDynkinType I hred hT t := by
   classical

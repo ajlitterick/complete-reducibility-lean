@@ -58,15 +58,18 @@ The library is organised in layers (`AlgGroups`, then `ReductiveReps`, then `Com
 | `AlgGroups.Foundations` | group schemes over a base, base change, closed subgroup schemes, actions, `𝔾ₐ`, `𝔾ₘ`, `GL_n`, `SL_n`, diagonalisable groups, comodules, the tangent group, identity component, dimension, `IsReductive`, `GL_n` reductive |
 | `AlgGroups.RootData` | Dynkin types and prime tables, root subsets of a root datum, classification of finite Cartan matrices (imports Mathlib only) |
 | `AlgGroups.Structure` | everything else of the general theory; `Structure.Dynamic` holds the dynamic subgroups `P_λ`, `L_λ`, `U_λ`, R-parabolic and R-Levi subgroups |
-| `ReductiveReps` | representation theory of reductive groups (in the namespace `Representation`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, commuting sets of operators, semisimple modules of connected reductive groups and their simple factors, semisimple tensor products for `SL₂` and its Frobenius kernels, weights of modules with invariant forms, highest weights and Steinberg's tensor product theorem |
+| `ReductiveReps` | representation theory of reductive groups (mostly in the namespaces `Representation`, `ReductiveReps` and `AlgebraicGeometry.GroupScheme`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, commuting sets of operators, semisimple modules of connected reductive groups and their simple factors, semisimple tensor products for `SL₂` and its Frobenius kernels, weights of modules with invariant forms, highest weights and Steinberg's tensor product theorem |
 | `CompleteReducibility` | general complete reducibility: `G`-complete reducibility, relative and scheme-theoretic versions, comparisons with Mathlib, optimal cocharacters, reductivity of centralisers, reductive pairs, closed orbits of tuples |
 
 Further rules:
-- Declarations of `AlgGroups` and `CompleteReducibility` live in the namespace `AlgebraicGeometry.GroupScheme` whatever the module, so
-  moving a file between layers never renames a theorem.
+- Declarations of `AlgGroups` and `CompleteReducibility` about group schemes live in the namespace `AlgebraicGeometry.GroupScheme` whatever
+  the module, so moving a file between layers never renames a theorem. Results on linear algebra, matrices and root data use
+  the namespace of their subject.
 - Results quoted from the literature are **never** introduced with `axiom`. State them as named
-  propositions next to their use (e.g. `CentralizerGCROfGCR`, `KempfOptimal`) and take them as hypotheses,
-  so that every theorem shows which cited facts it depends on.
+  propositions next to their use (e.g. `TupleQuotientMapFinite`) and take them as hypotheses,
+  so that every theorem shows which cited facts it depends on. Put all the conditions of the source (connected, reductive,
+  reduced, the characteristic) inside the proposition, as in `KempfOptimalOfInvariantForm`. A theorem that assumes a false statement
+  for every group is vacuous, and the axiom check cannot see this.
 - `scripts/` holds checking tools. GitHub Actions runs all of them, and the build, on every push:
   `check_layers.py` (layers, and that every module is built), `module_list.py --check` (that `docs/modules.md` is up
   to date; run it without `--check` after adding a module) and `AxiomAudit.lean` (axioms).
@@ -117,25 +120,24 @@ In outline, over an algebraically closed field unless stated:
 ## Limitations
 
 - **Structure theory is partial.** It is restricted to algebraically closed fields, and most of it
-  to connected groups. While a connected reductive group now carries a Mathlib `RootDatum` and
-  finite indecomposable Cartan matrices are classified and root subgroups exist, there is still no
-  Bruhat decomposition beyond rank one, no exact structure constants in the
-  commutator formula, and no existence/isomorphism theorems for reductive groups from root data.
-  `IsReductive` is verified directly only for the classical groups and subgroups of them.
-- **Geometric invariant theory is cited, not proved.** Kempf's optimality theorem, Richardson's
-  closed-orbit criterion, Martin's finiteness theorem and the separation of closed orbits by
-  invariants enter as named hypotheses (`KempfOptimal`, `GCRIffClosedOrbitTuples`, `TupleQuotientMapFinite`,
-  `ClosedOrbitsSeparatedByInvariants`); the Hilbert–Mumford theorem is absent. Simply connected
-  covers are not constructed (`SimplyConnectedCoversOfLeviComponents`); the only isogeny constructed is the central
-  product `Z° × ∏ H_C → H` of `Structure.SimpleFactors`. Invariants are `G(k)`-fixed functions.
+  to connected groups. The Bruhat decomposition is proved on `k`-points as `G(k) = B N_G(T) B` (`exists_bruhat`), without uniqueness
+  of the double coset. There are no exact structure constants in the commutator formula. The existence theorem for
+  groups with a given root datum is proved only for `E₈` (`ReductiveReps.Existence`), and the isomorphism theorem is only stated
+  (`IsomorphismTheoremSC`). `IsReductive` is verified directly only for the classical groups, subgroups of them, and `E₈`.
+- **Geometric invariant theory is partly cited.** Kempf's optimality theorem is proved, for the length of an invariant form
+  (`kempfOptimal_of_form`). Richardson's closed-orbit criterion, Martin's finiteness theorem and the separation of closed
+  orbits by invariants enter as named hypotheses (`GCRIffClosedOrbitTuples`, `TupleQuotientMapFinite`,
+  `ClosedOrbitsSeparatedByInvariants`). Simply connected covers are not constructed
+  (`SimplyConnectedCoversOfLeviComponents`). Invariants are `G(k)`-fixed functions.
 - **No Lang–Steinberg theorem.** The lemmas in `Frobenius` take surjectivity of the Lang map as a
   hypothesis, and the Frobenius endomorphism is built only over bases with `r^p = r`.
 - **Lie algebras are on point derivations.** The bracket, `p`-power map and `Ad` live on
   `PointDerivation k A`; `Ad` agrees with `TangentGroup.adjoint` under `affineTangentGroupEquiv`
   (`affineTangentGroupEquiv_Ad`), but the bracket is not transported to `TangentGroup`.
-- **The prime tables in `AlgGroups.RootData.PrimeTables` are definitions by cases**, not derived from root systems, and
-  give literal entries for degenerate ranks such as `B_1`.
-- **One global instance** is added in `DynamicScheme`: `convGroupGen`, a low-priority copy of
+- **The prime tables in `AlgGroups.RootData.PrimeTables` are definitions by cases.** They agree with the definition by highest
+  roots for canonical types (`isBadPrime_iff_exists_dvd_highestRootCoeff`), but give literal entries for degenerate
+  ranks such as `B_1`.
+- **One global instance on Mathlib types** to be aware of is in `DynamicScheme`: `convGroupGen`, a low-priority copy of
   Mathlib's convolution group on `A →ₐ[R] T` for an arbitrary commutative `R`-algebra `T`
   (Mathlib's instance asks for a bialgebra structure on `T` that its proof does not use).
 

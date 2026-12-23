@@ -10,7 +10,7 @@ import AlgGroups.Structure.Dynamic.ParabolicIntersection
 `exists_optimal_disc`: let `J ≤ G(k)` be `G`-completely reducible, `S` a maximal torus of `C_G(J)°` and `v ≠ 0`
 in `Lie(G)^J` of `S`-weight `χ`, with `⟨χ, c⟩ > 0` for some `c ∈ Y(S)`. Then `m(v, ·)/N` has a maximum `κ > 0`,
 attained at a cocharacter of `S`. Only Kempf's theorem for the connected group `G°` is assumed
-(`KempfOptimalOfInvariantForm`). The connected case is `exists_optimal_cochar_factorsThrough_torus_of_gcr`.
+(`KempfOptimalOfInvariantForm`, proved in `CompleteReducibility.KempfConsequences`). The connected case is `exists_optimal_cochar_factorsThrough_torus_of_gcr`.
 
 Steps:
 * `conj_of_isKempfOptimal` (`G` connected): two optimal cocharacters `γ, γ'` of the same length are conjugate
@@ -35,12 +35,14 @@ section Cited
 variable (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
-/-- **Kempf's theorem for the length of an invariant form (cited).** Let `G = Spec A` be connected reductive,
+/-- **Kempf's theorem for the length of an invariant form.** Let `G = Spec A` be connected reductive,
 `T` a maximal torus, `b` a positive definite integral form on `Y(T)` invariant under the Weyl group, and `N` the
 conjugation-invariant length on the cocharacters of `G` with `N(γ)² = b(γ, γ)` for `γ ∈ Y(T)`. Then
 `KempfOptimal k A N`. Applied only to the identity component of a disconnected group.
 
-Source: G. R. Kempf, *Instability in invariant theory*, Ann. of Math. 108 (1978), Theorem 3.4, p. 305. -/
+Source: G. R. Kempf, *Instability in invariant theory*, Ann. of Math. 108 (1978), Theorem 3.4, p. 305.
+
+Proved: `kempfOptimalOfInvariantForm` in `CompleteReducibility.KempfConsequences`. -/
 def KempfOptimalOfInvariantForm [IsDomain A] : Prop :=
   IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
     ∀ (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)], IsMaxTorusIdeal k A I →

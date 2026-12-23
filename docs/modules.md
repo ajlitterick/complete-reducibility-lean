@@ -264,7 +264,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`KempfTheorem`](../AlgGroups/Structure/Kempf/KempfTheorem.lean) | Kempf's theorem for the adjoint representation |
 | [`MinWeight`](../AlgGroups/Structure/Kempf/MinWeight.lean) | Minimal weight of a tangent vector for a cocharacter |
 | [`Nilpotent`](../AlgGroups/Structure/Kempf/Nilpotent.lean) | Nilpotent elements of `Lie G` are unstable |
-| [`Optimal`](../AlgGroups/Structure/Kempf/Optimal.lean) | Kempf's optimal cocharacters, as a named hypothesis |
+| [`Optimal`](../AlgGroups/Structure/Kempf/Optimal.lean) | Kempf's optimal cocharacters: definitions and the statement of the theorem |
 | [`OrbitBoundary`](../AlgGroups/Structure/Kempf/OrbitBoundary.lean) | Functions vanishing on the boundary of an orbit |
 | [`QuadraticMin`](../AlgGroups/Structure/Kempf/QuadraticMin.lean) | Minimising a positive definite form on a rational polyhedron |
 | [`RationalRep`](../AlgGroups/Structure/Kempf/RationalRep.lean) | The least weight of a cocharacter in a vector of a rational representation |
@@ -507,16 +507,16 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`BorelTits`](../CompleteReducibility/BorelTits.lean) | The Borel–Tits theorem |
 | [`CharZeroCR`](../CompleteReducibility/CharZeroCR.lean) | Complete reducibility in characteristic `0` |
 | [`CharZeroSemisimple`](../CompleteReducibility/CharZeroSemisimple.lean) | Rational modules of connected reductive groups in characteristic `0` are semisimple |
-| [`CitedClassical`](../CompleteReducibility/CitedClassical.lean) | Cited: complete reducibility in `Sp(V)` and `SO(V)` (named hypotheses) |
+| [`CitedClassical`](../CompleteReducibility/CitedClassical.lean) | Complete reducibility in `Sp(V)` and `SO(V)`: named propositions |
 | [`CitedCommuting`](../CompleteReducibility/CitedCommuting.lean) | Commuting complete reducibility subgroups (cited) |
-| [`CitedEpiCR`](../CompleteReducibility/CitedEpiCR.lean) | `G`-complete reducibility under an isogeny (cited) |
+| [`CitedEpiCR`](../CompleteReducibility/CitedEpiCR.lean) | `G`-complete reducibility under an isogeny |
 | [`CitedExistence`](../CompleteReducibility/CitedExistence.lean) | Existence of simply connected groups, and `F₄` by folding `E₆` (cited) |
-| [`CitedIrreducible`](../CompleteReducibility/CitedIrreducible.lean) | `G`-complete reducibility and irreducibility in `C_G(S)` (cited) |
-| [`CitedIsogenyCR`](../CompleteReducibility/CitedIsogenyCR.lean) | `G`-complete reducibility under a central isogeny (cited) |
-| [`CitedLinearlyReductive`](../CompleteReducibility/CitedLinearlyReductive.lean) | Centralisers of linearly reductive groups (cited) and hereditary subgroups |
+| [`CitedIrreducible`](../CompleteReducibility/CitedIrreducible.lean) | `G`-complete reducibility and irreducibility in `C_G(S)` |
+| [`CitedIsogenyCR`](../CompleteReducibility/CitedIsogenyCR.lean) | `G`-complete reducibility under a central isogeny |
+| [`CitedLinearlyReductive`](../CompleteReducibility/CitedLinearlyReductive.lean) | Centralisers of linearly reductive groups and hereditary subgroups |
 | [`CitedProducts`](../CompleteReducibility/CitedProducts.lean) | Complete reducibility and the simple factors (cited) |
-| [`CitedResults`](../CompleteReducibility/CitedResults.lean) | Cited results on `G`-complete reducibility (named hypotheses) |
-| [`CitedSeparability`](../CompleteReducibility/CitedSeparability.lean) | Separability and reductive pairs (cited) |
+| [`CitedResults`](../CompleteReducibility/CitedResults.lean) | Results on `G`-complete reducibility, as named propositions |
+| [`CitedSeparability`](../CompleteReducibility/CitedSeparability.lean) | Separability and reductive pairs: named propositions |
 | [`CitedSubgroupStructure`](../CompleteReducibility/CitedSubgroupStructure.lean) | Subgroup structure and complete reducibility (cited) |
 | [`ClassicalFormsCR`](../CompleteReducibility/ClassicalFormsCR.lean) | Complete reducibility in `Sp(V)` and `SO(V)` |
 | [`ClassicalGCR`](../CompleteReducibility/ClassicalGCR.lean) | `G`-complete reducibility in the classical groups, in terms of `V = k^n` |

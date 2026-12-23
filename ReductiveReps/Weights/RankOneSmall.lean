@@ -401,7 +401,7 @@ theorem dichotomy (p : ℕ) [Fact p.Prime] [CharP k p] (hρ : IsRational ρ) {la
 
 /-! ### The good case -/
 
-/-- `V` is the sum of its simple submodules. -/
+/-- The socle: the sum of the simple submodules of `V`. -/
 def Socle (ρ : Representation k (WithConv (A →ₐ[k] k)) V) : Submodule k V := sSup {M | IsAtomFor (Set.range ρ) M}
 
 omit h [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [FiniteDimensional k V] in

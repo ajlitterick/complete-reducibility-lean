@@ -85,7 +85,7 @@ the structure theory of reductive groups): `G`-complete reducibility and `G`-irr
 points and on closed subgroup schemes, relative complete reducibility, Lemma 2.6(ii) of
 Attenborough–Bate–Gruchot–Litterick–Röhrle, optimal cocharacters of `G`-completely reducible
 stabilisers (Kempf, Bate–Martin–Röhrle), adjoining a centralising torus, reductivity of centralisers
-(Bate–Martin–Röhrle, as a hypothesis), reductive pairs and `G`-cr implies `H`-cr (modulo
+(Bate–Martin–Röhrle), reductive pairs and `G`-cr implies `H`-cr (modulo
 `UnipotentFixedDimEqLieFixed`), tuples with closed orbits, `G`-hereditary subgroups, double
 centralisers and commuting products of `G`-cr subgroups, complete reducibility and the simple
 factors (BMR 2008, Lemma 4.2, as a hypothesis; `(∗)` for `G` iff for every simple factor), comparisons with Mathlib.

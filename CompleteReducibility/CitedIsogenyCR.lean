@@ -3,14 +3,14 @@ import AlgGroups.Structure.CentralizerE
 import AlgGroups.Structure.CitedIsogeny
 
 /-!
-# `G`-complete reducibility under a central isogeny (cited)
+# `G`-complete reducibility under a central isogeny
 
 * `GCRUnderCentralIsogeny k`: for a central isogeny `π : G̃ → G` (`IsCentralIsogenyData`), a closed
   subgroup `X̃ ≤ G̃` is `G̃`-completely reducible iff `π(X̃)` is `G`-completely reducible, and a closed
   subgroup `X ≤ G` is `G`-completely reducible iff `π⁻¹(X)` is `G̃`-completely reducible
   (Bate–Martin–Röhrle 2008, Lemma 2.7(ii)(b), for the special case of an isogeny).
 
-A cited statement (a `Prop`, never an axiom): theorems that use it take it as a hypothesis.
+Stated as a named proposition. It is proved, as `gcrUnderCentralIsogeny`, in `CompleteReducibility.EpimorphismCR`.
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -23,7 +23,7 @@ namespace GroupScheme
 
 variable (k : Type u) [Field k] [IsAlgClosed k]
 
-/-- **Complete reducibility under a central isogeny (cited).** Let `π : G̃ = Spec A' → G = Spec A`
+/-- **Complete reducibility under a central isogeny.** Let `π : G̃ = Spec A' → G = Spec A`
 be a central isogeny of connected reductive groups over `k = k̄` from a simply connected group, with
 comorphism `f : A →ₐc[k] A'` (the data `IsCentralIsogenyData f I I' hred hred' hT hT' hle`). Write
 `π = kPointsPullHom f : G̃(k) → G(k)` on `k`-points. Then
@@ -51,7 +51,9 @@ BMR 2005 (Invent. Math. 161), Lemma 2.12 and §6.2.
 This is the special case `G₁ = G̃`, `G₂ = G`, `f = π`: the data `IsCentralIsogenyData` make `π`
 dominant (`f` injective), hence surjective (the image of a homomorphism is closed), and an isogeny
 (`G̃` is semisimple and `π(T̃) = T` with the roots matched bijectively, so
-`dim G̃ = dim G`), hence non-degenerate. Centrality is not needed by the source. -/
+`dim G̃ = dim G`), hence non-degenerate. Centrality is not needed by the source.
+
+Proved: `gcrUnderCentralIsogeny` in `CompleteReducibility.EpimorphismCR`. -/
 def GCRUnderCentralIsogeny : Prop :=
   ∀ (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
     (A' : Type u) [CommRing A'] [HopfAlgebra k A'] [Algebra.FiniteType k A'] [IsDomain A']

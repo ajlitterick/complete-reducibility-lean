@@ -56,7 +56,7 @@ theorem isGCompletelyReducible_iff_isReductive_closureIdentity [CharZero k] {A :
   ⟨isReductive_closureIdentity_of_isGCompletelyReducible_disc hred, isGCompletelyReducible_of_isReductive_closureIdentity hred hX⟩
 
 variable (k) in
-/-- The named proposition `SerreCharZeroCR k` holds, so it can always be discharged. -/
+/-- The named proposition `SerreCharZeroCR k` holds. -/
 theorem serreCharZeroCR : SerreCharZeroCR k := by
   intro hk B C _ _ _ _ _ h hh _ _ hred
   have : CharP k 0 := ringChar.eq_iff.mp hk

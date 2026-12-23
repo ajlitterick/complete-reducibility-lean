@@ -197,7 +197,7 @@ theorem isReductive_and_isGCompletelyReducible_iff_centralizerAction (hred : IsR
   exact h2.symm.trans (h1.trans h3)
 
 variable (k) in
-/-- The named proposition `CentralizerLinearlyReductiveCR k A` holds, so it can always be discharged. -/
+/-- The named proposition `CentralizerLinearlyReductiveCR k A` holds. -/
 theorem centralizerLinearlyReductiveCR (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A] :
     CentralizerLinearlyReductiveCR k A := fun hred _ _ _ _ _ hB _ hα =>
   have h := isReductive_and_isGCompletelyReducible_iff_centralizerAction hα hred hB.hasComplements

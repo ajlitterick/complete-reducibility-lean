@@ -125,6 +125,11 @@ subgroups are given by Hopf ideals of `A`.
   bijection between Levi subgroups with `π⁻¹(π(L)) = L` and `π(N_G(L)) = N_{G'}(π(L))`, and an isomorphism of
   Weyl groups. Roots of `G'` pull back to positive multiples of roots of `G` (only point-level data is used,
   so `B_n` and `C_n` may be exchanged in characteristic 2), and a prime very good for `G` is very good for `G'`.
+- **Borel subgroups** (`malleTestermanBorelCover`, `exists_bruhat`): `G` is the union of the conjugates of a Borel subgroup, and
+  `G(k) = B N_G(T) B` for `G` reductive and `B = P_λ`, `λ` a regular cocharacter of `T`.
+- **Kempf's optimality theorem** (`kempfOptimal_of_form`, `kempfOptimal_weylLength`), for `G` connected reductive acting on `Lie G` and the length
+  given by an invariant form.
+- **A simple group of type `E₈`** exists over every algebraically closed field (`exists_group_E8`).
 
 ## Simple modules of reductive groups
 
@@ -188,3 +193,19 @@ Here `G` is connected reductive over an algebraically closed field `k`, `T` is a
 - **`GL_n`-complete reducibility is semisimplicity** of the natural representation
   (`GL.isGCompletelyReducible_iff_isSemisimpleRepresentation`), over any field, with cocharacters
   defined over that field.
+
+### Theorems of Bate, Martin, Röhrle, Serre and Borel–Tits
+
+Here `k` is algebraically closed. Unless stated, `G` is reductive and may be disconnected.
+
+- **Normal subgroups, centralisers, normalisers** of `G`-completely reducible subgroups are `G`-completely reducible, and their identity components are
+  reductive (`normalSubgroupGCROfGCR_disc`, `isGCompletelyReducible_centralizer_disc`, `isGCompletelyReducible_normalizer_disc`,
+  `identityComponentReductiveOfGCR_disc`).
+- **Subgroups in between:** `G`-cr if and only if `N`-cr for subgroups of a normal subgroup `N` (`gcrIffNormalSubgroupCR`), of a subgroup of finite index
+  (`gcrIffFiniteIndexSubgroupCR`), and of a Levi subgroup (`leviSubgroupCR`, `G` connected).
+- **Linearly reductive groups of automorphisms** (`centralizerLinearlyReductiveCR`, `fixedPointsFiniteOrderCR`), for `G` connected.
+- **Isogenies** (`gcrUnderNonDegenerateEpi`, `gcrUnderCentralIsogeny`), for connected groups.
+- **Classical groups** (`FormsCR.spGCRIffGLGCR`, `FormsCR.soGCRIffGLGCR`): in characteristic not `2`, completely reducible in `Sp(V)` or `SO(V)` if and only if in `GL(V)`.
+- **Characteristic zero** (`serreCharZeroCR`): a connected closed subgroup of a connected reductive `G` is `G`-completely reducible if and only if it is reductive.
+- **The Borel–Tits theorem** (`malleTestermanBorelTits`), for `G` connected.
+- **Parabolic subgroups over a subfield** come from cocharacters over it (`parabolicOverSubfieldIsDynamic`), for `G` connected.

@@ -1,13 +1,13 @@
 import CompleteReducibility.CitedResults
 
 /-!
-# `G`-complete reducibility and irreducibility in `C_G(S)` (cited)
+# `G`-complete reducibility and irreducibility in `C_G(S)`
 
 * `IrreducibleInCentralizerOfMaxTorus k A`: for a closed subgroup `J` of a connected reductive group
   `G` and a maximal torus `S` of `C_G(J)°`, `J` is `G`-completely reducible if and only if `J` is
   `C_G(S)`-irreducible (Bate–Martin–Röhrle 2005, Corollary 3.5, (ii) ⇔ (iii)).
 
-A cited statement (a `Prop`, never an axiom): theorems that use it take it as a hypothesis.
+Stated as a named proposition. It is proved, as `irreducibleInCentralizerOfMaxTorus`, in `CompleteReducibility.IrreducibleCentraliser`.
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -24,9 +24,9 @@ variable (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A] [HopfA
   [Algebra.FiniteType k A]
 
 /-- **`G`-cr subgroups are irreducible in the centraliser of a maximal torus of their centraliser
-(cited).** Let `G = Spec A` be a connected reductive group over `k = k̄` and let
+.** Let `G = Spec A` be a connected reductive group over `k = k̄` and let
 `J = killSubgroup K` be a closed subgroup of `G`. Let `S = Spec (A ⧸ I_S)` be a maximal torus of
-`C_G(J)°` (given, as in `weight_case_charP`, by a maximal torus ideal `I` of
+`C_G(J)°` (given by a maximal torus ideal `I` of
 `A ⧸ centralizerIdentityIdeal J` with `I_S = I.comap mk`), and let
 `C_G(S) = Spec (A ⧸ centralizerIdeal I_S)`. Then `J` is `G`-completely reducible if and only if
 `J` (which lies in `C_G(S)(k)`, as `S` centralises `J`; it is regarded as a subgroup of
@@ -40,7 +40,9 @@ pp. 189–190; `G` connected reductive, `k` algebraically closed, `H` a closed s
 tori of `C_G(H)` are those of `C_G(H)°`, so taking `S` maximal in `C_G(J)°` is the same condition.
 Both directions are stated, as in the source. A central torus `Z°` of `G` causes no trouble:
 `Z° ≤ S`, and a cocharacter of `Z°` gives the improper R-parabolic `C_G(S)`, so it never witnesses
-reducibility. -/
+reducibility.
+
+Proved: `irreducibleInCentralizerOfMaxTorus` in `CompleteReducibility.IrreducibleCentraliser`. -/
 def IrreducibleInCentralizerOfMaxTorus [IsDomain A] : Prop :=
   IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
     ∀ (K : Ideal A) [K.IsHopfIdeal k]

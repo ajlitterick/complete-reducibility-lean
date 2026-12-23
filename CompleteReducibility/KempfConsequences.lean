@@ -24,7 +24,8 @@ import CompleteReducibility.ReductivePair
 * `isGCompletelyReducible_normalizer`, `isGCompletelyReducible_centralizer`: `N_G(X)` and `C_G(X)` are `G`-completely reducible if `X` is; hence
   `N_G(X)°` and `C_G(X)°` are reductive (`isReductive_normalizerIdentity`, `isReductive_centralizerIdentity`).
 * `normalSubgroupGCROfGCR`, `identityComponentReductiveOfGCR`, `centralizerGCROfGCR`: the named propositions `NormalSubgroupGCROfGCR k A`,
-  `IdentityComponentReductiveOfGCR k A` and `CentralizerGCROfGCR k A` hold for `G` connected (`[IsDomain A]`). The case of disconnected `G` is not treated.
+  `IdentityComponentReductiveOfGCR k A` and `CentralizerGCROfGCR k A` hold for `G` connected (`[IsDomain A]`). For disconnected `G` see
+  `CompleteReducibility.DisconnectedKempf`.
 
 The method is that of Kempf (Ann. of Math. 108 (1978)): the state function of the point `(n)_{n ∈ N}` of `N → G(k)`, for functions vanishing on the boundary
 of its orbit under simultaneous conjugation.

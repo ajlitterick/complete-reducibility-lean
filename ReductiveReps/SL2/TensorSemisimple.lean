@@ -19,7 +19,7 @@ variable {k : Type*} [Field k]
 
 /-! ### Simple modules -/
 
-/-- The underlying space of the simple module of highest weight `c`. -/
+/-- The underlying space of `simp k c`. -/
 abbrev Sp (k : Type*) (c : ℕ) := Fin (c + 1) → k
 
 /-- The basis vectors, and zero for `i > c`. -/
@@ -42,7 +42,7 @@ theorem lin_b {c : ℕ} {M : Type*} [AddCommGroup M] [Module k M] (f : ℕ → M
   have : b k c i = Pi.basisFun k (Fin (c + 1)) ⟨i, by omega⟩ := by rw [Pi.basisFun_apply]; exact dite_eq_left _
   rw [this, lin, Module.Basis.constr_basis]
 
-/-- The simple module of highest weight `c`. -/
+/-- The module of highest weight `c` and dimension `c + 1`. It is simple for `c < p`, but in general not for `c ≥ p`. -/
 noncomputable def simp (k : Type*) [Field k] (c : ℕ) : Fam k (Sp k c) where
   X n := lin fun i => if n ≤ i then ((c - i + n).choose n : k) • b k c (i - n) else 0
   Y n := lin fun i => ((i + n).choose n : k) • b k c (i + n)

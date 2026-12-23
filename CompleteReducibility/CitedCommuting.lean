@@ -7,14 +7,13 @@ import AlgGroups.Structure.SimpleFactors.Classification
 
 Results of Bate, Martin and Röhrle, *Complete reducibility and commuting subgroups*, J. reine angew.
 Math. 621 (2008), 213-235, on products of commuting subgroups, stated as propositions
-(`def … : Prop`). None is proved here; theorems that use them take them as hypotheses.
+(`def … : Prop`). Theorems that use them take them as hypotheses. The third is proved in a later file.
 
 * `CommutingConnectedGCRProduct` (Theorem 1.3),
 * `ClassicalFactorCommutingGCR` (Theorem 4.6),
 * `GCRProductIffIdentityComponent` (Proposition 5.6, first assertion).
 
-Not encoded: Lemma 2.7 (needs direct products and epimorphisms of group schemes, which the library
-lacks) and Example 5.3 (needs `Sp_8`, `SL_2 × SL_2` acting on a tensor product).
+Lemma 2.7 is in `CompleteReducibility.CitedEpiCR` for epimorphisms with finite kernel. Not encoded: Example 5.3 (needs `Sp_8`, `SL_2 × SL_2` acting on a tensor product).
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -71,7 +70,7 @@ def ClassicalFactorCommutingGCR : Prop :=
       ((simpleFactorType I hred hT b C).IsGoodChar (ringChar k) ∨ 3 < ringChar k) →
       CommutingConnectedProductGCR k (B ⧸ simpleFactorIdeal I hred hT C)
 
-/-- **Products with a finite quotient of order prime to `p` (cited).** Let `G = Spec A` be a
+/-- **Products with a finite quotient of order prime to `p`.** Let `G = Spec A` be a
 reductive group over `k = k̄`, possibly non-connected. Let `X = killSubgroup K₁` and
 `Y = killSubgroup K₂` be closed `G`-completely reducible subgroups such that `X` normalises `Y`.
 Let `X° = killSubgroup K₁'` and `Y° = killSubgroup K₂'` be their identity components (`K₁'`, `K₂'`
@@ -84,7 +83,9 @@ angew. Math. 621 (2008), 213–235, Proposition 5.6, p. 233 (first assertion; "L
 `G`-completely reducible subgroups of `G` such that `A` normalizes `B`, `A⁰` centralizes `B⁰` and
 the index of `(AB)⁰` in `AB` is coprime to `p`. Then `AB` is `G`-completely reducible if and only if
 `(AB)⁰` is `G`-completely reducible"; the proof notes `(AB)⁰ = A⁰B⁰`). The final sentence of the
-proposition (`p` good for `G⁰'`) is not encoded. -/
+proposition (`p` good for `G⁰'`) is not encoded.
+
+Proved: `gcrProductIffIdentityComponent` in `CompleteReducibility.ProductIdentityComponentCR`. -/
 def GCRProductIffIdentityComponent : Prop :=
   IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
     ∀ (K₁ K₂ K₁' K₂' : Ideal A) [K₁.IsHopfIdeal k] [K₂.IsHopfIdeal k] [K₁'.IsHopfIdeal k]

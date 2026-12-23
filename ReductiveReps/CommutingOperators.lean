@@ -16,7 +16,7 @@ namespace ReductiveReps
 
 variable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
 
-/-- A nonzero stable subspace with no proper nonzero stable subspaces. -/
+/-- A stable subspace with no proper nonzero stable subspaces. The zero subspace is allowed. -/
 def IsAtomFor (S : Set (Module.End k V)) (M : Submodule k V) : Prop :=
   (∀ f ∈ S, ∀ v ∈ M, f v ∈ M) ∧ ∀ N ≤ M, (∀ f ∈ S, ∀ v ∈ N, f v ∈ N) → N = ⊥ ∨ N = M
 

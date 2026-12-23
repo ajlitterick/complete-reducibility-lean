@@ -675,7 +675,7 @@ theorem isGCompletelyReducible_levi_iff [IsDomain A] (hred : IsReductive k ((Spe
       IsGCompletelyReducible k A ((X.map pullL).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) :=
   ⟨isGCompletelyReducible_of_levi c hred X, isGCompletelyReducible_levi_of_isGCompletelyReducible c hred X⟩
 
-/-- The named proposition `LeviSubgroupCR k A` holds, so it can always be discharged. -/
+/-- The named proposition `LeviSubgroupCR k A` holds. -/
 theorem leviSubgroupCR [IsDomain A] : LeviSubgroupCR k A := fun hred c X _ => isGCompletelyReducible_levi_iff c hred X
 
 end Levi

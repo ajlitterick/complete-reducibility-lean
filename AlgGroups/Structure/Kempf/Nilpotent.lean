@@ -12,9 +12,9 @@ An element `v` of `Lie G` is nilpotent if its invariant derivation is locally ni
 * `isLocNil_map_iff`: nilpotency of an element of `Lie H` can be tested in `Lie G`, for `H ≤ G` closed.
 * `mem_lieUnipotent_of_minWeight_pos`, `minWeight_pos_of_mem_lieUnipotent`: for `v ≠ 0`, `m(v, γ) > 0` iff
   `v ∈ Lie R_u(P_γ)`.
-* `NilpotentMemLieBorelRadical`: the cited fact that every nilpotent element of `Lie G`, `G` connected reductive,
+* `NilpotentMemLieBorelRadical`: the statement that every nilpotent element of `Lie G`, `G` connected reductive,
   lies in the Lie algebra of the unipotent radical of a Borel subgroup (Borel, *Linear Algebraic Groups*, 2nd ed.,
-  14.25). Used only as a hypothesis.
+  14.25). It is proved in `AlgGroups.Structure.NilpotentBorel`.
 * `exists_minWeight_pos_of_isLocNil`, `exists_minWeight_pos_of_isLocNil_disc`: a nonzero nilpotent `v` has
   `m(v, ν) > 0` for some cocharacter `ν`, for `G` connected and for `G` possibly disconnected.
 -/
@@ -94,15 +94,16 @@ lemma minWeight_pos_of_mem_lieUnipotent
     ((mem_pointDerivationKill_dynamicUnipotent_iff γ v).1 h _ (not_lt.1 hn))
 
 variable (k A) in
-/-- **Nilpotent elements and Borel subgroups (cited).** Let `G = Spec A` be connected reductive over
+/-- **Nilpotent elements and Borel subgroups.** Let `G = Spec A` be connected reductive over
 `k = k̄`. Every nilpotent element of `Lie G` lies in the Lie algebra of the unipotent radical of some
 Borel subgroup of `G`. Here `v` is nilpotent if its invariant derivation is locally nilpotent
 (`IsLocNil`), equivalently if it acts nilpotently on every rational `G`-module.
 
 Source: A. Borel, *Linear Algebraic Groups*, 2nd ed., GTM 126, 1991, Proposition 14.25. (`Lie G` is
 the union of the Lie algebras of the Borel subgroups `B`; a nilpotent element of `Lie B` maps to a
-nilpotent element of the Lie algebra of the torus `B/R_u(B)`, which is `0`.) Used only as a
-hypothesis. -/
+nilpotent element of the Lie algebra of the torus `B/R_u(B)`, which is `0`.)
+
+Proved: `nilpotentMemLieBorelRadical` in `AlgGroups.Structure.NilpotentBorel`. -/
 def NilpotentMemLieBorelRadical : Prop :=
   IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
     ∀ v : PointDerivation k A, IsLocNil v →

@@ -194,7 +194,7 @@ theorem isActionByAutomorphisms_finAct (h1 : ∀ a, σ 1 a = a) (hmul : ∀ g h 
 end Act
 
 variable (k) in
-/-- The named proposition `FixedPointsFiniteOrderCR k A` holds, so it can always be discharged. -/
+/-- The named proposition `FixedPointsFiniteOrderCR k A` holds. -/
 theorem fixedPointsFiniteOrderCR (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A] : FixedPointsFiniteOrderCR k A := by
   intro hred σ n hn hnk hσ
   have _ : NeZero n := ⟨hn.ne'⟩

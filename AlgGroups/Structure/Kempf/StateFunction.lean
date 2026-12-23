@@ -68,7 +68,7 @@ lemma parSubgroup_cocharConj_of_mem {γ : Cocharacter k ((Spec ↧A).asOver (Spe
 
 end General
 
-/-- `m : Y(G) → ℤ` has finitely many states with respect to the maximal torus `T = Spec (A ⧸ I)`, and does not decrease under conjugation of `γ` by
+/-- `m : Y(G) → ℤ` has finitely many states with respect to the subgroup `T = Spec (A ⧸ I)` (a maximal torus in all applications), and does not decrease under conjugation of `γ` by
 `P_γ(k)`. See the module docstring. -/
 structure IsStateFunction (I : Ideal A) [I.IsHopfIdeal k] (m : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℤ) : Prop where
   /-- Finitely many states. -/

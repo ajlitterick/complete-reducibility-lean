@@ -11,7 +11,8 @@ import CompleteReducibility.AdjoinCentralisingTorus
 # Optimal cocharacters of `G`-completely reducible stabilisers
 
 Assuming Kempf's theorem in the form `KempfOptimal k A N` (Kempf, Ann. of Math. 108 (1978),
-Lemma 3.2(c) and Theorem 3.4; see also Bate–Martin–Röhrle, Invent. Math. 161 (2005)):
+Lemma 3.2(c) and Theorem 3.4; see also Bate–Martin–Röhrle, Invent. Math. 161 (2005)), which is proved for lengths of invariant forms
+in `AlgGroups.Structure.Kempf.KempfTheorem`:
 
 * `exists_optimal_cochar_levi_of_gcr_stabilises_line`: for `G = Spec A` connected reductive over
   `k = k̄`, a conjugation-invariant length `N` and an unstable `v ≠ 0` in `Lie G`, the ratio

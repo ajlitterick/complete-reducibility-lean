@@ -9,7 +9,7 @@ Sections 3 and 6. `CompleteReducibility/KempfConsequences.lean` treats connected
 
 * `exists_rationalRep_boundary_disc`: orbits of `G(k)` on tuples are open in their closure, in the form needed for Kempf's theorem.
 * `exists_commute_cocharConj`: for cocharacters `γ`, `δ` some `P_γ`-conjugate of `γ` commutes with some `P_δ`-conjugate of `δ`.
-* `isGCompletelyReducible_of_levi_disc`, `isGCompletelyReducible_levi_iff`: `L_c`-completely reducible iff `G`-completely reducible, for `X ≤ L_c(k)`.
+* `isGCompletelyReducible_of_levi_disc`, `isGCompletelyReducible_levi_iff_disc`: `L_c`-completely reducible iff `G`-completely reducible, for `X ≤ L_c(k)`.
 * `exists_cochar_of_normalizes_disc`: the optimal parabolic of a subgroup.
 * `isGCompletelyReducible_of_forall_limit_eq_conj_disc`: complete reducibility from the limit maps.
 * `isGCompletelyReducible_of_normalizes_disc`, `normalSubgroupGCROfGCR_disc`: normal subgroups of completely reducible subgroups.

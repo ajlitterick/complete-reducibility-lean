@@ -39,8 +39,8 @@ induced automorphism `g ↦ g ∘ σ` of `G(k)` (`pullPts σ k`).
 
 ## Intermediate properties
 
-The last five results take the following properties as hypotheses. Both hold for every connected
-reductive `G`, but this is proved in later files.
+The last five results take the following properties as hypotheses. For connected reductive `G` the first always holds, and
+the second holds for `σ` as above, of finite order prime to the characteristic; this is proved in later files.
 
 * `FixedRegularCocharProperty k A` (used by all five): a Borel subgroup `B ⊇ T` stable under an
   automorphism `τ` of finite order on `T` is `P_G(c)` for a `τ`-fixed cocharacter `c` with
@@ -48,7 +48,7 @@ reductive `G`, but this is proved in later files.
   (the case `τ = id`), which is `regularCochar` in `AlgGroups.Structure.Regular`.
 * `FixedRadicalInStableBorels k σ` (used by the two reductivity theorems): `R_u(H)` lies in every
   `σ`-stable Borel subgroup of `G`. This is `fixedRadicalInStableBorels` in
-  `AlgGroups.Structure.InvariantEigenReps`.
+  `AlgGroups.Structure.InvariantEigenReps`. It is false for some `σ` of order `p = char k`; see its docstring.
 
 The reductivity theorem without these hypotheses is
 `isReductive_fixedPoints_identityComponent_of_isReductive` in `AlgGroups.Structure.InvariantEigenReps`.
@@ -566,7 +566,13 @@ def FixedRegularCocharProperty : Prop :=
           IsBorelIdeal k A (dynamicParabolicIdeal k A c.neg)
 
 /-- The unipotent radical of `H = (G^σ)°` lies in every `σ`-stable Borel subgroup of `G`
-(Steinberg 1968, §8). For `G` reductive this is the theorem `fixedRadicalInStableBorels`. -/
+(Steinberg 1968, §8). For `G` connected reductive and `σ` an automorphism with `σ ^ n = id`, `(n : k) ≠ 0`, this is the theorem
+`fixedRadicalInStableBorels`.
+
+The condition on `σ` is **not** part of this definition, and it cannot be dropped: let `G = SL₃`, `char k = p` and let `σ` be conjugation by
+`u = 1 + E₁₃`, of order `p`. Then `(G^σ)°` is the group of upper triangular matrices with equal first and third diagonal entries, so
+its unipotent radical is the group `U` of all upper unitriangular matrices. The Borel subgroup fixing the flag `⟨e₂⟩ ⊂ ⟨e₁, e₂⟩` contains `u`, so
+it is `σ`-stable, but it does not contain `U`. -/
 def FixedRadicalInStableBorels {A : Type u} [CommRing A] [HopfAlgebra k A]
     [Algebra.FiniteType k A] (σ : A →ₐc[k] A) : Prop :=
   ∀ I_B : Ideal A, IsBorelIdeal k A I_B →

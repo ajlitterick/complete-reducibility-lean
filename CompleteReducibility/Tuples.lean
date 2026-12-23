@@ -118,7 +118,7 @@ Let `G = Spec A` be reductive, possibly disconnected, over `k = k̄`, and
 that `G · x` is closed in `Gⁿ`. Then `G · x ∩ Hⁿ` (the set of `y ∈ Hⁿ` with `ι ∘ y ∈ G · (ι ∘ x)`)
 is the union of finitely many `H(k)`-orbits, each of them closed in `Hⁿ`.
 
-The proof is uniform in the characteristic. -/
+The proof does not mention the characteristic, but the hypothesis `UnipotentFixedDimEqLieFixed` can fail in characteristic `2`. -/
 theorem exists_finite_closedOrbits_eq_preimage_orbit (h : UnipotentFixedDimEqLieFixed k A)
     (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hpair : IsReductivePair (k := k) I_H)
     (hredH : IsReductive k ((Spec ↧(A ⧸ I_H)).asOver (Spec ↧k)))

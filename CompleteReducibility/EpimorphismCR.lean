@@ -235,7 +235,7 @@ theorem isGCompletelyReducible_map_iff_of_finite_ker (hfin : ((kPointsPullHom (k
 
 end Main
 
-/-- The named proposition `GCRUnderNonDegenerateEpi k` holds, so it can always be discharged. -/
+/-- The named proposition `GCRUnderNonDegenerateEpi k` holds. -/
 theorem gcrUnderNonDegenerateEpi (k : Type u) [Field k] [IsAlgClosed k] : GCRUnderNonDegenerateEpi k := by
   intro A₂ _ _ _ _ A₁ _ _ _ _ hred₂ hred₁ f hf hfin
   refine ⟨fun J₁ _ => (isGCompletelyReducible_map_iff_of_finite_ker hred₁ f hf hfin hred₂ _).symm, fun J₂ _ => ?_⟩

@@ -5,7 +5,7 @@ import ReductiveReps.Existence.LatticeModel
 /-!
 # The automorphism group of the Chevalley algebra of an even unimodular root lattice
 
-Let `F` be a `UnimodularForm r` (`r > 0`), `k` an algebraically closed field of any characteristic, and `G` the identity component of the group of
+Let `F` be a `UnimodularForm r`, `k` an algebraically closed field of any characteristic, and `G` the identity component of the group of
 automorphisms of the algebra `F.br k`, a closed subgroup of `GL(V)` with `V = k^(r + |Φ|)`.
 
 * `isMaxTorusIdeal_autG`: the diagonal torus `T` with character group `ℤ^r` is a maximal torus of `G`; it is its own centraliser in the automorphism group.

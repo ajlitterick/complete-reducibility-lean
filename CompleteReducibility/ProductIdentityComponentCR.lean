@@ -33,7 +33,7 @@ theorem isGCompletelyReducible_iff_of_vanishingIdeal_eq {X Y : Subgroup (WithCon
   rw [isGCompletelyReducible_map_iff_closure X, isGCompletelyReducible_map_iff_closure Y, h1]
 
 variable (k A) in
-/-- The named proposition `GCRProductIffIdentityComponent k A` holds, so it can always be discharged. -/
+/-- The named proposition `GCRProductIffIdentityComponent k A` holds. -/
 theorem gcrProductIffIdentityComponent : GCRProductIffIdentityComponent k A := by
   intro hred K₁ K₂ K₁' K₂' _ _ _ _ _ _ h1 h2 _ _ _ _ _ _ hidx
   set Γ := killSubgroup (k := k) K₁ ⊔ killSubgroup (k := k) K₂

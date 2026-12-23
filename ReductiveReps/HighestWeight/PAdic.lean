@@ -687,8 +687,8 @@ theorem HasFundamental.exists_piTensor_of_lt (hf : HasFundamental b) (n : ℕ) :
       rw [hee]
       exact key _
 
-/-- **The `p`-adic form of Steinberg's tensor product theorem.** If the fundamental weights exist, a simple module is the tensor product of a character
-`χ` of `G(k)` and the twists `L(mu_i)^[i]`, `i < n`, with all `mu_i` restricted. The labels of the highest weight are `∑ p ^ i • labels (mu_i)`.
+/-- **The `p`-adic form of Steinberg's tensor product theorem.** If the fundamental weights exist, a simple module is the tensor product of a
+one-dimensional representation `χ` of `G(k)` (stated as a homomorphism of abstract groups, without its regularity) and the twists `L(mu_i)^[i]`, `i < n`, with all `mu_i` restricted. The labels of the highest weight are `∑ p ^ i • labels (mu_i)`.
 If `G` is semisimple then `χ = 1`. -/
 theorem HasFundamental.exists_equiv_piTensor (hf : HasFundamental b) (hρ : IsRational ρ) (hs : NoSub ρ) {lam : CharLattice k I}
     (h : IsHighest b ρ lam) :

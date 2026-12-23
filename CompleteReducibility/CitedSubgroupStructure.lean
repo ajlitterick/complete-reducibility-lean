@@ -7,8 +7,8 @@ import AlgGroups.Structure.LeviRootDatum
 # Subgroup structure and complete reducibility (cited)
 
 Results of Serre and of Litterick, Stewart and Thomas on `G`-complete reducibility of connected
-reductive subgroups, stated as propositions (`def … : Prop`). None is proved here; theorems that
-use them take them as hypotheses.
+reductive subgroups, stated as propositions (`def … : Prop`). Theorems that
+use them take them as hypotheses. `SerreCharZeroCR` is proved in a later file, and `E6DerivedLeviType` here.
 
 * `SerreCharZeroCR`: Serre, *Complète réductibilité*, Séminaire Bourbaki 932 (Astérisque 299, 2005),
   Proposition 4.2 (connected case).
@@ -64,7 +64,7 @@ def IsSimplyConnectedOfType (D : Type u) [CommRing D] [HopfAlgebra k D]
       (_ : I.IsHopfIdeal k) (_ : IsDomain (D ⧸ I)) (hT : IsMaxTorusIdeal k D I),
       IsOfDynkinType I hred hT t ∧ IsSimplyConnected I hred hT
 
-/-- **Serre, Proposition 4.2 (cited).** In characteristic `0`, a closed connected subgroup `X` of a
+/-- **Serre, Proposition 4.2.** In characteristic `0`, a closed connected subgroup `X` of a
 reductive group `G` is `G`-completely reducible if and only if it is reductive.
 
 Source: J.-P. Serre, *Complète réductibilité*, Séminaire Bourbaki 2003/2004, exposé 932,
@@ -72,7 +72,9 @@ Astérisque 299 (2005), 195-217, Proposition 4.2: "Supposons `k` de caractérist
 que `Γ` soit fermé. Les propriétés suivantes sont équivalentes: (i) `Γ` est `G`-cr. (ii)
 `R_u(Γ) = 1`. (iii) La composante neutre `Γ⁰` de `Γ` est un groupe réductif." Here `G = Spec B` is
 connected (Serre's standing assumption, §3: `G` "lisse et connexe"; `B` a domain), `X = Γ` connected,
-and `X = Spec C` is given by a surjection `h : B → C` with `C` a domain. -/
+and `X = Spec C` is given by a surjection `h : B → C` with `C` a domain.
+
+Proved: `serreCharZeroCR` in `CompleteReducibility.CharZeroCR`. -/
 def SerreCharZeroCR : Prop :=
   ringChar k = 0 → ∀ (B C : Type u) [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B]
     [CommRing C] [HopfAlgebra k C] (h : B →ₐc[k] C), Function.Surjective h → IsDomain B →

@@ -684,7 +684,7 @@ theorem isGCompletelyReducible_map_pull_iff_of_isReductive_of_normal (hred : IsR
 end Normal
 
 variable (k A) in
-/-- The named proposition `GCRIffNormalSubgroupCR k A` holds, so it can always be discharged. -/
+/-- The named proposition `GCRIffNormalSubgroupCR k A` holds. -/
 theorem gcrIffNormalSubgroupCR : GCRIffNormalSubgroupCR k A := fun hred K _ _ hK K' _ =>
   isGCompletelyReducible_map_pull_iff_of_isReductive_of_normal K hred hK (killSubgroup (k := k) K')
 

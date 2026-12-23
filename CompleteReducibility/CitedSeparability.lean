@@ -7,12 +7,12 @@ import AlgGroups.Structure.LeviTorus
 import AlgGroups.Structure.RootSubgroups.G2Calculus
 
 /-!
-# Separability and reductive pairs (cited)
+# Separability and reductive pairs: named propositions
 
 Results of Bate, Martin, Röhrle and Tange, *Complete reducibility and separability*, Trans. Amer.
 Math. Soc. 362 (2010), no. 8, 4283-4311, stated as propositions (`def … : Prop`) about a fixed
-connected reductive group `G = Spec A` over `k = k̄`. None is proved here; theorems that use them
-take them as hypotheses.
+connected reductive group `G = Spec A` over `k = k̄`. Theorems that use them
+take them as hypotheses. `ReductivePairOfClosedSubsystem` and `GCRCoxeterS3G2` are proved in later files, the others are not proved.
 
 * `ReductivePairOfClosedSubsystem` (Lemma 3.9): a reductive subgroup of full rank with closed root
   subsystem forms a reductive pair with `G`.
@@ -54,7 +54,7 @@ attribute [local instance] finiteType_quotient
 variable (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
-/-- **Regular reductive subgroups with closed root subsystem form reductive pairs (cited).** Let
+/-- **Regular reductive subgroups with closed root subsystem form reductive pairs.** Let
 `G = Spec A` be a connected reductive group over `k = k̄`, `T = Spec (A ⧸ I)` a maximal torus and
 `H = Spec (A ⧸ I_H)` a reductive subgroup of `G` containing `T`. If `Ψ(H) = Ψ(H, T)` is a closed
 subsystem of `Ψ = Ψ(G, T)` (here: if `α, β ∈ Ψ(H)` and `α + β ∈ Ψ` then `α + β ∈ Ψ(H)`), then
@@ -63,7 +63,9 @@ subsystem of `Ψ = Ψ(G, T)` (here: if `α, β ∈ Ψ(H)` and `α + β ∈ Ψ` t
 Source: M. Bate, B. Martin, G. Röhrle, R. Tange, *Complete reducibility and separability*, Trans.
 Amer. Math. Soc. 362 (2010), no. 8, 4283–4311, Lemma 3.9, p. 4294. (The paper's `Ψ(H)` is symmetric
 because `H` is reductive and contains `T`, so "closed subsystem" there means this additive
-closure.) -/
+closure.)
+
+Proved: `reductivePairOfClosedSubsystem` in `CompleteReducibility.ReductivePairClosedSubsystem`. -/
 def ReductivePairOfClosedSubsystem [IsDomain A] : Prop :=
   IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
     ∀ (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I)
@@ -191,7 +193,7 @@ def SeparableInLeviNotInG2 : Prop :=
       ¬ IsSeparablePts (X.map (kPointsPullHom (k := k)
           (Bialgebra.Quotient.mkBialgHom (R := k) (dynamicLeviIdeal k A c))))
 
-/-- **The subgroup `⟨α^∨(ζ), n_α(1)⟩ ≅ S₃` of `G₂` is `G`-cr, `p = 2` (cited).** Let `k` have
+/-- **The subgroup `⟨α^∨(ζ), n_α(1)⟩ ≅ S₃` of `G₂` is `G`-cr, `p = 2`.** Let `k` have
 characteristic `2` and let `G = Spec A` be a simple group of type `G₂` (connected reductive with
 root system of type `G₂` and simply connected, i.e. the coroots span `Y(T)`; for `G₂` this is the
 same as semisimple), with maximal torus `T = Spec (A ⧸ I)`. Let `B` be a base of the root datum with
@@ -206,7 +208,9 @@ Amer. Math. Soc. 362 (2010), no. 8, 4283–4311, Section 7 and Lemma 7.10(a), p.
 `p = 2`, `G` is simple of type `G₂`, `s_α = κ_α(1) κ_{-α}(-1) κ_α(1)` for root maps `κ_{±α}`
 normalised as in Humphreys, *Linear algebraic groups*, 32.3 (here `κ_α = x_α`,
 `κ_{-α}(b) = x_{-α}(d b)`), `t ∈ α^∨(kˣ)` has order `3`, and `H = ⟨s_α, t⟩`; Lemma 7.10(a) states
-that `H` is `G`-cr (and `M`-cr, not encoded). -/
+that `H` is `G`-cr (and `M`-cr, not encoded).
+
+Proved: `gcrCoxeterS3G2` in `CompleteReducibility.CoxeterS3G2`. -/
 def GCRCoxeterS3G2 [IsDomain A] : Prop :=
   ringChar k = 2 →
     ∀ (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
