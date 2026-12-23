@@ -1,8 +1,13 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.SL2Bialg
 import AlgGroups.Structure.RootSubgroups.Commutator
 
 /-!
-# Restrictions and differential of `φ_α : SL₂ → G` (P7(b), P8)
+# Restrictions and differential of `φ_α : SL₂ → G`
 
 Setting as in `SL2Bialg.lean`; `φ^* = sl2BialgHom : A →ₐc[k] S`, `S = SLHopf k (Fin 2)`, and
 `dφ = PointDerivation.map φ^* : Lie SL₂ → Lie G`.
@@ -92,7 +97,7 @@ section Generic
 
 variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
-lemma cocharPtGen_one (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma cocharPtGen_one (γ : Cocharacter k (Spec[k] A))
     {R : Type u} [CommRing R] [Algebra k R] : cocharPtGen γ (1 : Rˣ) = 1 := by
   have h := convPost_cocharPtGen γ (Algebra.ofId k R) (1 : kˣ)
   rw [map_one, cocharPtGen_eq_cocharEval, cocharEval_one, map_one] at h
@@ -105,13 +110,13 @@ section Diff
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-variable {c : k} (hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I)
-  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-    (rootDatum I hred hT (hasReflections I hred hT)).s α)
-  {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
-  (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+variable {c : k} (hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I)
+  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+    (weylRootDatum I hred hT).s α)
+  {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
+  (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α)
 
 /-- `φ^*` followed by the big-cell point `(t, a, b)` is the point `y(b) γ(t) x_α(a)`. -/
 lemma cellEvalGen_comp_sl2Comorph {R : Type u} [CommRing R] [Algebra k R] (t : Rˣ) (a b : R) :
@@ -215,7 +220,7 @@ section Main
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
 
 /-- **S4: the homomorphism `φ_α : SL₂ → G`** (Jantzen RAGS II.1.3). There is `c ≠ 0` (a Steinberg
@@ -224,11 +229,11 @@ cocharacter `γ` through `T` realising `α^∨` there is a bialgebra map
 `φ^* : A →ₐc[k] SLHopf k (Fin 2)` with `φ(x(a)) = x_α(a)`, `φ(y(b)) = x_{-α}(c b)`,
 `φ(diag(t, t⁻¹)) = γ(t)`, and differential `dφ(E) = D_α`, `dφ(F) = c • D_{-α}`, `dφ(H) = dγ(1)`. -/
 theorem exists_sl2Hom :
-    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I,
-      (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-        (rootDatum I hred hT (hasReflections I hred hT)).s α ∧
-      ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ),
-        cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α →
+    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I,
+      (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+        (weylRootDatum I hred hT).s α ∧
+      ∀ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ),
+        cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α →
         ∃ φ : A →ₐc[k] SLHopf k (Fin 2),
           (∀ a : k, pointsComap φ (SL2.xPt a) = rootPt I hred hT hα a) ∧
           (∀ b : k, pointsComap φ (SL2.yPt b) =
@@ -237,7 +242,7 @@ theorem exists_sl2Hom :
           PointDerivation.map φ SL2.lieE = rootDer I hred hT hα ∧
           PointDerivation.map φ SL2.lieF = c • rootDer I hred hT (neg_mem_rootSet I hred hT hα) ∧
           PointDerivation.map φ SL2.lieH = cocharDer k γ := by
-  obtain ⟨c, hc, hm, -, hms⟩ := exists_steinM_mem_normalizerPoints I hred hT hα
+  obtain ⟨c, hc, hm, -, hms⟩ := exists_steinM_mem_normaliserPoints I hred hT hα
   exact ⟨c, hc, hm, hms, fun γ hγ hγα => ⟨sl2BialgHom I hred hT hα hm hms hγ hγα,
     sl2Pt_xPt I hred hT hα hm hms hγ hγα, sl2Pt_yPt I hred hT hα hm hms hγ hγα,
     sl2Pt_dPt I hred hT hα hm hms hγ hγα, map_sl2BialgHom_lieE I hred hT hα hm hms hγ hγα,

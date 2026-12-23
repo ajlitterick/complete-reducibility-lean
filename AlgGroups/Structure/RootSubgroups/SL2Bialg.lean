@@ -1,10 +1,13 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.SL2Hom
 import AlgGroups.Foundations.Lie.SL2
-import AlgGroups.Foundations.Dimension
-import AlgGroups.Foundations.IdentityComponent
 
 /-!
-# `φ_α : SL₂ → G` is a homomorphism (P7)
+# `φ_α : SL₂ → G` is a homomorphism
 
 Setting as in `SL2Hom.lean`: `k = k̄`, `G = Spec A` connected reductive, `T` a maximal torus, `α`
 a root, `c` a Steinberg normalisation (`y(b) = x_{-α}(c b)`, `m = x_α(1) y(-1) x_α(1)` represents
@@ -114,13 +117,13 @@ section Points
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-variable {c : k} (hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I)
-  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-    (rootDatum I hred hT (hasReflections I hred hT)).s α)
-  {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
-  (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+variable {c : k} (hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I)
+  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+    (weylRootDatum I hred hT).s α)
+  {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
+  (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α)
 
 /-! ### Steinberg identities in the form used below -/
 
@@ -438,7 +441,7 @@ theorem map_comp_comul_sl2Comorph :
   rw [← AlgHom.comp_assoc, ← Algebra.TensorProduct.map_comp]
   rfl
 
-/-- **P7: `φ^* : A →ₐc[k] SLHopf k (Fin 2)`**, the comorphism of `φ_α : SL₂ → G`, as a bialgebra
+/-- **`φ^* : A →ₐc[k] SLHopf k (Fin 2)`**, the comorphism of `φ_α : SL₂ → G`, as a bialgebra
 map. -/
 noncomputable def sl2BialgHom : A →ₐc[k] SLHopf k (Fin 2) :=
   BialgHom.ofAlgHom (sl2Comorph I hred hT hα hm hms hγ hγα)

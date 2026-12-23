@@ -1,8 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Commutator
-import AlgGroups.Structure.Kempf.CentralizerMaxTorus
-import AlgGroups.Structure.Lie.SubgroupRoots
-import AlgGroups.Structure.Lie.SubtorusWeights
-import AlgGroups.Structure.Lie.WeightSpaceMap
+import AlgGroups.Structure.Kempf.CentraliserMaxTorus
 
 /-!
 # Root elements of a reductive subgroup in terms of the root groups of the ambient group
@@ -40,34 +42,8 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 
 section Aux
 
-private lemma eq_of_forall_units_zpow_eq {n m : ℤ} (h : ∀ s : kˣ, (s : k) ^ n = (s : k) ^ m) :
-    n = m := by
-  classical
-  by_contra hne
-  obtain ⟨x, hx⟩ := Infinite.exists_notMem_finset ({0, 1} : Finset k)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-  have key : ∀ r : kˣ, (r : k) ^ (n - m) = 1 := fun r => by
-    rw [zpow_sub₀ r.ne_zero, h r, div_self (zpow_ne_zero _ r.ne_zero)]
-  rcases lt_or_gt_of_ne (sub_ne_zero.mpr hne) with hd | hd
-  · obtain ⟨r, hr⟩ := exists_units_zpow_eq (k := k) (neg_pos.mpr hd) (Units.mk0 x hx.1)
-    rw [zpow_neg, key r, inv_one] at hr
-    exact hx.2 hr.symm
-  · obtain ⟨r, hr⟩ := exists_units_zpow_eq (k := k) hd (Units.mk0 x hx.1)
-    rw [key r] at hr
-    exact hx.2 hr.symm
-
 variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 variable {A' : Type u} [CommRing A'] [HopfAlgebra k A']
-
-omit [IsAlgClosed k] in
-private lemma kPointsPullHom_cocharEval (f : A →ₐc[k] A')
-    (c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) (lam : kˣ) :
-    kPointsPullHom f (cocharEval (k := k) c lam) =
-      cocharEval (k := k) (Cocharacter.map k (ofBialgHom f) c) lam := by
-  apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
-  change laurentEvalT (k := k) k lam (cocharAlg k c (f a)) =
-    laurentEvalT (k := k) k lam (cocharAlg k (Cocharacter.map k (ofBialgHom f) c) a)
-  rw [cocharAlg_map]; rfl
 
 omit [IsAlgClosed k] in
 private lemma pointsPullHom_convPost (f : A →ₐc[k] A') {R R' : Type u} [CommRing R] [Algebra k R]
@@ -80,7 +56,7 @@ private lemma pointsPullHom_convPost (f : A →ₐc[k] A') {R R' : Type u} [Comm
 omit [IsAlgClosed k] in
 /-- `π(U_J(c)) ≤ U_G(π ∘ c)`. -/
 private lemma map_dynamicUnipotentIdeal_le (f : A →ₐc[k] A')
-    (c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A')) :
     dynamicUnipotentIdeal k A (Cocharacter.map k (ofBialgHom f) c) ≤
       (dynamicUnipotentIdeal k A' c).comap f := by
   unfold dynamicUnipotentIdeal
@@ -111,12 +87,12 @@ variable (I : Ideal A) [I.IsHopfIdeal k] (I' : Ideal A') [I'.IsHopfIdeal k]
 
 section Group
 
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
-  (hred' : IsReductive k ((Spec ↧A').asOver (Spec ↧k))) (hT' : IsMaxTorusIdeal k A' I')
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
+  (hred' : IsReductive k (Spec[k] A')) (hT' : IsMaxTorusIdeal k A' I')
 
 omit [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k A'] [IsDomain A'] in
 /-- Points of `J` over `k[X]` are centralised by a cocharacter of `G` centralised by `J`. -/
-private lemma conj_pointsPullHom_eq (ω : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private lemma conj_pointsPullHom_eq (ω : Cocharacter k (Spec[k] A))
     (hω : ∀ a ∈ dynamicLeviIdeal k A ω, f a = 0) (lam : kˣ)
     (g : WithConv (A' →ₐ[k] Polynomial k)) :
     convPost k A (Algebra.ofId k (Polynomial k)) (cocharEval (k := k) ω lam) *
@@ -160,11 +136,11 @@ theorem exists_map_rootPt_eq_prod :
         (∀ s : k, kPointsPullHom f (rootPt I' hred' hT' hγ s) =
           (List.ofFn fun i => rootPt I hred hT (hδ i) ((p i).eval s)).prod) ∧
         ∀ i, ∀ n ∈ (p i).support, 0 < n ∧ charLatticeRes f I I' hle (δ i) = (n : ℤ) • γ ∧
-          ∀ (ω : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hωT : CocharFactorsThrough I ω),
+          ∀ (ω : Cocharacter k (Spec[k] A)) (hωT : CocharFactorsThrough I ω),
             (∀ a ∈ dynamicLeviIdeal k A ω, f a = 0) → cocharLatticeOf I ω hωT (δ i) = 0 := by
   classical
   -- a cocharacter of `S` positive on `γ`
-  obtain ⟨c, hc, hcγ⟩ : ∃ (c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k)))
+  obtain ⟨c, hc, hcγ⟩ : ∃ (c : Cocharacter k (Spec[k] A'))
       (hc : CocharFactorsThrough I' c), 0 < cocharLatticeOf I' c hc γ := by
     obtain ⟨y, hy⟩ := exists_cocharLattice_apply_ne_zero I' hT'.isTorus hγ.1
     obtain ⟨c, hc, hcy⟩ := exists_cocharLatticeOf_eq I' hT'.isTorus ((y γ) • y)
@@ -214,14 +190,14 @@ theorem exists_map_rootPt_eq_prod :
     rw [e1, ← hψ, convPost_comp, e2]
   · have hn' : (ψ (MvPolynomial.X i)).coeff n ≠ 0 := Polynomial.mem_support_iff.1 hn
     -- the weight equation
-    have hw : ∀ (c' : Cocharacter k ((Spec ↧A').asOver (Spec ↧k)))
+    have hw : ∀ (c' : Cocharacter k (Spec[k] A'))
         (hc' : CocharFactorsThrough I' c'),
         cocharLatticeOf I' c' hc' (charLatticeRes f I I' hle (δ i)) =
           n * cocharLatticeOf I' c' hc' γ := by
       intro c' hc'
       have hd' := cocharFactorsThrough_map hle hc'
       rw [← AddMonoidHom.comp_apply, ← cocharLatticeOf_map hle hc']
-      refine (eq_of_forall_units_zpow_eq (k := k) fun lam => ?_).symm
+      refine (eq_of_forall_zpow_eq (k := k) fun lam => ?_).symm
       set r : k := (lam : k) ^ cocharLatticeOf I' c' hc' γ
       have e0 := torusConv_mul_rootPtGen_mul_inv I' hred' hT' hγ _
         (cocharEval_kills I' c' hc' lam) (Polynomial.X : Polynomial k)
@@ -229,7 +205,7 @@ theorem exists_map_rootPt_eq_prod :
       have e1 := congrArg (pointsPullHom f (Polynomial k)) e0
       rw [map_mul, map_mul, map_inv, pointsPullHom_convPost,
         show pointsPullHom f k (cocharEval (k := k) c' lam) = _ from
-          kPointsPullHom_cocharEval f c' lam,
+          kPointsPullHom_cocharEval_map f c' lam,
         show rootPtGen I' hred' hT' hγ (r • (Polynomial.X : Polynomial k)) =
             convPost k A' (Polynomial.aeval (r • (Polynomial.X : Polynomial k))) g₀ by
           rw [hg₀, convPost_rootPtGen, Polynomial.aeval_X], pointsPullHom_convPost] at e1
@@ -253,7 +229,7 @@ theorem exists_map_rootPt_eq_prod :
     · have h1 := (h i).2
       rw [cocharLatticeOf_map hle hc, AddMonoidHom.comp_apply, hw c hc, h0] at h1
       simp at h1
-    · refine eq_of_forall_units_zpow_eq (k := k) fun lam => ?_
+    · refine eq_of_forall_zpow_eq (k := k) fun lam => ?_
       have e1 := conj_pointsPullHom_eq f ω hω lam g₀
       have e2 := hconj _ (cocharEval_kills I ω hωT lam) (AlgHom.id k _) (by
         refine e1.trans ?_
@@ -272,7 +248,7 @@ theorem map_rootPt_mem_closure (s : k) :
     kPointsPullHom f (rootPt I' hred' hT' hγ s) ∈
       Subgroup.closure {g | ∃ (δ : CharLattice k I) (hδ : δ ∈ rootSet I hT.isTorus) (m : ℕ),
         0 < m ∧ charLatticeRes f I I' hle δ = (m : ℤ) • γ ∧
-        (∀ (ω : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hωT : CocharFactorsThrough I ω),
+        (∀ (ω : Cocharacter k (Spec[k] A)) (hωT : CocharFactorsThrough I ω),
           (∀ a ∈ dynamicLeviIdeal k A ω, f a = 0) → cocharLatticeOf I ω hωT δ = 0) ∧
         ∃ x : k, g = rootPt I hred hT hδ x} := by
   obtain ⟨N, δ, hδ, -, p, hp1, hp2⟩ :=
@@ -294,10 +270,11 @@ end Group
 
 section Lie
 
-variable [IsDomain (A' ⧸ I')] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-  (hT' : IsTorus k ((Spec ↧(A' ⧸ I')).asOver (Spec ↧k)))
+variable [IsDomain (A' ⧸ I')] (hT : IsTorus k (Spec[k] (A ⧸ I)))
+  (hT' : IsTorus k (Spec[k] (A' ⧸ I')))
 
 omit [IsDomain A] in
+omit [IsDomain A'] in
 /-- **Root vectors of `J` in terms of root spaces of `G`.** For a nonzero weight `γ` of `S` on
 `Lie J`, `dπ` maps the `γ`-weight space of `Lie J` into the sum of the root spaces `𝔤_δ`,
 `δ ∈ Φ(G, T)`, with `res δ = γ` and `⟨δ, ω⟩ = 0` for every cocharacter `ω` of `T` centralised by
@@ -305,14 +282,14 @@ omit [IsDomain A] in
 theorem map_mem_iSup_pdWeightSpace {γ : CharLattice k I'} (hγ : γ ≠ 0)
     {D : PointDerivation k A'} (hD : D ∈ pdWeightSpace I' hT' γ) :
     PointDerivation.map f D ∈ ⨆ δ, ⨆ (_ : δ ∈ rootSet I hT ∧ charLatticeRes f I I' hle δ = γ ∧
-      ∀ (ω : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hωT : CocharFactorsThrough I ω),
+      ∀ (ω : Cocharacter k (Spec[k] A)) (hωT : CocharFactorsThrough I ω),
         (∀ a ∈ dynamicLeviIdeal k A ω, f a = 0) → cocharLatticeOf I ω hωT δ = 0),
       pdWeightSpace I hT δ := by
   classical
   rw [mem_iSup_pdWeightSpace_iff]
   intro δ hδ
   by_contra hne
-  have key : ∀ (d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hd : CocharFactorsThrough I d)
+  have key : ∀ (d : Cocharacter k (Spec[k] A)) (hd : CocharFactorsThrough I d)
       (n : ℤ), pdWeightProj d n (PointDerivation.map f D) = PointDerivation.map f D →
       cocharLatticeOf I d hd δ = n := by
     intro d hd n h
@@ -347,8 +324,6 @@ end Lie
 
 section Subgroup
 
-attribute [local instance] finiteType_quotient
-
 variable (I_T I_S I_J : Ideal A) [I_T.IsHopfIdeal k] [I_J.IsHopfIdeal k]
   [IsDomain (A ⧸ I_J)] [(I_S.map (Ideal.Quotient.mk I_J)).IsHopfIdeal k]
 
@@ -367,8 +342,8 @@ containing `S`. For `γ ∈ Φ(J, S)`, `x_γ(s)` lies in the subgroup of `G(k)` 
 groups `U_δ`, `δ ∈ Φ(G, T)`, with `δ|_S = m • γ` for some integer `m ≥ 1` and `⟨δ, ω⟩ = 0` for every
 cocharacter `ω` of `T` with `J ≤ C_G(ω)`. -/
 theorem rootPt_subgroup_mem_closure
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I_T)
-    (hredJ : IsReductive k ((Spec ↧(A ⧸ I_J)).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I_T)
+    (hredJ : IsReductive k (Spec[k] (A ⧸ I_J)))
     (hS : IsMaxTorusIdeal k (A ⧸ I_J) (I_S.map (Ideal.Quotient.mk I_J)))
     {γ : CharLattice k (I_S.map (Ideal.Quotient.mk I_J))}
     (hγ : γ ∈ rootSet (I_S.map (Ideal.Quotient.mk I_J)) hS.isTorus) (s : k) :
@@ -378,7 +353,7 @@ theorem rootPt_subgroup_mem_closure
         0 < m ∧ charLatticeRes (Bialgebra.Quotient.mkBialgHom (R := k) I_J) I_T
           (I_S.map (Ideal.Quotient.mk I_J)) (le_comap_mkBialgHom_map I_T I_S I_J hTS) δ =
             (m : ℤ) • γ ∧
-        (∀ (ω : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hωT : CocharFactorsThrough I_T ω),
+        (∀ (ω : Cocharacter k (Spec[k] A)) (hωT : CocharFactorsThrough I_T ω),
           dynamicLeviIdeal k A ω ≤ I_J → cocharLatticeOf I_T ω hωT δ = 0) ∧
         ∃ x : k, g = rootPt I_T hred hT hδ x} := by
   refine Subgroup.closure_mono ?_ (map_rootPt_mem_closure
@@ -394,7 +369,7 @@ omit [IsDomain A] in
 of the root spaces `𝔤_δ`, `δ ∈ Φ(G, T)`, with `δ|_S = γ` and `⟨δ, ω⟩ = 0` for every cocharacter `ω`
 of `T` with `J ≤ C_G(ω)`. -/
 theorem subgroupLieMap_mem_iSup_pdWeightSpace
-    (hT : IsTorus k ((Spec ↧(A ⧸ I_T)).asOver (Spec ↧k)))
+    (hT : IsTorus k (Spec[k] (A ⧸ I_T)))
     (hS : IsMaxTorusIdeal k (A ⧸ I_J) (I_S.map (Ideal.Quotient.mk I_J)))
     {γ : CharLattice k (I_S.map (Ideal.Quotient.mk I_J))}
     (hγ : γ ∈ rootSet (I_S.map (Ideal.Quotient.mk I_J)) hS.isTorus)
@@ -403,7 +378,7 @@ theorem subgroupLieMap_mem_iSup_pdWeightSpace
     subgroupLieMap k I_J D ∈ ⨆ δ, ⨆ (_ : δ ∈ rootSet I_T hT ∧
       charLatticeRes (Bialgebra.Quotient.mkBialgHom (R := k) I_J) I_T
         (I_S.map (Ideal.Quotient.mk I_J)) (le_comap_mkBialgHom_map I_T I_S I_J hTS) δ = γ ∧
-      ∀ (ω : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hωT : CocharFactorsThrough I_T ω),
+      ∀ (ω : Cocharacter k (Spec[k] A)) (hωT : CocharFactorsThrough I_T ω),
         dynamicLeviIdeal k A ω ≤ I_J → cocharLatticeOf I_T ω hωT δ = 0),
       pdWeightSpace I_T hT δ := by
   have := hS.isDomain

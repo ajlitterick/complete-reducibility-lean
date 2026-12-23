@@ -1,5 +1,9 @@
-import CompleteReducibility.CitedIrreducible
-import AlgGroups.Structure.UnipotentRadicalRelative
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import CompleteReducibility.IrreducibleCentraliser
 
 /-!
 # Irreducibility in a closed subgroup, in cocharacter form
@@ -12,8 +16,8 @@ for every cocharacter `c` of `G` with `c(k^×) ⊆ L(k)`, `K ≤ P_G(c)` implies
 
 * `le_parSubgroup_of_isGIrreducible_comap`: the conversion, for any Hopf ideal `J` and any
   `K ≤ G(k)` (via `P_L(c|_L) = P_G(c) ∩ L`, `mem_dynamicParabolic_iff_pull`).
-* `le_parSubgroup_of_irreducibleInCentralizerOfMaxTorus`: combined with the cited
-  `IrreducibleInCentralizerOfMaxTorus` (BMR 2005, Corollary 3.5): for `J` `G`-cr and `S` a maximal
+* `le_parSubgroup_of_irreducibleInCentraliserOfMaxTorus`: combined with
+  `irreducibleInCentraliserOfMaxTorus` (BMR 2005, Corollary 3.5): for `J` `G`-cr and `S` a maximal
   torus of `C_G(J)°`, `J` is irreducible for cocharacters valued in `L_S(k) = C_G(S)(k)`.
 -/
 
@@ -35,7 +39,7 @@ theorem le_parSubgroup_of_isGIrreducible_comap [Algebra.FiniteType k A] (J : Ide
     (hirr : IsGIrreducible k (A ⧸ J)
       ((K.comap (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) J))).map
         (Spec.mapMulEquiv (R := k) (S := A ⧸ J) (T := k)).toMonoidHom))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hcL : ∀ lam : kˣ, cocharEval (k := k) c lam ∈ killSubgroup (k := k) J)
     (hK : K ≤ parSubgroup k k c) : killSubgroup (k := k) J ≤ parSubgroup k k c := by
   have hc : CocharFactorsThrough J c :=
@@ -52,31 +56,27 @@ theorem le_parSubgroup_of_isGIrreducible_comap [Algebra.FiniteType k A] (J : Ide
   rw [← killsIdeal_parabolic_iff_mem, killsIdeal_parabolic_iff] at hx
   exact hx
 
-attribute [local instance] finiteType_quotient
-
-/-- **`J` is `L_S`-irreducible (cocharacter form).** Assume the cited
-`IrreducibleInCentralizerOfMaxTorus` (BMR 2005, Corollary 3.5). Let `G = Spec A` be connected
+/-- **`J` is `L_S`-irreducible (cocharacter form).** (BMR 2005, Corollary 3.5.) Let `G = Spec A` be connected
 reductive, `J = killSubgroup K` a `G`-cr closed subgroup, `S = Spec (A ⧸ I_S)` a maximal torus of
 `C_G(J)°` and `L_S(k) = C_G(S)(k)`. Then for every cocharacter `c` of `G` with values in `L_S(k)`,
 `J ≤ P_G(c)` implies `L_S(k) ≤ P_G(c)`: the `hirr` hypothesis of
 `projectionImage_irreducible_of_irreducible` / `connectedProjection_irreducible_of_irreducible`. -/
-theorem le_parSubgroup_of_irreducibleInCentralizerOfMaxTorus [Algebra.FiniteType k A] [IsDomain A]
-    (hcit : IrreducibleInCentralizerOfMaxTorus k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (K : Ideal A) [K.IsHopfIdeal k]
-    (I : Ideal (A ⧸ centralizerIdentityIdeal k A
+theorem le_parSubgroup_of_irreducibleInCentraliserOfMaxTorus [Algebra.FiniteType k A] [IsDomain A]
+    (hred : IsReductive k (Spec[k] A)) (K : Ideal A) [K.IsHopfIdeal k]
+    (I : Ideal (A ⧸ centraliserIdentityIdeal k A
       (killSubgroup (k := k) K : Set (WithConv (A →ₐ[k] k)))))
-    (hI : IsMaxTorusIdeal k (A ⧸ centralizerIdentityIdeal k A
+    (hI : IsMaxTorusIdeal k (A ⧸ centraliserIdentityIdeal k A
       (killSubgroup (k := k) K : Set (WithConv (A →ₐ[k] k)))) I)
     (I_S : Ideal A) [I_S.IsHopfIdeal k] (hIS : I.comap (Ideal.Quotient.mk _) = I_S)
     (hcr : IsGCompletelyReducible k A
       ((killSubgroup (k := k) K).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hcL : ∀ lam : kˣ, cocharEval (k := k) c lam ∈
-      killSubgroup (k := k) (centralizerIdeal k A I_S))
+      killSubgroup (k := k) (centraliserIdeal k A I_S))
     (hK : killSubgroup (k := k) K ≤ parSubgroup k k c) :
-    killSubgroup (k := k) (centralizerIdeal k A I_S) ≤ parSubgroup k k c :=
-  le_parSubgroup_of_isGIrreducible_comap (centralizerIdeal k A I_S) (killSubgroup (k := k) K)
-    ((hcit hred K I hI I_S hIS).mp hcr) c hcL hK
+    killSubgroup (k := k) (centraliserIdeal k A I_S) ≤ parSubgroup k k c :=
+  le_parSubgroup_of_isGIrreducible_comap (centraliserIdeal k A I_S) (killSubgroup (k := k) K)
+    ((irreducibleInCentraliserOfMaxTorus _ _ hred K I hI I_S hIS).mp hcr) c hcL hK
 
 end GroupScheme
 end AlgebraicGeometry

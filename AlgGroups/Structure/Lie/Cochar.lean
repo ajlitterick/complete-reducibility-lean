@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Lie.AdDiff
 import AlgGroups.Structure.RootSubgroups.Product
 
@@ -32,7 +37,7 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 variable (k) in
 /-- The differential `dγ(1) ∈ Lie G` of a cocharacter `γ` of `G`: the derivative at `t = 1`
 of the comorphism `A → k[t, t⁻¹]`. -/
-noncomputable def cocharDer (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+noncomputable def cocharDer (γ : Cocharacter k (Spec[k] A)) :
     PointDerivation k A :=
   PointDerivation.map (cocharBialgHom γ) ((PointDerivation.gmEquiv k).symm (1 : k))
 
@@ -46,7 +51,7 @@ lemma gmDer_single (n : ℤ) (c : k) :
   ring
 
 omit [IsAlgClosed k] in
-lemma cocharDer_apply (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (a : A) :
+lemma cocharDer_apply (γ : Cocharacter k (Spec[k] A)) (a : A) :
     cocharDer k γ a =
       ((PointDerivation.gmEquiv k).symm (1 : k) : PointDerivation k (GmHopf k))
         (cocharAlg k γ a) := by
@@ -58,7 +63,7 @@ omit [IsAlgClosed k] in
 /-- **(i)** If `γ` factors through `Spec (A ⧸ I)`, then `dγ(1)` kills `I`, i.e. lies in `Lie` of
 the subgroup. -/
 theorem cocharDer_mem_pointDerivationKill (I : Ideal A)
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ) :
+    {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ) :
     cocharDer k γ ∈ pointDerivationKill (k := k) I := fun a ha => by
   rw [cocharDer_apply, hγ a ha, map_zero]
 
@@ -66,13 +71,13 @@ omit [IsAlgClosed k] in
 /-- **(ii)** `dγ(1)` evaluates on a character `χ` of `T` to the pairing `⟨χ, γ⟩`
 (`a ∈ A` any lift of `χ ∈ A ⧸ I`). -/
 theorem cocharDer_groupLike (I : Ideal A) [I.IsHopfIdeal k]
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
+    {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
     (x : GroupLike k (A ⧸ I)) (a : A) (ha : Ideal.Quotient.mk I a = x.val) :
     cocharDer k γ a = ((cocharLatticeOf I γ hγ (Additive.ofMul x) : ℤ) : k) := by
   rw [cocharDer_apply, ← cocharQuot_mk I γ hγ a, ha, cocharQuot_groupLike, gmDer_single, one_mul]
 
 omit [IsAlgClosed k] in
-lemma cocharEval_ofConv_eq_zero (I : Ideal A) {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma cocharEval_ofConv_eq_zero (I : Ideal A) {γ : Cocharacter k (Spec[k] A)}
     (hγ : CocharFactorsThrough I γ) (s : kˣ) : ∀ a ∈ I, (cocharEval (k := k) γ s).ofConv a = 0 :=
   fun a ha => by rw [cocharEval_apply, hγ a ha, map_zero]
 
@@ -80,8 +85,8 @@ variable (I : Ideal A) [I.IsHopfIdeal k]
 
 /-- **(iii)** `Ad(γ(s)) D = s ^ ⟨β, γ⟩ • D` for `D ∈ 𝔤_β`. -/
 theorem Ad_cocharEval_of_mem_pdWeightSpace [Algebra.FiniteType k A] [_root_.IsReduced A]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ) (s : kˣ)
+    (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ) (s : kˣ)
     {β : CharLattice k I} {D : PointDerivation k A} (hD : D ∈ pdWeightSpace I hT β) :
     Ad (cocharEval (k := k) γ s) D = (s : k) ^ (cocharLatticeOf I γ hγ β : ℤ) • D := by
   rw [Ad_of_mem_pdWeightSpace I hT _ (cocharEval_ofConv_eq_zero I hγ s) hD,
@@ -91,21 +96,21 @@ section Lie
 
 omit [IsAlgClosed k] in
 /-- The unit `1 + ε` of the dual numbers. -/
-noncomputable def dualUnit : (DualNumbers k)ˣ where
+noncomputable def dualUnit : (DualNumber k)ˣ where
   val := 1 + TrivSqZeroExt.inr 1
   inv := 1 - TrivSqZeroExt.inr 1
   val_inv := by
-    have he : (TrivSqZeroExt.inr 1 : DualNumbers k) * TrivSqZeroExt.inr 1 = 0 := by
+    have he : (TrivSqZeroExt.inr 1 : DualNumber k) * TrivSqZeroExt.inr 1 = 0 := by
       ext <;> simp
-    linear_combination (-1 : DualNumbers k) * he
+    linear_combination (-1 : DualNumber k) * he
   inv_val := by
-    have he : (TrivSqZeroExt.inr 1 : DualNumbers k) * TrivSqZeroExt.inr 1 = 0 := by
+    have he : (TrivSqZeroExt.inr 1 : DualNumber k) * TrivSqZeroExt.inr 1 = 0 := by
       ext <;> simp
-    linear_combination (-1 : DualNumbers k) * he
+    linear_combination (-1 : DualNumber k) * he
 
 omit [IsAlgClosed k] in
 lemma dualUnit_zpow (n : ℤ) :
-    (((dualUnit (k := k)) ^ n : (DualNumbers k)ˣ) : DualNumbers k) =
+    (((dualUnit (k := k)) ^ n : (DualNumber k)ˣ) : DualNumber k) =
       1 + TrivSqZeroExt.inr (n : k) := by
   induction n using Int.induction_on with
   | zero => simp
@@ -119,7 +124,7 @@ lemma dualUnit_zpow (n : ℤ) :
     (ext <;> simp [sub_eq_add_neg]); ring
 
 /-- Evaluation `t ↦ 1 + ε` of `k[t, t⁻¹]` in the dual numbers. -/
-private noncomputable abbrev dualEval : GmHopf k →ₐ[k] DualNumbers k :=
+private noncomputable abbrev dualEval : GmHopf k →ₐ[k] DualNumber k :=
   GmHopf.evalUnit k (dualUnit (k := k))
 
 omit [IsAlgClosed k] in
@@ -147,8 +152,8 @@ variable [Algebra.FiniteType k A] [_root_.IsReduced A]
 
 /-- **(iv)** `⁅dγ(1), D⁆ = ⟨β, γ⟩ • D` for `D ∈ 𝔤_β`: the differential of (iii) at `s = 1`. -/
 theorem lie_cocharDer_of_mem_pdWeightSpace
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
+    (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
     {β : CharLattice k I} {D : PointDerivation k A} (hD : D ∈ pdWeightSpace I hT β) :
     ⁅cocharDer k γ, D⁆ = ((cocharLatticeOf I γ hγ β : ℤ) : k) • D := by
   generalize hn : cocharLatticeOf I γ hγ β = n

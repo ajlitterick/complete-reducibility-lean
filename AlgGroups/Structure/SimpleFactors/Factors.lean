@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.Generation
 import Mathlib.GroupTheory.NoncommPiCoprod
 
@@ -26,7 +31,7 @@ subgroups (no closure needed), by `subgroup_generated_by_connected_subgroups`.
   (`[H,H](k) = ∏_C H_C(k)`), `exists_radical_mul_simpleFactorProd` (`H(k) = Z°(k) ∏_C H_C(k)`),
   `exists_simpleFactor_mul_complement` (`H(k) = H_C(k) M_C(k)`).
 * L9: `simpleFactorPoints_le_derivedPoints`, `derivedIdeal_le_simpleFactorIdeal` (`H_C ≤ [H,H]`),
-  `inf_complementPoints_le_center`, `exists_center_derived_of_mem_inf`
+  `inf_complementPoints_le_centre`, `exists_centre_derived_of_mem_inf`
   (`H_C(k) ∩ M_C(k) ⊆ Z([H,H])(k)`), `finite_simpleFactor_inf_complement`.
 
 Background: Springer, *Linear Algebraic Groups*, 2nd ed., 8.1.10–8.1.13; Borel, *Linear Algebraic
@@ -75,7 +80,7 @@ lemma conj_mem_closure_of_forall {S : Set G} {t : G}
     exact inv_mem hx
 
 /-- `t` normalises `H` if conjugation by `t` and by `t⁻¹` both map `H` into itself. -/
-lemma mem_normalizer_of_conj {H : Subgroup G} {t : G} (h1 : ∀ n ∈ H, t * n * t⁻¹ ∈ H)
+lemma mem_normaliser_of_conj {H : Subgroup G} {t : G} (h1 : ∀ n ∈ H, t * n * t⁻¹ ∈ H)
     (h2 : ∀ n ∈ H, t⁻¹ * n * t⁻¹⁻¹ ∈ H) : t ∈ Subgroup.normalizer (H : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
   intro n
@@ -85,9 +90,9 @@ lemma mem_normalizer_of_conj {H : Subgroup G} {t : G} (h1 : ∀ n ∈ H, t * n *
   rwa [e] at h'
 
 /-- An element commuting with every element of `H` normalises `H`. -/
-lemma mem_normalizer_of_commute {H : Subgroup G} {t : G} (h : ∀ n ∈ H, Commute t n) :
+lemma mem_normaliser_of_commute {H : Subgroup G} {t : G} (h : ∀ n ∈ H, Commute t n) :
     t ∈ Subgroup.normalizer (H : Set G) := by
-  refine mem_normalizer_of_conj (fun n hn => ?_) (fun n hn => ?_)
+  refine mem_normaliser_of_conj (fun n hn => ?_) (fun n hn => ?_)
   · rw [(h n hn).eq, mul_inv_cancel_right]; exact hn
   · rw [((h n hn).inv_left).eq, inv_inv, inv_mul_cancel_right]; exact hn
 
@@ -115,7 +120,7 @@ theorem isDomain_and_isZariskiClosedPoints_closure {Idx : Type*} (J : Idx → Id
   exact hx
 
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-! ### L6: definitions, connectedness, points -/
 
@@ -288,13 +293,13 @@ theorem simpleFactorPoints_normal (C : GroupRootComponent I hred hT) :
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff,
     ← closure_killSubgroup_union_rootPtSet_eq_top I hred hT, Subgroup.closure_le]
   rintro t (ht | ⟨β, hβ, b, rfl⟩)
-  · exact mem_normalizer_of_conj
+  · exact mem_normaliser_of_conj
       (fun n hn => conj_mem_simpleFactorPoints_of_mem_killSubgroup I hred hT ht hn)
       (fun n hn => conj_mem_simpleFactorPoints_of_mem_killSubgroup I hred hT (inv_mem ht) hn)
   · by_cases hβC : rootCompOf I hred hT hβ = C
     · subst hβC
       exact Subgroup.le_normalizer (rootPt_mem_simpleFactorPoints I hred hT hβ b)
-    · exact mem_normalizer_of_commute fun n hn =>
+    · exact mem_normaliser_of_commute fun n hn =>
         (commute_of_mem_simpleFactorPoints I hred hT hβC
           (rootPt_mem_simpleFactorPoints I hred hT hβ b) hn)
 
@@ -304,12 +309,12 @@ theorem complementPoints_normal (C : GroupRootComponent I hred hT) :
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff,
     ← closure_killSubgroup_union_rootPtSet_eq_top I hred hT, Subgroup.closure_le]
   rintro t (ht | ⟨β, hβ, b, rfl⟩)
-  · exact mem_normalizer_of_conj
+  · exact mem_normaliser_of_conj
       (fun n hn => conj_mem_complementPoints_of_mem_killSubgroup I hred hT ht hn)
       (fun n hn => conj_mem_complementPoints_of_mem_killSubgroup I hred hT (inv_mem ht) hn)
   · by_cases hβC : rootCompOf I hred hT hβ = C
     · subst hβC
-      exact mem_normalizer_of_commute fun n hn =>
+      exact mem_normaliser_of_commute fun n hn =>
         commute_of_mem_simpleFactorPoints_of_mem_complementPoints I hred hT
           (rootPt_mem_simpleFactorPoints I hred hT hβ b) hn
     · exact Subgroup.le_normalizer (rootPt_mem_complementPoints I hred hT hβ hβC b)
@@ -398,7 +403,7 @@ theorem derivedIdeal_le_simpleFactorIdeal (C : GroupRootComponent I hred hT) :
   fun _ ha g hg => ha g (simpleFactorPoints_le_derivedPoints I hred hT C hg)
 
 /-- **L9**: `H_C(k) ∩ M_C(k)` is central in `H(k)`. -/
-theorem inf_complementPoints_le_center (C : GroupRootComponent I hred hT) :
+theorem inf_complementPoints_le_centre (C : GroupRootComponent I hred hT) :
     simpleFactorPoints I hred hT C ⊓ complementPoints I hred hT C ≤
       Subgroup.center (WithConv (A →ₐ[k] k)) := by
   rintro g ⟨hgH, hgM⟩
@@ -415,25 +420,25 @@ theorem inf_complementPoints_le_center (C : GroupRootComponent I hred hT) :
 
 /-- **L9**: every `g ∈ H_C(k) ∩ M_C(k)` is a `k`-point of `Z([H, H])`: `g` is the image of a point
 `y` of `[H, H] = Spec (A ⧸ derivedIdeal)` lying in the scheme-theoretic centre of `[H, H]`. -/
-theorem exists_center_derived_of_mem_inf (C : GroupRootComponent I hred hT)
+theorem exists_centre_derived_of_mem_inf (C : GroupRootComponent I hred hT)
     {g : WithConv (A →ₐ[k] k)}
     (hg : g ∈ simpleFactorPoints I hred hT C ⊓ complementPoints I hred hT C) :
     ∃ y : WithConv ((A ⧸ derivedIdeal k A) →ₐ[k] k),
-      KillsIdeal k (A ⧸ derivedIdeal k A) (centerIdeal k (A ⧸ derivedIdeal k A)) y ∧
+      KillsIdeal k (A ⧸ derivedIdeal k A) (centreIdeal k (A ⧸ derivedIdeal k A)) y ∧
       kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (derivedIdeal k A)) y = g := by
   set D := derivedIdeal k A
   have : Algebra.FiniteType k (A ⧸ D) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k D) Ideal.Quotient.mk_surjective
   have hgD : KillsIdeal k A D g := (killsIdeal_derivedIdeal_iff g).mpr
     (simpleFactorPoints_le_derivedPoints I hred hT C hg.1)
-  have hgZ := Subgroup.mem_center_iff.mp (inf_complementPoints_le_center I hred hT C hg)
+  have hgZ := Subgroup.mem_center_iff.mp (inf_complementPoints_le_centre I hred hT C hg)
   obtain ⟨y, rfl⟩ := exists_kPointsPullHom_mk_eq D hgD
   refine ⟨y, ?_, rfl⟩
   have hred0 : _root_.IsReduced ((A ⧸ D) ⧸ (⊥ : Ideal (A ⧸ D))) :=
     (Ideal.isRadical_iff_quotient_reduced ⊥).mp (fun x hx => by
       obtain ⟨n, hn⟩ := hx
       exact Ideal.mem_bot.mpr (IsReduced.eq_zero x ⟨n, Ideal.mem_bot.mp hn⟩))
-  refine (killsIdeal_centralizerIdeal_kPoints_iff k (A ⧸ D) ⊥ y).mpr fun h _ => ?_
+  refine (killsIdeal_centraliserIdeal_kPoints_iff k (A ⧸ D) ⊥ y).mpr fun h _ => ?_
   apply kPointsPullHom_mk_injective D
   rw [map_mul, map_mul, map_inv, ← hgZ, mul_inv_cancel_right]
 
@@ -449,15 +454,15 @@ theorem finite_simpleFactor_inf_complement (C : GroupRootComponent I hred hT) :
   obtain ⟨I', hT', hle⟩ := exists_maxTorus_derived_le I hT
   have := hT'.isHopfIdeal
   have := hT'.isDomain
-  have : Finite (WithConv ((B ⧸ centerIdeal k B) →ₐ[k] k)) :=
-    (derived_center_divisibility I hred hT I' hT' hle).2.1
-  let f : WithConv ((B ⧸ centerIdeal k B) →ₐ[k] k) → WithConv (A →ₐ[k] k) := fun x =>
+  have : Finite (WithConv ((B ⧸ centreIdeal k B) →ₐ[k] k)) :=
+    (derived_centre_divisibility I hred hT I' hT' hle).2.1
+  let f : WithConv ((B ⧸ centreIdeal k B) →ₐ[k] k) → WithConv (A →ₐ[k] k) := fun x =>
     kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) D)
-      (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (centerIdeal k B)) x)
+      (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (centreIdeal k B)) x)
   refine (Set.finite_range f).subset ?_
   intro g hg
-  obtain ⟨y, hy, rfl⟩ := exists_center_derived_of_mem_inf I hred hT C hg
-  obtain ⟨x, rfl⟩ := exists_kPointsPullHom_mk_eq (centerIdeal k B) hy
+  obtain ⟨y, hy, rfl⟩ := exists_centre_derived_of_mem_inf I hred hT C hg
+  obtain ⟨x, rfl⟩ := exists_kPointsPullHom_mk_eq (centreIdeal k B) hy
   exact ⟨x, rfl⟩
 
 end GroupScheme

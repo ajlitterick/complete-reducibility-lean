@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.LinearAlgebra.FieldOfDefinition
 import AlgGroups.Structure.Dynamic.CocharacterGalois
-import AlgGroups.Structure.UnipotentRadicalParabolic
 
 /-!
 # Rational cocharacters for parabolic subgroups defined over a subfield
@@ -29,7 +33,7 @@ namespace WeightFiltration
 
 section Generation
 
-variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] (c : Cocharacter k (Spec[k] A))
 
 /-- To bound the weight components it suffices to bound them on generators. -/
 theorem wtProj_mem_of_adjoin {R : ℤ → Submodule k A} (h1 : 1 ∈ R 0) (hmul : ∀ i j, ∀ x ∈ R i, ∀ y ∈ R j, x * y ∈ R (i + j)) {S : Set A}
@@ -71,9 +75,9 @@ lemma mem_of_wtProj_mem {R : ℤ → Submodule k A} (hR : ∀ i j, i ≤ j → R
   · exact hR _ _ (not_lt.1 hj) (h x j)
 
 /-- A cocharacter `d` with `P_d = P_c` is conjugate by a point of `P_c` to a cocharacter of a given maximal torus of `L_c`. -/
-theorem exists_conj_into_torus [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem exists_conj_into_torus [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] {c d : Cocharacter k (Spec[k] A)}
     (hdP : dynamicParabolicIdeal k A d = dynamicParabolicIdeal k A c) {I : Ideal A} (hI : IsMaxTorusIdeal k A I) (hLI : dynamicLeviIdeal k A c ≤ I) :
-    ∃ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), CocharFactorsThrough I ν ∧
+    ∃ ν : Cocharacter k (Spec[k] A), CocharFactorsThrough I ν ∧
       dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A c ∧ ∀ i, wtFil ν i = wtFil d i := by
   have _ : IsDomain (A ⧸ dynamicParabolicIdeal k A c) := isDomain_dynamicParabolic c
   obtain ⟨I', hI', hLI'⟩ := exists_isMaxTorusIdeal_dynamicLeviIdeal_le d
@@ -108,7 +112,7 @@ lemma semi_coordMap (γ : k ≃ₐ[F] k) (v : ι → k) : semi γ (coordMap (F :
   rw [coordMap_apply, coordMap_apply, map_sum]; rfl
 
 /-- The coordinates of the weight filtration. -/
-noncomputable def coordFil (c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))) (i : ℤ) : Submodule k (ι → k) := (wtFil c i).comap (coordMap b)
+noncomputable def coordFil (c : Cocharacter k (Spec[k] (k ⊗[F] A₀))) (i : ℤ) : Submodule k (ι → k) := (wtFil c i).comap (coordMap b)
 
 variable {b}
 
@@ -134,7 +138,7 @@ variable [IsAlgClosed k] [Algebra.FiniteType F A₀] [_root_.IsReduced (k ⊗[F]
 
 /-- **The coordinates of the weight filtration are stable under derivations** if the ideal of `P_c` comes from `A₀`. -/
 theorem derivationStable_coordFil (hb : LinearIndependent F b) {a : ι → ι → A₀} (hba : HasMatrix (F := F) b a)
-    {c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} {I₀ : Ideal A₀}
+    {c : Cocharacter k (Spec[k] (k ⊗[F] A₀))} {I₀ : Ideal A₀}
     (hc : dynamicParabolicIdeal k (k ⊗[F] A₀) c = I₀.map (Algebra.TensorProduct.includeRight : A₀ →ₐ[F] k ⊗[F] A₀)) (i : ℤ) :
     FieldOfDefinition.DerivationStable F (coordFil b c i) := by
   classical
@@ -215,15 +219,15 @@ lemma actFil_one (S : ℤ → Set (k ⊗[F] A₀)) : actFil 1 S = S := by
   rw [actFil, Set.image_congr fun x _ => semi_one x, Set.image_id']
 
 /-- The weight filtration as a family of sets. -/
-noncomputable def filSet (c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))) : ℤ → Set (k ⊗[F] A₀) := fun i => (wtFil c i : Set (k ⊗[F] A₀))
+noncomputable def filSet (c : Cocharacter k (Spec[k] (k ⊗[F] A₀))) : ℤ → Set (k ⊗[F] A₀) := fun i => (wtFil c i : Set (k ⊗[F] A₀))
 
-lemma filSet_congr {c d : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} (h : ∀ i, wtFil (A := k ⊗[F] A₀) c i = wtFil (A := k ⊗[F] A₀) d i) :
+lemma filSet_congr {c d : Cocharacter k (Spec[k] (k ⊗[F] A₀))} (h : ∀ i, wtFil (A := k ⊗[F] A₀) c i = wtFil (A := k ⊗[F] A₀) d i) :
     filSet (F := F) (A₀ := A₀) c = filSet (F := F) (A₀ := A₀) d := by
   funext i
   change (wtFil (A := k ⊗[F] A₀) c i : Set (k ⊗[F] A₀)) = wtFil (A := k ⊗[F] A₀) d i
   rw [h i]
 
-lemma filSet_conjugate {γ : k ≃ₐ[F] k} {c d : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} (hd : ∀ n x, wtProj d n (semi γ x) = semi γ (wtProj c n x)) :
+lemma filSet_conjugate {γ : k ≃ₐ[F] k} {c d : Cocharacter k (Spec[k] (k ⊗[F] A₀))} (hd : ∀ n x, wtProj d n (semi γ x) = semi γ (wtProj c n x)) :
     filSet d = actFil γ (filSet c) := by
   funext i
   ext x
@@ -235,7 +239,7 @@ lemma filSet_conjugate {γ : k ≃ₐ[F] k} {c d : Cocharacter k ((Spec ↧(k �
 
 /-- The weight filtration is determined by its coordinates if the `b i` generate a subcomodule generating `A₀`. -/
 lemma wtFil_le_of_coordFil {a : ι → ι → A₀} (hba : HasMatrix (F := F) b a) (hgen : Algebra.adjoin k (Set.range (coordMap (F := F) (k := k) b)) = ⊤)
-    {c d : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} (h : ∀ i, coordFil b c i ≤ coordFil b d i) (i : ℤ) : wtFil c i ≤ wtFil d i := by
+    {c d : Cocharacter k (Spec[k] (k ⊗[F] A₀))} (h : ∀ i, coordFil b c i ≤ coordFil b d i) (i : ℤ) : wtFil c i ≤ wtFil d i := by
   intro x hx
   refine mem_of_wtProj_mem c (R := wtFil d) (fun i j hij => wtFil_anti hij)
     (wtProj_mem_of_adjoin c (one_mem_wtFil d) (fun i j x hx y hy => mul_mem_wtFil hx hy) hgen ?_) hx
@@ -249,7 +253,7 @@ variable [IsAlgClosed k] [Algebra.FiniteType F A₀] [_root_.IsReduced (k ⊗[F]
 /-- The weight filtration has finitely many conjugates under the automorphisms of `k / F`. -/
 theorem finite_orbit (hb : LinearIndependent F b) {a : ι → ι → A₀} (hba : HasMatrix (F := F) b a)
     (hgen : Algebra.adjoin k (Set.range (coordMap (F := F) (k := k) b)) = ⊤)
-    {c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} {I₀ : Ideal A₀}
+    {c : Cocharacter k (Spec[k] (k ⊗[F] A₀))} {I₀ : Ideal A₀}
     (hc : dynamicParabolicIdeal k (k ⊗[F] A₀) c = I₀.map (Algebra.TensorProduct.includeRight : A₀ →ₐ[F] k ⊗[F] A₀)) :
     (Set.range fun γ : k ≃ₐ[F] k => actFil γ (filSet c)).Finite := by
   classical
@@ -287,7 +291,7 @@ theorem finite_orbit (hb : LinearIndependent F b) {a : ι → ι → A₀} (hba 
       obtain ⟨d, hd⟩ := exists_conjugate γ c
       obtain ⟨d', hd'⟩ := exists_conjugate γ' c
       rw [← filSet_conjugate hd, ← filSet_conjugate hd']
-      have hcoord : ∀ (δ : k ≃ₐ[F] k) (e : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))), (∀ n x, wtProj e n (semi δ x) = semi δ (wtProj c n x)) →
+      have hcoord : ∀ (δ : k ≃ₐ[F] k) (e : Cocharacter k (Spec[k] (k ⊗[F] A₀))), (∀ n x, wtProj e n (semi δ x) = semi δ (wtProj c n x)) →
           ∀ j, (coordFil b e j : Set (ι → k)) = FieldOfDefinition.conj δ (coordFil b c j) := by
         intro δ e he j
         ext v
@@ -369,10 +373,10 @@ lemma exists_generating_matrix (F : Type u) {k : Type u} [Field F] [Field k] [Al
     | add x y hx hy => exact add_mem (hx trivial) (hy trivial)
 
 /-- There is a cocharacter with the parabolic subgroup `P_c` whose weight filtration is stable under the automorphisms of `k / F`. -/
-theorem exists_stable {c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} {I₀ : Ideal A₀}
+theorem exists_stable {c : Cocharacter k (Spec[k] (k ⊗[F] A₀))} {I₀ : Ideal A₀}
     (hc : dynamicParabolicIdeal k (k ⊗[F] A₀) c = I₀.map (Algebra.TensorProduct.includeRight : A₀ →ₐ[F] k ⊗[F] A₀))
     (hfin : (Set.range fun γ : k ≃ₐ[F] k => actFil γ (filSet c)).Finite) :
-    ∃ τ : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k)),
+    ∃ τ : Cocharacter k (Spec[k] (k ⊗[F] A₀)),
       dynamicParabolicIdeal k (k ⊗[F] A₀) τ = dynamicParabolicIdeal k (k ⊗[F] A₀) c ∧ ∀ (γ : k ≃ₐ[F] k) (n : ℤ), ∀ x ∈ wtFil τ n, semi γ x ∈ wtFil τ n := by
   classical
   obtain ⟨I, hI, hLI⟩ := exists_isMaxTorusIdeal_dynamicLeviIdeal_le c
@@ -384,7 +388,7 @@ theorem exists_stable {c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec
   have _ := Fintype.ofFinite κ
   have _ : Nonempty κ := ⟨⟨actFil 1 (filSet c), (hκmem _).2 ⟨1, rfl⟩⟩⟩
   -- one cocharacter of the torus for each conjugate filtration
-  have hν : ∀ p : κ, ∃ ν : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k)), CocharFactorsThrough I ν ∧
+  have hν : ∀ p : κ, ∃ ν : Cocharacter k (Spec[k] (k ⊗[F] A₀)), CocharFactorsThrough I ν ∧
       dynamicParabolicIdeal k (k ⊗[F] A₀) ν = dynamicParabolicIdeal k (k ⊗[F] A₀) c ∧ filSet ν = p.1 := by
     rintro ⟨p, hp⟩
     obtain ⟨γ, rfl⟩ := (hκmem p).1 hp
@@ -421,7 +425,7 @@ omit [IsDomain (k ⊗[F] A₀)] in
 /-- A filtration stable under derivations and automorphisms is defined over `F`. -/
 theorem filDefinedOver_of_stable [_root_.IsReduced (k ⊗[F] A₀)] {ι : Type} [Fintype ι] {b : ι → A₀} (hb : LinearIndependent F b) {a : ι → ι → A₀} (hba : HasMatrix (F := F) b a)
     (hgen : Algebra.adjoin k (Set.range (coordMap (F := F) (k := k) b)) = ⊤)
-    {τ : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} {I₀ : Ideal A₀}
+    {τ : Cocharacter k (Spec[k] (k ⊗[F] A₀))} {I₀ : Ideal A₀}
     (hτ : dynamicParabolicIdeal k (k ⊗[F] A₀) τ = I₀.map (Algebra.TensorProduct.includeRight : A₀ →ₐ[F] k ⊗[F] A₀))
     (hstab : ∀ (γ : k ≃ₐ[F] k) (n : ℤ), ∀ x ∈ wtFil τ n, semi γ x ∈ wtFil τ n) : FilDefinedOver F τ := by
   let R : ℤ → Submodule k (k ⊗[F] A₀) := fun i => Submodule.span k {y | y ∈ wtFil τ i ∧ ∃ a : A₀, y = 1 ⊗ₜ[F] a}
@@ -457,9 +461,9 @@ theorem filDefinedOver_of_stable [_root_.IsReduced (k ⊗[F] A₀)] {ι : Type} 
 
 /-- **A rational filtration for a rational parabolic subgroup.** If the ideal of `P_c` comes from `A₀`, there is a cocharacter with the same parabolic subgroup
 whose weight filtration is defined over `F`. -/
-theorem exists_filDefinedOver {c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} {I₀ : Ideal A₀}
+theorem exists_filDefinedOver {c : Cocharacter k (Spec[k] (k ⊗[F] A₀))} {I₀ : Ideal A₀}
     (hc : dynamicParabolicIdeal k (k ⊗[F] A₀) c = I₀.map (Algebra.TensorProduct.includeRight : A₀ →ₐ[F] k ⊗[F] A₀)) :
-    ∃ τ : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k)),
+    ∃ τ : Cocharacter k (Spec[k] (k ⊗[F] A₀)),
       dynamicParabolicIdeal k (k ⊗[F] A₀) τ = dynamicParabolicIdeal k (k ⊗[F] A₀) c ∧ FilDefinedOver F τ := by
   obtain ⟨N, b, a, hb, hba, hgen⟩ := exists_generating_matrix F (k := k) (A₀ := A₀)
   obtain ⟨τ, h1, h2⟩ := exists_stable hc (finite_orbit hb hba hgen hc)
@@ -467,9 +471,9 @@ theorem exists_filDefinedOver {c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOv
 
 /-- **Parabolic subgroups defined over a subfield come from cocharacters over the subfield.** Let `G_k` be connected and `P_c` a parabolic subgroup of `G_k`
 whose ideal is generated by elements of `A₀`. Then there is a cocharacter `c₀` of `G` over `F` whose base change to `k` has the parabolic subgroup `P_c`. -/
-theorem exists_cocharExt_parabolic {c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} {I₀ : Ideal A₀}
+theorem exists_cocharExt_parabolic {c : Cocharacter k (Spec[k] (k ⊗[F] A₀))} {I₀ : Ideal A₀}
     (hc : dynamicParabolicIdeal k (k ⊗[F] A₀) c = I₀.map (Algebra.TensorProduct.includeRight : A₀ →ₐ[F] k ⊗[F] A₀)) :
-    ∃ c₀ : Cocharacter F ((Spec ↧A₀).asOver (Spec ↧F)), parSubgroup (A := k ⊗[F] A₀) k k (cocharExt k c₀) = parSubgroup (A := k ⊗[F] A₀) k k c := by
+    ∃ c₀ : Cocharacter F (Spec[F] A₀), parSubgroup (A := k ⊗[F] A₀) k k (cocharExt k c₀) = parSubgroup (A := k ⊗[F] A₀) k k c := by
   obtain ⟨τ, hτ, hF⟩ := exists_filDefinedOver hc
   obtain ⟨c₀, -, h⟩ := exists_cocharExt_of_wtFil hF
   refine ⟨c₀, h.trans ?_⟩

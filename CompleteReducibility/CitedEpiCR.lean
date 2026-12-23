@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.GCR
-import AlgGroups.Structure.CentralizerE
+import AlgGroups.Structure.FixedPoints.CentraliserE
 
 /-!
 # `G`-complete reducibility under an isogeny
@@ -53,8 +58,8 @@ Proved: `gcrUnderNonDegenerateEpi` in `CompleteReducibility.EpimorphismCR`. -/
 def GCRUnderNonDegenerateEpi (k : Type u) [Field k] [IsAlgClosed k] : Prop :=
   ∀ (A₂ : Type u) [CommRing A₂] [HopfAlgebra k A₂] [Algebra.FiniteType k A₂] [IsDomain A₂]
     (A₁ : Type u) [CommRing A₁] [HopfAlgebra k A₁] [Algebra.FiniteType k A₁] [IsDomain A₁],
-    IsReductive k ((Spec ↧A₂).asOver (Spec ↧k)) →
-    IsReductive k ((Spec ↧A₁).asOver (Spec ↧k)) →
+    IsReductive k (Spec[k] A₂) →
+    IsReductive k (Spec[k] A₁) →
     ∀ f : A₂ →ₐc[k] A₁, Function.Injective f →
     ((kPointsPullHom (k := k) f).ker : Set (WithConv (A₁ →ₐ[k] k))).Finite →
       (∀ (J₁ : Ideal A₁) [J₁.IsHopfIdeal k],

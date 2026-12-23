@@ -1,12 +1,12 @@
-import AlgGroups.Structure.Transporter.Main
-import AlgGroups.Structure.Dynamic.CommutingCocharacters
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.LeviConjugacyCR
 import CompleteReducibility.UnipotentConjugacy
-import AlgGroups.Structure.SubgroupClass
-import AlgGroups.Structure.RootSubgroups.Basic
+import AlgGroups.Structure.Subgroups.SubgroupClass
 import AlgGroups.Structure.Lie.Cochar
-import AlgGroups.Structure.Regular
-import AlgGroups.Structure.UnipotentRadicalParabolic
 
 /-!
 # Reductive pairs: conjugacy into the limit image, and `G`-cr implies `H`-cr
@@ -59,11 +59,11 @@ namespace GroupScheme
 section Conjugator
 
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 /-- For `G` reductive and `X ≤ P_λ(k)` `G`-completely reducible there is `u ∈ U_λ(k)` with
 `u x u⁻¹ = c_λ(x)` for every `x ∈ X`. -/
-lemma exists_uniSubgroup_conj_eq_limitMapPoints (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma exists_uniSubgroup_conj_eq_limitMapPoints (hred : IsReductive k (Spec[k] A))
     {X : Subgroup (WithConv (A →ₐ[k] k))} (hXP : X ≤ parSubgroup k k c)
     (hX : IsGCompletelyReducible k A
       (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
@@ -73,7 +73,7 @@ lemma exists_uniSubgroup_conj_eq_limitMapPoints (hred : IsReductive k ((Spec ↧
   have hrel := (isRelativelyGCompletelyReducible_top_iff (R := k) (A := A)).2 hX
   have hU := (isRelativelyGCompletelyReducible_iff_unipotentConjCondition_of_isReductive hred
     (ClosedSubgroupScheme.top _) _).1 hrel
-  have hc : (ClosedSubgroupScheme.top ((Spec ↧A).asOver (Spec ↧k))).cocharacter k c = c :=
+  have hc : (ClosedSubgroupScheme.top (Spec[k] A)).cocharacter k c = c :=
     Cocharacter.ext k (Category.comp_id c.hom)
   have hXP' : X.map φ.toMonoidHom ≤ dynamicParabolic k A c := by
     rintro _ ⟨x, hx, rfl⟩
@@ -99,7 +99,7 @@ end Conjugator
 section LimitImage
 
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 omit [IsAlgClosed k] in
 /-- `U_λ(k)` is normalised by `P_λ(k)`. -/
@@ -127,8 +127,8 @@ in `Lie Q`, and that `dim Q^J = dim Lie(Q)^J`. Then `X` is `R(k)`-conjugate to `
 
 Only `J`-stability of the complement is used. `G` reductive is used for conjugacy of R-Levi
 subgroups. `Q^J` is the reduced centraliser; its dimension is that of `Q ∩ C_G(J)`
-(`algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J))`). `H` need not be reductive. -/
-theorem exists_conj_eq_limitImage_of_dim_eq (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+(`algDim (A ⧸ (I_Q ⊔ centraliserPtsIdeal J))`). `H` need not be reductive. -/
+theorem exists_conj_eq_limitImage_of_dim_eq (hred : IsReductive k (Spec[k] A))
     (I_H : Ideal A) [I_H.IsHopfIdeal k] [_root_.IsReduced (A ⧸ I_H)]
     (hc : CocharFactorsThrough I_H c)
     (X : Subgroup (WithConv (A →ₐ[k] k))) (hXP : X ≤ parSubgroup k k c)
@@ -139,7 +139,7 @@ theorem exists_conj_eq_limitImage_of_dim_eq (hred : IsReductive k ((Spec ↧A).a
     (hVR : V ⊓ pointDerivationKill (k := k) (I_H ⊔ I_Q) = ⊥)
     (hVQ : V ⊔ pointDerivationKill (k := k) (I_H ⊔ I_Q) = pointDerivationKill (k := k) I_Q)
     (hVJ : ∀ j ∈ limitImage c X, ∀ D ∈ V, Ad j D ∈ V)
-    (hdim : algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal (limitImage c X))) =
+    (hdim : algDim (A ⧸ (I_Q ⊔ centraliserPtsIdeal (limitImage c X))) =
       Module.finrank k (lieFixed (limitImage c X) ⊓ pointDerivationKill (k := k) I_Q :
         Submodule k (PointDerivation k A))) :
     ∃ r : WithConv (A →ₐ[k] k), KillsIdeal k A (I_H ⊔ I_Q) r ∧
@@ -175,7 +175,7 @@ theorem exists_conj_eq_limitImage_of_dim_eq (hred : IsReductive k ((Spec ↧A).a
   obtain ⟨g, r, hg, hr, hgr⟩ := exists_unipotent_mul_eq_of_killsIdeal_transporterIdeal c I_H hc J hJL hJH
     V hVR hVQ hVJ hdim u hZ
   have hgC : g ∈ Subgroup.centralizer (J : Set (WithConv (A →ₐ[k] k))) :=
-    (forall_ofConv_centralizerPtsIdeal_iff J g).1 fun a ha =>
+    (forall_ofConv_centraliserPtsIdeal_iff J g).1 fun a ha =>
       hg a (Ideal.mem_sup_left (Ideal.le_radical ha))
   have hkey : ∀ x ∈ X, r * x * r⁻¹ = u * x * u⁻¹ := fun x hx => by
     have hcomm : u * x * u⁻¹ * g = g * (u * x * u⁻¹) :=
@@ -201,22 +201,22 @@ section FixedDim
 /-- **Fixed points of the unipotent radical** (a hypothesis; it can fail in characteristic `2`, see below): for `G = Spec A` reductive
 (possibly disconnected) over `k = k̄`, every cocharacter `λ`, and every `G`-completely reducible
 `J ≤ L_λ(k)`, `dim Q^J = dim Lie(Q)^J` where `Q = U_G(λ)`.
-`Q^J` is the reduced centraliser; its dimension is `algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J))`.
+`Q^J` is the reduced centraliser; its dimension is `algDim (A ⧸ (I_Q ⊔ centraliserPtsIdeal J))`.
 
 By `isGCompletelyReducible_of_isReductivePair` it fails for the group of type `G₂` in characteristic `2` of
 `GCRFiniteNotCRInReductivePairG2`. Do not assume it for every group without excluding characteristic `2`. -/
 def UnipotentFixedDimEqLieFixed (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A]
     [HopfAlgebra k A] [Algebra.FiniteType k A] : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
-    ∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (J : Subgroup (WithConv (A →ₐ[k] k))),
+  IsReductive k (Spec[k] A) →
+    ∀ (c : Cocharacter k (Spec[k] A)) (J : Subgroup (WithConv (A →ₐ[k] k))),
       J ≤ leviSubgroup k k c →
       IsGCompletelyReducible k A (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) →
-      algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
+      algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
         Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :
           Submodule k (PointDerivation k A))
 
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 omit [IsAlgClosed k] in
 lemma map_conjSubgroup_mapMulEquiv (u : WithConv (A →ₐ[k] k)) (X : Subgroup (WithConv (A →ₐ[k] k))) :
@@ -230,7 +230,7 @@ lemma map_conjSubgroup_mapMulEquiv (u : WithConv (A →ₐ[k] k)) (X : Subgroup 
 /-- For `X ≤ P_λ(k)` `G`-completely reducible in reductive `G`, `c_λ(X) = u X u⁻¹` with
 `u ∈ U_λ(k)`. -/
 lemma exists_uniSubgroup_conjSubgroup_eq_limitImage
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     {X : Subgroup (WithConv (A →ₐ[k] k))} (hXP : X ≤ parSubgroup k k c)
     (hX : IsGCompletelyReducible k A
       (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
@@ -247,7 +247,7 @@ lemma exists_uniSubgroup_conjSubgroup_eq_limitImage
 
 /-- For `X ≤ P_λ(k)` `G`-completely reducible in reductive `G`, `c_λ(X)` is `G`-completely
 reducible. -/
-lemma isGCompletelyReducible_limitImage (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma isGCompletelyReducible_limitImage (hred : IsReductive k (Spec[k] A))
     {X : Subgroup (WithConv (A →ₐ[k] k))} (hXP : X ≤ parSubgroup k k c)
     (hX : IsGCompletelyReducible k A
       (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
@@ -265,7 +265,7 @@ reductive (possibly disconnected), the dimension hypothesis of `exists_conj_eq_l
 from `UnipotentFixedDimEqLieFixed k A`. Same deviations as there. -/
 theorem exists_conj_eq_limitImage_of_unipotentFixedDimEqLieFixed
     (h : UnipotentFixedDimEqLieFixed k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (I_H : Ideal A) [I_H.IsHopfIdeal k] [_root_.IsReduced (A ⧸ I_H)]
     (hc : CocharFactorsThrough I_H c)
     (X : Subgroup (WithConv (A →ₐ[k] k))) (hXP : X ≤ parSubgroup k k c)
@@ -298,7 +298,7 @@ def IsReductivePair (I_H : Ideal A) : Prop :=
     ∀ h : WithConv (A →ₐ[k] k), KillsIdeal k A I_H h → ∀ D ∈ V, Ad h D ∈ V
 
 variable [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 /-- `Ad(λ(s))` acts on the `λ`-weight-`m` space by `s ^ m`. -/
 lemma pdWeightProj_Ad_cocharEval (s : kˣ) (m : ℤ) (D : PointDerivation k A) :
@@ -419,19 +419,19 @@ variable (k A) in
 `G = Spec A` over `k = k̄`, every cocharacter `λ`, and every `G`-completely reducible `J ≤ L_λ(k)`
 in the class `𝒞`, `dim Q^J = dim Lie(Q)^J` where `Q = U_G(λ)`. For `𝒞` all subgroups and `G` reductive it is
 `UnipotentFixedDimEqLieFixed` (`unipotentFixedDimEqLieFixedOn_of_unipotentFixedDimEqLieFixed`).
-`Q^J` is the reduced centraliser, of dimension `algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J))`. -/
+`Q^J` is the reduced centraliser, of dimension `algDim (A ⧸ (I_Q ⊔ centraliserPtsIdeal J))`. -/
 def UnipotentFixedDimEqLieFixedOn (𝒞 : Subgroup (WithConv (A →ₐ[k] k)) → Prop) : Prop :=
-  ∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (J : Subgroup (WithConv (A →ₐ[k] k))),
+  ∀ (c : Cocharacter k (Spec[k] A)) (J : Subgroup (WithConv (A →ₐ[k] k))),
     J ≤ leviSubgroup k k c →
     IsGCompletelyReducible k A (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) →
     𝒞 J →
-    algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
+    algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :
         Submodule k (PointDerivation k A))
 
 /-- `UnipotentFixedDimEqLieFixed` gives `UnipotentFixedDimEqLieFixedOn` for every class. -/
 lemma unipotentFixedDimEqLieFixedOn_of_unipotentFixedDimEqLieFixed
-    (h : UnipotentFixedDimEqLieFixed k A) (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (h : UnipotentFixedDimEqLieFixed k A) (hred : IsReductive k (Spec[k] A))
     (𝒞 : Subgroup (WithConv (A →ₐ[k] k)) → Prop) : UnipotentFixedDimEqLieFixedOn k A 𝒞 :=
   fun c J hJ hJcr _ => h hred c J hJ hJcr
 
@@ -443,7 +443,7 @@ every `X ≤ H(k)` whose image in `G(k)` lies in `𝒞` and is `G`-completely re
 
 No hypothesis on the characteristic, on connectedness of `G`, or on reductivity of `H`. -/
 theorem isGCompletelyReducible_of_isReductivePair_of_unipotentFixedDimEqLieFixedOn
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     {𝒞 : Subgroup (WithConv (A →ₐ[k] k)) → Prop} (h𝒞 : IsConjInvariant 𝒞)
     (hfix : UnipotentFixedDimEqLieFixedOn k A 𝒞)
     [_root_.IsReduced (A ⧸ I_H)] (hpair : IsReductivePair (k := k) I_H)
@@ -481,7 +481,7 @@ reductive (possibly disconnected) over `k = k̄`, and `H = Spec (A ⧸ I_H)` a r
 `H`-complete reducibility is complete reducibility in the ambient group `H`.
 Reductivity of `H` is not needed. -/
 theorem isGCompletelyReducible_of_isReductivePair (h : UnipotentFixedDimEqLieFixed k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     [_root_.IsReduced (A ⧸ I_H)] (hpair : IsReductivePair (k := k) I_H)
     (X : Subgroup (WithConv ((A ⧸ I_H) →ₐ[k] k)))
     (hX : IsGCompletelyReducible k A

@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Weyl
-import AlgGroups.Structure.UnipotentRadicalRelative
-import AlgGroups.Structure.LeviConjugacy
+import AlgGroups.Structure.Radical.UnipotentRadicalRelative
 import AlgGroups.Structure.Dynamic.ParabolicsInParabolic
 
 /-!
@@ -118,8 +122,6 @@ section UnipotentRadical
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [_root_.IsReduced A]
 
-attribute [local instance] finiteType_quotient
-
 lemma conjBialgEquiv_apply' (g : WithConv (A →ₐ[k] k)) (a : A) :
     conjBialgEquiv g a = conjAlgEquiv g a := rfl
 
@@ -165,7 +167,7 @@ theorem unipotentRadicalIdealOf_comap_conjAlgEquiv (g : WithConv (A →ₐ[k] k)
       le_unipotentRadicalIdealOf S' (by
         change σ (σ.symm a) ∈ S
         rwa [AlgEquiv.apply_symm_apply])
-    have hU : IsUnipotent k ((Spec ↧(A ⧸ Ideal.comap σ.symm.toRingHom R')).asOver (Spec ↧k)) :=
+    have hU : IsUnipotent k (Spec[k] (A ⧸ Ideal.comap σ.symm.toRingHom R')) :=
       isUnipotent_of_bialgEquiv e (isUnipotent_unipotentRadicalIdealOf S')
     have hN : ∀ h x : WithConv (A →ₐ[k] k), KillsIdeal k A S h →
         KillsIdeal k A (Ideal.comap σ.symm.toRingHom R') x →
@@ -194,13 +196,11 @@ section Sup
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
-attribute [local instance] finiteType_quotient
-
 /-- For `K = Spec (A ⧸ J)` reductive and `c` a cocharacter through `K`: `K ∩ P_G(c)` is a
 reduced closed subgroup, and `K ∩ U_G(c) = R_u(K ∩ P_G(c))`. -/
 theorem sup_dynamicUnipotentIdeal_eq_unipotentRadicalIdealOf (J : Ideal A) [J.IsHopfIdeal k]
-    (hJ : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough J c) :
+    (hJ : IsReductive k (Spec[k] (A ⧸ J)))
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough J c) :
     ∃ (_ : (J ⊔ dynamicParabolicIdeal k A c).IsHopfIdeal k)
       (_ : _root_.IsReduced (A ⧸ (J ⊔ dynamicParabolicIdeal k A c))),
       J ⊔ dynamicUnipotentIdeal k A c =
@@ -234,8 +234,6 @@ section RootConj
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
-attribute [local instance] finiteType_quotient
-
 omit [IsDomain (A ⧸ I)] in
 /-- `C_{-α} = C_α`. -/
 theorem rootLeviIdeal_neg (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I) :
@@ -254,8 +252,8 @@ theorem rootLeviIdeal_neg (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I) :
 
 /-- The conjugate `n λ n⁻¹` of a cocharacter `λ` through `T` by `n ∈ N_G(T)(k)` with class `w`
 goes through `T`, with class `w • [λ]`. -/
-theorem exists_cocharConj_cocharLatticeOf (hT : IsMaxTorusIdeal k A I) (n : normalizerPoints k I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c) :
+theorem exists_cocharConj_cocharLatticeOf (hT : IsMaxTorusIdeal k A I) (n : normaliserPoints k I)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c) :
     ∃ hσ : CocharFactorsThrough I (cocharConj n.1 c),
       cocharLatticeOf I (cocharConj n.1 c) hσ =
         (QuotientGroup.mk n : WeylGroup k I) • cocharLatticeOf I c hc := by
@@ -271,14 +269,14 @@ theorem exists_cocharConj_cocharLatticeOf (hT : IsMaxTorusIdeal k A I) (n : norm
 /-- **`n U_α n⁻¹ = U_{-α}`.** Let `n ∈ N_G(T)(k)` lie in `C_α(k)` and act on `X(T)`
 with `n α = -α`. Then conjugation by `n` maps the root subgroup `U_α` onto `U_{-α}`:
 `comap conj_n I_{U_α} = I_{U_{-α}}`. -/
-theorem comap_conjAlgEquiv_rootSubgroupIdeal (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem comap_conjAlgEquiv_rootSubgroupIdeal (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (n : normalizerPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
+    (n : normaliserPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
     (hw : (QuotientGroup.mk n : WeylGroup k I) • α = -α) :
     Ideal.comap (conjAlgEquiv n.1).toRingHom (rootSubgroupIdeal I hT α) =
       rootSubgroupIdeal I hT (-α) := by
   set J := rootLeviIdeal I hT α with hJ
-  have hJred : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)) :=
+  have hJred : IsReductive k (Spec[k] (A ⧸ J)) :=
     (isReductive_dynamicLevi hred (rootLeviCochar I hT α)).2
   set lam := rootCochar I hT α
   have hlam := rootCochar_factors I hT α
@@ -287,15 +285,15 @@ theorem comap_conjAlgEquiv_rootSubgroupIdeal (hred : IsReductive k ((Spec ↧A).
   set σl := cocharConj n.1 lam
   have hσJ := cocharFactorsThrough_rootLeviIdeal I hT α hσ
   -- `n` normalises `C_α`
-  have hnN : n.1 ∈ normalizerPoints k J := by
-    rw [mem_normalizerPoints_iff]
+  have hnN : n.1 ∈ normaliserPoints k J := by
+    rw [mem_normaliserPoints_iff]
     intro h hh
     have hn' : n.1 ∈ killSubgroup (k := k) J := (mem_killSubgroup_iff _ _).mpr hnJ
     have hh' : h ∈ killSubgroup (k := k) J := (mem_killSubgroup_iff _ _).mpr hh
     exact ⟨(mem_killSubgroup_iff _ _).mp (mul_mem (mul_mem hn' hh') (inv_mem hn')),
       (mem_killSubgroup_iff _ _).mp (mul_mem (mul_mem (inv_mem hn') hh') hn')⟩
   have hJJ : Ideal.comap (conjAlgEquiv n.1).toRingHom J = J :=
-    comap_conjAlgEquiv_eq_of_mem_normalizerPoints J hnN
+    comap_conjAlgEquiv_eq_of_mem_normaliserPoints J hnN
   have hcomap : Ideal.comap (conjAlgEquiv n.1).toRingHom (J ⊔ dynamicParabolicIdeal k A lam) =
       J ⊔ dynamicParabolicIdeal k A σl := by
     rw [comap_conjAlgEquiv_sup, hJJ, dynamicParabolicIdeal_cocharConj]
@@ -325,9 +323,9 @@ theorem comap_conjAlgEquiv_rootSubgroupIdeal (hred : IsReductive k ((Spec ↧A).
         rootSubgroupIdealOf_eq_rootSubgroupIdeal I hred hT hα' σl hσ hpos
 
 /-- Points version of `comap_conjAlgEquiv_rootSubgroupIdeal`: `n U_α(k) n⁻¹ ⊆ U_{-α}(k)`. -/
-theorem killsIdeal_conj_rootSubgroupIdeal (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem killsIdeal_conj_rootSubgroupIdeal (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (n : normalizerPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
+    (n : normaliserPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
     (hw : (QuotientGroup.mk n : WeylGroup k I) • α = -α) {x : WithConv (A →ₐ[k] k)}
     (hx : KillsIdeal k A (rootSubgroupIdeal I hT α) x) :
     KillsIdeal k A (rootSubgroupIdeal I hT (-α)) (n.1 * x * n.1⁻¹) := by
@@ -340,9 +338,9 @@ theorem killsIdeal_conj_rootSubgroupIdeal (hred : IsReductive k ((Spec ↧A).asO
 `comap_conjAlgEquiv_rootSubgroupIdeal` there is `c ∈ k`, `c ≠ 0`, with
 `n x_α(u) n⁻¹ = x_{-α}(c u)` for all `u ∈ k`. (The map `u ↦ x_{-α}⁻¹(n x_α(u) n⁻¹)` commutes
 with the scalings by `α(λ(r)) = r^⟨α,λ⟩` coming from `λ(r) ∈ T(k)` and `n λ(r) n⁻¹`.) -/
-theorem exists_conj_rootPt_eq (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_conj_rootPt_eq (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (n : normalizerPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
+    (n : normaliserPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
     (hw : (QuotientGroup.mk n : WeylGroup k I) • α = -α) :
     ∃ c : k, c ≠ 0 ∧ ∀ u : k, n.1 * rootPt I hred hT hα u * n.1⁻¹ =
       rootPt I hred hT (neg_mem_rootSet I hred hT hα) (c * u) := by
@@ -401,13 +399,13 @@ theorem exists_conj_rootPt_eq (hred : IsReductive k ((Spec ↧A).asOver (Spec �
 `n ∈ N_G(T)(k) ∩ C_α(k)`, representing the reflection `s_α` of `rootDatum` (acting on `X(T)` by
 `x ↦ x - ⟨x, α^∨⟩ α`, so `s_α α = -α`), and `c ∈ kˣ` such that `n U_α n⁻¹ = U_{-α}` and
 `n x_α(u) n⁻¹ = x_{-α}(c u)` for all `u ∈ k`. -/
-theorem exists_weyl_rootPt (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_weyl_rootPt (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
-    ∃ n : normalizerPoints k I, KillsIdeal k A (rootLeviIdeal I hT α) n.1 ∧
+    ∃ n : normaliserPoints k I, KillsIdeal k A (rootLeviIdeal I hT α) n.1 ∧
       (QuotientGroup.mk n : WeylGroup k I) =
-        (rootDatum I hred hT (hasReflections I hred hT)).s α ∧
+        (weylRootDatum I hred hT).s α ∧
       (∀ x : CharLattice k I, (QuotientGroup.mk n : WeylGroup k I) • x =
-        x - (rootDatum I hred hT (hasReflections I hred hT)).coroot α x • α) ∧
+        x - (weylRootDatum I hred hT).coroot α x • α) ∧
       (QuotientGroup.mk n : WeylGroup k I) • α = -α ∧
       Ideal.comap (conjAlgEquiv n.1).toRingHom (rootSubgroupIdeal I hT α) =
         rootSubgroupIdeal I hT (-α) ∧

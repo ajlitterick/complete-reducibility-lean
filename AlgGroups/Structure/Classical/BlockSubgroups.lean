@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.SymplecticRoots
-import AlgGroups.Structure.Dynamic.DynamicCell
 
 /-!
 # Block subsystem subgroups of `Sp_{2(a+b)}`: `H = (Sp_{2a} × Sp_{2b})° ⊆ G = Sp_{2(a+b)}°`
@@ -36,18 +40,18 @@ variable (a b : ℕ)
 def spIdx : Fin (a + b) ⊕ Fin (a + b) → Fin (a + b) := Sum.elim id id
 
 /-- Membership of a basis vector in the first block `V_1`. -/
-def InBlk1 (c : Fin (a + b) ⊕ Fin (a + b)) : Prop := (spIdx a b c).val < a
+def InFirstBlock (c : Fin (a + b) ⊕ Fin (a + b)) : Prop := (spIdx a b c).val < a
 
-instance (c : Fin (a + b) ⊕ Fin (a + b)) : Decidable (InBlk1 a b c) := by
-  unfold InBlk1; infer_instance
+instance (c : Fin (a + b) ⊕ Fin (a + b)) : Decidable (InFirstBlock a b c) := by
+  unfold InFirstBlock; infer_instance
 
 /-- Two basis vectors lie in the same block. -/
-def SameBlk (c d : Fin (a + b) ⊕ Fin (a + b)) : Prop := InBlk1 a b c ↔ InBlk1 a b d
+def SameBlk (c d : Fin (a + b) ⊕ Fin (a + b)) : Prop := InFirstBlock a b c ↔ InFirstBlock a b d
 
 variable (k : Type u) [Field k]
 
 /-- The diagonal entries of `blkScalar s`: `s` on the first block, `1` on the second. -/
-def blkD (s : k) (c : Fin (a + b) ⊕ Fin (a + b)) : k := if InBlk1 a b c then s else 1
+def blkD (s : k) (c : Fin (a + b) ⊕ Fin (a + b)) : k := if InFirstBlock a b c then s else 1
 
 /-- The element acting by `s` on `V_1` and by `1` on `V_2`. -/
 def blkScalar (s : kˣ) : Matrix.GeneralLinearGroup (Fin (a + b) ⊕ Fin (a + b)) k :=
@@ -66,15 +70,15 @@ variable {k}
 
 lemma blkD_eq_of_same {c d : Fin (a + b) ⊕ Fin (a + b)} (h : SameBlk a b c d) (s : k) :
     blkD a b k s c = blkD a b k s d := by
-  by_cases hc : InBlk1 a b c
+  by_cases hc : InFirstBlock a b c
   · simp [blkD, hc, h.1 hc]
-  · have hd : ¬ InBlk1 a b d := fun hd => hc (h.2 hd)
+  · have hd : ¬ InFirstBlock a b d := fun hd => hc (h.2 hd)
     simp [blkD, hc, hd]
 
-lemma mem_blockSp_iff [IsAlgClosed k]
+/-- An element centralises all `blkScalar a b k s` if and only if its entries off the two blocks vanish. -/
+lemma mem_inf_centralizer_blkScalar_iff [IsAlgClosed k] (K : Subgroup (Matrix.GeneralLinearGroup (Fin (a + b) ⊕ Fin (a + b)) k))
     (g : Matrix.GeneralLinearGroup (Fin (a + b) ⊕ Fin (a + b)) k) :
-    g ∈ blockSp a b k ↔ g ∈ spGroup k (Fin (a + b) ⊕ Fin (a + b)) (ωStd (Fin (a + b)) k) ∧
-      ∀ c d, ¬ SameBlk a b c d → (g : Matrix _ _ k) c d = 0 := by
+    g ∈ K ⊓ ⨅ s : kˣ, Subgroup.centralizer {blkScalar a b k s} ↔ g ∈ K ∧ ∀ c d, ¬ SameBlk a b c d → (g : Matrix _ _ k) c d = 0 := by
   classical
   have key : ∀ s : kˣ, g ∈ Subgroup.centralizer {blkScalar a b k s} ↔
       ∀ c d, (g : Matrix _ _ k) c d * blkD a b k s d = blkD a b k s c * (g : Matrix _ _ k) c d := by
@@ -91,7 +95,6 @@ lemma mem_blockSp_iff [IsAlgClosed k]
       ext c d
       have := h c d
       simpa [blkScalar, Matrix.diagonal_mul, Matrix.mul_diagonal] using this.symm
-  unfold blockSp
   rw [Subgroup.mem_inf, Subgroup.mem_iInf]
   simp only [key]
   refine and_congr_right fun _ => ⟨fun h c d hcd => ?_, fun h s c d => ?_⟩
@@ -99,16 +102,16 @@ lemma mem_blockSp_iff [IsAlgClosed k]
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hs
     have h1 := h (Units.mk0 s hs.1) c d
     have e : ∀ x : Fin (a + b) ⊕ Fin (a + b), blkD a b k ((Units.mk0 s hs.1 : kˣ) : k) x =
-        if InBlk1 a b x then s else 1 := fun x => rfl
+        if InFirstBlock a b x then s else 1 := fun x => rfl
     rw [e, e] at h1
-    by_cases hc : InBlk1 a b c
-    · have hd : ¬ InBlk1 a b d := fun hd => hcd ⟨fun _ => hd, fun _ => hc⟩
+    by_cases hc : InFirstBlock a b c
+    · have hd : ¬ InFirstBlock a b d := fun hd => hcd ⟨fun _ => hd, fun _ => hc⟩
       simp only [hd, hc, ite_false, ite_true] at h1
       have : (g : Matrix _ _ k) c d * (1 - s) = 0 := by linear_combination h1
       rcases mul_eq_zero.1 this with h2 | h2
       · exact h2
       · exact absurd (sub_eq_zero.1 h2).symm hs.2
-    · have hd : InBlk1 a b d := by
+    · have hd : InFirstBlock a b d := by
         by_contra hd; exact hcd ⟨fun h => absurd h hc, fun h => absurd h hd⟩
       simp only [hd, hc, ite_false, ite_true] at h1
       have : (g : Matrix _ _ k) c d * (s - 1) = 0 := by linear_combination h1
@@ -118,6 +121,12 @@ lemma mem_blockSp_iff [IsAlgClosed k]
   · by_cases hcd : SameBlk a b c d
     · rw [blkD_eq_of_same a b hcd (s : k)]; ring
     · rw [h c d hcd]; simp
+
+lemma mem_blockSp_iff [IsAlgClosed k]
+    (g : Matrix.GeneralLinearGroup (Fin (a + b) ⊕ Fin (a + b)) k) :
+    g ∈ blockSp a b k ↔ g ∈ spGroup k (Fin (a + b) ⊕ Fin (a + b)) (ωStd (Fin (a + b)) k) ∧
+      ∀ c d, ¬ SameBlk a b c d → (g : Matrix _ _ k) c d = 0 :=
+  mem_inf_centralizer_blkScalar_iff a b _ g
 
 end Defs
 
@@ -187,10 +196,10 @@ theorem matrixGroupIdeal_blockSp_le_spTorusIdeal :
       change φ (wtBialgHom.{u} k (spWeights (a + b)) (glX k _ c d)) = _
       rw [wtBialgHom_glX']
   have hoff : ∀ c d : Fin (a + b) ⊕ Fin (a + b), c ≠ d → ((g : Matrix.GeneralLinearGroup _ k) : Matrix _ _ k) c d = 0 :=
-    fun c d hcd => by rw [hent, if_neg hcd, map_zero]
+    fun c d hcd => by rw [hent, ite_eq_right hcd, map_zero]
   have hsp : g ∈ spGroup k (Fin (a + b) ⊕ Fin (a + b)) (ωStd (Fin (a + b)) k) := by
     refine mem_spGroup_of_diagonal g hoff (fun i => ?_)
-    rw [hent, hent, if_pos rfl, if_pos rfl, ← map_mul, AddMonoidAlgebra.single_mul_single]
+    rw [hent, hent, ite_eq_left rfl, ite_eq_left rfl, ← map_mul, AddMonoidAlgebra.single_mul_single]
     have h0 : wtVec.{u} (spWeights (a + b)) (Sum.inl i) +
         wtVec.{u} (spWeights (a + b)) (Sum.inr i) = 0 := by
       apply ULift.ext
@@ -246,13 +255,13 @@ lemma sum_abs_of_mem_PhiC {n : ℕ} {v : Fin n → ℤ} (hv : v ∈ PhiC n) : �
         by_cases hmi : m = i <;> by_cases hmj : m = j <;>
         first
           | (exfalso; exact hij (hmi.symm.trans hmj))
-          | simp [eps, Pi.single_apply, hmi, hmj, hij, hij.symm]
+          | simp [eps, hmi, hmj, hij, hij.symm]
     simp only [this]
     rw [Finset.sum_add_distrib]
     simp
   · have : ∀ m, |((2 * s) • eps i) m| = if m = i then 2 else 0 := by
       intro m
-      rcases hs with rfl | rfl <;> by_cases hmi : m = i <;> simp [eps, Pi.single_apply, hmi]
+      rcases hs with rfl | rfl <;> by_cases hmi : m = i <;> simp [eps, hmi]
     simp only [this]
     simp
 
@@ -280,19 +289,19 @@ lemma spWeights_eq_zero_of_ne (c : Fin (a + b) ⊕ Fin (a + b)) (m : Fin (a + b)
   exact h ((spWeights_ne_zero_iff a b c m).1 h0)
 
 lemma blkSupp_of_same {c d : Fin (a + b) ⊕ Fin (a + b)} (h : SameBlk a b c d) :
-    (InBlk1 a b c → BlkSupp1 a b (spWeights (a + b) c - spWeights (a + b) d)) ∧
-    (¬ InBlk1 a b c → BlkSupp2 a b (spWeights (a + b) c - spWeights (a + b) d)) := by
+    (InFirstBlock a b c → BlkSupp1 a b (spWeights (a + b) c - spWeights (a + b) d)) ∧
+    (¬ InFirstBlock a b c → BlkSupp2 a b (spWeights (a + b) c - spWeights (a + b) d)) := by
   constructor
   · intro hc m hm
     have hd := h.1 hc
-    unfold InBlk1 at hc hd
+    unfold InFirstBlock at hc hd
     simp only [Pi.sub_apply]
     rw [spWeights_eq_zero_of_ne a b c m (by intro e; rw [e] at hm; omega),
       spWeights_eq_zero_of_ne a b d m (by intro e; rw [e] at hm; omega)]
     simp
   · intro hc m hm
-    have hd : ¬ InBlk1 a b d := fun hd => hc (h.2 hd)
-    unfold InBlk1 at hc hd
+    have hd : ¬ InFirstBlock a b d := fun hd => hc (h.2 hd)
+    unfold InFirstBlock at hc hd
     simp only [Pi.sub_apply]
     rw [spWeights_eq_zero_of_ne a b c m (by intro e; rw [e] at hm; omega),
       spWeights_eq_zero_of_ne a b d m (by intro e; rw [e] at hm; omega)]
@@ -316,15 +325,15 @@ lemma not_blkSupp_of_not_same {c d : Fin (a + b) ⊕ Fin (a + b)} (h : ¬ SameBl
   have hne : spIdx a b c ≠ spIdx a b d := by
     intro e
     apply h
-    unfold SameBlk InBlk1
+    unfold SameBlk InFirstBlock
     rw [e]
-  by_cases hc : InBlk1 a b c
-  · have hd : ¬ InBlk1 a b d := fun hd => h ⟨fun _ => hd, fun _ => hc⟩
-    unfold InBlk1 at hc hd
+  by_cases hc : InFirstBlock a b c
+  · have hd : ¬ InFirstBlock a b d := fun hd => h ⟨fun _ => hd, fun _ => hc⟩
+    unfold InFirstBlock at hc hd
     exact ⟨fun h1 => key' c d hne (h1 _ (by omega)), fun h2 => key c d hne (h2 _ hc)⟩
-  · have hd : InBlk1 a b d := by
+  · have hd : InFirstBlock a b d := by
       by_contra hd; exact h ⟨fun h => absurd h hc, fun h => absurd h hd⟩
-    unfold InBlk1 at hc hd
+    unfold InFirstBlock at hc hd
     exact ⟨fun h1 => key c d hne (h1 _ (by omega)), fun h2 => key' c d hne (h2 _ hd)⟩
 
 end Combinatorics
@@ -418,7 +427,7 @@ theorem mem_blockRootSet_iff (α : CharLattice k (spTMap k (a + b))) :
     have hcond : α = wtChi hw (spConnIdeal (Fin (a + b)) k) hJ i -
         wtChi hw (spConnIdeal (Fin (a + b)) k) hJ j := by
       by_contra hc
-      rw [if_neg hc] at h2
+      rw [ite_eq_right hc] at h2
       exact hij h2
     have hψ := (spPsi_eq_iff α i j).1 hcond
     have hsame : SameBlk a b i j := by
@@ -429,7 +438,7 @@ theorem mem_blockRootSet_iff (α : CharLattice k (spTMap k (a + b))) :
       rw [← hψ]; exact hpsi0.1 hα0
     refine ⟨by rw [hψ]; exact spWeights_sub_mem_PhiC i j hne0, ?_⟩
     rw [hψ]
-    by_cases hi : InBlk1 a b i
+    by_cases hi : InFirstBlock a b i
     · exact Or.inl ((blkSupp_of_same a b hsame).1 hi)
     · exact Or.inr ((blkSupp_of_same a b hsame).2 hi)
   · rintro ⟨hPhi, hsupp⟩
@@ -452,9 +461,9 @@ theorem mem_blockRootSet_iff (α : CharLattice k (spTMap k (a + b))) :
           have hE0 : E c d = 0 := by
             by_contra hne; exact hcd (hEs c d hne)
           rw [coe_rootElem]
-          simp [Matrix.one_apply, hcd', hE0]⟩, by
+          simp [hcd', hE0]⟩, by
         ext c d
-        by_cases hcd : c = d <;> simp [rootCurve, Matrix.one_apply, hcd] <;> ring⟩ }
+        by_cases hcd : c = d <;> simp [rootCurve, hcd] <;> ring⟩ }
     have hLH : InLieOf (blockIdeal a b k) E := by
       have := inLieOf_curve_identity hcurve
       rw [rootCurve_derivative] at this

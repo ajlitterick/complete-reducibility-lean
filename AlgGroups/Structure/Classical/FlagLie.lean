@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.FlagUnipotent
-import AlgGroups.Structure.Classical.OrthogonalRoots
 import Mathlib.LinearAlgebra.QuadraticForm.Basis
 
 /-!
@@ -14,7 +18,7 @@ Matrix-level statement (S6.2(c)).  For `ν = flagNuD n m` or `flagNuB n m`, a *l
 * `lie_polarSkew`: every element of `Lie SO(q)` (`InLieOf (soIdeal q)`) is `q`-skew.
 * `mem_lie_of_level1`, `soD_mem_lie1_iff`, `soB_mem_lie1_iff`: conversely every `q`-skew level-1
   matrix lies in `Lie SO(q)` (tangent of the curve `1 + tM + t²D`, `x(Dx) = -q(Mx)`).
-* `eq_zero_of_ablk_zero`, `exists_level1_of_ablk`, `soD_ablkEquiv`, `soB_ablkEquiv`: projection to
+* `eq_zero_of_ablk_zero`, `exists_level1_of_ablk`, `soDAblkEquiv`, `soBAblkEquiv`: projection to
   the `A`-block (rows `W`, columns `U*`) is a linear isomorphism `V_1 ≅ Matrix W U*`
   (`B` determined by `A`: `x(Bw) = -b_W(w, Ax)`; every `A` occurs).
 * `ablk_conj`, `conj_mem_lie1`, `soD_levi_equivariant`, `soB_levi_equivariant`: Levi equivariance,
@@ -823,13 +827,13 @@ theorem soB_mem_lie1_iff {M : Matrix (Option (Fin n ⊕ Fin n)) (Option (Fin n �
     (fun t ht => diag_mem_oGroup_B (n := n) (m := m) t ht)
 
 /-- `V_1 ≅ Hom(U*, W)` for `SO_{2n}`: the `A`-block. -/
-noncomputable def soD_ablkEquiv :
+noncomputable def soDAblkEquiv :
     lie1 (flagNuD n m) (qD (Fin n) k) ≃ₗ[k]
       Matrix {a // flagNuD n m a = 0} {b // flagNuD n m b = -1} k :=
   ablkEquiv (flagNuD_range n m) (graded_D n m) flagDualD
 
 /-- `V_1 ≅ Hom(U*, W)` for `SO_{2n+1}`: the `A`-block. -/
-noncomputable def soB_ablkEquiv :
+noncomputable def soBAblkEquiv :
     lie1 (flagNuB n m) (qB (Fin n) k) ≃ₗ[k]
       Matrix {a // flagNuB n m a = 0} {b // flagNuB n m b = -1} k :=
   ablkEquiv (flagNuB_range n m) (graded_B n m) flagDualB

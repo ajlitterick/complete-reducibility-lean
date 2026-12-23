@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Dynamic.DynamicCell
 import AlgGroups.Structure.Dynamic.CommutingCocharacters
 import Mathlib.RingTheory.GradedAlgebra.Basic
@@ -62,7 +67,7 @@ open CommutingCocharacters
 section DynCoeffAlgebra
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 /-- The finite set of `n` with `γₙ(a) ≠ 0`: the support of the universal orbit of `a`. -/
 noncomputable def dynSupport (a : A) : Finset ℤ := ((univOrbit k c) a).coeff.support
@@ -158,7 +163,7 @@ end DynCoeffAlgebra
 section UniGrade
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 local notation "I_U" => dynamicUnipotentIdeal k A c
 
@@ -344,7 +349,7 @@ end UniGrade
 section Comul
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 open Algebra.TensorProduct in
 /-- In the convolution monoid `WithConv (A →ₐ[k] A ⊗ A)`, the product of the two inclusions is

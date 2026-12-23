@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.ClassicalGroups
 import AlgGroups.Foundations.Lie.GL
 import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -72,6 +77,7 @@ noncomputable def curveMap (γ : Matrix n n k[X]) (hu : IsUnit γ.det) : GLHopf 
 
 variable {γ : Matrix n n k[X]} {hu : IsUnit γ.det}
 
+omit [IsAlgClosed k] in
 @[simp]
 lemma curveMap_glX (i j : n) : curveMap γ hu (glX k n i j) = γ i j := by
   simp [curveMap, glX]

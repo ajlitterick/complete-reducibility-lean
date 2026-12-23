@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.FlagVariety.BasePoint
 import CompleteReducibility.FlagVarietyPoints
 
@@ -41,18 +46,18 @@ private lemma IsQuotient.orbitMap_comp_eq {S : Scheme.{u}} {G X : Over S} [GrpOb
   exact h
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-  {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+  {c : Cocharacter k (Spec[k] A)}
+  {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
 
 /-- **Chart at `gP_λ`**: let `g ∈ G(k)`, let `ν` be a cocharacter with `P_ν = gP_λg⁻¹`, and let
 `J ≤ L_ν(k)` be any subgroup. If `U_{-ν} × P_ν ⟶ G` is an open immersion for all `ν`, then
 `u ↦ u • gP_λ` is an open immersion `C_{U_{-ν}}(J) ⟶ (G/P_λ)^J`. -/
 theorem IsQuotient.exists_chart_of_le_leviSubgroup
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
-    (hopen : ∀ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (hopen : ∀ ν : Cocharacter k (Spec[k] A),
       IsOpenImmersion (((dynamicUnipotentScheme k A ν.neg).incl ⊗ₘ
-        (dynamicParabolicScheme k A ν).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)]).left)
-    {g : WithConv (A →ₐ[k] k)} {ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+        (dynamicParabolicScheme k A ν).incl) ≫ μ[Spec[k] A]).left)
+    {g : WithConv (A →ₐ[k] k)} {ν : Cocharacter k (Spec[k] A)}
     (hν : dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A (cocharConj g c))
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k ν) :
     ∃ i : (unipotentFixedScheme ν.neg J).carrier ⟶ hq.fixed J, IsOpenImmersion i.left ∧
@@ -72,23 +77,23 @@ closed field, let `J ≤ G(k)` be `G`-completely reducible and let `x ∈ (G/P_�
 cocharacter `ν` with `P_ν = gP_λg⁻¹` and `J ≤ L_ν(k)`, such that `u ↦ u • x` is an open immersion
 `C_{U_{-ν}}(J) ⟶ (G/P_λ)^J`; it sends `1` to `x`. -/
 theorem IsQuotient.exists_chart_of_cell [IsAlgClosed k] [Algebra.FiniteType k A]
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
-    (hopen : ∀ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (hopen : ∀ ν : Cocharacter k (Spec[k] A),
       IsOpenImmersion (((dynamicUnipotentScheme k A ν.neg).incl ⊗ₘ
-        (dynamicParabolicScheme k A ν).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)]).left)
+        (dynamicParabolicScheme k A ν).incl) ≫ μ[Spec[k] A]).left)
     {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : IsGCompletelyReducible k A
       (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
     (x : 𝟙_ (Over (Spec ↧k)) ⟶ hq.fixed J) :
-    ∃ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    ∃ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k (Spec[k] A))
       (i : (unipotentFixedScheme ν.neg J).carrier ⟶ hq.fixed J),
       x ≫ hq.action.fixedByIncl _ = ratPt g ≫ π ∧
       dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A (cocharConj g c) ∧
       J ≤ leviSubgroup k k ν ∧ IsOpenImmersion i.left ∧ η ≫ i = x ∧
       i ≫ hq.action.fixedByIncl _ =
         (unipotentFixedScheme ν.neg J).incl ≫ hq.action.orbitMap (ratPt g ≫ π) := by
-  have h1T : ∀ y : kPoints ((Spec ↧A).asOver (Spec ↧k)),
+  have h1T : ∀ y : kPoints (Spec[k] A),
       toUnit (𝟙_ (Over (Spec ↧k))) ≫ y = y := fun y => by
     rw [toUnit_unique (toUnit (𝟙_ (Over (Spec ↧k)))) (𝟙 _), Category.id_comp]
   obtain ⟨y, hy⟩ := hq.exists_kPoints_comp_eq (x ≫ hq.action.fixedByIncl _)
@@ -102,8 +107,8 @@ theorem IsQuotient.exists_chart_of_cell [IsAlgClosed k] [Algebra.FiniteType k A]
     exists_cocharacter_le_leviSubgroup_of_conj_le_parSubgroup hred hJ c g hg
   obtain ⟨i, hi, hc⟩ := hq.exists_chart_of_le_leviSubgroup hopen hν hJν
   refine ⟨g, ν, i, hy.symm, hν, hJν, hi, ?_, hc⟩
-  have h1 : (η : 𝟙_ (Over (Spec ↧k)) ⟶ (Spec ↧A).asOver (Spec ↧k)) =
-    (1 : Points ((Spec ↧A).asOver (Spec ↧k)) (𝟙_ (Over (Spec ↧k)))) := (kPoints_one _).symm
+  have h1 : (η : 𝟙_ (Over (Spec ↧k)) ⟶ Spec[k] A) =
+    (1 : Points (Spec[k] A) (𝟙_ (Over (Spec ↧k)))) := (kPoints_one _).symm
   rw [← cancel_mono (hq.action.fixedByIncl _), Category.assoc, hc, ← Category.assoc,
     IsMonHom.one_hom, Action.comp_orbitMap, h1, Action.smulPoints_one, ← Category.assoc, h1T, hy]
 

@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Isogeny.Cocharacters
 import CompleteReducibility.ReductivePair
-import AlgGroups.Structure.CentralizerContraction
-import AlgGroups.Structure.CocharImage
-import AlgGroups.Structure.Kempf.CentralizerMaxTorus
+import AlgGroups.Structure.FixedPoints.CentraliserContraction
+import AlgGroups.Structure.Kempf.CentraliserMaxTorus
 
 /-!
 # Complete reducibility of `XY` for `Y` in a subgroup between `C_G(X)°` and `N_G(X)`
@@ -11,9 +16,9 @@ Let `G = Spec A` be reductive over an algebraically closed field `k`, let `X ≤
 `C_G(X)° ≤ M ≤ N_G(X)`. For `Y ≤ M(k)`:
 
 * if `M` is reductive and `Y` is `M`-completely reducible, then `XY` is `G`-completely reducible
-  (`isGCompletelyReducible_sup_of_normalizer`);
+  (`isGCompletelyReducible_sup_of_normaliser`);
 * if `M ≤ C_G(X)` and `XY` is `G`-completely reducible, then `Y` is `M`-completely reducible
-  (`isGCompletelyReducible_of_sup_of_le_centralizer`; here neither `X` `G`-cr nor `M` reductive
+  (`isGCompletelyReducible_of_sup_of_le_centraliser`; here neither `X` `G`-cr nor `M` reductive
   is needed).
 
 Compare Bate–Martin–Röhrle, *Complete reducibility and
@@ -26,7 +31,7 @@ Proposition 6.1(b),(c).
 `Y` is a subgroup of `M(k) = WithConv ((A ⧸ I_M) →ₐ[k] k)`, and `pull : M(k) → G(k)` is the
 inclusion. "`Y` is `M`-cr" is `G`-complete reducibility in the group `Spec (A ⧸ I_M)` itself
 (not the relative notion). `XY` is `X ⊔ pull Y`. "`C_G(X)° ≤ M`" is
-`I_M ≤ centralizerIdentityIdeal X`; "`M ≤ N_G(X)`" and "`M ≤ C_G(X)`" are stated on `k`-points.
+`I_M ≤ centraliserIdentityIdeal X`; "`M ≤ N_G(X)`" and "`M ≤ C_G(X)`" are stated on `k`-points.
 
 ## Proof
 
@@ -37,7 +42,7 @@ normalises `X`, so `uv ∈ U_λ(k)` takes `XY` into `L_λ`.
 
 Converse: for `λ ∈ Y(M)` with `Y ≤ P_λ(M)` we have `X ≤ L_λ`, and `u ∈ U_λ(k)` takes `XY` into
 `L_λ`. Then `u x u⁻¹ x⁻¹ ∈ L_λ ∩ U_λ = 1`, so `u` centralises `X` and is contracted to `1` inside
-`C_G(X)`, hence `u ∈ C_G(X)° ≤ M` (`killsIdeal_centralizerIdentityIdeal_of_mem_uniSubgroup`).
+`C_G(X)`, hence `u ∈ C_G(X)° ≤ M` (`killsIdeal_centraliserIdentityIdeal_of_mem_uniSubgroup`).
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry WithConv
@@ -53,43 +58,11 @@ section Helpers
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
-private lemma killsIdeal_comap_conjAlgEquiv_iff (g x : WithConv (A →ₐ[k] k)) (I : Ideal A) :
-    KillsIdeal k A (I.comap (conjAlgEquiv g).toRingHom) x ↔ KillsIdeal k A I (g⁻¹ * x * g) := by
-  constructor
-  · intro h b hb
-    have h' := h (conjAlgEquiv g⁻¹ b) (by
-      change conjAlgEquiv g (conjAlgEquiv g⁻¹ b) ∈ I
-      rwa [conjAlgEquiv_conjAlgEquiv_inv])
-    rwa [ofConv_conjAlgEquiv_apply, inv_inv] at h'
-  · intro h a ha
-    have h' : (g⁻¹ * x * g).ofConv (conjAlgEquiv g a) = 0 := h _ ha
-    rw [ofConv_conjAlgEquiv_apply] at h'
-    have he : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-    rwa [he] at h'
-
-private lemma mem_parSubgroup_cocharConj_iff (g x : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    x ∈ parSubgroup k k (cocharConj g c) ↔ g⁻¹ * x * g ∈ parSubgroup k k c := by
-  rw [← killsIdeal_parabolic_iff, dynamicParabolicIdeal_cocharConj',
-    killsIdeal_comap_conjAlgEquiv_iff, killsIdeal_parabolic_iff]
-
-private lemma mem_leviSubgroup_cocharConj_iff (g x : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    x ∈ leviSubgroup k k (cocharConj g c) ↔ g⁻¹ * x * g ∈ leviSubgroup k k c := by
-  rw [← killsIdeal_levi_iff, dynamicLeviIdeal_cocharConj', killsIdeal_comap_conjAlgEquiv_iff,
-    killsIdeal_levi_iff]
-
-private lemma mem_uniSubgroup_cocharConj_iff (g x : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    x ∈ uniSubgroup k k (cocharConj g c) ↔ g⁻¹ * x * g ∈ uniSubgroup k k c := by
-  rw [← killsIdeal_unipotent_iff, dynamicUnipotentIdeal_cocharConj,
-    killsIdeal_comap_conjAlgEquiv_iff, killsIdeal_unipotent_iff]
-
-private lemma uniSubgroup_le_parSubgroup' (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+private lemma uniSubgroup_le_parSubgroup' (c : Cocharacter k (Spec[k] A)) :
     uniSubgroup k k c ≤ parSubgroup k k c :=
   fun g hg => (mem_parSubgroup_iff k k c g).mpr ((mem_uniSubgroup_iff k k c g).mp hg).1
 
-private lemma leviSubgroup_le_parSubgroup' (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+private lemma leviSubgroup_le_parSubgroup' (c : Cocharacter k (Spec[k] A)) :
     leviSubgroup k k c ≤ parSubgroup k k c :=
   fun g hg => (mem_parSubgroup_iff k k c g).mpr fun a n hn =>
     (mem_leviSubgroup_iff k k c g).mp hg a n hn.ne
@@ -98,23 +71,23 @@ variable (I_M : Ideal A) [I_M.IsHopfIdeal k]
 
 local notation "pull" => kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) I_M)
 
-private lemma mem_parSubgroup_cocharRestrict_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private lemma mem_parSubgroup_cocharRestrict_iff (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough I_M c) (y : WithConv ((A ⧸ I_M) →ₐ[k] k)) :
     y ∈ parSubgroup k k (cocharRestrict I_M c hc) ↔ pull y ∈ parSubgroup k k c := by
   rw [← killsIdeal_parabolic_iff, ← map_mk_dynamicParabolicIdeal (J := I_M) c hc,
-    killsIdeal_map_mk_iff_pull, killsIdeal_parabolic_iff]
+    killsIdeal_map_mk_iff, killsIdeal_parabolic_iff]
 
-private lemma mem_leviSubgroup_cocharRestrict_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private lemma mem_leviSubgroup_cocharRestrict_iff (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough I_M c) (y : WithConv ((A ⧸ I_M) →ₐ[k] k)) :
     y ∈ leviSubgroup k k (cocharRestrict I_M c hc) ↔ pull y ∈ leviSubgroup k k c := by
   rw [← killsIdeal_levi_iff, ← map_mk_dynamicLeviIdeal (J := I_M) c hc,
-    killsIdeal_map_mk_iff_pull, killsIdeal_levi_iff]
+    killsIdeal_map_mk_iff, killsIdeal_levi_iff]
 
-private lemma mem_uniSubgroup_cocharRestrict_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private lemma mem_uniSubgroup_cocharRestrict_iff (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough I_M c) (y : WithConv ((A ⧸ I_M) →ₐ[k] k)) :
     y ∈ uniSubgroup k k (cocharRestrict I_M c hc) ↔ pull y ∈ uniSubgroup k k c := by
   rw [← killsIdeal_unipotent_iff, ← map_mk_dynamicUnipotentIdeal (J := I_M) c hc,
-    killsIdeal_map_mk_iff_pull, killsIdeal_unipotent_iff]
+    killsIdeal_map_mk_iff, killsIdeal_unipotent_iff]
 
 end Helpers
 
@@ -129,13 +102,13 @@ local notation "pull" => kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom 
 `X ≤ G(k)` be `G`-completely reducible, and let `M = Spec (A ⧸ I_M)` be a reductive closed
 subgroup containing `C_G(X)°` whose `k`-points normalise `X`. If `Y ≤ M(k)` is `M`-completely
 reducible, then `X ⊔ Y` is `G`-completely reducible. -/
-theorem isGCompletelyReducible_sup_of_normalizer
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (hM : IsReductive k ((Spec ↧(A ⧸ I_M)).asOver (Spec ↧k)))
+theorem isGCompletelyReducible_sup_of_normaliser
+    (hred : IsReductive k (Spec[k] A))
+    (hM : IsReductive k (Spec[k] (A ⧸ I_M)))
     (X : Subgroup (WithConv (A →ₐ[k] k)))
     (hX : IsGCompletelyReducible k A
       (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
-    (hCM : I_M ≤ centralizerIdentityIdeal k A (X : Set (WithConv (A →ₐ[k] k))))
+    (hCM : I_M ≤ centraliserIdentityIdeal k A (X : Set (WithConv (A →ₐ[k] k))))
     (hMN : ∀ m : WithConv ((A ⧸ I_M) →ₐ[k] k), ∀ x ∈ X, pull m * x * (pull m)⁻¹ ∈ X)
     (Y : Subgroup (WithConv ((A ⧸ I_M) →ₐ[k] k)))
     (hY : IsGCompletelyReducible k (A ⧸ I_M)
@@ -151,18 +124,18 @@ theorem isGCompletelyReducible_sup_of_normalizer
   -- `d = u⁻¹ λ u` has `X ≤ L_d`
   set d := cocharConj u⁻¹ c with hddef
   have hXL : X ≤ leviSubgroup k k d := fun x hx => by
-    rw [mem_leviSubgroup_cocharConj_iff, inv_inv, ← hux x hx]
+    rw [mem_leviSubgroup_conj_iff, inv_inv, ← hux x hx]
     exact limitMapPoints_mem_leviSubgroup c _
   -- so `d` factors through `C_G(X)° ≤ M`
   have hd : CocharFactorsThrough I_M d := by
     have h := cocharFactorsThrough_of_forall_isDomain X d
       (commute_cocharEval_of_le_leviSubgroup hXL) _
-      (centralizerIdentityIdeal_le_of_centralizerPtsIdeal_le X)
+      (centraliserIdentityIdeal_le_of_centraliserPtsIdeal_le X)
     exact fun a ha => h a (hCM ha)
   set dM := cocharRestrict I_M d hd
   -- `Y ≤ P_d(M)`, as `P_d = u⁻¹ P_λ u = P_λ`
   have hYPM : Y ≤ parSubgroup k k dM := fun y hy => by
-    rw [mem_parSubgroup_cocharRestrict_iff, mem_parSubgroup_cocharConj_iff, inv_inv]
+    rw [mem_parSubgroup_cocharRestrict_iff, mem_parSubgroup_conj_iff, inv_inv]
     exact mul_mem (mul_mem huP (hYP ⟨y, hy, rfl⟩)) (inv_mem huP)
   obtain ⟨v, hv, hvy⟩ := exists_uniSubgroup_conj_eq_limitMapPoints dM hM hYPM hY
   have hwU : pull v ∈ uniSubgroup k k d :=
@@ -183,14 +156,14 @@ theorem isGCompletelyReducible_sup_of_normalizer
     simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using h
   refine ⟨u * pull v, ?_, ?_⟩
   · have h1 : u * pull v * u⁻¹ ∈ uniSubgroup k k c := by
-      have h := (mem_uniSubgroup_cocharConj_iff u⁻¹ (pull v) c).1 hwU
+      have h := (mem_uniSubgroup_conj_iff u⁻¹ (pull v) c).1 hwU
       rwa [inv_inv] at h
     have he : u * pull v = (u * pull v * u⁻¹) * u := by group
     rw [he]
     exact mul_mem h1 hu
   · rintro _ ⟨z, hz, rfl⟩
     have h := hwZ z hz
-    rw [mem_leviSubgroup_cocharConj_iff, inv_inv] at h
+    rw [mem_leviSubgroup_conj_iff, inv_inv] at h
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have he : u * pull v * z * (u * pull v)⁻¹ = u * (pull v * z * (pull v)⁻¹) * u⁻¹ := by group
     rw [he]
@@ -200,10 +173,10 @@ theorem isGCompletelyReducible_sup_of_normalizer
 `M = Spec (A ⧸ I_M)` a closed subgroup containing `C_G(X)°` whose `k`-points centralise `X`. If
 `Y ≤ M(k)` and `X ⊔ Y` is `G`-completely reducible, then `Y` is `M`-completely reducible. Neither
 `X` `G`-cr nor `M` reductive is needed. -/
-theorem isGCompletelyReducible_of_sup_of_le_centralizer
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem isGCompletelyReducible_of_sup_of_le_centraliser
+    (hred : IsReductive k (Spec[k] A))
     (X : Subgroup (WithConv (A →ₐ[k] k)))
-    (hCM : I_M ≤ centralizerIdentityIdeal k A (X : Set (WithConv (A →ₐ[k] k))))
+    (hCM : I_M ≤ centraliserIdentityIdeal k A (X : Set (WithConv (A →ₐ[k] k))))
     (hMC : ∀ m : WithConv ((A ⧸ I_M) →ₐ[k] k), ∀ x ∈ X, Commute (pull m) x)
     (Y : Subgroup (WithConv ((A ⧸ I_M) →ₐ[k] k)))
     (hXY : IsGCompletelyReducible k A
@@ -242,7 +215,7 @@ theorem isGCompletelyReducible_of_sup_of_le_centralizer
     calc x * u = u * x * u⁻¹ * u := by rw [h2]
       _ = u * x := by group
   -- so `u ∈ C_G(X)° ≤ M`
-  have hkill := killsIdeal_centralizerIdentityIdeal_of_mem_uniSubgroup
+  have hkill := killsIdeal_centraliserIdentityIdeal_of_mem_uniSubgroup
     (X : Set (WithConv (A →ₐ[k] k))) c hcX hu huX
   refine ⟨u, (killsIdeal_sup_iff _ _ _).2 ⟨fun a ha => hkill a (hCM ha),
     (killsIdeal_unipotent_iff k u).2 hu⟩, ?_⟩
@@ -253,21 +226,21 @@ theorem isGCompletelyReducible_of_sup_of_le_centralizer
 /-- **Both directions, for `C_G(X)° ≤ M ≤ C_G(X)`**: for `G` and `M`
 reductive and `X` `G`-completely reducible, `Y ≤ M(k)` is `M`-completely reducible iff `X ⊔ Y` is
 `G`-completely reducible. -/
-theorem isGCompletelyReducible_sup_iff_of_le_centralizer
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (hM : IsReductive k ((Spec ↧(A ⧸ I_M)).asOver (Spec ↧k)))
+theorem isGCompletelyReducible_sup_iff_of_le_centraliser
+    (hred : IsReductive k (Spec[k] A))
+    (hM : IsReductive k (Spec[k] (A ⧸ I_M)))
     (X : Subgroup (WithConv (A →ₐ[k] k)))
     (hX : IsGCompletelyReducible k A
       (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
-    (hCM : I_M ≤ centralizerIdentityIdeal k A (X : Set (WithConv (A →ₐ[k] k))))
+    (hCM : I_M ≤ centraliserIdentityIdeal k A (X : Set (WithConv (A →ₐ[k] k))))
     (hMC : ∀ m : WithConv ((A ⧸ I_M) →ₐ[k] k), ∀ x ∈ X, Commute (pull m) x)
     (Y : Subgroup (WithConv ((A ⧸ I_M) →ₐ[k] k))) :
     IsGCompletelyReducible k A
         ((X ⊔ Y.map pull).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ↔
       IsGCompletelyReducible k (A ⧸ I_M)
         (Y.map (Spec.mapMulEquiv (R := k) (S := A ⧸ I_M) (T := k)).toMonoidHom) :=
-  ⟨isGCompletelyReducible_of_sup_of_le_centralizer I_M hred X hCM hMC Y,
-    isGCompletelyReducible_sup_of_normalizer I_M hred hM X hX hCM
+  ⟨isGCompletelyReducible_of_sup_of_le_centraliser I_M hred X hCM hMC Y,
+    isGCompletelyReducible_sup_of_normaliser I_M hred hM X hX hCM
       (fun m x hx => by rw [(hMC m x hx).eq, mul_inv_cancel_right]; exact hx) Y⟩
 
 end Main

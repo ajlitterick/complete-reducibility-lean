@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.IdentityComponent
 import AlgGroups.Structure.Dynamic.DynamicScheme
 import Mathlib.RingTheory.Smooth.Locus
@@ -12,7 +17,7 @@ import Mathlib.RingTheory.Filtration
 # Smoothness, Tangent Spaces, Dynamic Subgroups, and the Open Cell Theorem
 
 This file establishes the smoothness, dimension, and connectedness theory of linear algebraic
-groups, their dynamic subgroups `P_G(c)`, `L_G(c)`, `U_G(c)`, diagonalizable centralizers
+groups, their dynamic subgroups `P_G(c)`, `L_G(c)`, `U_G(c)`, diagonalisable centralisers
 `C_G(D)`, and finite `p'`-fixed-point subgroups `G^Γ` over an algebraically closed field `k`:
 
 1. **Generic Smoothness + Homogeneity (`smooth_of_reduced_hopfAlgebra`)**:
@@ -28,9 +33,9 @@ groups, their dynamic subgroups `P_G(c)`, `L_G(c)`, `U_G(c)`, diagonalizable cen
 3. **Square-Zero Infinitesimal Lifting (`AugDeriv`) and Smoothness of Subgroups**:
    * `formallySmooth_of_fixed_finite_p'_action`: fixed-point subgroup `G^Γ` for any finite group
      `Γ` of Hopf automorphisms with `(|Γ| : k) ≠ 0` is formally smooth, smooth, and reduced.
-   * `formallySmooth_diagCentralizer`: scheme-theoretic centralizer `C_G(D)` of any diagonalizable
+   * `formallySmooth_diagCentraliser`: scheme-theoretic centraliser `C_G(D)` of any diagonalisable
      group scheme `D = Spec k[M]` (in particular any torus `S` or cocharacter `c : 𝔾ₘ → G`) is
-     formally smooth, smooth, and reduced (arbitrary characteristic!).
+     formally smooth, smooth, and reduced (arbitrary characteristic).
    * `formallySmooth_dynamicParabolic`, `formallySmooth_dynamicLevi`,
      `formallySmooth_dynamicUnipotent`: `P_G(c)`, `L_G(c)`, `U_G(c)` are all formally smooth,
      smooth, and reduced.
@@ -52,7 +57,7 @@ namespace AlgebraicGeometry
 
 namespace GroupScheme
 
-/-! ### 1. Generic Smoothness + Homogeneity, and Formal Smoothness implies Reduced -/
+/-! ### Generic Smoothness + Homogeneity, and Formal Smoothness implies Reduced -/
 
 section SmoothnessFoundations
 
@@ -64,7 +69,7 @@ private lemma ideal_pow_mono {R : Type u} [CommRing R] {I J : Ideal R} (h : I �
 
 /-- If `A` is a reduced ring and `p` is a minimal prime of `A`, then `Localization.AtPrime p` is
 a field. -/
-private lemma isField_localization_atPrime_of_mem_minimalPrimes {A : Type u} [CommRing A]
+private lemma isField_localisation_atPrime_of_mem_minimalPrimes {A : Type u} [CommRing A]
     [_root_.IsReduced A] {p : Ideal A} [p.IsPrime] (hp : p ∈ minimalPrimes A) :
     IsField (Localization.AtPrime p) := by
   have hred : _root_.IsReduced (Localization.AtPrime p) := ⟨fun x ⟨n, hn⟩ => by
@@ -142,7 +147,7 @@ theorem smooth_of_reduced_hopfAlgebra {k A : Type u} [Field k] [IsAlgClosed k]
     have hp_smooth : (⟨p, hp_min.1.1⟩ : PrimeSpectrum A) ∈ Algebra.smoothLocus k A := by
       change Algebra.FormallySmooth k (Localization.AtPrime p)
       let _ : Field (Localization.AtPrime p) :=
-        (isField_localization_atPrime_of_mem_minimalPrimes (p := p) hp_min).toField
+        (isField_localisation_atPrime_of_mem_minimalPrimes (p := p) hp_min).toField
       have : Algebra.EssFiniteType k A := Algebra.EssFiniteType.of_finiteType k A
       have : Algebra.EssFiniteType A (Localization.AtPrime p) :=
         Algebra.EssFiniteType.of_isLocalization _ p.primeCompl
@@ -354,13 +359,13 @@ private lemma finite_mvPoly_quotient_augPow (k : Type u) [Field k] (d n : ℕ) :
       by_cases hms : m ∈ p.support
       · rw [Finset.sum_eq_single m]
         · simp
-        · intro m' _ hne; simp [hne, Ne.symm hne]
+        · intro m' _ hne; simp [Ne.symm hne]
         · intro hnot; exact absurd (Finset.mem_filter.mpr ⟨hms, hm⟩) hnot
       · have h0 : p.coeff m = 0 := MvPolynomial.notMem_support_iff.mp hms
         rw [h0, zero_sub, neg_eq_zero]
         refine Finset.sum_eq_zero fun m' hm' => ?_
         have hne : m' ≠ m := fun h => hms (h ▸ (Finset.mem_filter.mp hm').1)
-        simp [hne, Ne.symm hne]
+        simp [Ne.symm hne]
     have heq : Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n) p =
         Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n) p_lt := by
       rw [Ideal.Quotient.eq]; exact hdiff
@@ -389,7 +394,7 @@ private lemma finite_mvPoly_quotient_augPow (k : Type u) [Field k] (d n : ℕ) :
 /-- **Power-series jet isomorphism** for a formally smooth finite-type algebra `B` over `k = k̄`:
 at any maximal ideal `m` of `B`, there exist `d : ℕ` and `φ : k[X₁, ..., X_d] →ₐ[k] B` mapping
 `X_i` into `m` such that `φ` induces a `k`-algebra isomorphism
-`k[X₁, ..., X_d] ⧸ (X)^n ≃ₐ[k] B ⧸ m^n` for every `n : ℕ`! -/
+`k[X₁, ..., X_d] ⧸ (X)^n ≃ₐ[k] B ⧸ m^n` for every `n : ℕ`. -/
 theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] [IsAlgClosed k]
     [CommRing B] [Algebra k B] [Algebra.FiniteType k B] [Algebra.FormallySmooth k B]
     (m : Ideal B) [m.IsMaximal] :
@@ -528,7 +533,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← hx_mk i, Algebra.smul_def]
     rfl
-  -- Step 3: Every `y ∈ m^n` lies in `φ (aug^n) + m^(n+1)`!
+  -- Step 3: Every `y ∈ m^n` lies in `φ (aug^n) + m^(n+1)`.
   have hm_pow_lin : ∀ (n : ℕ) (y : B), y ∈ m ^ n →
       ∃ p ∈ (mvPolyAugIdeal k d) ^ n, y - φ p ∈ m ^ (n + 1) := by
     intro n
@@ -559,7 +564,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
         have : u + v - φ (p + q) = (u - φ p) + (v - φ q) := by rw [map_add]; ring
         rw [this]
         exact (m ^ (n + 2)).add_mem hup hvq
-  -- Step 4: `φ_n` is surjective for EVERY `n : ℕ`!
+  -- Step 4: `φ_n` is surjective for every `n : ℕ`.
   have hφ_n_surj : ∀ n : ℕ, Function.Surjective (φ_n n) := by
     intro n
     induction n with
@@ -583,7 +588,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
       have : φ (p + r) - a = -((a - φ p) - φ r) := by rw [map_add]; ring
       rw [this]
       exact (m ^ (n + 1)).neg_mem hdiff2
-  -- Step 5: `φ_2` is bijective!
+  -- Step 5: `φ_2` is bijective.
   have hφ_2_bij : Function.Bijective (φ_n 2) := by
     refine ⟨?_, hφ_n_surj 2⟩
     rw [injective_iff_map_eq_zero]
@@ -638,7 +643,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
         · intro j _ hji
           have hne : Finsupp.single j 1 ≠ Finsupp.single i 1 := fun h =>
             hji (by have := congrArg (fun f : Fin d →₀ ℕ => f j) h; simp [hji] at this)
-          simp [hne, Ne.symm hne]
+          simp [Ne.symm hne]
         · intro hi_not; exact absurd (Finset.mem_univ i) hi_not
     have hplin_mem : φ p_lin ∈ m ^ 2 := by
       have h1 : φ p - φ p_lin ∈ m ^ 2 := by
@@ -698,7 +703,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
           rw [← Finsupp.degree_apply] at h2
           omega
       rw [he_eq]; exact hci i
-  -- Step 6: Assemble the `k`-algebra isomorphism `e_n` for EVERY `n : ℕ`!
+  -- Step 6: Assemble the `k`-algebra isomorphism `e_n` for every `n : ℕ`.
   refine ⟨d, φ, hφ_X, fun n => ?_⟩
   have hbij_n : Function.Bijective (φ_n n) := by
     by_cases hn0 : n = 0
@@ -725,7 +730,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
             simp [φ], AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply, sub_eq_zero] at h1
           exact h1
         exact hεφ.symm.trans hq
-      · -- Main case `n ≥ 2`: lift `e₂.symm ∘ mk₂` along `(P ⧸ aug^n) ↠ (P ⧸ aug^2)` using `FormallySmooth`!
+      · -- Main case `n ≥ 2`: lift `e₂.symm ∘ mk₂` along `(P ⧸ aug^n) ↠ (P ⧸ aug^2)` using `FormallySmooth`.
         have hn2 : 2 ≤ n := by omega
         let e₂ : (MvPolynomial (Fin d) k ⧸ (mvPolyAugIdeal k d) ^ 2) ≃ₐ[k] (B ⧸ m ^ 2) :=
           AlgEquiv.ofBijective (φ_n 2) hφ_2_bij
@@ -763,7 +768,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
           AlgHom.congr_fun
             (Algebra.FormallySmooth.comp_liftOfSurjective
               (e₂.symm.toAlgHom.comp (Ideal.Quotient.mkₐ k (m ^ 2))) π₂ hπ₂_surj hker_nilp) b0
-        -- `ψ_n` maps `m` into `aug / aug^n`!
+        -- `ψ_n` maps `m` into `aug / aug^n`.
         have hψ_m : ∀ a ∈ m, ψ_n a ∈
             Ideal.map (Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n)) (mvPolyAugIdeal k d) := by
           intro a ha
@@ -813,7 +818,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
           exact ha'
         let ψbar : (B ⧸ m ^ n) →ₐ[k] (MvPolynomial (Fin d) k ⧸ (mvPolyAugIdeal k d) ^ n) :=
           Ideal.Quotient.liftₐ (m ^ n) ψ_n hψ_mn
-        -- Prove `ψ_n` is surjective by downward induction on degree `j = n, n-1, ..., 0`!
+        -- Prove `ψ_n` is surjective by downward induction on degree `j = n, n-1, ..., 0`.
         have hψ_xi : ∀ i : Fin d,
             Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n) (MvPolynomial.X i) - ψ_n (x i) ∈
               Ideal.map (Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n)) ((mvPolyAugIdeal k d) ^ 2) := by
@@ -876,7 +881,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
               · exact ih (MvPolynomial.monomial e (p.coeff e))
                   ((mem_mvPolyAugIdeal_pow_iff _).mpr fun e' he' => by
                     rw [MvPolynomial.coeff_monomial, ite_eq_right (fun h => by rw [← h] at hgt; omega)])
-              · -- `e.degree = j`: write `monomial e 1 = ∏ i, X i ^ e i` and compare with `∏ i, ψ_n (x i) ^ e i`!
+              · -- `e.degree = j`: write `monomial e 1 = ∏ i, X i ^ e i` and compare with `∏ i, ψ_n (x i) ^ e i`.
                 have hej : e.degree = j := by omega
                 have hlist_mem : ∀ l' : List (Fin d),
                     (l'.map (MvPolynomial.X (R := k))).prod ∈ (mvPolyAugIdeal k d) ^ l'.length := by
@@ -976,7 +981,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
           obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective z
           obtain ⟨b0, hb0⟩ := hψ_aug_pow n p (by rw [Nat.sub_self, pow_zero, Ideal.one_eq_top]; exact Submodule.mem_top)
           exact ⟨Ideal.Quotient.mk (m ^ n) b0, hb0⟩
-        -- Compare finite `k`-vector space dimensions via `ψbar ∘ φ_n`!
+        -- Compare finite `k`-vector space dimensions via `ψbar ∘ φ_n`.
         have : Module.Finite k (MvPolynomial (Fin d) k ⧸ (mvPolyAugIdeal k d) ^ n) :=
           finite_mvPoly_quotient_augPow k d n
         have hcomp_surj : Function.Surjective ((ψbar.comp (φ_n n)).toLinearMap) :=
@@ -986,9 +991,9 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
         exact ⟨Function.Injective.of_comp hcomp_inj, hφ_n_surj n⟩
   exact ⟨AlgEquiv.ofBijective (φ_n n) hbij_n, fun p => rfl⟩
 
-/-- Every maximal ideal localization of a formally smooth finite-type algebra over `k = k̄` is an
+/-- Every maximal ideal localisation of a formally smooth finite-type algebra over `k = k̄` is an
 integral domain (`IsDomain (Localization.AtPrime m)`). -/
-theorem isDomain_localization_atPrime_of_formallySmooth {k B : Type u} [Field k] [IsAlgClosed k]
+theorem isDomain_localisation_atPrime_of_formallySmooth {k B : Type u} [Field k] [IsAlgClosed k]
     [CommRing B] [Algebra k B] [Algebra.FiniteType k B] [Algebra.FormallySmooth k B]
     (m : Ideal B) [m.IsMaximal] :
     IsDomain (Localization.AtPrime m) := by
@@ -996,11 +1001,11 @@ theorem isDomain_localization_atPrime_of_formallySmooth {k B : Type u} [Field k]
   obtain ⟨d, φ, hφ_X, he⟩ := exists_mvPoly_quotient_equiv_of_formallySmooth (k := k) m
   let R := Localization.AtPrime m
   let mR := IsLocalRing.maximalIdeal R
-  -- Canonical isomorphism `B ⧸ m^n ≃ₐ[k] R ⧸ mR^n`!
+  -- Canonical isomorphism `B ⧸ m^n ≃ₐ[k] R ⧸ mR^n`.
   have hloc_quot : ∀ n : ℕ, ∃ qIso : (B ⧸ m ^ n) ≃ₐ[k] (R ⧸ mR ^ n),
       ∀ b : B, qIso (Ideal.Quotient.mk (m ^ n) b) = Ideal.Quotient.mk (mR ^ n) (algebraMap B R b) := by
     intro n
-    -- Every `s ∉ m` is a unit in `B ⧸ m^n`!
+    -- Every `s ∉ m` is a unit in `B ⧸ m^n`.
     have hs_unit : ∀ s ∈ m.primeCompl, IsUnit (Ideal.Quotient.mk (m ^ n) s) := by
       intro s hs
       have hsup : Ideal.span {s} ⊔ m = ⊤ := by
@@ -1011,7 +1016,7 @@ theorem isDomain_localization_atPrime_of_formallySmooth {k B : Type u} [Field k]
       obtain ⟨u, hu, r, hr, hur⟩ := hsup
       rw [Ideal.mem_span_singleton] at hu
       obtain ⟨t, rfl⟩ := hu
-      -- `1 - s * t = r ∈ m`, so `r^n ∈ m^n`, and `s * t * (1 + r + ... + r^(n-1)) = 1 - r^n ≡ 1 mod m^n`!
+      -- `1 - s * t = r ∈ m`, so `r^n ∈ m^n`, and `s * t * (1 + r + ... + r^(n-1)) = 1 - r^n ≡ 1 mod m^n`.
       have hst : (1 : B ⧸ m ^ n) - Ideal.Quotient.mk (m ^ n) (s * t) = Ideal.Quotient.mk (m ^ n) r := by
         rw [← map_one (Ideal.Quotient.mk (m ^ n)), ← map_sub]
         congr 1; linear_combination -hur
@@ -1071,7 +1076,7 @@ theorem isDomain_localization_atPrime_of_formallySmooth {k B : Type u} [Field k]
       exact RingHom.congr_fun hcomp x
     exact ⟨AlgEquiv.ofBijective toLoc ⟨Function.LeftInverse.injective hleft,
       Function.RightInverse.surjective hright⟩, fun _ => rfl⟩
-  -- Combine `e_n` and `qIso_n` into `ψ_n : (P ⧸ aug^n) ≃ₐ[k] (R ⧸ mR^n)`!
+  -- Combine `e_n` and `qIso_n` into `ψ_n : (P ⧸ aug^n) ≃ₐ[k] (R ⧸ mR^n)`.
   have hiso : ∀ n : ℕ, ∃ E : (MvPolynomial (Fin d) k ⧸ (mvPolyAugIdeal k d) ^ n) ≃ₐ[k] (R ⧸ mR ^ n),
       ∀ p : MvPolynomial (Fin d) k,
         E (Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n) p) =
@@ -1079,7 +1084,7 @@ theorem isDomain_localization_atPrime_of_formallySmooth {k B : Type u} [Field k]
     obtain ⟨e1, he1⟩ := he n
     obtain ⟨e2, he2⟩ := hloc_quot n
     exact ⟨e1.trans e2, fun p => by simp [he1, he2]⟩
-  -- Show `R` has no zero divisors via Krull's intersection theorem!
+  -- Show `R` has no zero divisors via Krull's intersection theorem.
   have hkrull : ⨅ n : ℕ, mR ^ n = ⊥ :=
     Ideal.iInf_pow_eq_bot_of_isLocalRing mR (IsLocalRing.maximalIdeal.isMaximal R).ne_top
   have : NoZeroDivisors R := ⟨fun {a b} hab => by
@@ -1126,7 +1131,7 @@ theorem isDomain_localization_atPrime_of_formallySmooth {k B : Type u} [Field k]
       rw [← hE_N g, hg, E_N.apply_symm_apply]
     have hfa_diff : algebraMap B R (φ f) - a ∈ mR ^ N := Ideal.Quotient.eq.mp hfa
     have hgb_diff : algebraMap B R (φ g) - b ∈ mR ^ N := Ideal.Quotient.eq.mp hgb
-    -- Show `f ∈ aug^r \ aug^(r+1)` and `g ∈ aug^s \ aug^(s+1)`!
+    -- Show `f ∈ aug^r \ aug^(r+1)` and `g ∈ aug^s \ aug^(s+1)`.
     have hmem_aug : ∀ (t : ℕ) (ht : t ≤ N) (p : MvPolynomial (Fin d) k) (x : R),
         algebraMap B R (φ p) - x ∈ mR ^ N →
         (p ∈ (mvPolyAugIdeal k d) ^ t ↔ x ∈ mR ^ t) := by
@@ -1145,7 +1150,7 @@ theorem isDomain_localization_atPrime_of_formallySmooth {k B : Type u} [Field k]
     have hg_in : g ∈ (mvPolyAugIdeal k d) ^ s := (hmem_aug s (by omega) g b hgb_diff).mpr hb_in
     have hg_out : g ∉ (mvPolyAugIdeal k d) ^ (s + 1) :=
       mt (hmem_aug (s + 1) (by omega) g b hgb_diff).mp hb_out
-    -- Lowest homogeneous components `f_r` and `g_s` are nonzero!
+    -- Lowest homogeneous components `f_r` and `g_s` are nonzero.
     let fr := MvPolynomial.homogeneousComponent r f
     let gs := MvPolynomial.homogeneousComponent s g
     have hfr_ne : fr ≠ 0 := by
@@ -1181,7 +1186,7 @@ theorem isDomain_localization_atPrime_of_formallySmooth {k B : Type u} [Field k]
       have hwt := hhom he_ne
       change (Finsupp.weight (fun _ : Fin d => (1 : ℕ))) e = r + s at hwt
       rwa [← Finsupp.degree_eq_weight_one] at hwt
-    -- Compute `(f * g).coeff e = (fr * gs).coeff e ≠ 0`!
+    -- Compute `(f * g).coeff e = (fr * gs).coeff e ≠ 0`.
     have hfg_coeff : (f * g).coeff e = (fr * gs).coeff e := by
       rw [MvPolynomial.coeff_mul, MvPolynomial.coeff_mul]
       refine Finset.sum_congr rfl fun xy hxy => ?_
@@ -1203,7 +1208,7 @@ theorem isDomain_localization_atPrime_of_formallySmooth {k B : Type u} [Field k]
     have hfg_out : f * g ∉ (mvPolyAugIdeal k d) ^ N := by
       intro hmem
       exact he_ne (hfg_coeff ▸ (mem_mvPolyAugIdeal_pow_iff (f * g)).mp hmem e (by omega))
-    -- Contradiction with `a * b = 0`!
+    -- Contradiction with `a * b = 0`.
     have hfg_zero : Ideal.Quotient.mk (mR ^ N) (algebraMap B R (φ (f * g))) = 0 := by
       rw [map_mul, map_mul, map_mul, hfa, hgb, ← map_mul, hab, map_zero]
     apply hfg_out
@@ -1234,7 +1239,7 @@ theorem isReduced_of_formallySmooth {k B : Type u} [Field k] [IsAlgClosed k]
     exact hb0 h1
   obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal ann hann_ne
   have : IsDomain (Localization.AtPrime m) :=
-    isDomain_localization_atPrime_of_formallySmooth (k := k) m
+    isDomain_localisation_atPrime_of_formallySmooth (k := k) m
   have hloc_zero : algebraMap B (Localization.AtPrime m) b = 0 := by
     have hpow : (algebraMap B (Localization.AtPrime m) b) ^ n = 0 := by
       rw [← map_pow, hn, map_zero]
@@ -1245,7 +1250,7 @@ theorem isReduced_of_formallySmooth {k B : Type u} [Field k] [IsAlgClosed k]
 
 end SmoothnessFoundations
 
-/-! ### 2. Square-Zero Kernels (`AugDeriv`) and Smoothness of Subgroups -/
+/-! ### Square-Zero Kernels (`AugDeriv`) and Smoothness of Subgroups -/
 
 section SquareZeroLifting
 
@@ -1439,7 +1444,7 @@ lemma ofKer_toConv (hJ : J ^ 2 = ⊥) (D : AugDeriv k A J) :
       algebraMap k R (Coalgebra.counit (R := k) a) = (D a).1
   ring
 
-/-- Group multiplication in `ker (G(R) → G(R ⧸ J))` corresponds to addition in `AugDeriv k A J`! -/
+/-- Group multiplication in `ker (G(R) → G(R ⧸ J))` corresponds to addition in `AugDeriv k A J`. -/
 lemma toConv_add (hJ : J ^ 2 = ⊥) (D₁ D₂ : AugDeriv k A J) :
     (D₁ + D₂).toConv hJ = D₁.toConv hJ * D₂.toConv hJ := by
   apply WithConv.ext
@@ -1624,7 +1629,7 @@ lemma killsIdeal_fixedIdeal_iff {k A T : Type u} [CommRing k] [CommRing A] [Hopf
     exact AlgHom.congr_fun (h γ) a
 
 /-- If `Γ` acts on `A` by bialgebra automorphisms (`ρ : Γ → (A →ₐc[k] A)` with group action law),
-then `fixedIdeal k A ρ` is a Hopf ideal! -/
+then `fixedIdeal k A ρ` is a Hopf ideal. -/
 lemma isHopfIdeal_fixedIdeal {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
     {Γ : Type*} (ρ : Γ → (A →ₐc[k] A)) :
     (fixedIdeal k A (fun γ => (ρ γ).toAlgHom)).IsHopfIdeal k := by
@@ -1673,7 +1678,7 @@ lemma isHopfIdeal_fixedIdeal {k A : Type u} [Field k] [CommRing A] [HopfAlgebra 
 /-- **Smoothness of `G^Γ` for any finite `p'`-group `Γ` of bialgebra automorphisms**:
 if `A` is formally smooth over `k` and `Γ` is a finite group with `(Fintype.card Γ : k) ≠ 0`
 acting contravariantly on `A` by bialgebra automorphisms (`ρ (γ₁ * γ₂) a = ρ γ₂ (ρ γ₁ a)`),
-then `A ⧸ fixedIdeal k A ρ` is formally smooth over `k` (hence smooth and reduced when `k = k̄`)! -/
+then `A ⧸ fixedIdeal k A ρ` is formally smooth over `k` (hence smooth and reduced when `k = k̄`). -/
 theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
     [CommRing A] [HopfAlgebra k A] [Algebra.FormallySmooth k A]
     {Γ : Type*} [Group Γ] [Fintype Γ] (hcard : (Fintype.card Γ : k) ≠ 0)
@@ -1684,7 +1689,7 @@ theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
   let I := fixedIdeal k A (fun γ => (ρ γ).toAlgHom)
   rw [Algebra.FormallySmooth.iff_comp_surjective]
   intro R _ _ J hJ fbar
-  -- Lift `fbar ∘ mk_I : A →ₐ[k] R ⧸ J` to `g₀ : WithConv (A →ₐ[k] R)` via formal smoothness of `A`!
+  -- Lift `fbar ∘ mk_I : A →ₐ[k] R ⧸ J` to `g₀ : WithConv (A →ₐ[k] R)` via formal smoothness of `A`.
   let gbar : WithConv (A →ₐ[k] R ⧸ J) := WithConv.toConv (fbar.comp (Ideal.Quotient.mkₐ k I))
   have hgbar_kills : KillsIdeal k A I gbar := fun x hx => by
     change fbar (Ideal.Quotient.mkₐ k I x) = 0
@@ -1697,7 +1702,7 @@ theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
     apply WithConv.ext; ext a
     rw [convPost_ofConv_apply]
     exact AlgHom.congr_fun (Algebra.FormallySmooth.comp_lift J ⟨2, hJ⟩ gbar.ofConv) a
-  -- Define the left action `act γ g := g ∘ ρ γ` on `G(R)`!
+  -- Define the left action `act γ g := g ∘ ρ γ` on `G(R)`.
   let act : Γ → WithConv (A →ₐ[k] R) → WithConv (A →ₐ[k] R) :=
     fun γ g => WithConv.toConv (g.ofConv.comp (ρ γ).toAlgHom)
   have hact_mul : ∀ γ g₁ g₂, act γ (g₁ * g₂) = act γ g₁ * act γ g₂ := fun γ g₁ g₂ => by
@@ -1723,7 +1728,7 @@ theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
     apply WithConv.ext; ext a
     change g.ofConv (ρ γ₂ (ρ γ₁ a)) = g.ofConv (ρ (γ₁ * γ₂) a)
     rw [hρ_mul]
-  -- Action on `AugDeriv k A J`: `actD γ D a = D (ρ γ a)`!
+  -- Action on `AugDeriv k A J`: `actD γ D a = D (ρ γ a)`.
   let actD : Γ → AugDeriv k A J →ₗ[k] AugDeriv k A J := fun γ =>
     { toFun := fun D =>
         { toLinearMap := D.toLinearMap ∘ₗ (ρ γ).toAlgHom.toLinearMap
@@ -1739,7 +1744,7 @@ theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
     change algebraMap k R (Coalgebra.counit (R := k) (ρ γ a)) + (D (ρ γ a)).1 =
       algebraMap k R (Coalgebra.counit (R := k) a) + (D (ρ γ a)).1
     rw [bialgHom_counit_apply]
-  -- Define `u γ : AugDeriv k A J` corresponding to `act γ g₀ * g₀⁻¹ ∈ ker(G(R) → G(R/J))`!
+  -- Define `u γ : AugDeriv k A J` corresponding to `act γ g₀ * g₀⁻¹ ∈ ker(G(R) → G(R/J))`.
   have hu_ker : ∀ γ : Γ, convPost k A (Ideal.Quotient.mkₐ k J) (act γ g₀ * g₀⁻¹) = 1 := fun γ => by
     rw [map_mul, map_inv]
     have hact_proj : convPost k A (Ideal.Quotient.mkₐ k J) (act γ g₀) = gbar := by
@@ -1752,14 +1757,14 @@ theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
       exact AlgHom.congr_fun (hgbar_fix γ) a
     rw [hact_proj, hg₀_proj, mul_inv_cancel]
   let u : Γ → AugDeriv k A J := fun γ => AugDeriv.ofKer hJ (hu_ker γ)
-  -- Cocycle identity: `actD τ (u γ) = u (τ * γ) - u τ`!
+  -- Cocycle identity: `actD τ (u γ) = u (τ * γ) - u τ`.
   have hcocycle : ∀ τ γ : Γ, actD τ (u γ) = u (τ * γ) - u τ := fun τ γ => by
     apply AugDeriv.toConv_injective hJ
     rw [← hact_toConv, AugDeriv.toConv_ofKer, sub_eq_add_neg, AugDeriv.toConv_add,
       AugDeriv.toConv_neg, AugDeriv.toConv_ofKer, AugDeriv.toConv_ofKer,
       hact_mul, hact_inv, hact_comp]
     group
-  -- Average: `v := (|Γ| : k)⁻¹ • ∑ γ, u γ` satisfies `actD τ v = v - u τ`!
+  -- Average: `v := (|Γ| : k)⁻¹ • ∑ γ, u γ` satisfies `actD τ v = v - u τ`.
   let v : AugDeriv k A J := (Fintype.card Γ : k)⁻¹ • ∑ γ : Γ, u γ
   have hv_act : ∀ τ : Γ, actD τ v = v - u τ := fun τ => by
     dsimp only [v]
@@ -1769,7 +1774,7 @@ theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
       smul_sub, smul_smul, inv_mul_cancel₀ hcard, one_smul]
     congr 2
     exact Fintype.sum_equiv (Equiv.mulLeft τ) _ _ (fun _ => rfl)
-  -- Set `g := v.toConv hJ * g₀`! Then `g` is `Γ`-fixed and lifts `gbar`!
+  -- Set `g := v.toConv hJ * g₀`. Then `g` is `Γ`-fixed and lifts `gbar`.
   let g : WithConv (A →ₐ[k] R) := v.toConv hJ * g₀
   have hg_fix : ∀ τ : Γ, act τ g = g := fun τ => by
     dsimp only [g]
@@ -1787,7 +1792,7 @@ theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
   exact (convPost_ofConv_apply k (Ideal.Quotient.mkₐ k J) g a).symm.trans
     (AlgHom.congr_fun (congrArg WithConv.ofConv hproj) a)
 
-/-! #### 2b. Smoothness of diagonalizable centralizers `C_G(D)` (arbitrary characteristic!) -/
+/-! #### 2b. Smoothness of diagonalisable centralisers `C_G(D)` (arbitrary characteristic) -/
 
 section DiagCentralizer
 
@@ -1865,18 +1870,18 @@ lemma counit_diagConjCoeff (φ : A →ₐc[k] AddMonoidAlgebra k M) (m : M) (a :
   · subst hm; simp
   · simp [hm, Finsupp.single_eq_of_ne hm]
 
-/-- The centralizer ideal `I_{C_G(D)}` of a diagonalizable morphism `φ : A →ₐc[k] k[M]`,
+/-- The centraliser ideal `I_{C_G(D)}` of a diagonalisable morphism `φ : A →ₐc[k] k[M]`,
 generated by `diagConjCoeff φ m a` for all `m ≠ 0` and `a : A`. -/
-def diagCentralizerIdeal (k A : Type u) [Field k] [CommRing A] [HopfAlgebra k A]
+def diagCentraliserIdeal (k A : Type u) [Field k] [CommRing A] [HopfAlgebra k A]
     {M : Type u} [AddCommGroup M] (φ : A →ₐc[k] AddMonoidAlgebra k M) : Ideal A :=
   Ideal.span {x : A | ∃ (a : A) (m : M), m ≠ 0 ∧ x = diagConjCoeff φ m a}
 
-lemma killsIdeal_diagCentralizerIdeal_iff (T : Type u) [CommRing T] [Algebra k T]
+lemma killsIdeal_diagCentraliserIdeal_iff (T : Type u) [CommRing T] [Algebra k T]
     (φ : A →ₐc[k] AddMonoidAlgebra k M) (g : WithConv (A →ₐ[k] T)) :
-    KillsIdeal k A (diagCentralizerIdeal k A φ) g ↔
+    KillsIdeal k A (diagCentraliserIdeal k A φ) g ↔
       diagOrbitHom T φ g = convPost k A AddMonoidAlgebra.singleZeroAlgHom g := by
   classical
-  rw [diagCentralizerIdeal, killsIdeal_span_iff]
+  rw [diagCentraliserIdeal, killsIdeal_span_iff]
   constructor
   · intro h
     apply WithConv.ext; apply AlgHom.ext; intro a
@@ -1887,7 +1892,7 @@ lemma killsIdeal_diagCentralizerIdeal_iff (T : Type u) [CommRing T] [Algebra k T
     by_cases hm : m = 0
     · subst hm
       simp only [Finsupp.single_eq_same]
-      -- Evaluate `diagOrbitHom T φ g` at `1 ∈ D(T)` (via counit `k[M] → k`, sending `single m 1 ↦ 1`)!
+      -- Evaluate `diagOrbitHom T φ g` at `1 ∈ D(T)` (via counit `k[M] → k`, sending `single m 1 ↦ 1`).
       let ev1 : AddMonoidAlgebra T M →ₐ[k] T := AddMonoidAlgebra.liftNCAlgHom
         (AlgHom.id k T) (1 : Multiplicative M →* T) (fun _ _ => Commute.all _ _)
       have hev1_char : convPost k A ev1 (diagCharT T φ) = 1 := by
@@ -1942,15 +1947,15 @@ lemma killsIdeal_diagCentralizerIdeal_iff (T : Type u) [CommRing T] [Algebra k T
     change (AddMonoidAlgebra.single (0 : M) (g.ofConv a)).coeff m = 0
     rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne hm]
 
-/-- `diagCentralizerIdeal k A φ` is a Hopf ideal of `A`! -/
-instance isHopfIdeal_diagCentralizerIdeal (φ : A →ₐc[k] AddMonoidAlgebra k M) :
-    (diagCentralizerIdeal k A φ).IsHopfIdeal k := by
+/-- `diagCentraliserIdeal k A φ` is a Hopf ideal of `A`. -/
+instance isHopfIdeal_diagCentraliserIdeal (φ : A →ₐc[k] AddMonoidAlgebra k M) :
+    (diagCentraliserIdeal k A φ).IsHopfIdeal k := by
   refine isHopfIdeal_of_forall_subgroup k A _ fun T _ _ => ?_
   refine ⟨(MonoidHom.eqLocus (diagOrbitHom T φ)
     (convPost k A AddMonoidAlgebra.singleZeroAlgHom)), fun g =>
-      (killsIdeal_diagCentralizerIdeal_iff T φ g).symm⟩
+      (killsIdeal_diagCentraliserIdeal_iff T φ g).symm⟩
 
-/-- Action of `diagConjCoeff φ m` on `AugDeriv k A J` is again an `AugDeriv k A J`! -/
+/-- Action of `diagConjCoeff φ m` on `AugDeriv k A J` is again an `AugDeriv k A J`. -/
 noncomputable def diagWeightProj {R : Type u} [CommRing R] [Algebra k R] {J : Ideal R}
     (φ : A →ₐc[k] AddMonoidAlgebra k M) (m : M) (D : AugDeriv k A J) : AugDeriv k A J where
   toLinearMap := D.toLinearMap ∘ₗ diagConjCoeff φ m
@@ -1995,7 +2000,7 @@ noncomputable def diagWeightProj {R : Type u} [CommRing R] [Algebra k R] {J : Id
       · intro hnot; exact absurd (Finset.mem_insert_of_mem (Finset.mem_insert_self m _)) hnot
 
 /-- For a finitely generated Hopf algebra `A`, `diagWeightProj φ m D = 0` for all `m` outside a
-finite set `S : Finset M` (uniform in `R, J, D`)! -/
+finite set `S : Finset M` (uniform in `R, J, D`). -/
 lemma exists_finset_diagWeightProj_eq_zero [Algebra.FiniteType k A]
     (φ : A →ₐc[k] AddMonoidAlgebra k M) :
     ∃ S : Finset M, ∀ {R : Type u} [CommRing R] [Algebra k R] {J : Ideal R}
@@ -2039,14 +2044,14 @@ private lemma group_cocycle_id {G : Type*} [Group G] (a b g : G) :
       a * (b * g * b⁻¹ * g⁻¹) * a⁻¹ * (a * g * a⁻¹ * g⁻¹) := by
   group
 
-/-- **Smoothness of `C_G(D)` for ANY diagonalizable group scheme `D = Spec k[M]`**
-(arbitrary characteristic, via Haar-integral cocycle cancellation `g = C(0) · g₀`!):
-if `A` is formally smooth over `k`, then `A ⧸ diagCentralizerIdeal k A φ` is formally smooth! -/
-theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
+/-- **Smoothness of `C_G(D)` for any diagonalisable group scheme `D = Spec k[M]`**
+(arbitrary characteristic, via Haar-integral cocycle cancellation `g = C(0) · g₀`):
+if `A` is formally smooth over `k`, then `A ⧸ diagCentraliserIdeal k A φ` is formally smooth. -/
+theorem formallySmooth_diagCentraliser [Algebra.FormallySmooth k A]
     (φ : A →ₐc[k] AddMonoidAlgebra k M) :
-    Algebra.FormallySmooth k (A ⧸ diagCentralizerIdeal k A φ) := by
+    Algebra.FormallySmooth k (A ⧸ diagCentraliserIdeal k A φ) := by
   classical
-  let I := diagCentralizerIdeal k A φ
+  let I := diagCentraliserIdeal k A φ
   rw [Algebra.FormallySmooth.iff_comp_surjective]
   intro R _ _ J hJ fbar
   let gbar : WithConv (A →ₐ[k] R ⧸ J) := WithConv.toConv (fbar.comp (Ideal.Quotient.mkₐ k I))
@@ -2055,7 +2060,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
     rw [Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem.mpr hx, map_zero]
   have hgbar_cent : diagOrbitHom (R ⧸ J) φ gbar =
       convPost k A AddMonoidAlgebra.singleZeroAlgHom gbar :=
-    (killsIdeal_diagCentralizerIdeal_iff (R ⧸ J) φ gbar).mp hgbar_kills
+    (killsIdeal_diagCentraliserIdeal_iff (R ⧸ J) φ gbar).mp hgbar_kills
   -- Lift `gbar` to `g₀ ∈ G(R)`.
   let g₀ : WithConv (A →ₐ[k] R) :=
     WithConv.toConv (Algebra.FormallySmooth.lift J ⟨2, hJ⟩ gbar.ofConv)
@@ -2063,7 +2068,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
     apply WithConv.ext; apply AlgHom.ext; intro a
     rw [convPost_ofConv_apply]
     exact AlgHom.congr_fun (Algebra.FormallySmooth.comp_lift J ⟨2, hJ⟩ gbar.ofConv) a
-  -- Form the coboundary `h₀ := diagOrbitHom R φ g₀ * (const g₀)⁻¹` in `G(R[M])`!
+  -- Form the coboundary `h₀ := diagOrbitHom R φ g₀ * (const g₀)⁻¹` in `G(R[M])`.
   let JM : Ideal (AddMonoidAlgebra R M) :=
     Ideal.map (AddMonoidAlgebra.singleZeroAlgHom (R := k) (A := R) (M := M)).toRingHom J
   have hJM_sq : JM ^ 2 = ⊥ := by
@@ -2095,7 +2100,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
   let h₀ : WithConv (A →ₐ[k] AddMonoidAlgebra R M) :=
     diagOrbitHom R φ g₀ * (convPost k A AddMonoidAlgebra.singleZeroAlgHom g₀)⁻¹
   have hh₀_ker : convPost k A (Ideal.Quotient.mkₐ k JM) h₀ = 1 := by
-    -- Check `ker (AddMonoidAlgebra.mapAlgHom M (mkₐ J)) = JM`!
+    -- Check `ker (AddMonoidAlgebra.mapAlgHom M (mkₐ J)) = JM`.
     let qM : AddMonoidAlgebra R M →ₐ[k] AddMonoidAlgebra (R ⧸ J) M :=
       AddMonoidAlgebra.mapAlgHom M (Ideal.Quotient.mkₐ k J)
     have hqM_ker : ∀ p : AddMonoidAlgebra R M, qM p = 0 ↔ p ∈ JM := fun p => by
@@ -2156,7 +2161,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
     change qM (h₀.ofConv a) = algebraMap k (AddMonoidAlgebra (R ⧸ J) M) (Coalgebra.counit (R := k) a) at ha
     rw [ha, sub_self]
   let H₀ : AugDeriv k A JM := AugDeriv.ofKer hJM_sq hh₀_ker
-  -- Extract coefficient derivations `C m : AugDeriv k A J`!
+  -- Extract coefficient derivations `C m : AugDeriv k A J`.
   let C : M → AugDeriv k A J := fun m =>
     { toLinearMap :=
         { toFun := fun a => ⟨(H₀ a).1.coeff m, (hJM_mem _).mp (H₀ a).2 m⟩
@@ -2170,7 +2175,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
         rw [H₀.map_mul_leibniz]
         simp) }
   -- Prove the 1-cocycle identity at `(m, 0)` in `R[M][M]`:
-  -- `diagWeightProj φ m (C 0) + C m = if m = 0 then C 0 else 0`!
+  -- `diagWeightProj φ m (C 0) + C m = if m = 0 then C 0 else 0`.
   have hcocycle0 : ∀ m : M, diagWeightProj φ m (C 0) + C m = if m = 0 then C 0 else 0 := by
     let RMM := AddMonoidAlgebra (AddMonoidAlgebra R M) M
     let π₁ : AddMonoidAlgebra R M →ₐ[k] RMM := AddMonoidAlgebra.singleZeroAlgHom
@@ -2222,7 +2227,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
           rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same, AddMonoidAlgebra.coeff_single,
             Finsupp.single_eq_of_ne h12]
         · rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne (Ne.symm hn2)]; simp
-    -- Check `convPost k A π₁₂' (diagCharT R φ) = convPost k A π₁ (diagCharT R φ) * convPost k A π₂ (diagCharT R φ)`!
+    -- Check `convPost k A π₁₂' (diagCharT R φ) = convPost k A π₁ (diagCharT R φ) * convPost k A π₂ (diagCharT R φ)`.
     let d₁ := convPost k A π₁ (diagCharT R φ)
     let d₂ := convPost k A π₂ (diagCharT R φ)
     have hd₁₂ : convPost k A π₁₂' (diagCharT R φ) = d₁ * d₂ := by
@@ -2260,7 +2265,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
             AddMonoidAlgebra.single n (1 : AddMonoidAlgebra R M)
         rw [AddMonoidAlgebra.single_mul_single, zero_add, mul_one]
       exact LinearMap.congr_fun hlin (φ a)
-    -- Cocycle identity in `G(RMM)`: `convPost π₁₂' h₀ = (d₁ * convPost π₂ h₀ * d₁⁻¹) * convPost π₁ h₀`!
+    -- Cocycle identity in `G(RMM)`: `convPost π₁₂' h₀ = (d₁ * convPost π₂ h₀ * d₁⁻¹) * convPost π₁ h₀`.
     have hconst_eq : convPost k A π₁₂' (convPost k A AddMonoidAlgebra.singleZeroAlgHom g₀) =
         convPost k A π₁ (convPost k A AddMonoidAlgebra.singleZeroAlgHom g₀) ∧
         convPost k A π₂ (convPost k A AddMonoidAlgebra.singleZeroAlgHom g₀) =
@@ -2326,7 +2331,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
         rw [hsum_single]
         exact Ideal.sum_mem _ fun m₁ _ =>
           Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (hp m₂ m₁))
-    -- Express the three factors in `hcoc_grp` via `AugDeriv k A JMM`!
+    -- Express the three factors in `hcoc_grp` via `AugDeriv k A JMM`.
     have hπ_map_JM : ∀ (ψ : AddMonoidAlgebra R M →ₐ[k] RMM),
         (∀ r ∈ J, ψ (AddMonoidAlgebra.single 0 r) ∈ JMM) →
         ∀ x ∈ JM, ψ x ∈ JMM := by
@@ -2372,7 +2377,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
       apply AugDeriv.toConv_injective hJMM_sq
       rw [AugDeriv.toConv_add, hD₁₂_eq, hD₁_eq, AugDeriv.toConv_ofKer]
       exact hcoc_grp
-    -- Compute `((D_conj a).1.coeff 0).coeff m = (diagWeightProj φ m (C 0) a).1`!
+    -- Compute `((D_conj a).1.coeff 0).coeff m = (diagWeightProj φ m (C 0) a).1`.
     have hD_conj_coeff : ∀ (a : A) (m : M),
         (((D_conj a).1).coeff 0).coeff m = (diagWeightProj φ m (C 0) a).1 := by
       intro a m
@@ -2505,7 +2510,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
         · simp [hm, Finsupp.single_eq_of_ne hm]
       rw [hconst_m] at h0_eq
       exact (add_left_cancel h0_eq).symm
-    -- Now take `(coeff 0).coeff m` of `hD_sum : D₁₂ = D_conj + D₁`!
+    -- Now take `(coeff 0).coeff m` of `hD_sum : D₁₂ = D_conj + D₁`.
     intro m
     apply AugDeriv.ext; intro a
     apply Subtype.ext
@@ -2522,7 +2527,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
     split_ifs with hm
     · subst hm; rfl
     · rfl
-  -- NOW SET `g := (C 0).toConv hJ * g₀`!!
+  -- NOW SET `g := (C 0).toConv hJ * g₀`.
   let g : WithConv (A →ₐ[k] R) := (C 0).toConv hJ * g₀
   have hg_cent : diagOrbitHom R φ g = convPost k A AddMonoidAlgebra.singleZeroAlgHom g := by
     apply eq_of_mul_inv_eq_one
@@ -2614,7 +2619,7 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
       · simp
     rw [hsum0, AugDeriv.toConv_zero]
   have hg_kills : KillsIdeal k A I g :=
-    (killsIdeal_diagCentralizerIdeal_iff R φ g).mpr hg_cent
+    (killsIdeal_diagCentraliserIdeal_iff R φ g).mpr hg_cent
   refine ⟨Ideal.Quotient.liftₐ I g.ofConv hg_kills, ?_⟩
   apply Ideal.Quotient.algHom_ext; apply AlgHom.ext; intro a
   change Ideal.Quotient.mkₐ k J (g.ofConv a) = gbar.ofConv a
@@ -2624,14 +2629,14 @@ theorem formallySmooth_diagCentralizer [Algebra.FormallySmooth k A]
   exact (convPost_ofConv_apply k (Ideal.Quotient.mkₐ k J) g a).symm.trans
     (AlgHom.congr_fun (congrArg WithConv.ofConv hproj) a)
 
-/-- **Reducedness of `C_G(D)`** for any diagonalizable subgroup scheme `D = Spec k[M]` in a smooth
-affine group scheme `G = Spec A` over `k = k̄` (arbitrary characteristic!). -/
-theorem isReduced_diagCentralizer [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
+/-- **Reducedness of `C_G(D)`** for any diagonalisable subgroup scheme `D = Spec k[M]` in a smooth
+affine group scheme `G = Spec A` over `k = k̄` (arbitrary characteristic). -/
+theorem isReduced_diagCentraliser [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
     (φ : A →ₐc[k] AddMonoidAlgebra k M) :
-    _root_.IsReduced (A ⧸ diagCentralizerIdeal k A φ) := by
+    _root_.IsReduced (A ⧸ diagCentraliserIdeal k A φ) := by
   have : Algebra.Smooth k A := smooth_of_reduced_hopfAlgebra
-  have : Algebra.FormallySmooth k (A ⧸ diagCentralizerIdeal k A φ) :=
-    formallySmooth_diagCentralizer φ
+  have : Algebra.FormallySmooth k (A ⧸ diagCentraliserIdeal k A φ) :=
+    formallySmooth_diagCentraliser φ
   exact isReduced_of_formallySmooth (k := k)
 
 end DiagCentralizer
@@ -2642,13 +2647,13 @@ section DynamicSubgroupsSmooth
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
-/-- The cocharacter algebra hom `cocharAlg k c : A →ₐ[k] GmHopf k` is a bialgebra homomorphism! -/
-noncomputable def cocharBialgHom (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+/-- The cocharacter algebra hom `cocharAlg k c : A →ₐ[k] GmHopf k` is a bialgebra homomorphism. -/
+noncomputable def cocharBialgHom (c : Cocharacter k (Spec[k] A)) :
     A →ₐc[k] GmHopf k :=
   haveI := c.isMonHom
   (hopfSpecPreimage k c.hom).hom
 
-lemma cocharBialgHom_toAlgHom (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+lemma cocharBialgHom_toAlgHom (c : Cocharacter k (Spec[k] A)) :
     (cocharBialgHom c).toAlgHom = cocharAlg k c := by
   have := c.isMonHom
   have h1 : hopfSpecHom k (hopfSpecPreimage k c.hom) = c.hom := hopfSpec_map_preimage k c.hom
@@ -2722,12 +2727,12 @@ noncomputable def gmHopfToULift (k : Type u) [CommRing k] :
       rw [gmHopfToULiftT_single] }
 
 /-- Universe-lifted cocharacter bialgebra hom `A →ₐc[k] k[ULift.{u} ℤ]`. -/
-noncomputable def cocharULift (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+noncomputable def cocharULift (c : Cocharacter k (Spec[k] A)) :
     A →ₐc[k] AddMonoidAlgebra k (ULift.{u} ℤ) :=
   (gmHopfToULift k).comp (cocharBialgHom c)
 
 lemma diagCharT_cocharULift (T : Type u) [CommRing T] [Algebra k T]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     diagCharT T (cocharULift c) = convPost k A (gmHopfToULiftT k T) (cocharT k T c) := by
   apply WithConv.ext; apply AlgHom.ext; intro a
   rw [convPost_ofConv_apply]
@@ -2744,7 +2749,7 @@ lemma diagCharT_cocharULift (T : Type u) [CommRing T] [Algebra k T]
   exact AlgHom.congr_fun hcomp (cocharBialgHom c a)
 
 lemma diagOrbitHom_cocharULift (T : Type u) [CommRing T] [Algebra k T]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (g : WithConv (A →ₐ[k] T)) :
+    (c : Cocharacter k (Spec[k] A)) (g : WithConv (A →ₐ[k] T)) :
     diagOrbitHom T (cocharULift c) g = convPost k A (gmHopfToULiftT k T) (orbitHom k T c g) := by
   dsimp only [diagOrbitHom, orbitHom, MonoidHom.coe_mk, OneHom.coe_mk]
   rw [map_mul, map_mul, map_inv, diagCharT_cocharULift]
@@ -2757,15 +2762,15 @@ lemma diagOrbitHom_cocharULift (T : Type u) [CommRing T] [Algebra k T]
     rw [gmHopfToULiftT_single]; rfl
   rw [hconst]
 
-lemma dynCoeff_eq_diagConjCoeff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) (a : A) :
+lemma dynCoeff_eq_diagConjCoeff (c : Cocharacter k (Spec[k] A)) (n : ℤ) (a : A) :
     dynCoeff k c n a = diagConjCoeff (cocharULift c) (ULift.up n) a := by
   change ((orbitHom k A c (WithConv.toConv (AlgHom.id k A))).ofConv a).coeff n =
     ((diagOrbitHom A (cocharULift c) (WithConv.toConv (AlgHom.id k A))).ofConv a).coeff (ULift.up n)
   rw [diagOrbitHom_cocharULift, convPost_ofConv_apply, gmHopfToULiftT_coeff]
 
-lemma dynamicLeviIdeal_eq_diagCentralizerIdeal (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    dynamicLeviIdeal k A c = diagCentralizerIdeal k A (cocharULift c) := by
-  unfold dynamicLeviIdeal dynamicNonzeroGens diagCentralizerIdeal
+lemma dynamicLeviIdeal_eq_diagCentraliserIdeal (c : Cocharacter k (Spec[k] A)) :
+    dynamicLeviIdeal k A c = diagCentraliserIdeal k A (cocharULift c) := by
+  unfold dynamicLeviIdeal dynamicNonzeroGens diagCentraliserIdeal
   congr 1; ext x
   constructor
   · rintro ⟨a, n, hn, rfl⟩
@@ -2775,19 +2780,19 @@ lemma dynamicLeviIdeal_eq_diagCentralizerIdeal (c : Cocharacter k ((Spec ↧A).a
 
 /-- Weight-`n` projection on `AugDeriv k A J` for a cocharacter `c : 𝔾ₘ ⟶ Spec A`. -/
 noncomputable def dynWeightProj {R : Type u} [CommRing R] [Algebra k R] {J : Ideal R}
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) (D : AugDeriv k A J) :
+    (c : Cocharacter k (Spec[k] A)) (n : ℤ) (D : AugDeriv k A J) :
     AugDeriv k A J :=
   diagWeightProj (cocharULift c) (ULift.up n) D
 
 lemma dynWeightProj_apply {R : Type u} [CommRing R] [Algebra k R] {J : Ideal R}
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) (D : AugDeriv k A J) (a : A) :
+    (c : Cocharacter k (Spec[k] A)) (n : ℤ) (D : AugDeriv k A J) (a : A) :
     dynWeightProj c n D a = D (dynCoeff k c n a) := by
   change D (diagConjCoeff (cocharULift c) (ULift.up n) a) = D (dynCoeff k c n a)
   rw [dynCoeff_eq_diagConjCoeff]
 
 open Classical in
 lemma orbitHom_toConv_coeff {R : Type u} [CommRing R] [Algebra k R] {J : Ideal R}
-    (hJ : J ^ 2 = ⊥) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (D : AugDeriv k A J)
+    (hJ : J ^ 2 = ⊥) (c : Cocharacter k (Spec[k] A)) (D : AugDeriv k A J)
     (a : A) (n : ℤ) :
     ((orbitHom k R c (D.toConv hJ)).ofConv a).coeff n =
       (if n = 0 then algebraMap k R (Coalgebra.counit (R := k) a) else 0) +
@@ -2799,25 +2804,25 @@ lemma orbitHom_toConv_coeff {R : Type u} [CommRing R] [Algebra k R] {J : Ideal R
   simpa [hiff, dynWeightProj] using h
 
 /-- **Smoothness of `L_G(c)`**: for formally smooth `A` over `k`, `A ⧸ dynamicLeviIdeal k A c`
-is formally smooth over `k`! -/
+is formally smooth over `k`. -/
 theorem formallySmooth_dynamicLevi [Algebra.FormallySmooth k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     Algebra.FormallySmooth k (A ⧸ dynamicLeviIdeal k A c) := by
-  rw [dynamicLeviIdeal_eq_diagCentralizerIdeal]
-  exact formallySmooth_diagCentralizer (cocharULift c)
+  rw [dynamicLeviIdeal_eq_diagCentraliserIdeal]
+  exact formallySmooth_diagCentraliser (cocharULift c)
 
 /-- **Reducedness of `L_G(c)`** for reduced finite-type Hopf `A` over `k = k̄`. -/
 theorem isReduced_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     _root_.IsReduced (A ⧸ dynamicLeviIdeal k A c) := by
-  rw [dynamicLeviIdeal_eq_diagCentralizerIdeal]
-  exact isReduced_diagCentralizer (cocharULift c)
+  rw [dynamicLeviIdeal_eq_diagCentraliserIdeal]
+  exact isReduced_diagCentraliser (cocharULift c)
 
 /-- **Smoothness of `P_G(c)`** (Conrad–Gabber–Prasad Prop. 2.1.8, via `𝔾ₘ`-equivariant lifting
-`h(t) = w(t) · h̃(t)` in `G(R[t])`!): if `A` is formally smooth over `k`, then
-`A ⧸ dynamicParabolicIdeal k A c` is formally smooth over `k`! -/
+`h(t) = w(t) · h̃(t)` in `G(R[t])`): if `A` is formally smooth over `k`, then
+`A ⧸ dynamicParabolicIdeal k A c` is formally smooth over `k`. -/
 theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     Algebra.FormallySmooth k (A ⧸ dynamicParabolicIdeal k A c) := by
   classical
   let φ := cocharBialgHom c
@@ -2834,7 +2839,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
     rw [Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem.mpr hx, map_zero]
   have hgbar_par : gbar ∈ parSubgroup k (R ⧸ J) c := (killsIdeal_parabolic_iff (R ⧸ J) gbar).mp hgbar_kills
   obtain ⟨hbar, hhbar⟩ := hgbar_par
-  -- Step 1: Lift `hbar ∈ G((R/J)[t])` to `h₀ ∈ G(R[t])` using formal smoothness of `A`!
+  -- Step 1: Lift `hbar ∈ G((R/J)[t])` to `h₀ ∈ G(R[t])` using formal smoothness of `A`.
   let Jt : Ideal (Polynomial R) := Ideal.map Polynomial.C J
   have hJt_sq : Jt ^ 2 = ⊥ := by rw [← Ideal.map_pow, hJ, Ideal.map_bot]
   have hJt_mem : ∀ p : Polynomial R, p ∈ Jt ↔ ∀ r : ℕ, p.coeff r ∈ J := by
@@ -2881,7 +2886,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
     exact AlgHom.congr_fun
       (Algebra.FormallySmooth.comp_liftOfSurjective hbar.ofConv qPoly hqPoly_surj hqPoly_nilp) a
   -- Step 2: Form the `𝔾ₘ`-equivariance coboundary in `G(R[t][s, s⁻¹])`:
-  -- `c₀(s, t) := c(s) · h₀(t) · c(s)⁻¹ · h₀(st)⁻¹`!
+  -- `c₀(s, t) := c(s) · h₀(t) · c(s)⁻¹ · h₀(st)⁻¹`.
   let Rts := GmHopf (Polynomial R)
   let scaleR : Polynomial R →ₐ[R] Rts :=
     Polynomial.aeval (R := R) (AddMonoidAlgebra.single (1 : ℤ) (Polynomial.X : Polynomial R))
@@ -2931,7 +2936,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       · rw [hjq, Finsupp.single_eq_same, Polynomial.coeff_C_mul_X_pow,
           ite_eq_right (fun h => by omega)]
       · rw [Finsupp.single_eq_of_ne (Ne.symm hjq), Polynomial.coeff_zero]
-  -- Define `c₀ := orbitHom k (Polynomial R) c h₀ * (convPost k A scale h₀)⁻¹` in `G(R[t][s, s⁻¹])`!
+  -- Define `c₀ := orbitHom k (Polynomial R) c h₀ * (convPost k A scale h₀)⁻¹` in `G(R[t][s, s⁻¹])`.
   let c₀ : WithConv (A →ₐ[k] Rts) :=
     orbitHom k (Polynomial R) c h₀ * (convPost k A scale h₀)⁻¹
   let Jts : Ideal Rts :=
@@ -2972,7 +2977,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       rw [hsum_single]
       exact Ideal.sum_mem _ fun r _ =>
         Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (hp q r))
-  -- Check that `c₀` reduces to `1` modulo `Jts`!
+  -- Check that `c₀` reduces to `1` modulo `Jts`.
   have hc₀_ker : convPost k A (Ideal.Quotient.mkₐ k Jts) c₀ = 1 := by
     let qts : Rts →ₐ[k] GmHopf (Polynomial (R ⧸ J)) := AddMonoidAlgebra.mapAlgHom ℤ qPoly
     have hqts_ker : ∀ p : Rts, qts p = 0 ↔ p ∈ Jts := fun p => by
@@ -3192,7 +3197,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
     change qts (c₀.ofConv a) = algebraMap k _ (Coalgebra.counit (R := k) a) at ha
     rw [ha, sub_self]
   let C₀ : AugDeriv k A Jts := AugDeriv.ofKer hJts_sq hc₀_ker
-  -- Extract coefficient derivations `C r q : AugDeriv k A J` (coeff of `t^r s^q`)!
+  -- Extract coefficient derivations `C r q : AugDeriv k A J` (coeff of `t^r s^q`).
   let C : ℕ → ℤ → AugDeriv k A J := fun r q =>
     { toLinearMap :=
         { toFun := fun a => ⟨((C₀ a).1.coeff q).coeff r, (hJts_mem _).mp (C₀ a).2 q r⟩
@@ -3215,11 +3220,11 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           AddMonoidAlgebra.coeff_smul_apply, AddMonoidAlgebra.coeff_smul_apply,
           AddMonoidAlgebra.coeff_smul_apply]) }
   -- Step 3: Prove the 1-cocycle identity at `q₂ = r` in `R[t][s₁, s₁⁻¹][s₂, s₂⁻¹]`:
-  -- `dynWeightProj c q (C r r) + C r q = if q = r then C r r else 0`!
+  -- `dynWeightProj c q (C r r) + C r q = if q = r then C r r else 0`.
   have hcoc_r : ∀ (r : ℕ) (q : ℤ),
       dynWeightProj c q (C r r) + C r q = if q = (r : ℤ) then C r r else 0 := by
     intro r q
-    let R2 := GmHopf Rts -- outer variable `s₂`, inner variable `s₁`!
+    let R2 := GmHopf Rts -- outer variable `s₂`, inner variable `s₁`.
     let τ₁ : Rts →ₐ[k] R2 := AddMonoidAlgebra.singleZeroAlgHom -- `t ↦ t, s ↦ s₁`
     let emb_t : Polynomial R →ₐ[k] R2 := τ₁.comp AddMonoidAlgebra.singleZeroAlgHom
     let scale₂R : Polynomial R →ₐ[R] R2 :=
@@ -3383,7 +3388,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
             Finsupp.single_eq_of_ne h12, Polynomial.coeff_zero]
         · rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne (Ne.symm hn2)]; simp
     -- Group cocycle identity in `G(R2)`:
-    -- `convPost π₁₂ c₀ = (d₁ * convPost π₂ c₀ * d₁⁻¹) * convPost π₁_sc c₀`!
+    -- `convPost π₁₂ c₀ = (d₁ * convPost π₂ c₀ * d₁⁻¹) * convPost π₁_sc c₀`.
     let d₁ := convPost k A τ₁ (cocharT k (Polynomial R) c)
     let d₂ := convPost k A π₂ (cocharT k (Polynomial R) c)
     have hd₁₂ : convPost k A π₁₂ (cocharT k (Polynomial R) c) = d₁ * d₂ := by
@@ -3504,7 +3509,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       rw [hsc, hc1, hc2]
       dsimp only [d₁, d₂]
       group
-    -- Express all three terms as `AugDeriv k A J2` and take the `(q₂ = r, q₁ = q, deg = r)` coefficient!
+    -- Express all three terms as `AugDeriv k A J2` and take the `(q₂ = r, q₁ = q, deg = r)` coefficient.
     let J2 : Ideal R2 := Ideal.map (emb_t.toRingHom.comp Polynomial.C) J
     have hJ2_sq : J2 ^ 2 = ⊥ := by rw [← Ideal.map_pow, hJ, Ideal.map_bot]
     have hπ_map_Jts : ∀ (ψ : Rts →ₐ[k] R2),
@@ -3560,7 +3565,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       apply AugDeriv.toConv_injective hJ2_sq
       rw [AugDeriv.toConv_add, hD₁₂_eq, hD₁_eq, AugDeriv.toConv_ofKer]
       exact hcoc_grp
-    -- Compute `(((D_conj a).1.coeff r).coeff q).coeff r = (dynWeightProj c q (C r r) a).1`!
+    -- Compute `(((D_conj a).1.coeff r).coeff q).coeff r = (dynWeightProj c q (C r r) a).1`.
     have hD_conj_coeff : ∀ (a : A),
         ((((D_conj a).1).coeff (r : ℤ)).coeff q).coeff r = (dynWeightProj c q (C r r) a).1 := by
       intro a
@@ -3569,7 +3574,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
         rw [AddMonoidAlgebra.coeff_single_mul_apply, neg_zero, zero_add]
       have hmul_τ₁_right : ∀ (u : R2) (p : Rts), (u * τ₁ p).coeff (r : ℤ) = u.coeff (r : ℤ) * p :=
         fun u p => by rw [mul_comm, hmul_τ₁, mul_comm]
-      -- Define `ev_r : R2 →ₗ[k] GmHopf R` taking `(u.coeff (r : ℤ))` then taking polynomial `coeff r`!
+      -- Define `ev_r : R2 →ₗ[k] GmHopf R` taking `(u.coeff (r : ℤ))` then taking polynomial `coeff r`.
       let ev_r : R2 →ₗ[k] GmHopf R :=
         { toFun := fun u =>
             AddMonoidAlgebra.ofCoeff ((u.coeff (r : ℤ)).coeff.mapRange (fun p => p.coeff r) (Polynomial.coeff_zero r))
@@ -3586,7 +3591,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
               AddMonoidAlgebra.coeff_smul_apply] }
       have hev_r_apply : ∀ (u : R2) (n : ℤ), (ev_r u).coeff n = ((u.coeff (r : ℤ)).coeff n).coeff r :=
         fun _ _ => rfl
-      -- Notice `d₁` has ONLY constant polynomials in `Polynomial R`!
+      -- Notice `d₁` has only constant polynomials in `Polynomial R`.
       have hconst_d₁ : ∀ (x : A),
           (cocharT k (Polynomial R) c).ofConv x =
             AddMonoidAlgebra.mapAlgHom ℤ (Polynomial.CAlgHom (R := k) (A := R))
@@ -3601,7 +3606,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           ((cocharT k (Polynomial R) c)⁻¹).ofConv x =
             AddMonoidAlgebra.mapAlgHom ℤ (Polynomial.CAlgHom (R := k) (A := R))
               (((cocharT k R c)⁻¹).ofConv x) := fun x => hconst_d₁ (HopfAlgebra.antipode k x)
-      -- For `f ∈ GmHopf R` (lifted to `Rts` via `Polynomial.C`) and `u ∈ R2`, `ev_r (τ₁ (C f) * u) = f * ev_r u`!
+      -- For `f ∈ GmHopf R` (lifted to `Rts` via `Polynomial.C`) and `u ∈ R2`, `ev_r (τ₁ (C f) * u) = f * ev_r u`.
       have hev_r_mul_left : ∀ (f : GmHopf R) (u : R2),
           ev_r (τ₁ (AddMonoidAlgebra.mapAlgHom ℤ (Polynomial.CAlgHom (R := k) (A := R)) f) * u) =
             f * ev_r u := by
@@ -3677,7 +3682,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           by_cases hn : n = 0
           · subst hn; simp
           · simp [hn, Finsupp.single_eq_of_ne hn]
-        -- Push `ev_r` through `d₁ * _ * d₁⁻¹`!
+        -- Push `ev_r` through `d₁ * _ * d₁⁻¹`.
         let midL : A →ₗ[k] GmHopf R := ev_r ∘ₗ (convPost k A π₂ c₀).ofConv.toLinearMap
         have hlin_push : ev_r ((d₁ * convPost k A π₂ c₀ * d₁⁻¹).ofConv a) =
             (Algebra.TensorProduct.lmul' k (S := GmHopf R)).toLinearMap
@@ -3734,7 +3739,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
               simp only [TensorProduct.add_tmul, map_add, ht₁, ht₂]
           exact LinearMap.congr_fun hmap _
         rw [hlin_push]
-        -- Split `midL` into `(const (if r = 0 then ε else 0)) + (const (C r r))`!
+        -- Split `midL` into `(const (if r = 0 then ε else 0)) + (const (C r r))`.
         let epsL : A →ₗ[k] GmHopf R :=
           (Algebra.ofId k (GmHopf R)).toLinearMap ∘ₗ Coalgebra.counit (R := k) (A := A)
         let CrrL : A →ₗ[k] GmHopf R :=
@@ -3760,7 +3765,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
               AddMonoidAlgebra.single (0 : ℤ) (algebraMap k R (Coalgebra.counit (R := k) x) + (C r r x).1) -
                 AddMonoidAlgebra.single (0 : ℤ) (algebraMap k R (Coalgebra.counit (R := k) x))
             rw [AddMonoidAlgebra.single_add, add_sub_cancel_left]
-        -- Note `cocharT * epsL * cocharT⁻¹ = epsL` (conjugating `1` gives `1`)!
+        -- Note `cocharT * epsL * cocharT⁻¹ = epsL` (conjugating `1` gives `1`).
         have heps_conj : (Algebra.TensorProduct.lmul' k (S := GmHopf R)).toLinearMap
             (TensorProduct.map
               ((Algebra.TensorProduct.lmul' k (S := GmHopf R)).toLinearMap ∘ₗ
@@ -3843,7 +3848,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
           have h0' : TensorProduct.map (0 : A ⊗[k] A →ₗ[k] GmHopf R) ((cocharT k R c)⁻¹).ofConv.toLinearMap = 0 := by
             apply TensorProduct.ext'; intro x y; simp
           rw [h0, LinearMap.comp_zero, h0', LinearMap.zero_apply, map_zero, zero_add]
-      -- Compare with `D_conj`!
+      -- Compare with `D_conj`.
       have hconj_a : (d₁ * convPost k A π₂ c₀ * d₁⁻¹).ofConv a =
           algebraMap k R2 (Coalgebra.counit (R := k) a) + (D_conj a).1 :=
         congrArg (fun f : WithConv (A →ₐ[k] R2) => f.ofConv a)
@@ -3880,7 +3885,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
         linear_combination -h1
       · simp only [hr, ↓reduceIte, AddMonoidAlgebra.coeff_zero, zero_apply, zero_add] at h1
         linear_combination -h1
-    -- Take the `(q₂ = r, q₁ = q, deg = r)` coefficient of `hD_sum : D₁₂ = D_conj + D₁`!
+    -- Take the `(q₂ = r, q₁ = q, deg = r)` coefficient of `hD_sum : D₁₂ = D_conj + D₁`.
     apply AugDeriv.ext; intro a
     apply Subtype.ext
     have hval := congrArg (fun D : AugDeriv k A J2 => (((D a).1.coeff (r : ℤ)).coeff q).coeff r) hD_sum
@@ -3894,7 +3899,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
     split_ifs with hqr
     · subst hqr; rfl
     · rfl
-  -- Step 4: Construct the polynomial `W : AugDeriv k A Jt` whose `r`-th coefficient is `C r r`!
+  -- Step 4: Construct the polynomial `W : AugDeriv k A Jt` whose `r`-th coefficient is `C r r`.
   let W : AugDeriv k A Jt :=
     { toLinearMap :=
         { toFun := fun a =>
@@ -4022,7 +4027,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       exact Finset.sum_eq_zero fun j hj => by
         have := Finset.mem_range.mp hj
         simp [show r ≠ j by omega]
-  -- Step 5: Twist `h := W.toConv hJt_sq * h₀ ∈ G(R[t])` and verify `orbitHom h = convPost scale h`!
+  -- Step 5: Twist `h := W.toConv hJt_sq * h₀ ∈ G(R[t])` and verify `orbitHom h = convPost scale h`.
   let h : WithConv (A →ₐ[k] Polynomial R) := W.toConv hJt_sq * h₀
   have hh_equiv : orbitHom k (Polynomial R) c h = convPost k A scale h := by
     apply eq_of_mul_inv_eq_one
@@ -4117,7 +4122,7 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
       · ring
       · simp
     rw [hsum0, AugDeriv.toConv_zero]
-  -- Step 6: Evaluate `h` at `t = 1` to get `g ∈ P_G(c)(R)` lifting `gbar`!
+  -- Step 6: Evaluate `h` at `t = 1` to get `g ∈ P_G(c)(R)` lifting `gbar`.
   let ev1 : Polynomial R →ₐ[k] R := (Polynomial.aeval (1 : R)).restrictScalars k
   let g : WithConv (A →ₐ[k] R) := convPost k A ev1 h
   have hg_par : g ∈ parSubgroup k R c := by
@@ -4233,9 +4238,9 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
     (AlgHom.congr_fun (congrArg WithConv.ofConv hproj_g) a)
 
 /-- **Smoothness of `U_G(c)`**: for formally smooth `A` over `k`,
-`A ⧸ dynamicUnipotentIdeal k A c` is formally smooth over `k`! -/
+`A ⧸ dynamicUnipotentIdeal k A c` is formally smooth over `k`. -/
 theorem formallySmooth_dynamicUnipotent [Algebra.FormallySmooth k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     Algebra.FormallySmooth k (A ⧸ dynamicUnipotentIdeal k A c) := by
   let IU := dynamicUnipotentIdeal k A c
   let IP := dynamicParabolicIdeal k A c
@@ -4447,7 +4452,7 @@ theorem formallySmooth_dynamicUnipotent [Algebra.FormallySmooth k A]
       exact h0
     have hl_kills := (killsIdeal_levi_iff R l₀).mpr hlim_comm
     exact hl_kills _ (Ideal.subset_span ⟨a, n, hn, rfl⟩)
-  -- Now twist `g := l₀⁻¹ * g₀ ∈ U_G(c)(R)`!
+  -- Now twist `g := l₀⁻¹ * g₀ ∈ U_G(c)(R)`.
   let g : WithConv (A →ₐ[k] R) := l₀⁻¹ * g₀
   have hg_uni : g ∈ uniSubgroup k R c := by
     let ψ : WithConv (A →ₐ[k] Polynomial R) := convPost k A (Polynomial.CAlgHom (R := k) (A := R)) l₀⁻¹ * ψ₀
@@ -4470,7 +4475,7 @@ theorem formallySmooth_dynamicUnipotent [Algebra.FormallySmooth k A]
       apply WithConv.ext; apply AlgHom.ext; intro a
       simp only [convPost_ofConv_apply]
       change Polynomial.aeval _ (Polynomial.C _) = _; rw [Polynomial.aeval_C]; rfl
-  -- Check `g` lifts `gbar` (because `l₀` lifts `1` mod `J`!)!
+  -- Check `g` lifts `gbar` (because `l₀` lifts `1` mod `J`).
   have hl₀_proj : convPost k A (Ideal.Quotient.mkₐ k J) l₀ = 1 := by
     have hcoeff0 : ∀ a : A, l₀.ofConv a = g₀.ofConv (dynCoeff k c 0 a) := fun a => by
       have h1 := congrArg (fun f : WithConv (A →ₐ[k] GmHopf R) => (f.ofConv a).coeff 0) hψ₀
@@ -4498,7 +4503,7 @@ theorem formallySmooth_dynamicUnipotent [Algebra.FormallySmooth k A]
 
 /-- **Reducedness of `P_G(c)`** for any reduced finite-type Hopf algebra `A` over `k = k̄`. -/
 theorem isReduced_dynamicParabolic [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     _root_.IsReduced (A ⧸ dynamicParabolicIdeal k A c) := by
   have : Algebra.Smooth k A := smooth_of_reduced_hopfAlgebra
   have : Algebra.FormallySmooth k (A ⧸ dynamicParabolicIdeal k A c) :=
@@ -4507,7 +4512,7 @@ theorem isReduced_dynamicParabolic [IsAlgClosed k] [Algebra.FiniteType k A] [_ro
 
 /-- **Reducedness of `U_G(c)`** for any reduced finite-type Hopf algebra `A` over `k = k̄`. -/
 theorem isReduced_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     _root_.IsReduced (A ⧸ dynamicUnipotentIdeal k A c) := by
   have : Algebra.Smooth k A := smooth_of_reduced_hopfAlgebra
   have : Algebra.FormallySmooth k (A ⧸ dynamicUnipotentIdeal k A c) :=

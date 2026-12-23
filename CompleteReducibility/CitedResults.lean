@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.GCR
-import AlgGroups.Structure.CentralizerE
+import AlgGroups.Structure.FixedPoints.CentraliserE
 
 /-!
 # Results on `G`-complete reducibility, as named propositions
@@ -14,7 +19,7 @@ of the scheme via `Spec.mapMulEquiv`, as in `IsGCompletelyReducible`.
   subgroup is `G`-completely reducible (BMR 2005, Thm. 3.10 = BMR 2008, Thm. 1.1).
 * `GCRIffNormalSubgroupCR k A`: for `N` closed normal in `G` and `K ≤ N` closed, `K` is
   `G`-completely reducible iff it is `N`-completely reducible (BMR 2008, Prop. 2.8).
-* `CentralizerGCROfGCR k A`: the centraliser of a `G`-completely reducible closed subgroup is
+* `CentraliserGCROfGCR k A`: the centraliser of a `G`-completely reducible closed subgroup is
   `G`-completely reducible (BMR 2005, Cor. 3.17; §6.3 for `G` non-connected).
 * `IdentityComponentReductiveOfGCR k A`: a `G`-completely reducible closed subgroup has reductive
   identity component (BMR 2005, §2.4, after Serre; §6.2 for `G` non-connected).
@@ -27,7 +32,7 @@ of the scheme via `Spec.mapMulEquiv`, as in `IsGCompletelyReducible`.
 
 The library's `IsGCompletelyReducible` is the R-parabolic/R-Levi definition of BMR 2005, §6, and
 `IsReductive` (smooth affine, trivial geometric unipotent radical) does not require connectedness,
-so all of them are stated for possibly non-connected `G`: as in BMR 2008, and for `CentralizerGCROfGCR` and
+so all of them are stated for possibly non-connected `G`: as in BMR 2008, and for `CentraliserGCROfGCR` and
 `IdentityComponentReductiveOfGCR` by BMR 2005, §6.2 and §6.3.
 -/
 
@@ -38,8 +43,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 variable (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
@@ -55,9 +58,9 @@ M. Bate, B. Martin, G. Röhrle, *Complete reducibility and commuting subgroups*,
 Math. 621 (2008), 213–235, Theorem 1.1, p. 213 (for `G` reductive, possibly non-connected; all
 subgroups closed, `k` algebraically closed).
 
-Proved: `normalSubgroupGCROfGCR_disc` in `CompleteReducibility.DisconnectedKempf`. -/
+Proved: `normalSubgroupGCROfGCR` in `CompleteReducibility.DisconnectedKempf`. -/
 def NormalSubgroupGCROfGCR : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ (K_H K_N : Ideal A) [K_H.IsHopfIdeal k] [K_N.IsHopfIdeal k],
       killSubgroup (k := k) K_N ≤ killSubgroup (k := k) K_H →
       (∀ h ∈ killSubgroup (k := k) K_H, ∀ n ∈ killSubgroup (k := k) K_N,
@@ -80,7 +83,7 @@ reducibility in algebraic groups* (book), Proposition 4.2.9.
 
 Proved: `gcrIffNormalSubgroupCR` in `CompleteReducibility.NormalSubgroupRelative`. -/
 def GCRIffNormalSubgroupCR : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ (K_N : Ideal A) [K_N.IsHopfIdeal k], _root_.IsReduced (A ⧸ K_N) →
       (∀ g : WithConv (A →ₐ[k] k), ∀ n ∈ killSubgroup (k := k) K_N,
         g * n * g⁻¹ ∈ killSubgroup (k := k) K_N) →
@@ -103,9 +106,9 @@ Invent. Math. 161 (2005), no. 1, 177–218, Corollary 3.17, p. 192 (connected re
 `k` algebraically closed, `H` closed); for `G` not necessarily connected, §6.3 of the same paper (with the
 convention stated before §6.2, p. 212: the results of §3 hold for non-connected `G` unless otherwise stated).
 
-Proved: `centralizerGCROfGCR_disc` in `CompleteReducibility.DisconnectedKempf`. -/
-def CentralizerGCROfGCR : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+Proved: `centraliserGCROfGCR` in `CompleteReducibility.DisconnectedKempf`. -/
+def CentraliserGCROfGCR : Prop :=
+  IsReductive k (Spec[k] A) →
     ∀ (K : Ideal A) [K.IsHopfIdeal k],
       IsGCompletelyReducible k A
         ((killSubgroup (k := k) K).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) →
@@ -126,14 +129,14 @@ group theory*, Moursund Lectures, University of Oregon, 1998, Property 4. For `G
 connected: §6.2 of the BMR paper ("a `G`-cr subgroup of `G` is non-connected reductive", i.e. has
 reductive identity component); §6.3 extends the results of §3 on `G`-complete reducibility to this case.
 
-Proved: `identityComponentReductiveOfGCR_disc` in `CompleteReducibility.DisconnectedKempf`. -/
+Proved: `identityComponentReductiveOfGCR` in `CompleteReducibility.DisconnectedKempf`. -/
 def IdentityComponentReductiveOfGCR : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ (K : Ideal A) [K.IsHopfIdeal k],
       IsGCompletelyReducible k A
         ((killSubgroup (k := k) K).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) →
-      IsReductive k ((Spec ↧(A ⧸ closureIdentityIdeal
-        (killSubgroup (k := k) K : Subgroup (WithConv (A →ₐ[k] k))))).asOver (Spec ↧k))
+      IsReductive k (Spec[k] (A ⧸ closureIdentityIdeal
+        (killSubgroup (k := k) K : Subgroup (WithConv (A →ₐ[k] k)))))
 
 /-- **Extensions by finite groups of order prime to `p`.** Let `G = Spec A` be a reductive
 group over `k = k̄`, possibly non-connected, of characteristic `p ≥ 0`. Let `H = killSubgroup K_H`
@@ -153,7 +156,7 @@ stated here; the converse is `NormalSubgroupGCROfGCR`.
 
 Proved: `gcrOfNormalGCRFiniteQuotient` in `CompleteReducibility.LinearlyReductiveExtension`. -/
 def GCROfNormalGCRFiniteQuotient : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ (K_H K_N : Ideal A) [K_H.IsHopfIdeal k] [K_N.IsHopfIdeal k],
       killSubgroup (k := k) K_N ≤ killSubgroup (k := k) K_H →
       (∀ h ∈ killSubgroup (k := k) K_H, ∀ n ∈ killSubgroup (k := k) K_N,
@@ -181,7 +184,7 @@ The instance `H = G°` is `isGCompletelyReducible_map_pull_identityComponentIdea
 
 Proved: `gcrIffFiniteIndexSubgroupCR` in `CompleteReducibility.FiniteIndexCR`. -/
 def GCRIffFiniteIndexSubgroupCR : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ (K_H : Ideal A) [K_H.IsHopfIdeal k], _root_.IsReduced (A ⧸ K_H) →
       (killSubgroup (k := k) K_H).index ≠ 0 →
       ∀ (K' : Ideal (A ⧸ K_H)) [K'.IsHopfIdeal k],

@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Kempf.MinWeight
-import AlgGroups.Structure.Dynamic.RParabolic
 
 /-!
 # Kempf's optimal cocharacters: definitions and the statement of the theorem
@@ -32,7 +36,7 @@ and `N (nγ) = n N γ`), and `P_{nγ} = P_γ`; for (c), `p ∈ P_γ` preserves t
 
 **Which lengths.** Kempf's theorem holds when `N` is the `G`-invariant extension to `Y(G)` of
 (the square root of) a Weyl-group-invariant positive definite quadratic form on `Y(T)`, `T` a
-maximal torus (Kempf, p. 305). `weylLength` (`AlgGroups.Structure.WeylLength`) is such an `N`. `IsConjInvariantLength N` records the properties of `N` used here.
+maximal torus (Kempf, p. 305). `weylLength` (`AlgGroups.Structure.Weyl.WeylLength`) is such an `N`. `IsConjInvariantLength N` records the properties of `N` used here.
 -/
 
 universe u
@@ -49,24 +53,28 @@ variable (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A]
 /-- A length function on cocharacters: zero on the trivial cocharacter, positive on nontrivial
 ones, and invariant under conjugation by `G(k)`. It is not required that `N (nγ) = n N γ`, so this does not suffice for Kempf's
 theorem. -/
-def IsConjInvariantLength (N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ) : Prop :=
+def IsConjInvariantLength (N : Cocharacter k (Spec[k] A) → ℝ) : Prop :=
   N (trivialCocharacter k _) = 0 ∧
     (∀ γ, γ ≠ trivialCocharacter k _ → 0 < N γ) ∧
-    ∀ (g : Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k)) γ,
+    ∀ (g : Points (Spec[k] A) (baseSpec k)) γ,
       N (Cocharacter.conj k ((baseSpecIsoUnit k).inv ≫ g) γ) = N γ
 
 variable {k A}
 
 /-- The Kempf ratio `m(v, γ) / N γ`. -/
-noncomputable def kempfRatio (N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ)
-    (v : PointDerivation k A) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) : ℝ :=
+noncomputable def kempfRatio (N : Cocharacter k (Spec[k] A) → ℝ)
+    (v : PointDerivation k A) (γ : Cocharacter k (Spec[k] A)) : ℝ :=
   (minWeight γ v : ℝ) / N γ
 
-/-- `γ` is nontrivial and maximises the Kempf ratio of `v` among nontrivial cocharacters. -/
-def IsKempfOptimal (N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ)
-    (v : PointDerivation k A) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) : Prop :=
-  γ ≠ trivialCocharacter k _ ∧
-    ∀ γ', γ' ≠ trivialCocharacter k _ → kempfRatio N v γ' ≤ kempfRatio N v γ
+/-- `γ` is nontrivial and maximises `m/N` among the nontrivial cocharacters. -/
+def IsOptimalFor (N : Cocharacter k (Spec[k] A) → ℝ) (m : Cocharacter k (Spec[k] A) → ℤ)
+    (γ : Cocharacter k (Spec[k] A)) : Prop :=
+  γ ≠ trivialCocharacter k _ ∧ ∀ γ', γ' ≠ trivialCocharacter k _ → (m γ' : ℝ) / N γ' ≤ m γ / N γ
+
+/-- `γ` is nontrivial and maximises the Kempf ratio of `v` among nontrivial cocharacters: `IsOptimalFor` for the function `m(v, ·)`. -/
+def IsKempfOptimal (N : Cocharacter k (Spec[k] A) → ℝ)
+    (v : PointDerivation k A) (γ : Cocharacter k (Spec[k] A)) : Prop :=
+  IsOptimalFor N (fun γ => minWeight γ v) γ
 
 variable (k A)
 
@@ -79,9 +87,9 @@ under conjugation by `P_γ(k)`, `γ` optimal.
 
 The conditions on `G` (connected reductive) and on `N` are **not** part of this definition, and without them it can be false; see the
 module docstring. -/
-def KempfOptimal (N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ) : Prop :=
+def KempfOptimal (N : Cocharacter k (Spec[k] A) → ℝ) : Prop :=
   ∀ v : PointDerivation k A, v ≠ 0 →
-    (∃ μ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), 0 < minWeight μ v) →
+    (∃ μ : Cocharacter k (Spec[k] A), 0 < minWeight μ v) →
       (∃ γ, IsKempfOptimal N v γ) ∧
       (∀ γ γ', IsKempfOptimal N v γ → IsKempfOptimal N v γ' →
         dynamicParabolicIdeal k A γ = dynamicParabolicIdeal k A γ') ∧
@@ -97,10 +105,10 @@ variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
 /-- If `H` stabilises the line `k v`, then conjugating a Kempf-optimal cocharacter by an
 element of `H` gives a Kempf-optimal cocharacter (equivariance and scalar invariance of `minWeight`, and invariance of `N`). -/
-lemma isKempfOptimal_cocharConj {N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ}
+lemma isKempfOptimal_cocharConj {N : Cocharacter k (Spec[k] A) → ℝ}
     (hN : IsConjInvariantLength k A N) {v : PointDerivation k A} {g : WithConv (A →ₐ[k] k)}
     {c : k} (hc : c ≠ 0) (hg : Ad g v = c • v)
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : IsKempfOptimal N v γ) :
+    {γ : Cocharacter k (Spec[k] A)} (hγ : IsKempfOptimal N v γ) :
     IsKempfOptimal N v (cocharConj g γ) := by
   have hNc : N (cocharConj g γ) = N γ := hN.2.2 _ γ
   have hm : minWeight (cocharConj g γ) v = minWeight γ v := by
@@ -108,7 +116,7 @@ lemma isKempfOptimal_cocharConj {N : Cocharacter k ((Spec ↧A).asOver (Spec ↧
   have hr : kempfRatio N v (cocharConj g γ) = kempfRatio N v γ := by
     unfold kempfRatio
     rw [hNc, hm]
-  refine ⟨fun h => ?_, fun γ' hγ' => by rw [hr]; exact hγ.2 γ' hγ'⟩
+  refine ⟨fun h => ?_, fun γ' hγ' => (hγ.2 γ' hγ').trans_eq hr.symm⟩
   have h1 := hN.2.1 γ hγ.1
   rw [← hNc, h, hN.1] at h1
   exact lt_irrefl _ h1

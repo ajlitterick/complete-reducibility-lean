@@ -1,13 +1,13 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CharZeroSemisimple
 import CompleteReducibility.DisconnectedKempf
 import CompleteReducibility.LinearlyReductiveExtension
-import CompleteReducibility.ReductivePair
 import CompleteReducibility.ClassicalGCR
-import CompleteReducibility.SurjectiveCR
-import AlgGroups.Structure.LinearlyReductive
 import AlgGroups.Structure.Transporter.Exp
-import ReductiveReps.ComodulePoints
-import AlgGroups.Structure.Kempf.KempfTheorem
 import AlgGroups.Structure.MatrixGroup.AdMatrix
 
 /-!
@@ -16,7 +16,7 @@ import AlgGroups.Structure.MatrixGroup.AdMatrix
 Let `k` be an algebraically closed field and `S = Spec C` an affine algebraic group such that every submodule of a finite-dimensional rational module of `S(k)`
 has a complement (`HasComplements C`); for instance `S` linearly reductive (`IsLinearlyReductive.hasComplements`).
 
-* `lieFixed_inf_le_lieCentralizerRed_GL`: for a subgroup `J` of `GL_n(k)` and a cocharacter `c`, the `J`-fixed vectors of `Lie U_c` are tangent to `C_{GL_n}(J)`.
+* `lieFixed_inf_le_lieCentraliserRed_GL`: for a subgroup `J` of `GL_n(k)` and a cocharacter `c`, the `J`-fixed vectors of `Lie U_c` are tangent to `C_{GL_n}(J)`.
 * `exists_uniSubgroup_conj_eq_limitMapPoints_of_hasComplements`: let `π : S → G` be a homomorphism to an affine algebraic group `G`, not assumed reductive, with
   image in `P_c`. Then some `r ∈ U_c(k)` satisfies `r π(x) r⁻¹ = lim π(x)` for all `x ∈ S(k)`. This is the vanishing of `H¹(S, U_c)`.
 * `isGCompletelyReducible_range_of_hasComplements`: so `π(S(k))` is `G`-completely reducible.
@@ -62,7 +62,7 @@ lemma invDeriv_pow_glX (D : PointDerivation k (GLHopf k n)) (m : ℕ) (i j : n) 
 
 omit [IsAlgClosed k] in
 /-- The matrix of an element of `Lie U_c` is nilpotent. -/
-lemma isNilpotent_glToMatrix (c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k))) {D : PointDerivation k (GLHopf k n)}
+lemma isNilpotent_glToMatrix (c : Cocharacter k (Spec[k] (GLHopf k n))) {D : PointDerivation k (GLHopf k n)}
     (hD : D ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k (GLHopf k n) c)) : IsNilpotent (PointDerivation.glToMatrix D) := by
   classical
   choose N hN using fun p : n × n => isLocNil_of_mem_pointDerivationKill c hD (glX k n p.1 p.2)
@@ -75,9 +75,9 @@ lemma isNilpotent_glToMatrix (c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (
 
 omit [IsAlgClosed k] in
 /-- For a subgroup `J` of `GL_n(k)`, the `J`-fixed vectors of `Lie U_c` are tangent to the centraliser of `J`. -/
-theorem lieFixed_inf_le_lieCentralizerRed_GL (c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k)))
+theorem lieFixed_inf_le_lieCentraliserRed_GL (c : Cocharacter k (Spec[k] (GLHopf k n)))
     (J : Subgroup (WithConv (GLHopf k n →ₐ[k] k))) :
-    lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k (GLHopf k n) c) ≤ lieCentralizerRed J := by
+    lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k (GLHopf k n) c) ≤ lieCentraliserRed J := by
   classical
   rintro D ⟨hDJ, hD⟩
   set W := PointDerivation.glToMatrix D with hW
@@ -128,7 +128,7 @@ theorem lieFixed_inf_le_lieCentralizerRed_GL (c : Cocharacter k ((Spec ↧(GLHop
       simp only [map_sum, map_mul, AlgHom.commutes, hψ, Matrix.mul_apply, Matrix.map_apply]
       rfl
     exact fun a => AlgHom.congr_fun h4 a
-  have h5 := curveTangent_mem_lieCentralizerRed J ψ h0 hJ
+  have h5 := curveTangent_mem_lieCentraliserRed J ψ h0 hJ
   have h6 : curveTangent ψ h0 = D := by
     refine PointDerivation.glToMatrix_injective ?_
     ext i j
@@ -169,7 +169,7 @@ lemma exists_kPointsPullHom_eq_of_surj_of_forall {r : WithConv (B →ₐ[k] k)} 
 
 omit [IsAlgClosed k] in
 /-- `U_λ(A) = U_{λ'}(B) ∩ A` on points. -/
-lemma kPointsPullHom_mem_uniSubgroup_cocharPush_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (s : WithConv (A →ₐ[k] k)) :
+lemma kPointsPullHom_mem_uniSubgroup_cocharPush_iff (c : Cocharacter k (Spec[k] A)) (s : WithConv (A →ₐ[k] k)) :
     kPointsPullHom (k := k) p s ∈ uniSubgroup k k (cocharPush p c) ↔ s ∈ uniSubgroup k k c := by
   refine ⟨fun h1 => ?_, kPointsPullHom_mem_uniSubgroup_cocharPush p c⟩
   have h2 : s ∈ parSubgroup k k c := (kPointsPullHom_mem_parSubgroup_cocharPush_iff p hp c s).1 (LinearlyReductiveExtension.uni_le_par _ h1)
@@ -187,7 +187,7 @@ end Surjection
 
 omit [IsAlgClosed k] in
 /-- For `u ∈ U_c` and `x ∈ P_c` with `u x u⁻¹ ∈ L_c`, the element `u x u⁻¹` is the limit of `x`. -/
-lemma conj_eq_limitMapPoints {A : Type u} [CommRing A] [HopfAlgebra k A] (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {s x : WithConv (A →ₐ[k] k)}
+lemma conj_eq_limitMapPoints {A : Type u} [CommRing A] [HopfAlgebra k A] (c : Cocharacter k (Spec[k] A)) {s x : WithConv (A →ₐ[k] k)}
     (hs : s ∈ uniSubgroup k k c) (hx : x ∈ parSubgroup k k c) (h1 : s * x * s⁻¹ ∈ leviSubgroup k k c) : s * x * s⁻¹ = limitMapPoints c ⟨x, hx⟩ := by
   have h2 := limitMapPoints_inv_mul_mem_uniSubgroup c hx
   set l := limitMapPoints c ⟨x, hx⟩ with hl
@@ -237,7 +237,7 @@ theorem isGCompletelyReducible_GL_of_hasComplements (hC : HasComplements (k := k
 theorem exists_conj_eq_limitImage_GL (hC : HasComplements (k := k) C) {n : ℕ} (f : GLHopf k (Fin n) →ₐc[k] C)
     (K : Ideal (GLHopf k (Fin n))) [K.IsHopfIdeal k] [_root_.IsReduced (GLHopf k (Fin n) ⧸ K)]
     (hK : ∀ x, KillsIdeal k (GLHopf k (Fin n)) K (kPointsPullHom (k := k) f x))
-    (c : Cocharacter k ((Spec ↧(GLHopf k (Fin n))).asOver (Spec ↧k))) (hc : CocharFactorsThrough K c)
+    (c : Cocharacter k (Spec[k] (GLHopf k (Fin n)))) (hc : CocharFactorsThrough K c)
     (hP : (kPointsPullHom (k := k) f).range ≤ parSubgroup k k c) :
     ∃ r, KillsIdeal k (GLHopf k (Fin n)) (K ⊔ dynamicUnipotentIdeal k (GLHopf k (Fin n)) c) r ∧
       conjSubgroup r (kPointsPullHom (k := k) f).range = limitImage c (kPointsPullHom (k := k) f).range := by
@@ -273,13 +273,13 @@ theorem exists_conj_eq_limitImage_GL (hC : HasComplements (k := k) C) {n : ℕ} 
   · intro j hj D hD
     obtain ⟨x, rfl⟩ := hlim j hj
     exact ⟨hV x D hD.1, hQ x D hD.2⟩
-  · exact algDim_fixedUnipotent_eq_finrank_lieFixed_of_lieFixed_le_lieCentralizerRed (limitImage_le_leviSubgroup c _)
-      (lieFixed_inf_le_lieCentralizerRed_GL c _)
+  · exact algDim_fixedUnipotent_eq_finrank_lieFixed_of_lieFixed_le_lieCentraliserRed (limitImage_le_leviSubgroup c _)
+      (lieFixed_inf_le_lieCentraliserRed_GL c _)
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [_root_.IsReduced A]
 
 omit [Algebra.FiniteType k A] [_root_.IsReduced A] in
-private lemma exists_uniSubgroup_conj_aux (hC : HasComplements (k := k) C) (f : A →ₐc[k] C) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private lemma exists_uniSubgroup_conj_aux (hC : HasComplements (k := k) C) (f : A →ₐc[k] C) (c : Cocharacter k (Spec[k] A))
     (hP : ∀ x, kPointsPullHom (k := k) f x ∈ parSubgroup k k c) {n : ℕ} (p : GLHopf k (Fin n) →ₐc[k] A) (hp : Function.Surjective p)
     (K : Ideal (GLHopf k (Fin n))) [K.IsHopfIdeal k] [_root_.IsReduced (GLHopf k (Fin n) ⧸ K)] (hK0 : ∀ a ∈ K, p a = 0) (hK1 : ∀ a, p a = 0 → a ∈ K) :
     ∃ r ∈ uniSubgroup k k c, ∀ x, r * kPointsPullHom (k := k) f x * r⁻¹ ∈ leviSubgroup k k c := by
@@ -304,7 +304,7 @@ private lemma exists_uniSubgroup_conj_aux (hC : HasComplements (k := k) C) (f : 
 /-- **Vanishing of `H¹(S, U_c)` for `S` linearly reductive.** Let `π : S → G` be a homomorphism of affine algebraic groups with image in `P_c`, where the rational
 modules of `S(k)` are completely reducible. Then some `r ∈ U_c(k)` satisfies `r π(x) r⁻¹ = lim π(x)` for all `x ∈ S(k)`. The group `G` need not be reductive. -/
 theorem exists_uniSubgroup_conj_eq_limitMapPoints_of_hasComplements (hC : HasComplements (k := k) C) (f : A →ₐc[k] C)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hP : ∀ x, kPointsPullHom (k := k) f x ∈ parSubgroup k k c) :
+    (c : Cocharacter k (Spec[k] A)) (hP : ∀ x, kPointsPullHom (k := k) f x ∈ parSubgroup k k c) :
     ∃ r ∈ uniSubgroup k k c, ∀ x, r * kPointsPullHom (k := k) f x * r⁻¹ = limitMapPoints c ⟨_, hP x⟩ := by
   obtain ⟨n, p, hp⟩ := exists_surjective_glHopf (k := k) A
   have hKH : (RingHom.ker p.toAlgHom.toRingHom).IsHopfIdeal k := isHopfIdeal_ker_bialgHom p
@@ -325,7 +325,7 @@ theorem isGCompletelyReducible_range_of_hasComplements (hC : HasComplements (k :
   exact limitMapPoints_mem_leviSubgroup c _
 
 /-- An affine algebraic group whose rational modules are completely reducible is reductive. -/
-theorem isReductive_of_hasComplements (hA : HasComplements (k := k) A) : IsReductive k ((Spec ↧A).asOver (Spec ↧k)) := by
+theorem isReductive_of_hasComplements (hA : HasComplements (k := k) A) : IsReductive k (Spec[k] A) := by
   obtain ⟨n, p, hp⟩ := exists_surjective_glHopf (k := k) A
   let K : Ideal (GLHopf k (Fin n)) := RingHom.ker p.toAlgHom.toRingHom
   have hKH : K.IsHopfIdeal k := isHopfIdeal_ker_bialgHom p

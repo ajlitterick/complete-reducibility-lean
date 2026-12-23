@@ -1,4 +1,8 @@
-import AlgGroups.Structure.Classical.OrthogonalReductiveChar2
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.OrthogonalType
 import AlgGroups.Structure.Classical.Linear
 
@@ -109,7 +113,7 @@ lemma exists_isCompl_of_sep {W : Submodule k (n → k)}
 
 /-- **`SO_{2n}` is reductive for every `n ≥ 0`**, in every characteristic. -/
 theorem isReductive_soD_all (n : ℕ) :
-    IsReductive k ((Spec ↧(GLHopf k (Fin n ⊕ Fin n) ⧸ soD.{u} k n)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k (Fin n ⊕ Fin n) ⧸ soD.{u} k n)) := by
   rcases Nat.lt_or_ge n 2 with hn | hn
   swap
   · exact isReductive_soD' n hn

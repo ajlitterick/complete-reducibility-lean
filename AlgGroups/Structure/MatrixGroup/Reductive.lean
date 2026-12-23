@@ -1,5 +1,9 @@
-import AlgGroups.Structure.UnipotentRadicalParabolic
-import AlgGroups.Structure.JordanKolchin
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
 import AlgGroups.Foundations.ClassicalGroups
 
 /-!
@@ -36,6 +40,7 @@ section Generic
 variable {B : Type u} [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B]
   [_root_.IsReduced B]
 
+omit [_root_.IsReduced B] in
 /-- The `k`-points of the unipotent radical form a normal subgroup of `G(k)`, and each of them is a
 unipotent point. -/
 lemma unipotentRadicalPoints_normal_and_unipotent :
@@ -221,8 +226,9 @@ noncomputable def stdComodule (f : GLHopf k n →ₐc[k] B) : Comodule k B (n �
           glCounit k n (glX k n i j) := fun i =>
         LinearMap.congr_fun f.counit_comp (glX k n i j)
       simp only [hc, glCounit_glX]
-      simp [eStd, Finset.sum_ite_eq] }
+      simp [eStd] }
 
+omit [IsAlgClosed k] in
 lemma stdComodule_toMatrix (f : GLHopf k n →ₐc[k] B) (g : WithConv (B →ₐ[k] k)) (i j : n) :
     LinearMap.toMatrix (Pi.basisFun k n) (Pi.basisFun k n) ((stdComodule f).toAutHom g).toLinearMap
       i j = g.ofConv (f (glX k n i j)) := by
@@ -269,7 +275,7 @@ theorem isReductive_of_semisimple_natural (I : Ideal (GLHopf k n)) [I.IsHopfIdea
       ∃ W' : Submodule k (n → k), IsCompl W W' ∧
         ∀ g : WithConv (GLHopf k n →ₐ[k] k), KillsIdeal k (GLHopf k n) I g →
           ∀ w ∈ W', (pointMatrix g).mulVec w ∈ W') :
-    IsReductive k ((Spec ↧(GLHopf k n ⧸ I)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k n ⧸ I)) := by
   classical
   let f : GLHopf k n →ₐc[k] (GLHopf k n ⧸ I) := Bialgebra.Quotient.mkBialgHom (R := k) I
   have hf : Function.Surjective f := Ideal.Quotient.mk_surjective

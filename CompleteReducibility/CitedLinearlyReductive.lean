@@ -1,15 +1,20 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.Hereditary
-import AlgGroups.Structure.LinearlyReductive
+import AlgGroups.Structure.FixedPoints.LinearlyReductive
 
 /-!
-# Centralisers of linearly reductive groups and hereditary subgroups
+# Centralisers of linearly reductive groups: named propositions
 
 Results of Bate, Martin and Röhrle on centralisers of linearly reductive groups, stated as
 propositions (`def … : Prop`) about a fixed connected reductive group `G = Spec A` over `k = k̄`
 (BMR 2005 work with connected `G`). Closed subgroups of `H = Spec (A ⧸ I)` are Zariski closed
 subgroups `X ≤ H(k)` (`IsZariskiClosedPoints`), embedded in `G(k)` by `pull`.
 
-* `CentralizerLinearlyReductiveCR k A`: for a linearly reductive group `S` acting on `G` by
+* `CentraliserLinearlyReductiveCR k A`: for a linearly reductive group `S` acting on `G` by
   automorphisms, `H = C_G(S)°` is reductive, and a closed subgroup of `H` is `H`-cr iff it is
   `G`-cr (BMR 2005, Cor. 3.21 and the remark after it).
 * `LeviSubgroupCR k A`: a closed subgroup of a Levi subgroup `L` is `L`-cr iff it is `G`-cr
@@ -19,9 +24,7 @@ subgroups `X ≤ H(k)` (`IsZariskiClosedPoints`), embedded in `G(k)` by `pull`.
 
 The last two are instances of the first. All three are proved in later files, named in the docstrings.
 
-From them: `C_G(S)°`, Levi subgroups and `C_G(σ)°` are `G`-hereditary
-(`isGHereditary_centralizerActionIdentity_of_cited`, `isGHereditary_dynamicLevi_of_cited`,
-`isGHereditary_fixedIdentity_of_cited`).
+So `C_G(S)°`, Levi subgroups and `C_G(σ)°` are `G`-hereditary (`CompleteReducibility.HereditaryExamples`).
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -32,15 +35,13 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 variable (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
 /-- **Centralisers of linearly reductive groups.** Let `G = Spec A` be a connected
 reductive group over `k = k̄`, and let `S = Spec B` be a linearly reductive (affine algebraic)
 group acting on `G` by automorphisms via `α : A → B ⊗ A`. Let `H = C_G(S)°`
-(`centralizerActionIdentityIdeal`). Then `H` is reductive, and a closed subgroup `K` of `H` is
+(`centraliserActionIdentityIdeal`). Then `H` is reductive, and a closed subgroup `K` of `H` is
 `H`-completely reducible if and only if it is `G`-completely reducible.
 
 Source: M. Bate, B. Martin, G. Röhrle, *A geometric approach to complete reducibility*,
@@ -49,21 +50,21 @@ immediately after it (`H` is reductive, by Richardson, Bull. Austral. Math. Soc.
 Prop. 10.1.5). Also BMR 2008 (J. reine angew. Math. 621), Prop. 2.9, and the BMR book,
 Cor. 9.2.4.
 
-Proved: `centralizerLinearlyReductiveCR` in `CompleteReducibility.FixedPointsCR`. -/
-def CentralizerLinearlyReductiveCR [IsDomain A] : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+Proved: `centraliserLinearlyReductiveCR` in `CompleteReducibility.FixedPointsCR`. -/
+def CentraliserLinearlyReductiveCR [IsDomain A] : Prop :=
+  IsReductive k (Spec[k] A) →
     ∀ (B : Type u) [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B] [_root_.IsReduced B],
       IsLinearlyReductive k B →
       ∀ (α : A →ₐ[k] B ⊗[k] A) (hα : IsActionByAutomorphisms α),
-        IsReductive k ((Spec ↧(A ⧸ centralizerActionIdentityIdeal hα)).asOver (Spec ↧k)) ∧
-        ∀ X : Subgroup (WithConv ((A ⧸ centralizerActionIdentityIdeal hα) →ₐ[k] k)),
+        IsReductive k (Spec[k] (A ⧸ centraliserActionIdentityIdeal hα)) ∧
+        ∀ X : Subgroup (WithConv ((A ⧸ centraliserActionIdentityIdeal hα) →ₐ[k] k)),
           IsZariskiClosedPoints X →
-          (IsGCompletelyReducible k (A ⧸ centralizerActionIdentityIdeal hα)
-              (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ centralizerActionIdentityIdeal hα)
+          (IsGCompletelyReducible k (A ⧸ centraliserActionIdentityIdeal hα)
+              (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ centraliserActionIdentityIdeal hα)
                 (T := k)).toMonoidHom) ↔
             IsGCompletelyReducible k A
               ((X.map (kPointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k)
-                (centralizerActionIdentityIdeal hα)))).map
+                (centraliserActionIdentityIdeal hα)))).map
                 (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
 
 /-- **Levi subgroups.** Let `G = Spec A` be a connected reductive group over `k = k̄`, let
@@ -76,8 +77,8 @@ is the case of Cor. 3.21 where `S` is a torus with `C_G(S) = L`.
 
 Proved: `leviSubgroupCR` in `CompleteReducibility.LeviCR`. -/
 def LeviSubgroupCR [IsDomain A] : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
-    ∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  IsReductive k (Spec[k] A) →
+    ∀ (c : Cocharacter k (Spec[k] A))
       (X : Subgroup (WithConv ((A ⧸ dynamicLeviIdeal k A c) →ₐ[k] k))),
       IsZariskiClosedPoints X →
       (IsGCompletelyReducible k (A ⧸ dynamicLeviIdeal k A c)
@@ -100,9 +101,9 @@ of `H` is also `isReductive_fixedPoints_identityComponent`, under further hypoth
 
 Proved: `fixedPointsFiniteOrderCR` in `CompleteReducibility.FiniteOrderCR`. -/
 def FixedPointsFiniteOrderCR [IsDomain A] : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ (σ : A →ₐc[k] A) (n : ℕ), 0 < n → (n : k) ≠ 0 → (∀ a, σ^[n] a = a) →
-      IsReductive k ((Spec ↧(A ⧸ fixedIdentityIdeal σ)).asOver (Spec ↧k)) ∧
+      IsReductive k (Spec[k] (A ⧸ fixedIdentityIdeal σ)) ∧
       ∀ X : Subgroup (WithConv ((A ⧸ fixedIdentityIdeal σ) →ₐ[k] k)),
         IsZariskiClosedPoints X →
         (IsGCompletelyReducible k (A ⧸ fixedIdentityIdeal σ)
@@ -110,34 +111,6 @@ def FixedPointsFiniteOrderCR [IsDomain A] : Prop :=
           IsGCompletelyReducible k A
             ((X.map (kPointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k)
               (fixedIdentityIdeal σ)))).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
-
-variable {k A} [IsDomain A]
-
-/-- `C_G(S)°` is `G`-hereditary for `S` linearly reductive acting on `G` by automorphisms. -/
-theorem isGHereditary_centralizerActionIdentity_of_cited
-    (hC : CentralizerLinearlyReductiveCR k A) (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (B : Type u) [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B] [_root_.IsReduced B]
-    (hS : IsLinearlyReductive k B) (α : A →ₐ[k] B ⊗[k] A) (hα : IsActionByAutomorphisms α) :
-    IsGHereditary k (centralizerActionIdentityIdeal hα) := by
-  obtain ⟨hH, hX⟩ := hC hred B hS α hα
-  exact (isGHereditary_iff k _).mpr ⟨hH, fun X hXc => hX X hXc.1⟩
-
-omit [Algebra.FiniteType k A] in
-/-- Levi subgroups are `G`-hereditary. -/
-theorem isGHereditary_dynamicLevi_of_cited (hL : LeviSubgroupCR k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    IsGHereditary k (dynamicLeviIdeal k A c) :=
-  (isGHereditary_iff k _).mpr
-    ⟨isReductive_dynamicLevi_of_isReductive hred c, fun X hXc => hL hred c X hXc.1⟩
-
-/-- `C_G(σ)°` is `G`-hereditary for an automorphism `σ` of finite order prime to `p`. -/
-theorem isGHereditary_fixedIdentity_of_cited (hF : FixedPointsFiniteOrderCR k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (σ : A →ₐc[k] A) {n : ℕ} (hn : 0 < n) (hnk : (n : k) ≠ 0) (hσ : ∀ a, σ^[n] a = a) :
-    IsGHereditary k (fixedIdentityIdeal σ) := by
-  obtain ⟨hH, hX⟩ := hF hred σ n hn hnk hσ
-  exact (isGHereditary_iff k _).mpr ⟨hH, fun X hXc => hX X hXc.1⟩
 
 end GroupScheme
 end AlgebraicGeometry

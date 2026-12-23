@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Isomorphism.GenericWords
 import AlgGroups.Structure.Kempf.BruhatDecomposition
 import ReductiveReps.HighestWeight.RestrictedReduction
@@ -23,7 +28,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
 
 section Simple
 
@@ -79,7 +84,7 @@ end Simple
 
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- A point of `T(k)` is determined by the values of the characters. -/
-theorem eq_of_torusPtChar_eq (hT' : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {s t : WithConv (A →ₐ[k] k)} (hs : ∀ a ∈ I, s.ofConv a = 0)
+theorem eq_of_torusPtChar_eq (hT' : IsTorus k (Spec[k] (A ⧸ I))) {s t : WithConv (A →ₐ[k] k)} (hs : ∀ a ∈ I, s.ofConv a = 0)
     (ht : ∀ a ∈ I, t.ofConv a = 0) (h : ∀ χ : CharLattice k I, torusPtChar I s hs (Multiplicative.ofAdd χ) = torusPtChar I t ht (Multiplicative.ofAdd χ)) :
     s = t := by
   have h1 : torusPtChar I s hs = torusPtChar I t ht := MonoidHom.ext fun x => h x.toAdd
@@ -90,12 +95,12 @@ structure Pinning (b : (reductiveRootDatum I hred hT).Base) where
   /-- The constants `c_α`. -/
   c : b.support → k
   /-- The cocharacters `γ_α`. -/
-  γ : b.support → Cocharacter k ((Spec ↧A).asOver (Spec ↧k))
+  γ : b.support → Cocharacter k (Spec[k] A)
   hγ : ∀ i, CocharFactorsThrough I (γ i)
   coroot : ∀ i, cocharLatticeOf I (γ i) (hγ i) = (weylRootDatum I hred hT).coroot i.1.1
   c_ne : ∀ i, c i ≠ 0
-  mem : ∀ i, steinM I hred hT i.1.2 (c i) 1 ∈ normalizerPoints k I
-  mk_eq : ∀ i, (QuotientGroup.mk (⟨_, mem i⟩ : normalizerPoints k I) : WeylGroup k I) = (weylRootDatum I hred hT).s i.1.1
+  mem : ∀ i, steinM I hred hT i.1.2 (c i) 1 ∈ normaliserPoints k I
+  mk_eq : ∀ i, (QuotientGroup.mk (⟨_, mem i⟩ : normaliserPoints k I) : WeylGroup k I) = (weylRootDatum I hred hT).s i.1.1
 
 namespace Pinning
 
@@ -140,7 +145,7 @@ theorem torusPtChar_γ (i : b.support) (s : kˣ) (χ : CharLattice k I) :
   rw [torusPtChar_cocharEval I (P.γ i) (P.hγ i), P.coroot]
 
 /-- The representative `n_α = x_α(1) y_α(-1) x_α(1)` of the reflection `s_α`. -/
-noncomputable def n (i : b.support) : normalizerPoints k I := ⟨_, P.mem i⟩
+noncomputable def n (i : b.support) : normaliserPoints k I := ⟨_, P.mem i⟩
 
 theorem n_eq (i : b.support) : (P.n i).1 = P.x i 1 * P.y i (-1) * P.x i 1 := by
   change steinM I hred hT i.1.2 (P.c i) 1 = _

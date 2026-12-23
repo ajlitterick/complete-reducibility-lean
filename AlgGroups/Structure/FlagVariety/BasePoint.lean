@@ -1,7 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.FixedScheme
-import AlgGroups.Structure.GammaPoints
+import AlgGroups.Structure.Subgroups.GammaPoints
 import AlgGroups.Foundations.Quotient
-import AlgGroups.Structure.Regular
 import AlgGroups.Structure.Transporter.Cell
 
 /-!
@@ -51,7 +55,7 @@ attribute [local instance] gammaAlgebra
 section RatPt
 
 /-- The rational point of `G = Spec A` given by an algebra map `A → k`. -/
-noncomputable def ratPt (g : WithConv (A →ₐ[k] k)) : kPoints ((Spec ↧A).asOver (Spec ↧k)) :=
+noncomputable def ratPt (g : WithConv (A →ₐ[k] k)) : kPoints (Spec[k] A) :=
   (baseSpecIsoUnit k).inv ≫ Spec.mapMulEquiv (R := k) (S := A) (T := k) g
 
 /-- `ratPt` is multiplicative. -/
@@ -130,16 +134,16 @@ end RatPt
 section Fixed
 
 /-- The fixed-point scheme `(G/H)^J`, for `J ≤ G(k)`. -/
-noncomputable abbrev IsQuotient.fixed {H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X} (hq : IsQuotient H π)
+noncomputable abbrev IsQuotient.fixed {H : ClosedSubgroupScheme (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X} (hq : IsQuotient H π)
     (J : Subgroup (WithConv (A →ₐ[k] k))) : Over (Spec ↧k) :=
   hq.action.fixedBy (ratPt '' (J : Set (WithConv (A →ₐ[k] k))))
 
 /-- **The `T`-points of `(G/H)^J`**: a `T`-point `x` of `G/H` lies in `(G/H)^J` if and only if
 `j • x = x` for all `j ∈ J`. -/
 theorem IsQuotient.exists_comp_fixedByIncl_iff
-    {H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X} (hq : IsQuotient H π)
+    {H : ClosedSubgroupScheme (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X} (hq : IsQuotient H π)
     (J : Subgroup (WithConv (A →ₐ[k] k))) {T : Over (Spec ↧k)} (x : T ⟶ X) :
     (∃ y : T ⟶ hq.fixed J, y ≫ hq.action.fixedByIncl _ = x) ↔
       ∀ j ∈ J, hq.action.smulPoints (toUnit T ≫ ratPt j) x = x := by
@@ -148,27 +152,27 @@ theorem IsQuotient.exists_comp_fixedByIncl_iff
   exact Set.forall_mem_image
 
 /-- The scheme `C_{U_λ}(J)`, as a closed subgroup scheme of `G`. -/
-noncomputable abbrev unipotentFixedScheme (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable abbrev unipotentFixedScheme (c : Cocharacter k (Spec[k] A))
     (J : Subgroup (WithConv (A →ₐ[k] k))) :
-    ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)) :=
-  ClosedSubgroupScheme.ofHopfIdeal k A (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)
+    ClosedSubgroupScheme (Spec[k] A) :=
+  ClosedSubgroupScheme.ofHopfIdeal k A (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)
 
 /-- `L_{-λ}(T) = L_λ(T)`. -/
-private lemma leviSubgroup_neg_eq (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private lemma leviSubgroup_neg_eq (c : Cocharacter k (Spec[k] A))
     (T : Type u) [CommRing T] [Algebra k T] : leviSubgroup k T c.neg = leviSubgroup k T c := by
   ext g
   rw [← killsIdeal_levi_iff, ← killsIdeal_levi_iff, dynamicLeviIdeal_neg]
 
 /-- `L_λ(k) ≤ P_λ(k)`, in terms of ideals. -/
 private lemma killsIdeal_parabolic_of_mem_leviSubgroup
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {g : WithConv (A →ₐ[k] k)}
+    {c : Cocharacter k (Spec[k] A)} {g : WithConv (A →ₐ[k] k)}
     (hg : g ∈ leviSubgroup k k c) : KillsIdeal k A (dynamicParabolicIdeal k A c) g := by
   rw [killsIdeal_parabolic_iff, mem_parSubgroup_iff]
   exact fun a n hn => (mem_leviSubgroup_iff k k c g).1 hg a n hn.ne
 
 /-- `L_λ(k)` normalises `U_{-λ}(T)`, in terms of ideals. -/
 private lemma killsIdeal_unipotent_neg_conj
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {T : Type u} [CommRing T] [Algebra k T]
+    {c : Cocharacter k (Spec[k] A)} {T : Type u} [CommRing T] [Algebra k T]
     {j : WithConv (A →ₐ[k] k)} (hj : j ∈ leviSubgroup k k c) {x : WithConv (A →ₐ[k] T)}
     (hx : KillsIdeal k A (dynamicUnipotentIdeal k A c.neg) x) :
     KillsIdeal k A (dynamicUnipotentIdeal k A c.neg) (ptT T j * x * (ptT T j)⁻¹) := by
@@ -177,8 +181,8 @@ private lemma killsIdeal_unipotent_neg_conj
   rw [leviSubgroup_neg_eq]
   exact ptT_mem_leviSubgroup T hj
 
-variable {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-  {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+variable {c : Cocharacter k (Spec[k] A)}
+  {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
 
 /-- Let `J ≤ L_λ(k)` and suppose that `U_{-λ} ⟶ G/P_λ` is an open immersion. For `u ∈ U_{-λ}(T)`,
 the point `uP_λ` lies in `(G/P_λ)^J` if and only if `u ∈ C_{U_{-λ}}(J)(T)`. -/
@@ -186,7 +190,7 @@ theorem IsQuotient.exists_comp_fixedByIncl_iff_mem
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
     (hcell : IsOpenImmersion ((dynamicUnipotentScheme k A c.neg).incl ≫ π).left)
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c) {T : Over (Spec ↧k)}
-    {u : Points ((Spec ↧A).asOver (Spec ↧k)) T}
+    {u : Points (Spec[k] A) T}
     (hu : u ∈ (dynamicUnipotentScheme k A c.neg).pointsSubgroup T) :
     (∃ y : T ⟶ hq.fixed J, y ≫ hq.action.fixedByIncl _ = u ≫ π) ↔
       u ∈ (unipotentFixedScheme c.neg J).pointsSubgroup T := by
@@ -205,7 +209,7 @@ theorem IsQuotient.exists_comp_fixedByIncl_iff_mem
   rw [hq.exists_comp_fixedByIncl_iff]
   obtain ⟨x, rfl⟩ := (pointsEquivGamma (k := k) (A := A) T).surjective u
   rw [pointsEquivGamma_mem_iff] at hu
-  rw [pointsEquivGamma_mem_iff, killsIdeal_sup_iff, killsIdeal_centralizerPtsIdeal_iff,
+  rw [pointsEquivGamma_mem_iff, killsIdeal_sup_iff, killsIdeal_centraliserPtsIdeal_iff,
     and_iff_right hu]
   refine forall₂_congr fun j hj => ?_
   have hP := inv_mem (toUnit_comp_ratPt_mem (dynamicParabolicIdeal k A c) T

@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.Hereditary
-import AlgGroups.Structure.SubgroupClassSurjective
-import AlgGroups.Structure.Radical
+import AlgGroups.Structure.Subgroups.SubgroupClassSurjective
 
 /-!
 # Witnesses that a subgroup is not `G`-descending hereditary
@@ -25,8 +29,6 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 variable (k : Type u) [Field k] [IsAlgClosed k]
 
 /-- The image in `G(k)`, `G = Spec A`, of a subgroup `X ≤ C(k)` of a closed subgroup `K = Spec C`
@@ -40,7 +42,7 @@ reductive, and some closed connected subgroup `X ≤ K(k)` is `G`-completely red
 of `G = Spec A` via `kPointsPullHom f`) but not `K`-completely reducible. -/
 def NonDescendingWitness {A C : Type u} [CommRing A] [HopfAlgebra k A] [CommRing C]
     [HopfAlgebra k C] (f : A →ₐc[k] C) : Prop :=
-  Function.Surjective f ∧ IsReductive k ((Spec ↧C).asOver (Spec ↧k)) ∧
+  Function.Surjective f ∧ IsReductive k (Spec[k] C) ∧
     ∃ X : Subgroup (WithConv (C →ₐ[k] k)), IsConnectedClosedPoints X ∧
       IsGCompletelyReducible k A
         ((X.map (kPointsPullHom f)).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ∧

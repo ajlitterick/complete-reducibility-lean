@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.EpiGeneric
-import AlgGroups.Structure.Dynamic.DynamicCell
-import AlgGroups.Structure.Roots
-import AlgGroups.Structure.UnipotentRadicalParabolic
+import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
 
 /-!
 # The open cell `U_{-λ} × P_λ ⟶ G`
@@ -46,7 +49,7 @@ namespace GroupScheme
 section Cell
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 /-! ### Points -/
 
@@ -672,7 +675,7 @@ private lemma exists_idempotent_identityComponentIdeal [_root_.IsReduced A] :
 /-- If `e` cuts out `G°`, the closed subscheme `e = 0` of `U_{-λ} × P_λ` is the cell of `G°`. -/
 private lemma exists_cellRestrict [_root_.IsReduced A] {e : A}
     (hJ : identityComponentIdeal k A = Ideal.span {e}) :
-    ∃ (c₀ : Cocharacter k ((Spec ↧(A ⧸ identityComponentIdeal k A)).asOver (Spec ↧k)))
+    ∃ (c₀ : Cocharacter k (Spec[k] (A ⧸ identityComponentIdeal k A)))
       (π : CellRing c →ₐ[k] CellRing c₀), Function.Surjective π ∧
       (∀ a, π (cellHom c a) = cellHom c₀ (Ideal.Quotient.mk _ a)) ∧
       ∀ (Z : Type u) [CommRing Z] [Algebra k Z] (q : CellRing c →ₐ[k] Z),
@@ -940,21 +943,21 @@ theorem exists_ne_zero_of_notMem_dynamicUnipotentIdeal_neg [IsAlgClosed k] [Alge
 theorem lift_cellMul {T : Over (Spec ↧k)} (u : T ⟶ (dynamicUnipotentScheme k A c.neg).carrier)
     (p : T ⟶ (dynamicParabolicScheme k A c).carrier) :
     lift u p ≫ ((dynamicUnipotentScheme k A c.neg).incl ⊗ₘ (dynamicParabolicScheme k A c).incl) ≫
-        μ[(Spec ↧A).asOver (Spec ↧k)] =
-      (u ≫ (dynamicUnipotentScheme k A c.neg).incl : Points ((Spec ↧A).asOver (Spec ↧k)) T) *
+        μ[Spec[k] A] =
+      (u ≫ (dynamicUnipotentScheme k A c.neg).incl : Points (Spec[k] A) T) *
         (p ≫ (dynamicParabolicScheme k A c).incl) := by
   rw [lift_map_assoc, Hom.mul_def]
 
 /-- **The open cell**: `(u, p) ↦ up` is an open immersion `U_{-λ} × P_λ ⟶ G`. -/
 theorem isOpenImmersion_cellMul [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A] :
     IsOpenImmersion (((dynamicUnipotentScheme k A c.neg).incl ⊗ₘ
-      (dynamicParabolicScheme k A c).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)]).left := by
+      (dynamicParabolicScheme k A c).incl) ≫ μ[Spec[k] A]).left := by
   let U := A ⧸ dynamicUnipotentIdeal k A c.neg
   let P := A ⧸ dynamicParabolicIdeal k A c
-  let a : (Spec ↧(CellRing c)).asOver (Spec ↧k) ⟶ (dynamicUnipotentScheme k A c.neg).carrier :=
+  let a : Spec[k] (CellRing c) ⟶ (dynamicUnipotentScheme k A c.neg).carrier :=
     (Spec.map (CommRingCat.ofHom
       (Algebra.TensorProduct.includeLeft : U →ₐ[k] U ⊗[k] P).toRingHom)).asOver (Spec ↧k)
-  let b : (Spec ↧(CellRing c)).asOver (Spec ↧k) ⟶ (dynamicParabolicScheme k A c).carrier :=
+  let b : Spec[k] (CellRing c) ⟶ (dynamicParabolicScheme k A c).carrier :=
     (Spec.map (CommRingCat.ofHom
       (Algebra.TensorProduct.includeRight : P →ₐ[k] U ⊗[k] P).toRingHom)).asOver (Spec ↧k)
   let e := lift a b
@@ -966,7 +969,7 @@ theorem isOpenImmersion_cellMul [IsAlgClosed k] [Algebra.FiniteType k A] [_root_
         (pullbackSpecIso_inv_snd k U P).symm
   have : IsIso e.left := by rw [he]; exact (pullbackSpecIso k U P).isIso_inv
   have hm : e ≫ ((dynamicUnipotentScheme k A c.neg).incl ⊗ₘ
-      (dynamicParabolicScheme k A c).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)] =
+      (dynamicParabolicScheme k A c).incl) ≫ μ[Spec[k] A] =
       Spec.mapMulEquiv (toConv (cellHom c)) := by
     rw [lift_cellMul]
     change _ = Spec.mapMulEquiv (univU c * univP c)
@@ -978,7 +981,7 @@ theorem isOpenImmersion_cellMul [IsAlgClosed k] [Algebra.FiniteType k A] [_root_
       exact (Spec.map_comp _ _).symm
   have h := congrArg CommaMorphism.left hm
   have hopen : IsOpenImmersion (e.left ≫ (((dynamicUnipotentScheme k A c.neg).incl ⊗ₘ
-      (dynamicParabolicScheme k A c).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)]).left) := by
+      (dynamicParabolicScheme k A c).incl) ≫ μ[Spec[k] A]).left) := by
     rw [← Over.comp_left, hm]
     exact isOpenImmersion_Spec_cellHom c
   exact (MorphismProperty.cancel_left_of_respectsIso @IsOpenImmersion _ _).mp hopen
@@ -986,37 +989,37 @@ theorem isOpenImmersion_cellMul [IsAlgClosed k] [Algebra.FiniteType k A] [_root_
 /-! ### Translates of the open cell -/
 
 /-- For a rational point `g` of `G`, the morphism `(u, p) ↦ g u p` from `U_{-λ} × P_λ` to `G`. -/
-noncomputable def cellTranslate (g : kPoints ((Spec ↧A).asOver (Spec ↧k))) :
+noncomputable def cellTranslate (g : kPoints (Spec[k] A)) :
     (dynamicUnipotentScheme k A c.neg).carrier ⊗ (dynamicParabolicScheme k A c).carrier ⟶
-      (Spec ↧A).asOver (Spec ↧k) :=
+      Spec[k] A :=
   (((dynamicUnipotentScheme k A c.neg).incl ⊗ₘ (dynamicParabolicScheme k A c).incl) ≫
-    μ[(Spec ↧A).asOver (Spec ↧k)]) ≫
-      ((toUnit _ ≫ g : Points ((Spec ↧A).asOver (Spec ↧k)) _) * 𝟙 _)
+    μ[Spec[k] A]) ≫
+      ((toUnit _ ≫ g : Points (Spec[k] A) _) * 𝟙 _)
 
-private lemma comp_translate {T : Over (Spec ↧k)} (g : kPoints ((Spec ↧A).asOver (Spec ↧k)))
-    (x : Points ((Spec ↧A).asOver (Spec ↧k)) T) :
-    x ≫ ((toUnit _ ≫ g : Points ((Spec ↧A).asOver (Spec ↧k)) _) * 𝟙 _) = (toUnit T ≫ g) * x := by
+private lemma comp_translate {T : Over (Spec ↧k)} (g : kPoints (Spec[k] A))
+    (x : Points (Spec[k] A) T) :
+    x ≫ ((toUnit _ ≫ g : Points (Spec[k] A) _) * 𝟙 _) = (toUnit T ≫ g) * x := by
   rw [MonObj.comp_mul, Category.comp_id, ← Category.assoc, comp_toUnit]
 
 /-- `cellTranslate` in terms of points: `(u, p) ↦ g u p`. -/
-theorem lift_cellTranslate (g : kPoints ((Spec ↧A).asOver (Spec ↧k))) {T : Over (Spec ↧k)}
+theorem lift_cellTranslate (g : kPoints (Spec[k] A)) {T : Over (Spec ↧k)}
     (u : T ⟶ (dynamicUnipotentScheme k A c.neg).carrier)
     (p : T ⟶ (dynamicParabolicScheme k A c).carrier) :
     lift u p ≫ cellTranslate c g =
-      (toUnit T ≫ g : Points ((Spec ↧A).asOver (Spec ↧k)) T) *
+      (toUnit T ≫ g : Points (Spec[k] A) T) *
         (u ≫ (dynamicUnipotentScheme k A c.neg).incl) *
           (p ≫ (dynamicParabolicScheme k A c).incl) := by
   rw [cellTranslate, ← Category.assoc, lift_cellMul, comp_translate, mul_assoc]
 
 /-- **Translates of the open cell**: `(u, p) ↦ g u p` is an open immersion for `g ∈ G(k)`. -/
 theorem isOpenImmersion_cellTranslate [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    (g : kPoints ((Spec ↧A).asOver (Spec ↧k))) : IsOpenImmersion (cellTranslate c g).left := by
-  let t : ∀ _ : kPoints ((Spec ↧A).asOver (Spec ↧k)),
-      (Spec ↧A).asOver (Spec ↧k) ⟶ (Spec ↧A).asOver (Spec ↧k) :=
-    fun g => (toUnit _ ≫ g : Points ((Spec ↧A).asOver (Spec ↧k)) _) * 𝟙 _
+    (g : kPoints (Spec[k] A)) : IsOpenImmersion (cellTranslate c g).left := by
+  let t : ∀ _ : kPoints (Spec[k] A),
+      Spec[k] A ⟶ Spec[k] A :=
+    fun g => (toUnit _ ≫ g : Points (Spec[k] A) _) * 𝟙 _
   have ht : ∀ g h, h * g = 1 → t g ≫ t h = 𝟙 _ := fun g h hgh => by
     rw [comp_translate]
-    change (toUnit _ ≫ h : Points ((Spec ↧A).asOver (Spec ↧k)) _) * ((toUnit _ ≫ g) * 𝟙 _) = _
+    change (toUnit _ ≫ h : Points (Spec[k] A) _) * ((toUnit _ ≫ g) * 𝟙 _) = _
     rw [← mul_assoc, ← MonObj.comp_mul, hgh, MonObj.comp_one, one_mul]
   have : IsIso (t g) := ⟨t g⁻¹, ht _ _ (inv_mul_cancel g), ht _ _ (mul_inv_cancel g)⟩
   have : IsIso (t g).left := inferInstanceAs (IsIso ((Over.forget _).map (t g)))
@@ -1026,7 +1029,7 @@ theorem isOpenImmersion_cellTranslate [IsAlgClosed k] [Algebra.FiniteType k A] [
 
 /-- **The translates `g U_{-λ} P_λ`, `g ∈ G(k)`, cover `G`.** -/
 theorem exists_mem_range_cellTranslate [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    (x : ((Spec ↧A).asOver (Spec ↧k)).left) :
+    (x : (Spec[k] A).left) :
     ∃ g : WithConv (A →ₐ[k] k), x ∈ Set.range
       (cellTranslate c
         ((baseSpecIsoUnit k).inv ≫ Spec.mapMulEquiv (R := k) (S := A) (T := k) g)).left := by
@@ -1034,7 +1037,7 @@ theorem exists_mem_range_cellTranslate [IsAlgClosed k] [Algebra.FiniteType k A] 
   obtain ⟨m, hm, hxm⟩ := Ideal.exists_le_maximal x'.asIdeal x'.isPrime.ne_top
   obtain ⟨χ, hχ⟩ := exists_algHom_ker_eq_of_isMaximal (k := k) m
   refine ⟨toConv χ, ?_⟩
-  set g : kPoints ((Spec ↧A).asOver (Spec ↧k)) :=
+  set g : kPoints (Spec[k] A) :=
     (baseSpecIsoUnit k).inv ≫ Spec.mapMulEquiv (R := k) (S := A) (T := k) (toConv χ) with hg
   have := isOpenImmersion_cellTranslate c g
   have hopen : IsOpen (Set.range (cellTranslate c g).left) :=
@@ -1048,7 +1051,7 @@ theorem exists_mem_range_cellTranslate [IsAlgClosed k] [Algebra.FiniteType k A] 
       Iso.hom_inv_id, Category.id_comp]
   let o : PrimeSpectrum k := ⊥
   have hy : (cellTranslate c g).left (z.left o) = PrimeSpectrum.comap χ.toRingHom o := by
-    have := congrArg (fun f : baseSpec k ⟶ (Spec ↧A).asOver (Spec ↧k) => f.left o) hz
+    have := congrArg (fun f : baseSpec k ⟶ Spec[k] A => f.left o) hz
     exact this
   have hspec : x' ⤳ PrimeSpectrum.comap χ.toRingHom o := by
     rw [← PrimeSpectrum.le_iff_specializes]

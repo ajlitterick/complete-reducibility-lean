@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.WeylS3
-import AlgGroups.Structure.G2RootData
+import AlgGroups.Structure.RootDatum.G2RootData
 
 /-!
 # Root elements in Levi subgroups, and the `G₂` subgroup `⟨α^∨(ζ), n_α(1)⟩`
@@ -25,11 +30,12 @@ section LeviRoot
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
+omit [IsDomain (A ⧸ I)] in
 /-- `x_α(b) ∈ L_G(λ)` for a cocharacter `λ` through `T` with `⟨α, λ⟩ = 0`. -/
 theorem rootPt_mem_leviSubgroup_of_eq_zero {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c)
+    {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c)
     (h0 : cocharLatticeOf I c hc α = 0) (b : k) :
     rootPt I hred hT hα b ∈ leviSubgroup k k c := by
   refine (killsIdeal_levi_iff k _).mp ((killsIdeal_dynamicLeviIdeal_iff_commute c _).mpr
@@ -42,7 +48,7 @@ theorem rootPt_mem_leviSubgroup_of_eq_zero {α : CharLattice k I} (hα : α ∈ 
 /-- `n_α(t) = x_α(t) x_{-α}(-c t⁻¹) x_α(t) ∈ L_G(λ)` for a cocharacter `λ` through `T` with
 `⟨α, λ⟩ = 0`. -/
 theorem steinM_mem_leviSubgroup_of_eq_zero {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c)
+    {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c)
     (h0 : cocharLatticeOf I c hc α = 0) (d t : k) :
     steinM I hred hT hα d t ∈ leviSubgroup k k c := by
   have h0' : cocharLatticeOf I c hc (-α) = 0 := by rw [map_neg, h0, neg_zero]
@@ -50,9 +56,10 @@ theorem steinM_mem_leviSubgroup_of_eq_zero {α : CharLattice k I} (hα : α ∈ 
     (rootPt_mem_leviSubgroup_of_eq_zero I hred hT hα hc h0 t)
   exact rootPt_mem_leviSubgroup_of_eq_zero I hred hT (neg_mem_rootSet I hred hT hα) hc h0' _
 
+omit [IsDomain (A ⧸ I)] in
 /-- `γ(ζ)` centralises `x_ρ(b)` whenever `ζ ^ ⟨ρ, γ⟩ = 1` (`γ` a cocharacter through `T`). -/
 theorem cocharEval_commute_rootPt_of_zpow_eq_one {ρ : CharLattice k I}
-    (hρ : ρ ∈ rootSet I hT.isTorus) {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+    (hρ : ρ ∈ rootSet I hT.isTorus) {c : Cocharacter k (Spec[k] A)}
     (hc : CocharFactorsThrough I c) {ζ : kˣ} (h1 : (ζ : k) ^ cocharLatticeOf I c hc ρ = 1)
     (b : k) : Commute (cocharEval (k := k) c ζ) (rootPt I hred hT hρ b) := by
   have h := torusPt_mul_rootPt_mul_inv I hred hT hρ (cocharEval (k := k) c ζ)
@@ -65,9 +72,9 @@ short and `β = j` long there is a cocharacter `λ` through `T` (realising `α^�
 `⟨α, λ⟩ = 0` and `⟨β, λ⟩ = 1`. -/
 theorem exists_cochar_G2_levi {B : (reductiveRootDatum I hred hT).Base}
     {i j : rootSet I hT.isTorus} (hB : RootPairing.G2.IsG2Base B i j) :
-    ∃ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c),
+    ∃ (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c),
       cocharLatticeOf I c hc i.1 = 0 ∧ cocharLatticeOf I c hc j.1 = 1 := by
-  set D := rootDatum I hred hT (hasReflections I hred hT)
+  set D := weylRootDatum I hred hT
   obtain ⟨c, hc, hcy⟩ := exists_cocharLatticeOf_eq I hT.isTorus (D.coroot i.1 + 2 • D.coroot j.1)
   have hii : D.coroot i.1 i.1 = 2 := D.coroot_self i.2
   have hjj : D.coroot j.1 j.1 = 2 := D.coroot_self j.2

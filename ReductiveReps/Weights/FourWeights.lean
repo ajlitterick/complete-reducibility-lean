@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.Algebra.Module.Torsion.Free
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Data.Fintype.Perm
@@ -26,6 +31,7 @@ def HasNeighbours (R : Set X) (cor : X → X →+ ℤ) : Prop :=
 def Stable (R : Set X) (cor : X → X →+ ℤ) {n : ℕ} (ω : Fin n → X) : Prop :=
   ∀ β ∈ R, ∃ π : Equiv.Perm (Fin n), ∀ i, ω (π i) = ω i - cor β (ω i) • β
 
+omit [IsAddTorsionFree X] in
 theorem ne_zero_of_two (h2 : ∀ β ∈ R, cor β β = 2) {β : X} (hβ : β ∈ R) : β ≠ 0 := fun h => by
   have := h2 β hβ; rw [h, map_zero] at this; omega
 
@@ -43,6 +49,7 @@ theorem sum_eq_zero (h2 : ∀ β ∈ R, cor β β = 2) (hss : ∀ x, (∀ β ∈
 theorem exists_others {a b : Fin 4} (hab : a ≠ b) : ∃ c d : Fin 4, c ≠ a ∧ c ≠ b ∧ d ≠ a ∧ d ≠ b ∧ c ≠ d ∧ (∀ i, i = a ∨ i = b ∨ i = c ∨ i = d) := by
   revert a b; decide
 
+omit [IsAddTorsionFree X] in
 theorem sum_four {a b c d : Fin 4} (hab : a ≠ b) (h1 : c ≠ a) (h2 : c ≠ b) (h3 : d ≠ a) (h4 : d ≠ b) (h5 : c ≠ d) (ω : Fin 4 → X) : ∑ i, ω i = ω a + ω b + (ω c + ω d) := by
   have h6 : (Finset.univ : Finset (Fin 4)) = {a, b, c, d} := by
     symm; apply Finset.eq_univ_of_card

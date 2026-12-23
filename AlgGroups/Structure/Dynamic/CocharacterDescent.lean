@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Dynamic.WeightFiltration
 import AlgGroups.Structure.Dynamic.ScalarExtension
 import AlgGroups.Structure.Transporter.LeadingTerm
@@ -32,7 +37,7 @@ open CommutingCocharacters
 
 section Generic
 
-variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] {c : Cocharacter k (Spec[k] A)}
 
 /-- Linear maps that agree on the weight vectors are equal. -/
 lemma linearMap_ext_wt {M : Type*} [AddCommGroup M] [Module k M] {f g : A →ₗ[k] M} (h : ∀ i x, IsWt c i x → f x = g x) : f = g := by
@@ -144,8 +149,8 @@ lemma exists_point_of_pointDerivation {n : ℕ} (hn : 0 < n) (D : PointDerivatio
       rw [hx.2, mul_zero, add_zero] at h1
       exact h1.trans (by rw [show D.toLinearMap x = 0 from hx.1, mul_zero])
   have hJ : (⊥ : Subgroup (WithConv (A →ₐ[k] k))) ≤ leviSubgroup k k c := bot_le
-  have hbot : centralizerPtsIdeal (⊥ : Subgroup (WithConv (A →ₐ[k] k))) = ⊥ := by
-    rw [centralizerPtsIdeal, Ideal.span_eq_bot]
+  have hbot : centraliserPtsIdeal (⊥ : Subgroup (WithConv (A →ₐ[k] k))) = ⊥ := by
+    rw [centraliserPtsIdeal, Ideal.span_eq_bot]
     rintro x ⟨g, hg, a, rfl⟩
     rw [Subgroup.mem_bot.1 hg, conjAlgEquiv_one', sub_self]
   have hdim := (algDim_cellFixed_eq_iff_isReduced c ⊥ hJ).2 (by rw [hbot, sup_bot_eq]; exact isReduced_dynamicUnipotent c)
@@ -242,11 +247,11 @@ lemma exists_twist (ρ : k →ₗ[F] F) (f : (k ⊗[F] A₀) →ₗ[k] k) : ∃ 
   exact Finset.sum_congr rfl fun i _ => by rw [hq]; rfl
 
 variable [IsAlgClosed k] [Algebra.FiniteType F A₀] [_root_.IsReduced (k ⊗[F] A₀)]
-  {c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))}
+  {c : Cocharacter k (Spec[k] (k ⊗[F] A₀))}
 
 /-- The filtration of `c` is spanned by elements of `A₀`. -/
 def FilDefinedOver (F : Type u) {k : Type u} [Field F] [Field k] [Algebra F k] {A₀ : Type u} [CommRing A₀] [HopfAlgebra F A₀]
-    (c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))) : Prop :=
+    (c : Cocharacter k (Spec[k] (k ⊗[F] A₀))) : Prop :=
   ∀ i, ∀ x ∈ wtFil c i, x ∈ Submodule.span k {y | y ∈ wtFil c i ∧ ∃ a : A₀, y = 1 ⊗ₜ[F] a}
 
 omit hρ [IsAlgClosed k] [Algebra.FiniteType F A₀] [_root_.IsReduced (k ⊗[F] A₀)] in
@@ -259,7 +264,7 @@ lemma retr_mem_wtFil (hF : FilDefinedOver F c) {i : ℤ} {x : k ⊗[F] A₀} (hx
   exact Submodule.smul_mem _ _ hy
 
 /-- The splitting of the filtration given by `c` is defined over `F` up to depth `n`. -/
-private def Depth (ρ : k →ₗ[F] F) (c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))) (n : ℕ) : Prop :=
+private def Depth (ρ : k →ₗ[F] F) (c : Cocharacter k (Spec[k] (k ⊗[F] A₀))) (n : ℕ) : Prop :=
   ∀ i y, retr ρ y = y → y ∈ wtFil c i → retr ρ (wtProj c i y) - wtProj c i y ∈ wtFil c (i + n)
 
 private lemma depth_step (hF : FilDefinedOver F c) {n : ℕ} (hn : 0 < n) (hP : Depth ρ c n) :
@@ -386,7 +391,7 @@ private lemma depth_step (hF : FilDefinedOver F c) {n : ℕ} (hn : 0 < n) (hP : 
   exact wtFil_anti (by push_cast; omega) h5
 
 private lemma exists_depth (hF : FilDefinedOver F c) (n : ℕ) :
-    ∃ c' : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k)), (∀ i, wtFil c' i = wtFil c i) ∧
+    ∃ c' : Cocharacter k (Spec[k] (k ⊗[F] A₀)), (∀ i, wtFil c' i = wtFil c i) ∧
       parSubgroup (A := k ⊗[F] A₀) k k c' = parSubgroup (A := k ⊗[F] A₀) k k c ∧ Depth ρ c' (n + 1) := by
   induction n with
   | zero =>
@@ -428,7 +433,7 @@ private lemma mem_range_laurentMap_iff {x : GmHopf k} :
 omit hρ [Algebra.FiniteType F A₀] [_root_.IsReduced (k ⊗[F] A₀)] [IsAlgClosed k] in
 /-- A cocharacter whose coefficients on `A₀` lie in `F` is defined over `F`. -/
 theorem exists_cocharExt_eq_of_coeff (h : ∀ (a : A₀) (n : ℤ), ∃ r : F, (cocharAlg (A := k ⊗[F] A₀) k c (1 ⊗ₜ a)).coeff n = algebraMap F k r) :
-    ∃ c₀ : Cocharacter F ((Spec ↧A₀).asOver (Spec ↧F)), cocharExt k c₀ = c := by
+    ∃ c₀ : Cocharacter F (Spec[F] A₀), cocharExt k c₀ = c := by
   have hinj : Function.Injective (algebraMap F k) := (algebraMap F k).injective
   let L : GmHopf F →ₐ[F] GmHopf k := laurentMap F (Algebra.ofId F k)
   have hL : ∀ x n, (L x).coeff n = algebraMap F k (x.coeff n) := fun x n => laurentMap_coeff F _ x n
@@ -536,7 +541,7 @@ lemma exists_weight_bound (V : Submodule F A₀) (hV : Module.Finite F V) :
 omit [IsAlgClosed k] [Algebra.FiniteType F A₀] [_root_.IsReduced (k ⊗[F] A₀)] in
 private lemma rational_of_depth (V : (regularComodule F A₀).Subcomodule) {M : ℕ}
     (hM : ∀ x ∈ Submodule.span k ((fun a : A₀ => (1 : k) ⊗ₜ[F] a) '' V.toSubmodule), ∀ n : ℤ, (M : ℤ) < |n| → wtProj c n x = 0)
-    {c' : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))} (h1 : ∀ i, wtFil c' i = wtFil c i) (h3 : Depth ρ c' (2 * M + 1)) :
+    {c' : Cocharacter k (Spec[k] (k ⊗[F] A₀))} (h1 : ∀ i, wtFil c' i = wtFil c i) (h3 : Depth ρ c' (2 * M + 1)) :
     ∀ a ∈ V.toSubmodule, ∀ n, ∃ r : F, (cocharAlg (A := k ⊗[F] A₀) k c' (1 ⊗ₜ a)).coeff n = algebraMap F k r := by
   set kV : Submodule k (k ⊗[F] A₀) := Submodule.span k ((fun a : A₀ => (1 : k) ⊗ₜ[F] a) '' V.toSubmodule)
   have hkVr : ∀ (f : (k ⊗[F] A₀) →ₗ[k] k), ∀ x ∈ kV, rightConv f x ∈ kV := fun f x hx => rightConv_mem_baseChange V f hx
@@ -594,7 +599,7 @@ omit hρ in
 /-- **Descent of cocharacters.** If the weight filtration of `c` is defined over `F`, there is a cocharacter over `F` whose base change to `k` has the same
 weight filtration and the same parabolic subgroup as `c`. -/
 theorem exists_cocharExt_of_wtFil (hF : FilDefinedOver F c) :
-    ∃ c₀ : Cocharacter F ((Spec ↧A₀).asOver (Spec ↧F)), (∀ i, wtFil (A := k ⊗[F] A₀) (cocharExt k c₀) i = wtFil c i) ∧
+    ∃ c₀ : Cocharacter F (Spec[F] A₀), (∀ i, wtFil (A := k ⊗[F] A₀) (cocharExt k c₀) i = wtFil c i) ∧
       parSubgroup (A := k ⊗[F] A₀) k k (cocharExt k c₀) = parSubgroup (A := k ⊗[F] A₀) k k c := by
   obtain ⟨ρ, hρ'⟩ := (Algebra.linearMap F k).exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 (algebraMap F k).injective)
   have hρ : ρ 1 = 1 := by

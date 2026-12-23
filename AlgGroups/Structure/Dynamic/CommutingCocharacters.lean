@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Dynamic.DynamicScheme
-import AlgGroups.Structure.Dynamic.RParabolic
 import AlgGroups.Foundations.SubgroupOrder
 
 /-!
@@ -79,13 +83,13 @@ variable (R : Type u) [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
 
 /-- The point `c(u) ∈ G(B)` of `G = Spec A` attached to a cocharacter `c` and a unit `u ∈ Bˣ`, as an
 element of the convolution group `WithConv (A →ₐ[R] B)`. It is a monoid homomorphism in `u`. -/
-noncomputable def cEval (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+noncomputable def cEval (c : Cocharacter R (Spec[R] A))
     (B : Type u) [CommRing B] [Algebra R B] : Bˣ →* WithConv (A →ₐ[R] B) :=
   (affinePointsEquiv (R := R) (A := A) (T := B)).symm.toMonoidHom.comp
     (Cocharacter.evalPoints R c B)
 
 /-- `c(u)` is the pushforward along `T 1 ↦ u` of the comorphism of `c`. -/
-lemma cEval_eq_convPost (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma cEval_eq_convPost (c : Cocharacter R (Spec[R] A))
     (B : Type u) [CommRing B] [Algebra R B] (u : Bˣ) :
     cEval R c B u = convPost R A (GmHopf.evalUnit R u) (WithConv.toConv (cocharAlg R c)) := by
   rw [convPost, cEval]
@@ -94,13 +98,13 @@ lemma cEval_eq_convPost (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
   congr 1
 
 /-- The comorphism of `c(u)` is `A → R[t, t⁻¹] → B`, `t ↦ u`. -/
-lemma cEval_ofConv (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma cEval_ofConv (c : Cocharacter R (Spec[R] A))
     (B : Type u) [CommRing B] [Algebra R B] (u : Bˣ) :
     (cEval R c B u).ofConv = (GmHopf.evalUnit R u).comp (cocharAlg R c) := by
   rw [cEval_eq_convPost, convPost_apply]
 
 /-- Naturality of `c(u)` in the base ring: `φ(c(u)) = c(φ(u))`. -/
-lemma cEval_natural (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma cEval_natural (c : Cocharacter R (Spec[R] A))
     {C C' : Type u} [CommRing C] [CommRing C'] [Algebra R C] [Algebra R C']
     (φ : C →ₐ[R] C') (u : Cˣ) :
     convPost R A φ (cEval R c C u) = cEval R c C' (Units.map (φ : C →* C') u) := by
@@ -114,7 +118,7 @@ lemma cEval_natural (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
   rfl
 
 /-- The point `cocharT R T c` of `DynamicScheme.lean` is `c(t)` over `T[t, t⁻¹]`. -/
-lemma cocharT_eq (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma cocharT_eq (c : Cocharacter R (Spec[R] A))
     (T : Type u) [CommRing T] [Algebra R T] :
     cocharT R T c = cEval R c (GmHopf T) (GmHopf.TUnit T) := by
   apply WithConv.ofConv_injective
@@ -151,19 +155,19 @@ noncomputable def idTwo : WithConv (A →ₐ[R] GmHopf (GmHopf A)) :=
 variable {R A}
 
 /-- The iterated orbit `c(t) d(s) g d(s)⁻¹ c(t)⁻¹`, computed as the `c`-orbit of the `d`-orbit. -/
-noncomputable def twoOrbit (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def twoOrbit (c d : Cocharacter R (Spec[R] A)) :
     WithConv (A →ₐ[R] GmHopf (GmHopf A)) :=
   orbitHom R (GmHopf A) c (orbitHom R A d (WithConv.toConv (AlgHom.id R A)))
 
 /-- The coefficient of `t ^ i s ^ j` in `twoOrbit c d (a)` is `γ^d_j γ^c_i a`. -/
-lemma twoOrbit_coeff (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (a : A) (i j : ℤ) :
+lemma twoOrbit_coeff (c d : Cocharacter R (Spec[R] A)) (a : A) (i j : ℤ) :
     (((twoOrbit c d).ofConv a).coeff i).coeff j = dynCoeff R d j (dynCoeff R c i a) := by
   unfold twoOrbit
   rw [orbitHom_coeff]
   rfl
 
 /-- `twoOrbit c d` is the conjugate of the identity by `c(t) d(s)`. -/
-lemma twoOrbit_eq (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+lemma twoOrbit_eq (c d : Cocharacter R (Spec[R] A)) :
     twoOrbit c d = (cEval R c _ (varOut A) * cEval R d _ (varIn R A)) * idTwo R A *
       (cEval R c _ (varOut A) * cEval R d _ (varIn R A))⁻¹ := by
   unfold twoOrbit
@@ -237,11 +241,11 @@ lemma convPost_swapTwo_idTwo :
 
 /-- The cocharacters `c` and `d` commute in the strong sense that the points `c(u)` and `d(v)` of
 `G(B)` commute, for every `R`-algebra `B` and all units `u, v ∈ Bˣ`. -/
-def CocharsCommute (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) : Prop :=
+def CocharsCommute (c d : Cocharacter R (Spec[R] A)) : Prop :=
   ∀ (B : Type u) [CommRing B] [Algebra R B] (u v : Bˣ),
     cEval R c B u * cEval R d B v = cEval R d B v * cEval R c B u
 
-lemma convPost_swapTwo_twoOrbit (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma convPost_swapTwo_twoOrbit (c d : Cocharacter R (Spec[R] A))
     (hcomm : CocharsCommute c d) :
     convPost R A (swapTwo (R := R) (A := A) : GmHopf (GmHopf A) →ₐ[R] GmHopf (GmHopf A))
       (twoOrbit c d) = twoOrbit d c := by
@@ -250,7 +254,7 @@ lemma convPost_swapTwo_twoOrbit (c d : Cocharacter R ((Spec ↧A).asOver (Spec �
 
 /-- Commuting cocharacters give commuting coefficient operators:
 `γ^d_j γ^c_i = γ^c_i γ^d_j`. -/
-lemma dynCoeff_comm (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma dynCoeff_comm (c d : Cocharacter R (Spec[R] A))
     (hcomm : CocharsCommute c d) (i j : ℤ) (a : A) :
     dynCoeff R d j (dynCoeff R c i a) = dynCoeff R c i (dynCoeff R d j a) := by
   have h := congrArg (fun w => ((w.ofConv a).coeff j).coeff i)
@@ -333,13 +337,13 @@ lemma convPost_specTwo_idTwo (m : ℕ) :
 
 variable (R) in
 /-- `nu` is `m • c + d`: for every `R`-algebra `B` and unit `u ∈ Bˣ`, `ν(u) = c(u) ^ m d(u)`. -/
-def IsComb (c d nu : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (m : ℕ) : Prop :=
+def IsComb (c d nu : Cocharacter R (Spec[R] A)) (m : ℕ) : Prop :=
   ∀ (B : Type u) [CommRing B] [Algebra R B] (u : Bˣ),
     cEval R nu B u = cEval R c B u ^ m * cEval R d B u
 
 /-- The orbit of a cocharacter `ν = m • c + d` is the specialisation of the two-variable orbit
 sending `t ↦ u ^ m` and `s ↦ u`. -/
-lemma convPost_specTwo_twoOrbit (c d nu : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (m : ℕ)
+lemma convPost_specTwo_twoOrbit (c d nu : Cocharacter R (Spec[R] A)) (m : ℕ)
     (hn : IsComb R c d nu m) :
     convPost R A (specTwo (R := R) (A := A) m) (twoOrbit c d) =
       orbitHom R A nu (WithConv.toConv (AlgHom.id R A)) := by
@@ -351,7 +355,7 @@ lemma convPost_specTwo_twoOrbit (c d nu : Cocharacter R ((Spec ↧A).asOver (Spe
 
 /-- For `ν = m • c + d`: `γ^ν_n a = ∑ᵢ γ^d_{n - m i} γ^c_i a`, the sum over the support of the
 `t`-expansion of the two-variable orbit of `a`. -/
-lemma dynCoeff_eq_sum (c d nu : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (m : ℕ)
+lemma dynCoeff_eq_sum (c d nu : Cocharacter R (Spec[R] A)) (m : ℕ)
     (hn : IsComb R c d nu m) (a : A) (n : ℤ) :
     dynCoeff R nu n a =
       ∑ i ∈ ((twoOrbit c d).ofConv a).coeff.support,
@@ -370,7 +374,7 @@ end TwoVar
 section Basic
 
 variable (R : Type u) [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
-  (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+  (c : Cocharacter R (Spec[R] A))
 
 /-- `γ_n` is additive. -/
 lemma dynCoeff_add (n : ℤ) (a b : A) :
@@ -473,12 +477,12 @@ lemma mulMem_dynCoeff : DynMulMem (fun n => dynCoeff R c n (A := A)) := by
   · exact Ideal.mul_mem_left _ _ h1
 
 /-- The bi-indexed coefficient operators `π (i, j) = γ^d_j ∘ γ^c_i`. -/
-noncomputable def biCoeff (c d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (p : ℤ × ℤ)
+noncomputable def biCoeff (c d : Cocharacter R (Spec[R] A)) (p : ℤ × ℤ)
     (a : A) : A :=
   dynCoeff R d p.2 (dynCoeff R c p.1 a)
 
 /-- The family `γ^d_j γ^c_i` is multiplicative in the sense of `DynMulMem`. -/
-lemma mulMem_biCoeff (d : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+lemma mulMem_biCoeff (d : Cocharacter R (Spec[R] A)) :
     DynMulMem (biCoeff R c d) := by
   intro J a b p h
   obtain ⟨s, hs, hsum⟩ := exists_dynCoeff_mul R c p.1 a b
@@ -586,7 +590,7 @@ end Arith
 section ZeroMul
 
 variable (R : Type u) [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
-  (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+  (c : Cocharacter R (Spec[R] A))
 
 /-- If all negative coefficients lie in `J`, then `γ₀` is multiplicative modulo `J`. -/
 lemma dynCoeff_zero_mul_sub_mem (J : Ideal A)
@@ -634,7 +638,7 @@ end ZeroMul
 section Weights
 
 variable (R : Type u) [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
-  (c d nu : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+  (c d nu : Cocharacter R (Spec[R] A))
 
 /-- Bound on the `d`-weights of the elements of `S`, after taking `c`-weight components. -/
 def BiBounded (S : Finset A) (M : ℕ) : Prop :=
@@ -738,7 +742,7 @@ end Weights
 section IdealsNu
 
 variable {R : Type u} [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
-  {c d nu : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))}
+  {c d nu : Cocharacter R (Spec[R] A)}
 
 /-- The lexicographically negative cone in `ℤ × ℤ`. -/
 def lexNeg : Set (ℤ × ℤ) := {p | p.1 < 0 ∨ (p.1 = 0 ∧ p.2 < 0)}
@@ -829,12 +833,12 @@ theorem dynamicLeviIdeal_eq_span {m : ℕ} (hn : IsComb R c d nu m) {S : Finset 
       exact hp (Prod.ext hcon.1 hcon.2)
 
 /-- A coefficient `γ_n a` with `n ≠ 0` lies in the Levi ideal. -/
-lemma dynCoeff_mem_levi (e : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) {n : ℤ} (hn : n ≠ 0)
+lemma dynCoeff_mem_levi (e : Cocharacter R (Spec[R] A)) {n : ℤ} (hn : n ≠ 0)
     (a : A) : dynCoeff R e n a ∈ dynamicLeviIdeal R A e :=
   Ideal.subset_span ⟨a, n, hn, rfl⟩
 
 /-- `y - γ₀ y` lies in the Levi ideal. -/
-lemma sub_dynCoeff_zero_mem_levi (e : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (y : A) :
+lemma sub_dynCoeff_zero_mem_levi (e : Cocharacter R (Spec[R] A)) (y : A) :
     y - dynCoeff R e 0 y ∈ dynamicLeviIdeal R A e := by
   classical
   have h := sum_dynCoeff R e y
@@ -907,13 +911,13 @@ lemma dynCoeff_nu_zero_eq {m : ℕ} (hn : IsComb R c d nu m) {S : Finset A} {M :
     simpa using this
 
 /-- The generators `γ₀ a - ε(a)` of the unipotent ideal. -/
-lemma dynCoeff_zero_sub_mem_unipotent (e : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (a : A) :
+lemma dynCoeff_zero_sub_mem_unipotent (e : Cocharacter R (Spec[R] A)) (a : A) :
     dynCoeff R e 0 a - algebraMap R A (Coalgebra.counit (R := R) a) ∈
       dynamicUnipotentIdeal R A e :=
   Ideal.subset_span (Or.inr ⟨a, rfl⟩)
 
 /-- A coefficient `γ_n a` with `n < 0` lies in the unipotent ideal. -/
-lemma dynCoeff_mem_unipotent (e : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) {n : ℤ} (hn : n < 0)
+lemma dynCoeff_mem_unipotent (e : Cocharacter R (Spec[R] A)) {n : ℤ} (hn : n < 0)
     (a : A) : dynCoeff R e n a ∈ dynamicUnipotentIdeal R A e :=
   Ideal.subset_span (Or.inl ⟨a, n, hn, rfl⟩)
 
@@ -1005,7 +1009,7 @@ end IdealsNu
 section Torus
 
 variable {R : Type u} [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
-  (T : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) [IsCommMonObj T.carrier]
+  (T : ClosedSubgroupScheme (Spec[R] A)) [IsCommMonObj T.carrier]
 
 /-- The points `(e₁ + e₂)(u)` are the products of the points `e₁(u)` and `e₂(u)`, in a commutative
 group scheme. -/
@@ -1054,7 +1058,7 @@ lemma cocharsCommute_cocharacter (c d : Cocharacter R T.carrier) :
   intro B _ _ u v
   simp only [cEval, MonoidHom.coe_comp, Function.comp_apply, evalPoints_cocharacter]
   rw [← map_mul, ← map_mul, ← map_mul, ← map_mul]
-  let _ : CommGroup (Points T.carrier ((Spec ↧B).asOver (Spec ↧R))) := inferInstance
+  let _ : CommGroup (Points T.carrier (Spec[R] B)) := inferInstance
   exact congrArg _ (congrArg (homPoints T.incl _)
     (mul_comm (Cocharacter.evalPoints R c B u) (Cocharacter.evalPoints R d B v)))
 
@@ -1064,7 +1068,7 @@ end Torus
 section Points
 
 variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
-  (e : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+  (e : Cocharacter R (Spec[R] A))
 
 /-- The limit of an `R`-point `g ∈ P(e)` along `e` is the point `a ↦ g (γ₀ a)`. -/
 lemma limitMap_mapMulEquiv (g : WithConv (A →ₐ[R] R)) (hg : g ∈ parSubgroup R R e) :
@@ -1089,7 +1093,7 @@ end Points
 section PointsNu
 
 variable {R : Type u} [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
-  {c d nu : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))}
+  {c d nu : Cocharacter R (Spec[R] A)}
 
 /-- A point lies in `P(ν)` iff it kills all `γ^d_j γ^c_i a` with `(i, j)` lexicographically
 negative. -/
@@ -1109,7 +1113,7 @@ lemma mem_parSubgroup_nu_iff {m : ℕ} (hn : IsComb R c d nu m) {S : Finset A}
 `λ` lies in `P_μ`. -/
 theorem mem_dynamicParabolic_nu_iff {m : ℕ} (hn : IsComb R c d nu m) (hcomm : CocharsCommute c d)
     {S : Finset A} (hS : Algebra.adjoin R (S : Set A) = ⊤) {M : ℕ} (hB : BiBounded R c d S M)
-    (hm : 2 * M < m) (p : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+    (hm : 2 * M < m) (p : Points (Spec[R] A) (baseSpec R)) :
     p ∈ dynamicParabolic R A nu ↔
       ∃ hp : p ∈ dynamicParabolic R A c, limitMap R A c ⟨p, hp⟩ ∈ dynamicParabolic R A d := by
   obtain ⟨g, rfl⟩ := (Spec.mapMulEquiv (R := R) (S := A) (T := R)).surjective p
@@ -1241,7 +1245,7 @@ section Final
 
 variable {R : Type u} [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
   [Algebra.FiniteType R A]
-  (T : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) [IsCommMonObj T.carrier]
+  (T : ClosedSubgroupScheme (Spec[R] A)) [IsCommMonObj T.carrier]
   (c d : Cocharacter R T.carrier)
 
 omit [IsCommMonObj T.carrier] in
@@ -1302,7 +1306,7 @@ theorem exists_nat_forall_dynamicParabolic_le :
 /-- The semidirect product description of `P_{mλ+μ}` on `R`-points: `p ∈ P_{mλ+μ}` iff `p ∈ P_λ`
 and the limit of `p` along `λ` lies in `P_μ`. -/
 theorem exists_nat_forall_mem_dynamicParabolic_iff :
-    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ p : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R),
+    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ p : Points (Spec[R] A) (baseSpec R),
       p ∈ dynamicParabolic R A (T.cocharacter R (m • c + d)) ↔
         ∃ hp : p ∈ dynamicParabolic R A (T.cocharacter R c),
           limitMap R A (T.cocharacter R c) ⟨p, hp⟩ ∈ dynamicParabolic R A (T.cocharacter R d) := by
@@ -1372,7 +1376,7 @@ theorem exists_nat_forall_lemma_6_2_i :
           dynamicParabolic R A (T.cocharacter R c) ∧
         dynamicUnipotent R A (T.cocharacter R c) ≤
           dynamicUnipotent R A (T.cocharacter R (m • c + d))) ∧
-      (∀ p : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R),
+      (∀ p : Points (Spec[R] A) (baseSpec R),
         p ∈ dynamicParabolic R A (T.cocharacter R (m • c + d)) ↔
           ∃ hp : p ∈ dynamicParabolic R A (T.cocharacter R c),
             limitMap R A (T.cocharacter R c) ⟨p, hp⟩ ∈ dynamicParabolic R A (T.cocharacter R d)) ∧

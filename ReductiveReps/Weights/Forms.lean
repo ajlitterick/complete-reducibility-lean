@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.Subquotients
 import ReductiveReps.Weights.MinusOne
-import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 
 /-!
@@ -66,7 +70,7 @@ theorem even_finrank_sub_ker_of_isAlt {k W : Type*} [Field k] [AddCommGroup W] [
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
   {f : LinearMap.BilinForm k V} (hinv : ∀ g v w, f (ρ g v) (ρ g w) = f v w)
 
@@ -91,9 +95,10 @@ def orth (hinv : ∀ g v w, f (ρ g v) (ρ g w) = f v w) (X : Subrepresentation 
     rw [h3] at h2
     exact h2.trans h1⟩
 
+omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 theorem mem_orth {X : Subrepresentation ρ} {v : V} : v ∈ (orth hinv X).toSubmodule ↔ ∀ x ∈ X.toSubmodule, f x v = 0 := Iff.rfl
 
-theorem finrank_wt_neg [FiniteDimensional k V] {n : normalizerPoints k I} (hn : ActsAsNeg n) (X : Subrepresentation ρ) (μ : CharLattice k I) :
+theorem finrank_wt_neg [FiniteDimensional k V] {n : normaliserPoints k I} (hn : ActsAsNeg n) (X : Subrepresentation ρ) (μ : CharLattice k I) :
     mult (-μ) X = mult μ X := by
   have key : ∀ μ : CharLattice k I, mult μ X ≤ mult (-μ) X := fun μ => by
     refine LinearMap.finrank_le_finrank_of_injective (f := (ρ n.1).restrict fun v hv => ⟨X.apply_mem_toSubmodule _ hv.1, ?_⟩) fun x y h => ?_
@@ -176,14 +181,14 @@ theorem mult_orth_neg [FiniteDimensional k V] (hρ : IsRational ρ) (μ : CharLa
   rw [h6, h7, add_comm] at h5
   rw [h8]; exact h5
 
-theorem mult_orth [FiniteDimensional k V] (hρ : IsRational ρ) {n : normalizerPoints k I} (hn : ActsAsNeg n) (μ : CharLattice k I) (X : Subrepresentation ρ) :
+theorem mult_orth [FiniteDimensional k V] (hρ : IsRational ρ) {n : normaliserPoints k I} (hn : ActsAsNeg n) (μ : CharLattice k I) (X : Subrepresentation ρ) :
     mult μ (orth hinv X) + mult μ X = mult μ (⊤ : Subrepresentation ρ) := by
   have h7 : mult (-μ) X = mult μ X := finrank_wt_neg hn X μ
   rw [← h7]; exact mult_orth_neg hT hinv hnd hρ μ X
 
 include hrefl
 
-theorem duality_orth [FiniteDimensional k V] (hρ : IsRational ρ) {n : normalizerPoints k I} (hn : ActsAsNeg n) :
+theorem duality_orth [FiniteDimensional k V] (hρ : IsRational ρ) {n : normaliserPoints k I} (hn : ActsAsNeg n) :
     Duality (orth hinv) (mult (I := I) (ρ := ρ)) (fun X => Module.finrank k X.toSubmodule) where
   invol X := Subrepresentation.toSubmodule_injective (LinearMap.BilinForm.orthogonal_orthogonal hnd hrefl _)
   anti X Y h := LinearMap.BilinForm.orthogonal_le h
@@ -206,7 +211,7 @@ theorem top_inf_orth : (⊤ : Subrepresentation ρ) ⊓ orth hinv ⊤ = ⊥ := b
 include hred hinv
 
 /-- If every nonsemisimple subquotient of `V` has dimension at least `b`, and `V` is not semisimple and has a form, then `dim V > b`. -/
-theorem lt_finrank_of_form [FiniteDimensional k V] (hρ : IsRational ρ) {n : normalizerPoints k I} (hn : ActsAsNeg n) {b : ℕ}
+theorem lt_finrank_of_form [FiniteDimensional k V] (hρ : IsRational ρ) {n : normaliserPoints k I} (hn : ActsAsNeg n) {b : ℕ}
     (hb : ∀ X Y : Subrepresentation ρ, X ≤ Y → ¬ (subquotRep X Y).IsSemisimpleRepresentation → b ≤ Module.finrank k (Subquot X Y))
     (hss : ¬ ρ.IsSemisimpleRepresentation) : b < Module.finrank k V := by
   have h1 := (duality_orth hT hinv hnd hrefl hρ hn).lt_of_not_compl
@@ -220,7 +225,7 @@ theorem lt_finrank_of_form [FiniteDimensional k V] (hρ : IsRational ρ) {n : no
 
 omit hnd hrefl in
 /-- An alternating form does not induce a nondegenerate form on a simple subquotient, if `n ^ 2` acts trivially. -/
-theorem inf_orth_ne_of_isAlt [FiniteDimensional k V] (h2 : (2 : k) ≠ 0) (halt : f.IsAlt) (hρ : IsRational ρ) {n : normalizerPoints k I} (hn : ActsAsNeg n)
+theorem inf_orth_ne_of_isAlt [FiniteDimensional k V] (h2 : (2 : k) ≠ 0) (halt : f.IsAlt) (hρ : IsRational ρ) {n : normaliserPoints k I} (hn : ActsAsNeg n)
     (hz : ∀ v, ρ (n.1 * n.1) v = v) {X Y : Subrepresentation ρ} (hXY : X ⋖ Y) : Y ⊓ orth hinv Y ≠ X := fun hX => by
   obtain ⟨μ, hμ⟩ := exists_mult_eq_add_one hred hT hρ hXY
   let W := Y.toSubmodule ⊓ wt I ρ μ
@@ -271,7 +276,7 @@ theorem inf_orth_ne_of_isAlt [FiniteDimensional k V] (h2 : (2 : k) ≠ 0) (halt 
 omit hrefl in
 /-- If every nonsemisimple subquotient of `V` has dimension at least `b`, the form is alternating and `n ^ 2` acts trivially, then `dim V ≥ 2 b` unless
 `V` is semisimple. -/
-theorem two_mul_le_finrank_of_isAlt [FiniteDimensional k V] (h2 : (2 : k) ≠ 0) (halt : f.IsAlt) (hρ : IsRational ρ) {n : normalizerPoints k I}
+theorem two_mul_le_finrank_of_isAlt [FiniteDimensional k V] (h2 : (2 : k) ≠ 0) (halt : f.IsAlt) (hρ : IsRational ρ) {n : normaliserPoints k I}
     (hn : ActsAsNeg n) (hz : ∀ v, ρ (n.1 * n.1) v = v) {b : ℕ}
     (hb : ∀ X Y : Subrepresentation ρ, X ≤ Y → ¬ (subquotRep X Y).IsSemisimpleRepresentation → b ≤ Module.finrank k (Subquot X Y))
     (hss : ¬ ρ.IsSemisimpleRepresentation) : 2 * b ≤ Module.finrank k V := by

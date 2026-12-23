@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.Equivariant
 import AlgGroups.Structure.RootSubgroups.CommutatorUnit
-import AlgGroups.Structure.RootSubgroups.WeylAction
 
 /-!
 # Highest weights relative to a base of the root system
@@ -65,7 +69,7 @@ end Form
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
   (b : (reductiveRootDatum I hred hT).Base)
 
 /-- `y` is positive on the simple roots. -/
@@ -160,7 +164,7 @@ theorem stable_of_simple {U : Submodule k V} (h1 : ∀ t ∈ killSubgroup (k := 
     obtain ⟨d, hd, hconj⟩ := exists_conj_rootPt_smul I hred hT (neg_mem_rootSet I hred hT i.2) ⟨n, hm⟩
     have h4 := hconj (d⁻¹ * a)
     rw [mul_inv_cancel_left₀ hd] at h4
-    have h5 : (QuotientGroup.mk (⟨n, hm⟩ : normalizerPoints k I) : WeylGroup k I) • -i.1 =
+    have h5 : (QuotientGroup.mk (⟨n, hm⟩ : normaliserPoints k I) : WeylGroup k I) • -i.1 =
         -((reductiveRootDatum I hred hT).reflectionPerm j i).1 := by
       rw [smul_neg, hms]
       rfl

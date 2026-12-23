@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Linear
-import Mathlib.Algebra.TrivSqZeroExt.Basic
+import Mathlib.Algebra.DualNumber
 
 /-!
 # Tangent groups of group schemes via dual numbers
@@ -19,14 +24,14 @@ isomorphisms of groups with the additive groups of `n × n` matrices, resp. trac
 
 ## Main definitions and results
 
-* `DualNumbers R := TrivSqZeroExt R R`: the ring of dual numbers `R[ε]` (`ε² = 0`).
+* The ring of dual numbers `R[ε]` (`ε² = 0`) is Mathlib's `DualNumber R`.
 * `TangentGroup R G`: the subgroup `ker (G(R[ε]) →* G(R))` of `G(R[ε])`.
 * `TangentGroup.diff φ`: the induced group homomorphism `TangentGroup R G →* TangentGroup R H` of a
   group-scheme homomorphism `φ`, with functoriality (`diff_id`, `diff_comp`).
 * `TangentGroup.adjoint`: the conjugation action `G(R) →* MulAut (TangentGroup R G)` inside
   `G(R[ε])`. (Automorphisms of the group only; `R`-linearity is not stated.)
-* `TangentGroup.mem_centralizerPt_iff`: an element of `TangentGroup R G` lies in the `R[ε]`-points
-  of the centralizer `C_G(x)` iff it is fixed by the conjugation action of `x`.
+* `TangentGroup.mem_centraliserPt_iff`: an element of `TangentGroup R G` lies in the `R[ε]`-points
+  of the centraliser `C_G(x)` iff it is fixed by the conjugation action of `x`.
 * `PointDerivation R A`: `R`-linear maps `D : A →ₗ[R] R` satisfying the Leibniz rule at the counit
   `ε : A → R`, with an `R`-module structure.
 * `affineTangentGroupEquiv`: for a commutative Hopf algebra `A` over `R`, a group isomorphism
@@ -54,14 +59,10 @@ section DualNumbersDef
 
 variable (R : Type u) [CommRing R]
 
-/-- The ring of dual numbers `R[ε] = R ⊕ Rε` with `ε² = 0`. -/
-abbrev DualNumbers (R : Type u) [CommRing R] : Type u :=
-  TrivSqZeroExt R R
-
 /-- The base affine scheme `(Spec R).asOver (Spec R)`, canonically isomorphic to the terminal
 object `𝟙_ (Over (Spec R))`. -/
 noncomputable abbrev baseSpec (R : Type u) [CommRing R] : Over (Spec ↧R) :=
-  (Spec ↧R).asOver (Spec ↧R)
+  Spec[R] R
 
 /-- The canonical isomorphism `baseSpec R ≅ 𝟙_ (Over (Spec R))`. -/
 noncomputable def baseSpecIsoUnit (R : Type u) [CommRing R] :
@@ -73,14 +74,14 @@ noncomputable def baseSpecIsoUnit (R : Type u) [CommRing R] :
 
 /-- The `Spec R`-scheme `Spec (R[ε])`. -/
 noncomputable abbrev dualSpec (R : Type u) [CommRing R] : Over (Spec ↧R) :=
-  (Spec ↧(DualNumbers R)).asOver (Spec ↧R)
+  Spec[R] (DualNumber R)
 
 /-- The canonical morphism `Spec R ⟶ Spec (R[ε])` over `Spec R`, induced by `fst : R[ε] →ₐ[R] R`. -/
 noncomputable def dualSpecZero (R : Type u) [CommRing R] :
     baseSpec R ⟶ dualSpec R :=
   Over.homMk (Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom R R R).toRingHom)) (by
     change Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom R R R).toRingHom) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap R (DualNumbers R))) =
+      Spec.map (CommRingCat.ofHom (algebraMap R (DualNumber R))) =
       Spec.map (CommRingCat.ofHom (algebraMap R R))
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
     congr 1)
@@ -88,19 +89,19 @@ noncomputable def dualSpecZero (R : Type u) [CommRing R] :
 /-- The canonical retraction `Spec (R[ε]) ⟶ Spec R` over `Spec R`. -/
 noncomputable def dualSpecProj (R : Type u) [CommRing R] :
     dualSpec R ⟶ baseSpec R :=
-  Over.homMk (Spec.map (CommRingCat.ofHom (algebraMap R (DualNumbers R)))) (by
-    change Spec.map (CommRingCat.ofHom (algebraMap R (DualNumbers R))) ≫
+  Over.homMk (Spec.map (CommRingCat.ofHom (algebraMap R (DualNumber R)))) (by
+    change Spec.map (CommRingCat.ofHom (algebraMap R (DualNumber R))) ≫
       Spec.map (CommRingCat.ofHom (algebraMap R R)) =
-      Spec.map (CommRingCat.ofHom (algebraMap R (DualNumbers R)))
+      Spec.map (CommRingCat.ofHom (algebraMap R (DualNumber R)))
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp])
 
 lemma dualSpecZero_comp_dualSpecProj :
     dualSpecZero R ≫ dualSpecProj R = 𝟙 (baseSpec R) := by
   ext1
   change Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom R R R).toRingHom) ≫
-    Spec.map (CommRingCat.ofHom (algebraMap R (DualNumbers R))) = 𝟙 (Spec ↧R)
+    Spec.map (CommRingCat.ofHom (algebraMap R (DualNumber R))) = 𝟙 (Spec ↧R)
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
-  have hcomp : (TrivSqZeroExt.fstHom R R R).toRingHom.comp (algebraMap R (DualNumbers R)) =
+  have hcomp : (TrivSqZeroExt.fstHom R R R).toRingHom.comp (algebraMap R (DualNumber R)) =
       RingHom.id R := by
     ext r; simp
   rw [hcomp]
@@ -191,18 +192,18 @@ lemma TangentGroup.adjoint_apply_coe {G : Over (Spec ↧R)} [GrpObj G]
     (TangentGroup.adjoint R G g x).1 = dualInclude R g * x.1 * (dualInclude R g)⁻¹ :=
   rfl
 
-/-- An element `x ∈ TangentGroup R G` lies in the `R[ε]`-points of the point centralizer `C_G(g)`
+/-- An element `x ∈ TangentGroup R G` lies in the `R[ε]`-points of the point centraliser `C_G(g)`
 (for a separated group scheme `G`) if and only if `x` is fixed by the conjugation action of `g`. -/
-lemma TangentGroup.mem_centralizerPt_iff {G : Over (Spec ↧R)} [GrpObj G] [IsSeparated G.hom]
+lemma TangentGroup.mem_centraliserPt_iff {G : Over (Spec ↧R)} [GrpObj G] [IsSeparated G.hom]
     (g : kPoints G) (x : TangentGroup R G) :
-    x.1 ∈ (ClosedSubgroupScheme.centralizerPt g).pointsSubgroup (dualSpec R) ↔
+    x.1 ∈ (ClosedSubgroupScheme.centraliserPt g).pointsSubgroup (dualSpec R) ↔
       TangentGroup.adjoint R G (mapPoints G (baseSpecIsoUnit R).hom g) x = x := by
-  rw [ClosedSubgroupScheme.mem_centralizerPt_pointsSubgroup_iff]
+  rw [ClosedSubgroupScheme.mem_centraliserPt_pointsSubgroup_iff]
   have hmap : CartesianMonoidalCategory.toUnit (dualSpec R) ≫ g =
       dualInclude R (mapPoints G (baseSpecIsoUnit R).hom g) := by
     ext1
     change (dualSpec R).hom ≫ g.left =
-      Spec.map (CommRingCat.ofHom (algebraMap R (DualNumbers R))) ≫ (𝟙 (Spec ↧R) ≫ g.left)
+      Spec.map (CommRingCat.ofHom (algebraMap R (DualNumber R))) ≫ (𝟙 (Spec ↧R) ≫ g.left)
     rw [Category.id_comp]
     rfl
   rw [hmap]
@@ -324,7 +325,7 @@ instance : Module R (PointDerivation R A) where
 
 /-- The `R`-algebra homomorphism `A →ₐ[R] R[ε]` associated to a point derivation `D`,
 sending `a ↦ ε(a) + ε · D(a)`. -/
-def toDualAlgHom (D : PointDerivation R A) : A →ₐ[R] DualNumbers R where
+def toDualAlgHom (D : PointDerivation R A) : A →ₐ[R] DualNumber R where
   toFun a := TrivSqZeroExt.inl (Coalgebra.counit (R := R) a) + TrivSqZeroExt.inr (D a)
   map_one' := by
     simp [Bialgebra.counit_one, D.apply_one]
@@ -361,7 +362,7 @@ lemma toDualAlgHom_snd (D : PointDerivation R A) (a : A) :
 
 /-- Recover a point derivation from an `R`-algebra homomorphism `f : A →ₐ[R] R[ε]` whose first
 component is the counit `ε`. -/
-def ofDualAlgHom (f : A →ₐ[R] DualNumbers R)
+def ofDualAlgHom (f : A →ₐ[R] DualNumber R)
     (hf : (TrivSqZeroExt.fstHom R R R).comp f = Bialgebra.counitAlgHom R A) :
     PointDerivation R A where
   toLinearMap := (TrivSqZeroExt.sndHom R R).comp f.toLinearMap
@@ -475,17 +476,17 @@ lemma toDualAlgHom_add (D₁ D₂ : PointDerivation R A) :
 end PointDerivation
 
 private lemma dualAlgHom_fst_eq_counit {A : Type u} [CommRing A] [HopfAlgebra R A]
-    (x : TangentGroup R ((Spec ↧A).asOver (Spec ↧R))) :
+    (x : TangentGroup R (Spec[R] A)) :
     (TrivSqZeroExt.fstHom R R R).comp
-        ((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumbers R)).symm x.1).ofConv =
+        ((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumber R)).symm x.1).ofConv =
       Bialgebra.counitAlgHom R A := by
-  let f : A →ₐ[R] DualNumbers R :=
-    ((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumbers R)).symm x.1).ofConv
+  let f : A →ₐ[R] DualNumber R :=
+    ((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumber R)).symm x.1).ofConv
   have hx : dualEvalZero R x.1 = 1 := (mem_tangentGroup_iff R x.1).mp x.2
   have hfx : Spec.mapMulEquiv (WithConv.toConv f) = x.1 :=
-    (Spec.mapMulEquiv (R := R) (S := A) (T := DualNumbers R)).apply_symm_apply x.1
+    (Spec.mapMulEquiv (R := R) (S := A) (T := DualNumber R)).apply_symm_apply x.1
   have hcomp : Spec.mapMulEquiv (WithConv.toConv ((TrivSqZeroExt.fstHom R R R).comp f)) =
-      (1 : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) := by
+      (1 : Points (Spec[R] A) (baseSpec R)) := by
     rw [← hx, ← hfx]
     ext1
     change Spec.map (CommRingCat.ofHom ((TrivSqZeroExt.fstHom R R R).comp f).toRingHom) =
@@ -504,7 +505,7 @@ private lemma dualAlgHom_fst_eq_counit {A : Type u} [CommRing A] [HopfAlgebra R 
 `TangentGroup R (Spec A) = ker(G(R[ε]) → G(R))` is canonically isomorphic as a group to
 `Multiplicative (PointDerivation R A)`. -/
 noncomputable def affineTangentGroupEquiv (A : Type u) [CommRing A] [HopfAlgebra R A] :
-    Multiplicative (PointDerivation R A) ≃* TangentGroup R ((Spec ↧A).asOver (Spec ↧R)) where
+    Multiplicative (PointDerivation R A) ≃* TangentGroup R (Spec[R] A) where
   toFun D :=
     ⟨Spec.mapMulEquiv (WithConv.toConv (Multiplicative.toAdd D).toDualAlgHom), by
       rw [mem_tangentGroup_iff]
@@ -530,14 +531,14 @@ noncomputable def affineTangentGroupEquiv (A : Type u) [CommRing A] [HopfAlgebra
       exact (Multiplicative.toAdd D).toDualAlgHom_fst a⟩
   invFun x :=
     Multiplicative.ofAdd (PointDerivation.ofDualAlgHom
-      ((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumbers R)).symm x.1).ofConv
+      ((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumber R)).symm x.1).ofConv
       (dualAlgHom_fst_eq_counit R x))
   left_inv D := by
     apply Multiplicative.toAdd.injective
     ext a
     simp only [toAdd_ofAdd]
     change TrivSqZeroExt.snd
-      (((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumbers R)).symm
+      (((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumber R)).symm
         (Spec.mapMulEquiv (WithConv.toConv (Multiplicative.toAdd D).toDualAlgHom))).ofConv a) = _
     rw [MulEquiv.symm_apply_apply]
     exact (Multiplicative.toAdd D).toDualAlgHom_snd a
@@ -545,10 +546,10 @@ noncomputable def affineTangentGroupEquiv (A : Type u) [CommRing A] [HopfAlgebra
     ext1
     change Spec.mapMulEquiv (WithConv.toConv
       (PointDerivation.ofDualAlgHom
-        ((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumbers R)).symm x.1).ofConv
+        ((Spec.mapMulEquiv (R := R) (S := A) (T := DualNumber R)).symm x.1).ofConv
         (dualAlgHom_fst_eq_counit R x)).toDualAlgHom) = x.1
     conv_rhs =>
-      rw [← (Spec.mapMulEquiv (R := R) (S := A) (T := DualNumbers R)).apply_symm_apply x.1]
+      rw [← (Spec.mapMulEquiv (R := R) (S := A) (T := DualNumber R)).apply_symm_apply x.1]
     congr 1
     apply WithConv.ofConv_injective
     ext a
@@ -738,7 +739,7 @@ noncomputable def PointDerivation.gmEquiv : PointDerivation R (GmHopf R) ≃ₗ[
     rw [AddMonoidAlgebra.coeff_single, Finsupp.sum_single_index (by ring)]
     simp
 
-/-- Product of two `inr`-valued matrices over `DualNumbers R` is zero. -/
+/-- Product of two `inr`-valued matrices over `DualNumber R` is zero. -/
 private lemma inr_matrix_mul_inr_matrix {n : Type} [Fintype n] [DecidableEq n]
     (X Y : Matrix n n R) :
     X.map (TrivSqZeroExt.inr (R := R) (M := R)) *
@@ -747,7 +748,7 @@ private lemma inr_matrix_mul_inr_matrix {n : Type} [Fintype n] [DecidableEq n]
   simp [Matrix.mul_apply, TrivSqZeroExt.inr_mul_inr]
 
 /-- First-order expansion of the determinant over dual numbers:
-`det(I + ε X) = 1 + ε · trace(X)` in `DualNumbers R = R[ε]`. -/
+`det(I + ε X) = 1 + ε · trace(X)` in `DualNumber R = R[ε]`. -/
 lemma det_one_add_inr_matrix {n : Type} [Fintype n] [DecidableEq n] (X : Matrix n n R) :
     (1 + X.map (TrivSqZeroExt.inr (R := R) (M := R))).det =
       TrivSqZeroExt.inl 1 + TrivSqZeroExt.inr X.trace := by
@@ -802,9 +803,9 @@ lemma det_one_add_inr_matrix {n : Type} [Fintype n] [DecidableEq n] (X : Matrix 
     simp [hσ]
   · intro h; exact absurd (Finset.mem_univ _) h
 
-/-- Every matrix `I + ε X` over `DualNumbers R` is invertible, with inverse `I - ε X`. -/
+/-- Every matrix `I + ε X` over `DualNumber R` is invertible, with inverse `I - ε X`. -/
 def dualOneAddMatrix {n : Type} [Fintype n] [DecidableEq n] (X : Matrix n n R) :
-    Matrix.GeneralLinearGroup n (DualNumbers R) where
+    Matrix.GeneralLinearGroup n (DualNumber R) where
   val := 1 + X.map (TrivSqZeroExt.inr (R := R) (M := R))
   inv := 1 + (-X).map (TrivSqZeroExt.inr (R := R) (M := R))
   val_inv := by
@@ -829,8 +830,8 @@ lemma dualOneAddMatrix_mul {n : Type} [Fintype n] [DecidableEq n] (X Y : Matrix 
   simp only [mul_add, add_mul, one_mul, mul_one, inr_matrix_mul_inr_matrix, add_zero]
   have hadd : (X + Y).map (TrivSqZeroExt.inr (R := R) (M := R)) =
       X.map (TrivSqZeroExt.inr (R := R) (M := R)) +
-        Y.map (TrivSqZeroExt.inr (R := R) (M := R)) := by
-    apply Matrix.ext; intro i j; simp
+        Y.map (TrivSqZeroExt.inr (R := R) (M := R)) :=
+    Matrix.ext fun i j => TrivSqZeroExt.inr_add R (X i j) (Y i j)
   rw [hadd]; abel
 
 /-- Helper: functoriality of `GLHopf.pointsEquiv` along `fst : R[ε] →ₐ[R] R`. -/
@@ -838,12 +839,12 @@ private lemma glPointsEquiv_dualEvalZero {n : Type} [Fintype n] [DecidableEq n]
     (g : Points (GLScheme R n) (dualSpec R)) :
     ((GLHopf.pointsEquiv R R n)
       ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := R)).symm (dualEvalZero R g))).val =
-    (((GLHopf.pointsEquiv R (DualNumbers R) n)
-      ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumbers R)).symm g)).val).map
+    (((GLHopf.pointsEquiv R (DualNumber R) n)
+      ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumber R)).symm g)).val).map
       (TrivSqZeroExt.fst (R := R) (M := R)) := by
-  let f := ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumbers R)).symm g).ofConv
+  let f := ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumber R)).symm g).ofConv
   have hf : Spec.mapMulEquiv (WithConv.toConv f) = g :=
-    (Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumbers R)).apply_symm_apply g
+    (Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumber R)).apply_symm_apply g
   have hcomp : (Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := R)).symm (dualEvalZero R g) =
       WithConv.toConv ((TrivSqZeroExt.fstHom R R R).comp f) := by
     apply (Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := R)).injective
@@ -865,7 +866,7 @@ noncomputable def TangentGroup.glEquiv {n : Type} [Fintype n] [DecidableEq n] :
     Multiplicative (Matrix n n R) ≃* TangentGroup R (GLScheme R n) where
   toFun X :=
     let g := Spec.mapMulEquiv
-      ((GLHopf.pointsEquiv R (DualNumbers R) n).symm
+      ((GLHopf.pointsEquiv R (DualNumber R) n).symm
         (dualOneAddMatrix R (Multiplicative.toAdd X)))
     ⟨g, by
       rw [mem_tangentGroup_iff]
@@ -879,39 +880,39 @@ noncomputable def TangentGroup.glEquiv {n : Type} [Fintype n] [DecidableEq n] :
       dsimp [g]
       rw [MulEquiv.symm_apply_apply, MulEquiv.apply_symm_apply]
       change TrivSqZeroExt.fst
-          (((1 : Matrix n n (DualNumbers R)) +
+          (((1 : Matrix n n (DualNumber R)) +
             (Multiplicative.toAdd X).map (TrivSqZeroExt.inr (R := R) (M := R))) i j) =
         (1 : Matrix n n R) i j
       by_cases hij : i = j <;> simp [Matrix.one_apply, hij]⟩
   invFun g :=
-    let M := GLHopf.pointsEquiv R (DualNumbers R) n
-      ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumbers R)).symm g.1)
+    let M := GLHopf.pointsEquiv R (DualNumber R) n
+      ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumber R)).symm g.1)
     Multiplicative.ofAdd (M.val.map (TrivSqZeroExt.snd (R := R) (M := R)))
   left_inv X := by
     apply Multiplicative.toAdd.injective
     apply Matrix.ext; intro i j
     simp only [toAdd_ofAdd, MulEquiv.symm_apply_apply, MulEquiv.apply_symm_apply]
     change TrivSqZeroExt.snd
-        (((1 : Matrix n n (DualNumbers R)) +
+        (((1 : Matrix n n (DualNumber R)) +
           (Multiplicative.toAdd X).map (TrivSqZeroExt.inr (R := R) (M := R))) i j) =
       Multiplicative.toAdd X i j
     by_cases hij : i = j <;> simp [hij]
   right_inv g := by
     ext1
-    apply (Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumbers R)).symm.injective
+    apply (Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumber R)).symm.injective
     rw [MulEquiv.symm_apply_apply]
-    apply (GLHopf.pointsEquiv R (DualNumbers R) n).injective
+    apply (GLHopf.pointsEquiv R (DualNumber R) n).injective
     rw [MulEquiv.apply_symm_apply]
     apply Units.ext; apply Matrix.ext; intro i j
-    have hfst : ((GLHopf.pointsEquiv R (DualNumbers R) n)
-        ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumbers R)).symm g.1)).val.map
+    have hfst : ((GLHopf.pointsEquiv R (DualNumber R) n)
+        ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumber R)).symm g.1)).val.map
         (TrivSqZeroExt.fst (R := R) (M := R)) = 1 := by
       rw [← glPointsEquiv_dualEvalZero R g.1, (mem_tangentGroup_iff R g.1).mp g.2, map_one, map_one]
       rfl
     have hfst_ij := congrFun (congrFun hfst i) j
-    change ((1 : Matrix n n (DualNumbers R)) +
-      (((GLHopf.pointsEquiv R (DualNumbers R) n)
-        ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumbers R)).symm g.1)).val.map
+    change ((1 : Matrix n n (DualNumber R)) +
+      (((GLHopf.pointsEquiv R (DualNumber R) n)
+        ((Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := DualNumber R)).symm g.1)).val.map
         (TrivSqZeroExt.snd (R := R) (M := R))).map
         (TrivSqZeroExt.inr (R := R) (M := R))) i j = _
     ext
@@ -922,11 +923,11 @@ noncomputable def TangentGroup.glEquiv {n : Type} [Fintype n] [DecidableEq n] :
     · by_cases hij : i = j <;> simp [hij]
   map_mul' X Y := by
     ext1
-    change Spec.mapMulEquiv ((GLHopf.pointsEquiv R (DualNumbers R) n).symm
+    change Spec.mapMulEquiv ((GLHopf.pointsEquiv R (DualNumber R) n).symm
         (dualOneAddMatrix R (Multiplicative.toAdd X + Multiplicative.toAdd Y))) =
-      Spec.mapMulEquiv ((GLHopf.pointsEquiv R (DualNumbers R) n).symm
+      Spec.mapMulEquiv ((GLHopf.pointsEquiv R (DualNumber R) n).symm
         (dualOneAddMatrix R (Multiplicative.toAdd X))) *
-      Spec.mapMulEquiv ((GLHopf.pointsEquiv R (DualNumbers R) n).symm
+      Spec.mapMulEquiv ((GLHopf.pointsEquiv R (DualNumber R) n).symm
         (dualOneAddMatrix R (Multiplicative.toAdd Y)))
     rw [← dualOneAddMatrix_mul, map_mul, map_mul]
 
@@ -937,15 +938,15 @@ def slMatrix (R : Type u) [CommRing R] (n : Type) [Fintype n] [DecidableEq n] :
 
 /-- Helper: functoriality of `SLHopf.pointsEquiv` along `fst : R[ε] →ₐ[R] R`. -/
 private lemma slPointsEquiv_dualEvalZero {n : Type} [Fintype n] [DecidableEq n]
-    (g : Points ((Spec ↧(SLHopf R n)).asOver (Spec ↧R)) (dualSpec R)) :
+    (g : Points (Spec[R] (SLHopf R n)) (dualSpec R)) :
     ((SLHopf.pointsEquiv R R n)
       ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := R)).symm (dualEvalZero R g))).1 =
-    (((SLHopf.pointsEquiv R (DualNumbers R) n)
-      ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumbers R)).symm g)).1).map
+    (((SLHopf.pointsEquiv R (DualNumber R) n)
+      ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumber R)).symm g)).1).map
       (TrivSqZeroExt.fst (R := R) (M := R)) := by
-  let f := ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumbers R)).symm g).ofConv
+  let f := ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumber R)).symm g).ofConv
   have hf : Spec.mapMulEquiv (WithConv.toConv f) = g :=
-    (Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumbers R)).apply_symm_apply g
+    (Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumber R)).apply_symm_apply g
   have hcomp : (Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := R)).symm (dualEvalZero R g) =
       WithConv.toConv ((TrivSqZeroExt.fstHom R R R).comp f) := by
     apply (Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := R)).injective
@@ -962,7 +963,7 @@ private lemma slPointsEquiv_dualEvalZero {n : Type} [Fintype n] [DecidableEq n]
 
 /-- Every trace-zero matrix `X ∈ sl_n(R)` defines an element `I + ε X ∈ SL_n(R[ε])`. -/
 def dualOneAddSLMatrix {n : Type} [Fintype n] [DecidableEq n] (X : slMatrix R n) :
-    Matrix.SpecialLinearGroup n (DualNumbers R) :=
+    Matrix.SpecialLinearGroup n (DualNumber R) :=
   ⟨1 + X.1.map (TrivSqZeroExt.inr (R := R) (M := R)), by
     rw [det_one_add_inr_matrix]
     have htr : X.1.trace = 0 := LinearMap.mem_ker.mp X.2
@@ -972,10 +973,10 @@ def dualOneAddSLMatrix {n : Type} [Fintype n] [DecidableEq n] (X : slMatrix R n)
 /-- Over any commutative ring `R`, the tangent group of `SL_n` is isomorphic, as a group, to the
 additive group of trace-zero matrices via `X ↦ I + ε X`. (No Lie bracket is involved.) -/
 noncomputable def TangentGroup.slEquiv {n : Type} [Fintype n] [DecidableEq n] :
-    Multiplicative (slMatrix R n) ≃* TangentGroup R ((Spec ↧(SLHopf R n)).asOver (Spec ↧R)) where
+    Multiplicative (slMatrix R n) ≃* TangentGroup R (Spec[R] (SLHopf R n)) where
   toFun X :=
     let g := Spec.mapMulEquiv
-      ((SLHopf.pointsEquiv R (DualNumbers R) n).symm
+      ((SLHopf.pointsEquiv R (DualNumber R) n).symm
         (dualOneAddSLMatrix R (Multiplicative.toAdd X)))
     ⟨g, by
       rw [mem_tangentGroup_iff]
@@ -989,13 +990,13 @@ noncomputable def TangentGroup.slEquiv {n : Type} [Fintype n] [DecidableEq n] :
       dsimp [g]
       rw [MulEquiv.symm_apply_apply, MulEquiv.apply_symm_apply]
       change TrivSqZeroExt.fst
-          (((1 : Matrix n n (DualNumbers R)) +
+          (((1 : Matrix n n (DualNumber R)) +
             (Multiplicative.toAdd X).1.map (TrivSqZeroExt.inr (R := R) (M := R))) i j) =
         (1 : Matrix n n R) i j
       by_cases hij : i = j <;> simp [Matrix.one_apply, hij]⟩
   invFun g :=
-    let M := SLHopf.pointsEquiv R (DualNumbers R) n
-      ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumbers R)).symm g.1)
+    let M := SLHopf.pointsEquiv R (DualNumber R) n
+      ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumber R)).symm g.1)
     let X : Matrix n n R := M.1.map (TrivSqZeroExt.snd (R := R) (M := R))
     have hfst : M.1.map (TrivSqZeroExt.fst (R := R) (M := R)) = 1 := by
       rw [← slPointsEquiv_dualEvalZero R g.1, (mem_tangentGroup_iff R g.1).mp g.2, map_one, map_one]
@@ -1020,26 +1021,26 @@ noncomputable def TangentGroup.slEquiv {n : Type} [Fintype n] [DecidableEq n] :
     apply Subtype.ext; apply Matrix.ext; intro i j
     simp only [toAdd_ofAdd, MulEquiv.symm_apply_apply, MulEquiv.apply_symm_apply]
     change TrivSqZeroExt.snd
-        (((1 : Matrix n n (DualNumbers R)) +
+        (((1 : Matrix n n (DualNumber R)) +
           (Multiplicative.toAdd X).1.map (TrivSqZeroExt.inr (R := R) (M := R))) i j) =
       (Multiplicative.toAdd X).1 i j
     by_cases hij : i = j <;> simp [hij]
   right_inv g := by
     ext1
-    apply (Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumbers R)).symm.injective
+    apply (Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumber R)).symm.injective
     rw [MulEquiv.symm_apply_apply]
-    apply (SLHopf.pointsEquiv R (DualNumbers R) n).injective
+    apply (SLHopf.pointsEquiv R (DualNumber R) n).injective
     rw [MulEquiv.apply_symm_apply]
     apply Subtype.ext; apply Matrix.ext; intro i j
-    have hfst : ((SLHopf.pointsEquiv R (DualNumbers R) n)
-        ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumbers R)).symm g.1)).1.map
+    have hfst : ((SLHopf.pointsEquiv R (DualNumber R) n)
+        ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumber R)).symm g.1)).1.map
         (TrivSqZeroExt.fst (R := R) (M := R)) = 1 := by
       rw [← slPointsEquiv_dualEvalZero R g.1, (mem_tangentGroup_iff R g.1).mp g.2, map_one, map_one]
       rfl
     have hfst_ij := congrFun (congrFun hfst i) j
-    change ((1 : Matrix n n (DualNumbers R)) +
-      (((SLHopf.pointsEquiv R (DualNumbers R) n)
-        ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumbers R)).symm g.1)).1.map
+    change ((1 : Matrix n n (DualNumber R)) +
+      (((SLHopf.pointsEquiv R (DualNumber R) n)
+        ((Spec.mapMulEquiv (R := R) (S := SLHopf R n) (T := DualNumber R)).symm g.1)).1.map
         (TrivSqZeroExt.snd (R := R) (M := R))).map
         (TrivSqZeroExt.inr (R := R) (M := R))) i j = _
     ext
@@ -1049,11 +1050,11 @@ noncomputable def TangentGroup.slEquiv {n : Type} [Fintype n] [DecidableEq n] :
     · by_cases hij : i = j <;> simp [hij]
   map_mul' X Y := by
     ext1
-    change Spec.mapMulEquiv ((SLHopf.pointsEquiv R (DualNumbers R) n).symm
+    change Spec.mapMulEquiv ((SLHopf.pointsEquiv R (DualNumber R) n).symm
         (dualOneAddSLMatrix R (Multiplicative.toAdd X + Multiplicative.toAdd Y))) =
-      Spec.mapMulEquiv ((SLHopf.pointsEquiv R (DualNumbers R) n).symm
+      Spec.mapMulEquiv ((SLHopf.pointsEquiv R (DualNumber R) n).symm
         (dualOneAddSLMatrix R (Multiplicative.toAdd X))) *
-      Spec.mapMulEquiv ((SLHopf.pointsEquiv R (DualNumbers R) n).symm
+      Spec.mapMulEquiv ((SLHopf.pointsEquiv R (DualNumber R) n).symm
         (dualOneAddSLMatrix R (Multiplicative.toAdd Y)))
     rw [← map_mul, ← map_mul]
     congr 2

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.SL2.TensorSemisimple
 
 /-!
@@ -21,19 +26,19 @@ universe v
 variable {k : Type*} [Field k]
 
 /-- The relations hold `r` times, for a Frobenius kernel of height `r`. -/
-def Good (p : ℕ) : ℕ → ∀ (V : Type v) [AddCommGroup V] [Module k V], Fam k V → Prop
-  | 0, _, _, _, F => Dv F
+def Good (p : ℕ) : ℕ → ∀ (V : Type v) [AddCommGroup V] [Module k V], OperatorFamily k V → Prop
+  | 0, _, _, _, F => DividedPowerRelations F
   | r + 1, _, _, _, F => Lev p (p * p ^ r) F ∧ ∀ c < p, Good p r _ (F.shift p c)
 
-theorem Good.dv {p : ℕ} : ∀ {r : ℕ} {V : Type v} [AddCommGroup V] [Module k V] {F : Fam k V}, Good p r V F → Dv F
+theorem Good.dv {p : ℕ} : ∀ {r : ℕ} {V : Type v} [AddCommGroup V] [Module k V] {F : OperatorFamily k V}, Good p r V F → DividedPowerRelations F
   | 0, _, _, _, _, h => h
   | _ + 1, _, _, _, _, h => h.1.dv
 
 section
 variable {V W : Type*} [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W] {p : ℕ} [CharP k p]
 
-theorem Lev.dv_shift (hp : p.Prime) {q : ℕ} {F : Fam k V} (hF : Lev p (p * q) F) (hX : ∀ n, p * q ≤ n → F.X n = 0 ∧ F.Y n = 0)
-    {c : ℕ} (hc : c < p) : Dv (F.shift p c) := by
+theorem Lev.dv_shift (hp : p.Prime) {q : ℕ} {F : OperatorFamily k V} (hF : Lev p (p * q) F) (hX : ∀ n, p * q ≤ n → F.X n = 0 ∧ F.Y n = 0)
+    {c : ℕ} (hc : c < p) : DividedPowerRelations (F.shift p c) := by
   have hx : ∀ n (v : F.hw p c), ((F.shift p c).X n v : V) = F.X (p * n) v := fun n v => by
     rcases lt_or_ge n q with h | h
     · exact hF.coe_shift_X hp c h v
@@ -51,8 +56,8 @@ theorem Lev.dv_shift (hp : p.Prime) {q : ℕ} {F : Fam k V} (hF : Lev p (p * q) 
   · rw [hy, hy, hF.Y_mul, ← mul_add, choose_mul_mul k p hp, Submodule.coe_smul, hy]
 
 /-- If `X₁` and `Y₁` are trivial on the first factor, `simp k c` can be removed from a semisimple tensor product. -/
-theorem ss_of_tens_simp_of_triv (hp : p.Prime) {q c : ℕ} (hc : c < p) {F : Fam k V} (hF : Lev p q F) (ht : triv F = ⊤)
-    (hS : (tens F (simp k c)).SS q) : F.SS q := by
+theorem ss_of_tens_simp_of_triv (hp : p.Prime) {q c : ℕ} (hc : c < p) {F : OperatorFamily k V} (hF : Lev p q F) (ht : triv F = ⊤)
+    (hS : (tens F (simp k c)).HasStableComplements q) : F.HasStableComplements q := by
   have hpos := hp.pos
   have hx : ∀ v, F.X 1 v = 0 := fun v => (ht ▸ Submodule.mem_top : v ∈ triv F).1
   have hy : ∀ v, F.Y 1 v = 0 := fun v => (ht ▸ Submodule.mem_top : v ∈ triv F).2
@@ -90,7 +95,7 @@ theorem ss_of_tens_simp_of_triv (hp : p.Prime) {q c : ℕ} (hc : c < p) {F : Fam
     induction t with
     | add x y hx hy => simp only [map_add, hx.1, hx.2, hy.1, hy.2, and_self]
     | tmul v w => rw [(hT n hn v w).1, (hT n hn v w).2, ctr_tmul, ctr_tmul, ctr_tmul, map_smul, map_smul]; exact ⟨rfl, rfl⟩
-  refine Fam.ss_of_proj fun Q hQ => ?_
+  refine OperatorFamily.ss_of_proj fun Q hQ => ?_
   obtain ⟨π, h1, h2, h3⟩ := hS.exists_proj (stab_tq hQ (simp k c))
   refine ⟨ctr (co k c 0) ∘ₗ π ∘ₗ (TensorProduct.mk k V (Sp k c)).flip (b k c 0), fun n hnq v => ?_, fun v => ctr_mem _ _ (h2 _), fun v hv => ?_⟩
   · simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply]
@@ -100,15 +105,15 @@ theorem ss_of_tens_simp_of_triv (hp : p.Prime) {q c : ℕ} (hc : c < p) {F : Fam
   · simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply]
     rw [h3 _ (tmul_mem_tq hv _), ctr_tmul, co_b (Nat.zero_le _), ite_eq_left rfl, one_smul]
 
-theorem ss_of_tens_simp' (hp : p.Prime) (hp2 : p ≠ 2) {q c : ℕ} (hc : c < p) {F : Fam k V} (hF : Lev p q F)
-    (hS : (tens F (simp k c)).SS q) : F.SS q := by
+theorem ss_of_tens_simp' (hp : p.Prime) (hp2 : p ≠ 2) {q c : ℕ} (hc : c < p) {F : OperatorFamily k V} (hF : Lev p q F)
+    (hS : (tens F (simp k c)).HasStableComplements q) : F.HasStableComplements q := by
   rcases (by omega : c + 1 < p ∨ c = p - 1) with h | rfl
   · exact ss_of_tens_simp hp h hS
   · exact ss_of_tens_simp_of_triv hp hc hF (triv_eq_top hp hp2 hF hS) hS
 
 /-! ### The embedding of `hw ⊗ simp` -/
 
-theorem Lev.X_Y_gen {q : ℕ} {F : Fam k V} (hF : Lev p q F) {c : ℕ} (hcp : c < p) {v : V} (h1 : F.X 1 v = 0) (h2 : F.h v = (c : k) • v) :
+theorem Lev.X_Y_gen {q : ℕ} {F : OperatorFamily k V} (hF : Lev p q F) {c : ℕ} (hcp : c < p) {v : V} (h1 : F.X 1 v = 0) (h2 : F.h v = (c : k) • v) :
     ∀ r < p, ∀ i, r ≤ i → i ≤ c → F.X r (F.Y i v) = ((c - i + r).choose r : k) • F.Y (i - r) v := by
   intro r
   induction r with
@@ -133,13 +138,13 @@ theorem Lev.X_Y_gen {q : ℕ} {F : Fam k V} (hF : Lev p q F) {c : ℕ} (hcp : c 
     linear_combination -h3
 
 /-- The map `v ⊗ b i ↦ Yᵢ v`. -/
-noncomputable def ev (F : Fam k V) (p c : ℕ) : F.hw p c ⊗[k] Sp k c →ₗ[k] V :=
+noncomputable def ev (F : OperatorFamily k V) (p c : ℕ) : F.hw p c ⊗[k] Sp k c →ₗ[k] V :=
   TensorProduct.lift (LinearMap.flip (lin fun i => F.Y i ∘ₗ (F.hw p c).subtype))
 
-theorem ev_b (F : Fam k V) (p c : ℕ) (v : F.hw p c) {i : ℕ} (hi : i ≤ c) : ev F p c (v ⊗ₜ b k c i) = F.Y i v := by
+theorem ev_b (F : OperatorFamily k V) (p c : ℕ) (v : F.hw p c) {i : ℕ} (hi : i ≤ c) : ev F p c (v ⊗ₜ b k c i) = F.Y i v := by
   rw [ev, TensorProduct.lift.tmul, LinearMap.flip_apply, lin_b _ hi]; rfl
 
-theorem hom_ev (hp : p.Prime) {q : ℕ} {F : Fam k V} (hF : Lev p (p * q) F) {c : ℕ} (hc : c < p) :
+theorem hom_ev (hp : p.Prime) {q : ℕ} {F : OperatorFamily k V} (hF : Lev p (p * q) F) {c : ℕ} (hc : c < p) :
     (tens (flat p (F.shift p c)) (simp k c)).Hom (p * q) F (ev F p c) := by
   have hpos := hp.pos
   refine hom_of_tmul fun n hn v w => ?_
@@ -203,7 +208,7 @@ theorem hom_ev (hp : p.Prime) {q : ℕ} {F : Fam k V} (hF : Lev p (p * q) F) {c 
       · rw [flat_Y_of_not_dvd _ hx]; simp
     · intro h; exact (h (Finset.mem_antidiagonal.2 (by rfl))).elim
 
-theorem ev_injective (hp : p.Prime) {q : ℕ} {F : Fam k V} (hF : Lev p q F) {c : ℕ} (hc : c < p) : Function.Injective (ev F p c) := by
+theorem ev_injective (hp : p.Prime) {q : ℕ} {F : OperatorFamily k V} (hF : Lev p q F) {c : ℕ} (hc : c < p) : Function.Injective (ev F p c) := by
   rw [injective_iff_map_eq_zero]
   intro t ht
   let w : ℕ → F.hw p c := fun j => ctr (co k c j) t
@@ -241,10 +246,10 @@ theorem ev_injective (hp : p.Prime) {q : ℕ} {F : Fam k V} (hF : Lev p q F) {c 
 /-! ### Tensor products with a flat family -/
 
 section flat
-variable (hp : p.Prime) {q : ℕ} {F : Fam k V} (hF : Lev p (p * q) F) {G : Fam k W} (hG : Dv G)
+variable (hp : p.Prime) {q : ℕ} {F : OperatorFamily k V} (hF : Lev p (p * q) F) {G : OperatorFamily k W} (hG : DividedPowerRelations G)
 include hp
 
-theorem tens_flat_low (hG : Dv G) {n : ℕ} (hn : n < p) (v : V) (w : W) :
+theorem tens_flat_low (hG : DividedPowerRelations G) {n : ℕ} (hn : n < p) (v : V) (w : W) :
     (tens F (flat p G)).X n (v ⊗ₜ w) = F.X n v ⊗ₜ w ∧ (tens F (flat p G)).Y n (v ⊗ₜ w) = F.Y n v ⊗ₜ w := by
   have hL := lev_flat hp le_rfl hG
   rw [tens_X, tens_Y, Finset.sum_eq_single (n, 0), Finset.sum_eq_single (n, 0), hL.X_zero, hL.Y_zero]
@@ -294,14 +299,14 @@ theorem tmul_mem_hw {c : ℕ} {v : V} (hv : v ∈ F.hw p c) (w : W) : v ⊗ₜ[k
   have h1 := hp.one_lt
   refine ⟨?_, ?_, fun i hi hi' => ?_⟩
   · rw [(tens_flat_low hp hG h1 v w).1, hv.1, zero_tmul]
-  · rw [Fam.h_apply, (tens_flat_low hp hG h1 v w).1, (tens_flat_low hp hG h1 v w).2, (tens_flat_low hp hG h1 _ w).1,
-      (tens_flat_low hp hG h1 _ w).2, ← sub_tmul, ← Fam.h_apply, hv.2.1, smul_tmul']
+  · rw [OperatorFamily.h_apply, (tens_flat_low hp hG h1 v w).1, (tens_flat_low hp hG h1 v w).2, (tens_flat_low hp hG h1 _ w).1,
+      (tens_flat_low hp hG h1 _ w).2, ← sub_tmul, ← OperatorFamily.h_apply, hv.2.1, smul_tmul']
   · rw [(tens_flat_low hp hG hi' v w).2, hv.2.2 i hi hi', zero_tmul]
 
 include hF
 
 /-- The highest weight families of `F ⊗ flat G` contain those of `F`, tensored with `G`. -/
-theorem ss_shift_tens (hS : (tens F (flat p G)).SS (p * q)) {c : ℕ} (hc : c < p) : (tens (F.shift p c) G).SS q := by
+theorem ss_shift_tens (hS : (tens F (flat p G)).HasStableComplements (p * q)) {c : ℕ} (hc : c < p) : (tens (F.shift p c) G).HasStableComplements q := by
   have hE := hF.tens hp (lev_flat hp hF.le hG)
   have hmem : ∀ t : F.hw p c ⊗[k] W, LinearMap.rTensor W (F.hw p c).subtype t ∈ (tens F (flat p G)).hw p c := by
     intro t
@@ -325,7 +330,7 @@ theorem ss_shift_tens (hS : (tens F (flat p G)).SS (p * q)) {c : ℕ} (hc : c < 
   · intro x y h
     exact Module.Flat.rTensor_preserves_injective_linearMap _ (Submodule.injective_subtype _) (congrArg Subtype.val h)
 
-theorem gen_eq_top_of_tens [Nontrivial W] (hS : (tens F (flat p G)).SS (p * q)) : F.gen p (F.hw p) = ⊤ := by
+theorem gen_eq_top_of_tens [Nontrivial W] (hS : (tens F (flat p G)).HasStableComplements (p * q)) : F.gen p (F.hw p) = ⊤ := by
   have hE := hF.tens hp (lev_flat hp hF.le hG)
   have h1p := hp.one_lt
   obtain ⟨w, hw⟩ := exists_ne (0 : W)
@@ -339,11 +344,11 @@ theorem gen_eq_top_of_tens [Nontrivial W] (hS : (tens F (flat p G)).SS (p * q)) 
       exact ⟨rfl, rfl⟩
   have hhw : ∀ c, ∀ t ∈ (tens F (flat p G)).hw p c, ctr φ t ∈ F.hw p c := fun c t ht => by
     refine ⟨by rw [← (hlow 1 h1p t).1, ht.1, map_zero], ?_, fun i hi hi' => by rw [← (hlow i hi' t).2, ht.2.2 i hi hi', map_zero]⟩
-    rw [Fam.h_apply, ← (hlow 1 h1p t).1, ← (hlow 1 h1p t).2, ← (hlow 1 h1p _).1, ← (hlow 1 h1p _).2, ← map_sub, ← Fam.h_apply,
+    rw [OperatorFamily.h_apply, ← (hlow 1 h1p t).1, ← (hlow 1 h1p t).2, ← (hlow 1 h1p _).1, ← (hlow 1 h1p _).2, ← map_sub, ← OperatorFamily.h_apply,
       ht.2.1, map_smul]
   have hle : (tens F (flat p G)).gen p ((tens F (flat p G)).hw p) ≤ (F.gen p (F.hw p)).comap (ctr φ) :=
-    Fam.gen_le fun c hc i hi t ht => by
-      rw [Submodule.mem_comap, (hlow i (by omega) t).2]; exact Fam.mem_gen hc hi (hhw c t ht)
+    OperatorFamily.gen_le fun c hc i hi t ht => by
+      rw [Submodule.mem_comap, (hlow i (by omega) t).2]; exact OperatorFamily.mem_gen hc hi (hhw c t ht)
   rw [hE.span_eq_top hp hS] at hle
   rw [eq_top_iff]
   intro v _
@@ -357,8 +362,8 @@ end
 
 /-- **The theorem for operators.** Let `p` be odd, and let `E ⊗ C` be semisimple with `C` nonzero. Then `E` is semisimple. -/
 theorem ss_of_ss_tens {p : ℕ} [CharP k p] (hp : p.Prime) (hp2 : p ≠ 2) : ∀ (r : ℕ) (V W : Type v) [AddCommGroup V] [Module k V]
-    [AddCommGroup W] [Module k W] [Nontrivial W] (E : Fam k V) (C : Fam k W), Good p r V E → Good p r W C →
-    (tens E C).SS (p ^ r) → E.SS (p ^ r) := by
+    [AddCommGroup W] [Module k W] [Nontrivial W] (E : OperatorFamily k V) (C : OperatorFamily k W), Good p r V E → Good p r W C →
+    (tens E C).HasStableComplements (p ^ r) → E.HasStableComplements (p ^ r) := by
   intro r
   induction r with
   | zero =>
@@ -376,7 +381,7 @@ theorem ss_of_ss_tens {p : ℕ} [CharP k p] (hp : p.Prime) (hp2 : p ≠ 2) : ∀
     have : Nontrivial (C.hw p c) := ⟨⟨⟨v, hv⟩, 0, fun h => hv0 (congrArg Subtype.val h)⟩⟩
     have hD := (hC' c hc).dv
     -- `E ⊗ C'` is semisimple
-    have h1 : (tens E (flat p (C.shift p c))).SS (p * p ^ r) := by
+    have h1 : (tens E (flat p (C.shift p c))).HasStableComplements (p * p ^ r) := by
       refine ss_of_tens_simp' hp hp2 hc (hE.tens hp (lev_flat hp hE.le hD)) ?_
       refine hS.pull (LinearMap.lTensor V (ev C p c) ∘ₗ (TensorProduct.assoc k V _ _).toLinearMap)
         (Hom.comp (Hom.lTensor (hom_ev hp hC hc) E) (hom_assoc _ _ _ _)) ?_

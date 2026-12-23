@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.SubgroupRoots
 
 /-!
@@ -131,7 +136,7 @@ lemma exists_units_zpow_ne_one {n : ℤ} (hn : 0 < n) :
 section Torus
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [_root_.IsReduced A]
-variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
 variable (b : LinearMap.BilinForm k (PointDerivation k A))
   (hb : ∀ (g : WithConv (A →ₐ[k] k)) (x y : PointDerivation k A), b (Ad g x) (Ad g y) = b x y)
 
@@ -215,7 +220,7 @@ theorem exists_bilin_ne_zero_dynamicUnipotent_of_torus
     (hroot : ∀ β ∈ rootSet I hT,
       ∃ u ∈ pdWeightSpace I hT β, ∃ v ∈ pdWeightSpace I hT (-β), b u v ≠ 0)
     (h1 : ∀ β ∈ rootSet I hT, Module.finrank k (pdWeightSpace I hT β) = 1)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c) :
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c) :
     (∀ x ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c), x ≠ 0 →
       ∃ y ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg), b x y ≠ 0) ∧
     (∀ y ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg), y ≠ 0 →
@@ -263,13 +268,13 @@ zero on `Lie(U_β) × Lie(U_{-β})` for each root `β`. Then for every cocharact
 pairs `Lie U(λ)` and `Lie U(-λ)` nondegenerately. (The cocharacter `λ` is first conjugated
 into `T`.) -/
 theorem exists_bilin_ne_zero_dynamicUnipotent_of_isReductive
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+    (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
     (b : LinearMap.BilinForm k (PointDerivation k A))
     (hb : ∀ (g : WithConv (A →ₐ[k] k)) (x y : PointDerivation k A), b (Ad g x) (Ad g y) = b x y)
     (hroot : ∀ β ∈ rootSet I hT.isTorus,
       ∃ u ∈ pointDerivationKill (k := k) (rootSubgroupIdeal I hT β),
       ∃ v ∈ pointDerivationKill (k := k) (rootSubgroupIdeal I hT (-β)), b u v ≠ 0)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     (∀ x ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c), x ≠ 0 →
       ∃ y ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg), b x y ≠ 0) ∧
     (∀ y ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg), y ≠ 0 →
@@ -324,21 +329,20 @@ theorem exists_isCompl_lie_dynamicUnipotent_of_invariantForm
     (hb_inv : ∀ (g : WithConv (A →ₐ[k] k)) (x y : PointDerivation k A),
       b (Ad g x) (Ad g y) = b x y)
     (IK : Ideal A) [IK.IsHopfIdeal k] [IsDomain (A ⧸ IK)]
-    (hKred : IsReductive k ((Spec ↧(A ⧸ IK)).asOver (Spec ↧k)))
+    (hKred : IsReductive k (Spec[k] (A ⧸ IK)))
     (TK : Ideal (A ⧸ IK)) [TK.IsHopfIdeal k] (hT : IsMaxTorusIdeal k (A ⧸ IK) TK)
     (hroot : ∀ β ∈ rootSet TK hT.isTorus,
       ∃ x ∈ pointDerivationKill (k := k) ((rootSubgroupIdeal TK hT β).comap (Ideal.Quotient.mk IK)),
       ∃ y ∈ pointDerivationKill (k := k)
         ((rootSubgroupIdeal TK hT (-β)).comap (Ideal.Quotient.mk IK)), b x y ≠ 0)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough IK c) :
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough IK c) :
     ∃ W : Submodule k (PointDerivation k A),
       W ⊓ pointDerivationKill (k := k) ((dynamicUnipotentIdeal k (A ⧸ IK)
           (cocharRestrict IK c hc)).comap (Ideal.Quotient.mk IK)) = ⊥ ∧
       W ⊔ pointDerivationKill (k := k) ((dynamicUnipotentIdeal k (A ⧸ IK)
           (cocharRestrict IK c hc)).comap (Ideal.Quotient.mk IK)) =
         pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) ∧
-      ∀ g ∈ normalizerPoints k IK ⊓ leviSubgroup k k c, ∀ x ∈ W, Ad g x ∈ W := by
-  have _ : Algebra.FiniteType k (A ⧸ IK) := finiteType_quotient IK
+      ∀ g ∈ normaliserPoints k IK ⊓ leviSubgroup k k c, ∀ x ∈ W, Ad g x ∈ W := by
   let φ := subgroupLieMap k IK
   let π := pointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k) IK) k
   -- the form restricted to `Lie K`
@@ -386,7 +390,7 @@ theorem exists_isCompl_lie_dynamicUnipotent_of_invariantForm
   have hdim : Module.finrank k N ≤ Module.finrank k QK :=
     finrank_le_of_forall_bilin_ne_zero b QK N hnd'
   -- `N_G(K) ∩ L_λ` normalises `Q_{-λ}(K)`, hence preserves its Lie algebra
-  have hNstab : ∀ g ∈ normalizerPoints k IK ⊓ leviSubgroup k k c, ∀ y ∈ N, Ad g y ∈ N := by
+  have hNstab : ∀ g ∈ normaliserPoints k IK ⊓ leviSubgroup k k c, ∀ y ∈ N, Ad g y ∈ N := by
     have hN : (dynamicUnipotentIdeal k (A ⧸ IK) cK.neg).comap (Ideal.Quotient.mk IK) =
         dynamicUnipotentIdeal k A c.neg ⊔ IK := by
       rw [← cocharRestrict_neg IK c hc, ← map_mk_dynamicUnipotentIdeal IK _ (hc.neg IK),
@@ -397,7 +401,7 @@ theorem exists_isCompl_lie_dynamicUnipotent_of_invariantForm
     refine ⟨Ad_mem_pointDerivationKill_dynamicUnipotent_neg (Subgroup.mem_inf.1 hg).2 hy.1, ?_⟩
     intro a ha
     rw [Ad_apply]
-    exact hy.2 _ (conjAlgEquiv_mem_of_mem_normalizerPoints IK (Subgroup.mem_inf.1 hg).1 ha)
+    exact hy.2 _ (conjAlgEquiv_mem_of_mem_normaliserPoints IK (Subgroup.mem_inf.1 hg).1 ha)
   obtain ⟨hinf, hsup⟩ := inf_eq_bot_and_sup_eq_of_bilin b Q QK N hle hdim hnd
   refine ⟨_, hinf, hsup, ?_⟩
   -- the complement is stable since `b` is invariant

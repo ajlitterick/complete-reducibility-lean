@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.Classification
-import AlgGroups.Structure.SubgroupClassSurjective
+import AlgGroups.Structure.Subgroups.SubgroupClassSurjective
 
 /-!
 # Simple factors are simple groups
@@ -22,7 +27,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A] [IsDomain A] (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 local notation "pullC" C => kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (simpleFactorIdeal I hred hT C))
 
@@ -106,7 +111,7 @@ theorem exists_mul_ne_mul_simpleFactor (C : GroupRootComponent I hred hT) :
     rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
     rw [← map_mul, h, map_mul]
   obtain ⟨α, hα, rfl⟩ := rootCompOf_surjective C
-  refine (Set.infinite_of_injective_forall_mem (rootPt_injective I hred hT hα) fun u => ?_) (finite_center_inf_derivedPoints I hred hT)
+  refine (Set.infinite_of_injective_forall_mem (rootPt_injective I hred hT hα) fun u => ?_) (finite_centre_inf_derivedPoints I hred hT)
   have hu := rootPt_mem_simpleFactorPoints I hred hT hα u
   refine ⟨Subgroup.mem_center_iff.2 fun g => ?_, simpleFactorPoints_le_derivedPoints I hred hT _ hu⟩
   suffices ⊤ ≤ Subgroup.centralizer {rootPt I hred hT hα u} from

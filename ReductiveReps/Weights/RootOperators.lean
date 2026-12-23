@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.Rational
 import AlgGroups.Structure.RootSubgroups.WeylElements
-import AlgGroups.Structure.SimpleFactors.Generation
 
 /-!
 # Root subgroups acting on weight spaces
@@ -41,6 +45,7 @@ theorem coeff_eq_zero_of_forall_notMem {S : Set k} (hS : S.Finite) {N : ℕ} {v 
 theorem coeff_eq_zero_of_forall_sum_pow {N : ℕ} {v : ℕ → V} (h : ∀ a : k, ∑ n ∈ Finset.range N, a ^ n • v n = 0) {n : ℕ} (hn : n < N) :
     v n = 0 := coeff_eq_zero_of_forall_notMem Set.finite_empty (fun a _ => h a) hn
 
+omit [Infinite k] in
 /-- The binomial theorem for polynomials with coefficients in `V`. -/
 theorem sum_add_pow_smul {N : ℕ} {w : ℕ → V} (hw : ∀ n, N ≤ n → w n = 0) (a b : k) :
     ∑ l ∈ Finset.range N, (a + b) ^ l • w l =
@@ -69,7 +74,7 @@ end Poly
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
 
 /-- `X` is the family of coefficients of `a ↦ ρ (x_α(a))`. -/
@@ -251,7 +256,7 @@ theorem stable_iSup_wt [FiniteDimensional k V] (hρ : IsRational ρ) (S : Set (C
 
 /-! ### Weyl elements -/
 
-theorem torusPtChar_weyl_smul (n : normalizerPoints k I) (μ : CharLattice k I) (t : WithConv (A →ₐ[k] k))
+theorem torusPtChar_weyl_smul (n : normaliserPoints k I) (μ : CharLattice k I) (t : WithConv (A →ₐ[k] k))
     (ht : ∀ a ∈ I, t.ofConv a = 0) (ht' : ∀ a ∈ I, (n.1⁻¹ * t * n.1).ofConv a = 0) :
     torusPtChar I t ht (Multiplicative.ofAdd ((QuotientGroup.mk n : WeylGroup k I) • μ)) =
       torusPtChar I (n.1⁻¹ * t * n.1) ht' (Multiplicative.ofAdd μ) := by
@@ -263,9 +268,9 @@ theorem torusPtChar_weyl_smul (n : normalizerPoints k I) (μ : CharLattice k I) 
   rw [ofConv_conjAlgEquiv_apply, inv_inv]
 
 /-- An element of `N_G(T)` over `w ∈ W` maps the weight space of `μ` to that of `w • μ`. -/
-theorem rep_mem_wt_smul (n : normalizerPoints k I) {μ : CharLattice k I} {v : V} (hv : v ∈ wt I ρ μ) :
+theorem rep_mem_wt_smul (n : normaliserPoints k I) {μ : CharLattice k I} {v : V} (hv : v ∈ wt I ρ μ) :
     ρ n.1 v ∈ wt I ρ ((QuotientGroup.mk n : WeylGroup k I) • μ) := fun t ht => by
-  have ht' := ((mem_normalizerPoints_iff I n.1).1 n.2 t ht).2
+  have ht' := ((mem_normaliserPoints_iff I n.1).1 n.2 t ht).2
   rw [torusPtChar_weyl_smul n μ t ht ht', ← map_smul, ← hv _ ht', ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
   congr 2; group
 
@@ -312,7 +317,7 @@ theorem exists_string [FiniteDimensional k V] (hρ : IsRational ρ) {α : CharLa
       ∀ j, c ^ j • X j (Y j v) = (m.choose j : k) • v := by
   have := IsAlgClosed.instInfinite (K := k)
   obtain ⟨c, hc, -, -, -, -, -, h⟩ := steinberg_calculus I hred hT hα
-  obtain ⟨γ, hγ, hγα⟩ := exists_cocharLatticeOf_eq I hT.isTorus ((rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+  obtain ⟨γ, hγ, hγα⟩ := exists_cocharLatticeOf_eq I hT.isTorus ((weylRootDatum I hred hT).coroot α)
   refine ⟨c, hc, fun {μ v m} hv hv0 hm j => ?_⟩
   have hst := (h γ hγ hγα).2
   obtain ⟨π, -, hπ1, hπ2⟩ := exists_wtProj hT hρ μ
@@ -346,7 +351,7 @@ theorem exists_string [FiniteDimensional k V] (hρ : IsRational ρ) {α : CharLa
     have h1 := congrArg (fun g => π (ρ g v)) (hst 1 b hb')
     simp only [map_mul, mul_apply_eq_comp] at h1
     rw [hfix, hv _ (cocharEval_kills I γ hγ _), torusPtChar_cocharEval I γ hγ, hγα, map_smul, map_smul, hπY, hYa, map_sum, map_sum] at h1
-    have hm' : (rootDatum I hred hT (hasReflections I hred hT)).coroot α μ = m := hm
+    have hm' : (weylRootDatum I hred hT).coroot α μ = m := hm
     rw [hm', zpow_natCast, Units.val_mk0, one_mul, add_comm 1 b, add_pow, Finset.sum_smul] at h1
     have h2 : ∀ n, π (ρ (rootPt I hred hT hα 1) ((c * b) ^ n • Y n v)) = b ^ n • c ^ n • X n (Y n v) := fun n => by
       rw [map_smul, map_smul, (hX.mono (show N ≤ N + n + 1 by omega)).rep_apply, map_sum, Finset.sum_eq_single n]

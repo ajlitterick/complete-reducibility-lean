@@ -1,5 +1,8 @@
-import AlgGroups.Structure.CocharImage
-import AlgGroups.Structure.Lie.Weights
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.WeightSpaceMap
 
 /-!
@@ -29,12 +32,12 @@ noncomputable def minOfSet (S : Set ℤ) : ℤ :=
   if h : S.Finite ∧ S.Nonempty then h.1.toFinset.min' (by simpa using h.2) else 0
 
 /-- The least weight `n` with `pdWeightProj c n v ≠ 0` (junk value `0` if `v = 0`). -/
-noncomputable def minWeight (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def minWeight (c : Cocharacter k (Spec[k] A))
     (v : PointDerivation k A) : ℤ :=
   minOfSet {n : ℤ | pdWeightProj c n v ≠ 0}
 
 lemma weightSupport_finite [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (v : PointDerivation k A) :
+    (c : Cocharacter k (Spec[k] A)) (v : PointDerivation k A) :
     {n : ℤ | pdWeightProj c n v ≠ 0}.Finite := by
   obtain ⟨S, hS⟩ := exists_finset_pdWeightProj_eq_zero (k := k) (A := A) c
   refine S.finite_toSet.subset fun n hn => ?_
@@ -42,7 +45,7 @@ lemma weightSupport_finite [Algebra.FiniteType k A]
   exact hn (hS v n h)
 
 lemma weightSupport_nonempty [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {v : PointDerivation k A} (hv : v ≠ 0) :
+    (c : Cocharacter k (Spec[k] A)) {v : PointDerivation k A} (hv : v ≠ 0) :
     {n : ℤ | pdWeightProj c n v ≠ 0}.Nonempty := by
   by_contra h
   apply hv
@@ -52,7 +55,7 @@ lemma weightSupport_nonempty [Algebra.FiniteType k A]
   exact h ⟨n, hn⟩
 
 lemma pdWeightProj_minWeight_ne_zero [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {v : PointDerivation k A} (hv : v ≠ 0) :
+    (c : Cocharacter k (Spec[k] A)) {v : PointDerivation k A} (hv : v ≠ 0) :
     pdWeightProj c (minWeight c v) v ≠ 0 :=
   by
     classical
@@ -62,7 +65,7 @@ lemma pdWeightProj_minWeight_ne_zero [Algebra.FiniteType k A]
     simpa using Finset.min'_mem h.1.toFinset (by simpa using h.2)
 
 lemma minWeight_le [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {v : PointDerivation k A} {n : ℤ}
+    (c : Cocharacter k (Spec[k] A)) {v : PointDerivation k A} {n : ℤ}
     (hn : pdWeightProj c n v ≠ 0) : minWeight c v ≤ n :=
   by
     classical
@@ -72,14 +75,14 @@ lemma minWeight_le [Algebra.FiniteType k A]
     exact Finset.min'_le _ _ (by simpa using hn)
 
 lemma pdWeightProj_eq_zero_of_lt_minWeight [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {v : PointDerivation k A} {n : ℤ}
+    (c : Cocharacter k (Spec[k] A)) {v : PointDerivation k A} {n : ℤ}
     (hn : n < minWeight c v) : pdWeightProj c n v = 0 := by
   by_contra h
   exact absurd (minWeight_le c h) (not_le.2 hn)
 
 /-- `Ad g` carries the `c`-weight-`n` part to the `g c g⁻¹`-weight-`n` part. -/
 theorem pdWeightProj_cocharConj_Ad (g : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) (v : PointDerivation k A) :
+    (c : Cocharacter k (Spec[k] A)) (n : ℤ) (v : PointDerivation k A) :
     pdWeightProj (cocharConj g c) n (Ad g v) = Ad g (pdWeightProj c n v) := by
   ext a
   rw [pdWeightProj_apply, Ad_apply, Ad_apply, pdWeightProj_apply, dynCoeff_cocharConj,
@@ -87,13 +90,13 @@ theorem pdWeightProj_cocharConj_Ad (g : WithConv (A →ₐ[k] k))
 
 /-- `Ad g` is injective, so the weight supports agree. -/
 lemma pdWeightProj_cocharConj_Ad_ne_zero_iff (g : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) (v : PointDerivation k A) :
+    (c : Cocharacter k (Spec[k] A)) (n : ℤ) (v : PointDerivation k A) :
     pdWeightProj (cocharConj g c) n (Ad g v) ≠ 0 ↔ pdWeightProj c n v ≠ 0 := by
   rw [pdWeightProj_cocharConj_Ad]
   exact (map_ne_zero_iff _ (Ad g).injective)
 
 theorem minWeight_cocharConj_Ad (g : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (v : PointDerivation k A) :
+    (c : Cocharacter k (Spec[k] A)) (v : PointDerivation k A) :
     minWeight (cocharConj g c) (Ad g v) = minWeight c v := by
   unfold minWeight
   rw [show {n : ℤ | pdWeightProj (cocharConj g c) n (Ad g v) ≠ 0} =
@@ -101,7 +104,7 @@ theorem minWeight_cocharConj_Ad (g : WithConv (A →ₐ[k] k))
     Set.ext fun n => pdWeightProj_cocharConj_Ad_ne_zero_iff g c n v]
 
 /-- Nonzero scalars do not change `minWeight`. -/
-theorem minWeight_smul (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {a : k} (ha : a ≠ 0)
+theorem minWeight_smul (c : Cocharacter k (Spec[k] A)) {a : k} (ha : a ≠ 0)
     (v : PointDerivation k A) : minWeight c (a • v) = minWeight c v := by
   unfold minWeight
   rw [show {n : ℤ | pdWeightProj c n (a • v) ≠ 0} = {n : ℤ | pdWeightProj c n v ≠ 0} from
@@ -109,7 +112,7 @@ theorem minWeight_smul (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {a :
 
 /-- `v` lies in the span of the weight spaces of weight `≥ n` iff all lower projections vanish. -/
 theorem mem_iSup_dynWeightSpace_ge_iff [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) (v : PointDerivation k A) :
+    (c : Cocharacter k (Spec[k] A)) (n : ℤ) (v : PointDerivation k A) :
     v ∈ (⨆ (m : ℤ) (_ : n ≤ m), dynWeightSpace c m) ↔ ∀ m < n, pdWeightProj c m v = 0 := by
   constructor
   · intro h m hm
@@ -130,7 +133,7 @@ theorem mem_iSup_dynWeightSpace_ge_iff [Algebra.FiniteType k A]
 
 /-- The trivial cocharacter has only the weight `0`, so `m(v, 1) ≤ 0`. -/
 lemma minWeight_trivial_nonpos [Algebra.FiniteType k A] {v : PointDerivation k A} (hv : v ≠ 0) :
-    minWeight (trivialCocharacter k ((Spec ↧A).asOver (Spec ↧k))) v ≤ 0 := by
+    minWeight (trivialCocharacter k (Spec[k] A)) v ≤ 0 := by
   by_contra h
   apply pdWeightProj_minWeight_ne_zero (trivialCocharacter k _) hv
   ext a
@@ -145,9 +148,9 @@ variable [Algebra.FiniteType k A]
 
 /-- **`m(v, γ) = ⟨χ, γ⟩`** for `v ≠ 0` of `S`-weight `χ` and `γ ∈ Y(S)`. -/
 theorem minWeight_eq_of_mem_pdWeightSpace (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {χ : CharLattice k I}
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) {χ : CharLattice k I}
     {v : PointDerivation k A} (hv : v ≠ 0) (hvχ : v ∈ pdWeightSpace I hT χ)
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ) :
+    {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ) :
     minWeight γ v = cocharLatticeOf I γ hγ χ := by
   have hd : v ∈ dynWeightSpace γ (cocharLatticeOf I γ hγ χ) := by
     rw [pdWeightSpace_eq_iInf_dynWeightSpace I hT χ] at hvχ

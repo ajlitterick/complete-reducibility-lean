@@ -1,8 +1,11 @@
-import AlgGroups.Structure.BorelConjugacy
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Disconnected.RootDatum
 import AlgGroups.Structure.Kempf.MinWeight
 import AlgGroups.Structure.Transporter.Exp
-import AlgGroups.Structure.UnipotentRadicalParabolic
 
 /-!
 # Nilpotent elements of `Lie G` are unstable
@@ -14,9 +17,7 @@ An element `v` of `Lie G` is nilpotent if its invariant derivation is locally ni
   `v ∈ Lie R_u(P_γ)`.
 * `NilpotentMemLieBorelRadical`: the statement that every nilpotent element of `Lie G`, `G` connected reductive,
   lies in the Lie algebra of the unipotent radical of a Borel subgroup (Borel, *Linear Algebraic Groups*, 2nd ed.,
-  14.25). It is proved in `AlgGroups.Structure.NilpotentBorel`.
-* `exists_minWeight_pos_of_isLocNil`, `exists_minWeight_pos_of_isLocNil_disc`: a nonzero nilpotent `v` has
-  `m(v, ν) > 0` for some cocharacter `ν`, for `G` connected and for `G` possibly disconnected.
+  14.25). It is proved in `AlgGroups.Structure.Borel.NilpotentBorel`.
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -26,8 +27,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 section Subgroup
 
@@ -77,7 +76,7 @@ variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
 omit [IsAlgClosed k] [IsDomain A] in
 /-- A vector with `m(v, γ) > 0` lies in `Lie Q_γ`. -/
 lemma mem_lieUnipotent_of_minWeight_pos
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {v : PointDerivation k A}
+    {γ : Cocharacter k (Spec[k] A)} {v : PointDerivation k A}
     (h : 0 < minWeight γ v) :
     v ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A γ) :=
   (mem_pointDerivationKill_dynamicUnipotent_iff γ v).2 fun _ hn =>
@@ -86,7 +85,7 @@ lemma mem_lieUnipotent_of_minWeight_pos
 omit [IsAlgClosed k] [IsDomain A] in
 /-- A nonzero vector of `Lie Q_γ` has `m(v, γ) > 0`. -/
 lemma minWeight_pos_of_mem_lieUnipotent
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {v : PointDerivation k A} (hv : v ≠ 0)
+    {γ : Cocharacter k (Spec[k] A)} {v : PointDerivation k A} (hv : v ≠ 0)
     (h : v ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A γ)) :
     0 < minWeight γ v := by
   by_contra hn
@@ -103,65 +102,14 @@ Source: A. Borel, *Linear Algebraic Groups*, 2nd ed., GTM 126, 1991, Proposition
 the union of the Lie algebras of the Borel subgroups `B`; a nilpotent element of `Lie B` maps to a
 nilpotent element of the Lie algebra of the torus `B/R_u(B)`, which is `0`.)
 
-Proved: `nilpotentMemLieBorelRadical` in `AlgGroups.Structure.NilpotentBorel`. -/
+Proved: `nilpotentMemLieBorelRadical` in `AlgGroups.Structure.Borel.NilpotentBorel`. -/
 def NilpotentMemLieBorelRadical : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ v : PointDerivation k A, IsLocNil v →
       ∃ (I_B : Ideal A) (_ : I_B.IsHopfIdeal k), IsBorelIdeal k A I_B ∧
         v ∈ pointDerivationKill (k := k) (unipotentRadicalIdealOf (k := k) I_B)
 
-/-- Every Borel subgroup of a connected reductive group is `P_c` for some cocharacter `c`. -/
-private lemma exists_dynamicParabolicIdeal_eq_of_isBorelIdeal
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {I_B : Ideal A}
-    (hB : IsBorelIdeal k A I_B) :
-    ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), dynamicParabolicIdeal k A c = I_B := by
-  obtain ⟨I, hT⟩ := exists_isMaxTorusIdeal (k := k) A
-  have := hT.isHopfIdeal
-  have := hT.isDomain
-  obtain ⟨y, hy⟩ := exists_isRegularCochar I hT.isTorus
-  obtain ⟨c, hc, hcy⟩ := exists_cocharLatticeOf_eq I hT.isTorus y
-  obtain ⟨g, hg⟩ := borelIdeals_conjugate
-    (isBorelIdeal_dynamicParabolicIdeal_of_isRegularCochar I hred hT c hc (hcy ▸ hy)) hB
-  exact ⟨cocharConj g c, (dynamicParabolicIdeal_cocharConj g c).trans hg⟩
-
-/-- A nonzero nilpotent `v ∈ Lie G` has `m(v, ν) > 0` for some `ν` (from Borel 14.25). -/
-lemma exists_minWeight_pos_of_isLocNil (hNB : NilpotentMemLieBorelRadical k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {v : PointDerivation k A} (hv : v ≠ 0)
-    (hnil : IsLocNil v) :
-    ∃ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), 0 < minWeight ν v := by
-  obtain ⟨I_B, _, hB, hvB⟩ := hNB hred v hnil
-  obtain ⟨c, rfl⟩ := exists_dynamicParabolicIdeal_eq_of_isBorelIdeal hred hB
-  rw [unipotentRadicalIdealOf_dynamicParabolicIdeal hred c] at hvB
-  exact ⟨c, minWeight_pos_of_mem_lieUnipotent hv hvB⟩
-
 end Connected
-
-section Disconnected
-
-variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
-
-/-- A nonzero nilpotent `v ∈ Lie G` has `m(v, ν) > 0` for some `ν` (from Borel 14.25 for `G°`). -/
-lemma exists_minWeight_pos_of_isLocNil_disc
-    (hNB : NilpotentMemLieBorelRadical k (A ⧸ identityComponentIdeal k A))
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {v : PointDerivation k A} (hv : v ≠ 0)
-    (hnil : IsLocNil v) :
-    ∃ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), 0 < minWeight ν v := by
-  have _ : _root_.IsReduced A := isReduced_of_isReductive hred
-  obtain ⟨v₀, rfl⟩ : ∃ w, PointDerivation.map
-      (Bialgebra.Quotient.mkBialgHom (R := k) (identityComponentIdeal k A)) w = v :=
-    (bijective_subgroupLieMap_identityComponentIdeal k A).2 v
-  have hv₀ : v₀ ≠ 0 := by rintro rfl; exact hv (map_zero _)
-  obtain ⟨ν, hν⟩ := exists_minWeight_pos_of_isLocNil hNB (isReductive_quotient_identityComponentIdeal hred) hv₀
-    ((isLocNil_map_iff _ v₀).1 hnil)
-  refine ⟨Cocharacter.map k (ofBialgHom
-    (Bialgebra.Quotient.mkBialgHom (R := k) (identityComponentIdeal k A))) ν, hν.trans_eq ?_⟩
-  unfold minWeight
-  congr 1
-  ext n
-  rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, ← pdWeightProj_map]
-  exact (map_ne_zero_iff _ (subgroupLieMap_injective (identityComponentIdeal k A))).symm
-
-end Disconnected
 
 end GroupScheme
 end AlgebraicGeometry

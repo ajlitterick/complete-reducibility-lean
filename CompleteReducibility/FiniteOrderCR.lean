@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.FixedPointsCR
 import Mathlib.RepresentationTheory.Maschke
 
@@ -21,8 +26,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 /-- The functions on a finite group `Γ`. -/
 def FinFun (k : Type u) (Γ : Type) : Type u := Γ → k
@@ -243,15 +246,15 @@ theorem fixedPointsFiniteOrderCR (A : Type u) [CommRing A] [HopfAlgebra k A] [Al
       | succ m ih =>
         rw [Function.iterate_succ_apply, ih]
         exact AlgHom.congr_fun (congrArg WithConv.ofConv h) a
-  have hI : fixedIdentityIdeal σ = centralizerActionIdentityIdeal hα := by
-    rw [fixedIdentityIdeal_eq_closureIdentityIdeal, centralizerActionIdentityIdeal, hfix]
-  have key : ∀ (J : Ideal A) [J.IsHopfIdeal k], J = centralizerActionIdentityIdeal hα → IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)) ∧
+  have hI : fixedIdentityIdeal σ = centraliserActionIdentityIdeal hα := by
+    rw [fixedIdentityIdeal_eq_closureIdentityIdeal, centraliserActionIdentityIdeal, hfix]
+  have key : ∀ (J : Ideal A) [J.IsHopfIdeal k], J = centraliserActionIdentityIdeal hα → IsReductive k (Spec[k] (A ⧸ J)) ∧
       ∀ X : Subgroup (WithConv ((A ⧸ J) →ₐ[k] k)), IsZariskiClosedPoints X →
         (IsGCompletelyReducible k (A ⧸ J) (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ J) (T := k)).toMonoidHom) ↔
           IsGCompletelyReducible k A ((X.map (kPointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k) J))).map
             (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) := by
     rintro J _ rfl
-    have h := isReductive_and_isGCompletelyReducible_iff_centralizerAction hα hred hc
+    have h := isReductive_and_isGCompletelyReducible_iff_centraliserAction hα hred hc
     exact ⟨h.1, fun X _ => h.2 X⟩
   exact key _ hI
 

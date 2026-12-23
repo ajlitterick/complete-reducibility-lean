@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.LinearAlgebra.RootSystem.Finite.Lemmas
 import Mathlib.LinearAlgebra.RootSystem.RootPositive
 import Mathlib.LinearAlgebra.RootSystem.WeylGroup
@@ -19,7 +24,7 @@ a `P`-invariant form `B` (`RootPairing.InvariantForm`):
   root pairing over `ℤ` with an invariant `ℚ`-valued form on a `ℚ`-space receiving the coroots,
   irreducible in the sense that no proper non-zero subspace is stable under the coreflections.
 
-The last is used to compare the lengths of the coroots of a simple group, in `AlgGroups.Structure.SubgroupCorootLength`.
+The last is used to compare the lengths of the coroots of a simple group, in `AlgGroups.Structure.Subgroups.SubgroupCorootLength`.
 -/
 
 open Module Set
@@ -173,6 +178,53 @@ lemma two_mul_form_coroot_eq_pairing_mul (φ : N →+ V) (Q : LinearMap.BilinFor
   push_cast at h
   linarith
 
+/-- There is a coroot of the same length as `β^∨` which is not orthogonal to `η^∨`. -/
+lemma exists_form_coroot_eq_and_ne_zero (φ : N →+ V) (ρ : ι → V →ₗ[ℚ] ℚ)
+    (hρ : ∀ i y, ρ i (φ y) = (P.toLinearMap (P.root i) y : ℚ))
+    (Q : LinearMap.BilinForm ℚ V)
+    (hinv : ∀ i j l, Q (φ (P.coroot (P.reflectionPerm i j))) (φ (P.coroot (P.reflectionPerm i l))) =
+      Q (φ (P.coroot j)) (φ (P.coroot l)))
+    (hirr : ∀ W : Submodule ℚ V, (∀ i, ∀ v ∈ W, v - ρ i v • φ (P.coroot i) ∈ W) → W ≠ ⊥ → W = ⊤)
+    (β η : ι) (hβ : 0 < Q (φ (P.coroot β)) (φ (P.coroot β))) (hη : Q (φ (P.coroot η)) (φ (P.coroot η)) ≠ 0) :
+    ∃ j, Q (φ (P.coroot j)) (φ (P.coroot j)) = Q (φ (P.coroot β)) (φ (P.coroot β)) ∧
+      Q (φ (P.coroot η)) (φ (P.coroot j)) ≠ 0 := by
+  set c : ι → V := fun i => φ (P.coroot i) with hc
+  set ℓ : ι → ℚ := fun i => Q (c i) (c i) with hℓ
+  by_contra hcon
+  push Not at hcon
+  let W := Submodule.span ℚ {v | ∃ j, ℓ j = ℓ β ∧ v = c j}
+  have hstab : ∀ i, ∀ v ∈ W, v - ρ i v • c i ∈ W := by
+    intro i v hv
+    let f : V →ₗ[ℚ] V := LinearMap.id - (ρ i).smulRight (c i)
+    have hle : W ≤ W.comap f := by
+      refine Submodule.span_le.mpr ?_
+      rintro _ ⟨l, hl, rfl⟩
+      have hf : f (c l) = c (P.reflectionPerm i l) := by
+        simp only [f, hc, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smulRight_apply, hρ,
+          root_coroot_eq_pairing]
+        rw [coroot_reflectionPerm, coreflection_apply_coroot, map_sub, map_zsmul,
+          Int.cast_smul_eq_zsmul]
+      change f (c l) ∈ W
+      rw [hf]
+      refine Submodule.subset_span ⟨_, ?_, rfl⟩
+      rw [← hl]
+      exact hinv i l l
+    exact hle hv
+  have hW : W = ⊤ := by
+    refine hirr W hstab ?_
+    intro h0
+    have hmem : c β ∈ W := Submodule.subset_span ⟨β, rfl, rfl⟩
+    rw [h0, Submodule.mem_bot] at hmem
+    have : ℓ β = 0 := by simp [hℓ, hmem]
+    exact absurd this (ne_of_gt hβ)
+  have hker : W ≤ LinearMap.ker (Q (c η)) := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨l, hl, rfl⟩
+    exact hcon l hl
+  rw [hW] at hker
+  have h0 : ℓ η = 0 := hker Submodule.mem_top
+  exact hη h0
+
 /-- **Coroot lengths relative to a coroot of minimal length**, for a root pairing over `ℤ` with an
 invariant `ℚ`-valued form on the coroots, irreducible in the sense of `hirr`. -/
 theorem exists_nat_form_coroot_eq_mul_of_minimal (φ : N →+ V) (ρ : ι → V →ₗ[ℚ] ℚ)
@@ -191,43 +243,8 @@ theorem exists_nat_form_coroot_eq_mul_of_minimal (φ : N →+ V) (ρ : ι → V 
   have rel := P.two_mul_form_coroot_eq_pairing_mul φ Q hinv
   have hsymm : ∀ x y, Q x y = Q y x := fun x y => by simpa using hQ.eq x y
   -- a coroot of the same length as `β^∨` not orthogonal to `η^∨`
-  obtain ⟨j, hjℓ, hj⟩ : ∃ j, ℓ j = ℓ β ∧ Q (c η) (c j) ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    let W := Submodule.span ℚ {v | ∃ j, ℓ j = ℓ β ∧ v = c j}
-    have hstab : ∀ i, ∀ v ∈ W, v - ρ i v • c i ∈ W := by
-      intro i v hv
-      let f : V →ₗ[ℚ] V := LinearMap.id - (ρ i).smulRight (c i)
-      have hle : W ≤ W.comap f := by
-        refine Submodule.span_le.mpr ?_
-        rintro _ ⟨l, hl, rfl⟩
-        have hf : f (c l) = c (P.reflectionPerm i l) := by
-          simp only [f, hc, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smulRight_apply, hρ,
-            root_coroot_eq_pairing]
-          rw [coroot_reflectionPerm, coreflection_apply_coroot, map_sub, map_zsmul,
-            Int.cast_smul_eq_zsmul]
-        change f (c l) ∈ W
-        rw [hf]
-        refine Submodule.subset_span ⟨_, ?_, rfl⟩
-        rw [← hl]
-        exact hinv i l l
-      exact hle hv
-    have hW : W = ⊤ := by
-      refine hirr W hstab ?_
-      intro h0
-      have hmem : c β ∈ W := Submodule.subset_span ⟨β, rfl, rfl⟩
-      rw [h0, Submodule.mem_bot] at hmem
-      have : ℓ β = 0 := by simp [hℓ, hmem]
-      exact absurd this (ne_of_gt hβ)
-    have hker : W ≤ LinearMap.ker (Q (c η)) := by
-      refine Submodule.span_le.mpr ?_
-      rintro _ ⟨l, hl, rfl⟩
-      exact hcon l hl
-    rw [hW] at hker
-    have h0 : ℓ η = 0 := hker Submodule.mem_top
-    have := hmin η
-    change ℓ β ≤ ℓ η at this
-    linarith
+  obtain ⟨j, hjℓ, hj⟩ : ∃ j, ℓ j = ℓ β ∧ Q (c η) (c j) ≠ 0 :=
+    P.exists_form_coroot_eq_and_ne_zero φ ρ hρ Q hinv hirr β η hβ (ne_of_gt (lt_of_lt_of_le hβ (hmin η)))
   have h1 := rel j η
   have h2 := rel η j
   change 2 * Q (c η) (c j) = _ * ℓ j at h1

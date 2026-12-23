@@ -12,24 +12,24 @@ subgroups are given by Hopf ideals of `A`.
 - **Every semisimple element of `G(k)` lies in a maximal torus**
   (`exists_maximalTorus_mem_of_isSemisimple`).
 - **Maximal tori are self-centralising in reductive groups**
-  (`centralizerIdeal_maximalTorus_eq_self`): `C_G(T) = T` as subgroup schemes.
+  (`centraliserIdeal_maximalTorus_eq_self`): `C_G(T) = T` as subgroup schemes.
 - **Centralisers of finite abelian subgroups**
-  (`isReductive_centralizer_identityComponent_of_finite`,
-  `isReductive_centralizer_of_elementaryAbelian`): if `G` is reductive and `E` is a finite abelian
+  (`isReductive_centraliser_identityComponent_of_finite`,
+  `isReductive_centraliser_of_elementaryAbelian`): if `G` is reductive and `E` is a finite abelian
   subgroup of `G(k)` of order prime to `char k`, then `C_G(E)°` is reductive. `E` is not assumed to
   lie in a torus. More generally `(G^Γ)°` is reductive for a finite abelian group `Γ` of order
   prime to `char k` acting on `G` (`isReductive_fixedPoints_action`).
 - **The centre and maximal tori:** an element of `G(k)` in every maximal torus is central
-  (`mem_center_of_forall_maximalTorus_mem`). For `G` reductive the centre is contained in every
-  maximal torus as a subgroup scheme (`centerScheme_le_maximalTorus`), and an element of `G(k)` is
-  central if and only if it lies in every maximal torus (`center_kPoints_eq_iInter_maximalTori`).
+  (`mem_centre_of_forall_maximalTorus_mem`). For `G` reductive the centre is contained in every
+  maximal torus as a subgroup scheme (`centreScheme_le_maximalTorus`), and an element of `G(k)` is
+  central if and only if it lies in every maximal torus (`centre_kPoints_eq_iInter_maximalTori`).
 - **Levi subgroups and the Weyl group** (`leviParabolicOrderIso`): for `G` reductive with maximal
   torus `T` and `W = N_G(T)/T`, the map `L ↦ N_L(T)/T` is an isomorphism of ordered sets from the
   Levi subgroups containing `T` to the parabolic subgroups of `W`. Two such Levi subgroups are
   conjugate in `G` if and only if their images are conjugate in `W`
   (`isLeviIdeal_conj_iff_leviWeyl_conj`).
 - **The radical of a reductive group** is the reduced identity component of its centre, and is a
-  torus (`radicalIdeal_eq_identityComponent_center`, `radical_isTorus_and_le_centerScheme`).
+  torus (`radicalIdeal_eq_identityComponent_centre`, `radical_isTorus_and_le_centreScheme`).
 - **Roots:** root spaces are one-dimensional (`finrank_pdWeightSpace_eq_one_of_mem_rootSet`), the
   only roots proportional to `α` are `±α` (`eq_or_eq_neg_of_mem_rootSet_of_zsmul_eq'`), and every
   root has a reflection in `W` (`hasReflections`).
@@ -75,26 +75,26 @@ subgroups are given by Hopf ideals of `A`.
   neither `X(T)/ℤΨ` nor `Y(T)/ℤΨ^∨` has `p`-torsion for any closed subsystem `Ψ ⊆ Φ`. More
   precisely, `p` is not a torsion prime of `G` if and only if `Y(T)/ℤΨ^∨` has no `p`-torsion for
   every closed subsystem `Ψ ⊆ Φ` (`not_isTorsionPrimeRootDatum_iff_no_closed_coroot_p_torsion`).
-- **Centre of the derived subgroup** (`derived_center_divisibility`,
-  `card_centerDerived_dvd_rootQuot_of_finite`, `card_centerDerived_dvd_det`,
-  `not_dvd_centerDerived_of_isVeryGood`): for a connected reductive group `H` with maximal torus
+- **Centre of the derived subgroup** (`derived_centre_divisibility`,
+  `card_centreDerived_dvd_rootQuot_of_finite`, `card_centreDerived_dvd_det`,
+  `not_dvd_centreDerived_of_isVeryGood`): for a connected reductive group `H` with maximal torus
   `T`, the derived subgroup `[H, H]` is connected semisimple, its centre `Z([H, H])(k)` is finite,
   and `|Z([H, H])(k)|` divides the order of the torsion subgroup of `X(T)/ℤΦ` (hence divides
   `|X(T)/ℤΦ|` when finite, and divides `|det C|`).
 - **Steinberg's theorem on torsion primes** (`steinberg_torsion_primes_tfae`,
-  `centralizer_component_injects_corootQuot`, `centralizer_connected_of_no_p_torsion`,
+  `centraliser_component_injects_corootQuot`, `centraliser_connected_of_no_p_torsion`,
   `finiteAbelianPSubgroup_contained_in_maxTorus_of_not_isTorsionPrime`,
-  `finiteAbelianPSubgroup_connected_centralizer_of_not_isTorsionPrime`,
+  `finiteAbelianPSubgroup_connected_centraliser_of_not_isTorsionPrime`,
   `exists_finiteAbelianPSubgroup_not_in_maxTorus_of_isTorsionPrime`): for a connected reductive
   group `G` over an algebraically closed field `k` and a prime `p ≠ char k`, the following are
   equivalent: (1) `p` is not a torsion prime of `G`; (2) `Y(T)/ℤΨ^∨` has no `p`-torsion for every
   closed subsystem `Ψ ⊆ Φ`; (3) every finite abelian `p`-subgroup of `G(k)` is contained in a
   maximal torus; (4) every finite abelian `p`-subgroup of `G(k)` has connected centraliser. Also
   instantiated for very good primes (`finiteAbelianPSubgroup_contained_in_maxTorus_of_isVeryGood`,
-  `finiteAbelianPSubgroup_connected_centralizer_of_isVeryGood`).
-- **Normalisers of Levi subgroups** (`exists_eq_mul_of_mem_leviNormalizer`,
-  `mem_leviNormalizer_iff_mem_normalizer`, `leviNormalizerQuotEquiv`,
-  `le_of_forall_mem_leviNormalizer`, `leviNormalizer_le_iff`, `exists_leviNormalizer_le_conj_iff`,
+  `finiteAbelianPSubgroup_connected_centraliser_of_isVeryGood`).
+- **Normalisers of Levi subgroups** (`exists_eq_mul_of_mem_leviNormaliser`,
+  `mem_leviNormaliser_iff_mem_normaliser`, `leviNormaliserQuotEquiv`,
+  `le_of_forall_mem_leviNormaliser`, `leviNormaliser_le_iff`, `exists_leviNormaliser_le_conj_iff`,
   `exists_conj_isLeviIdeal_le`): for a connected reductive group `G` with maximal torus `T` and a
   Levi subgroup `L ⊇ T`, `N_G(L) = L·(N_G(L) ∩ N_G(T))`; an element of `N_G(T)` normalises `L` iff
   its image in `W` normalises `W_L`; `N_G(L)(k)/L(k) ≅ N_W(W_L)/W_L` (so it is finite); every
@@ -104,8 +104,8 @@ subgroups are given by Hopf ideals of `A`.
   of `W_{L₂}`. Every Levi subgroup is conjugate to one containing `T`.
 - **Centralisers of `p`-subgroups for very good `p`** (`finite_fundamentalGroup_and_card_dvd_det`,
   `not_dvd_fundamentalGroup_derived_of_isVeryGood`, `rootsTrivialOnClosed_of_isVeryGood`,
-  `isLeviIdeal_centralizerIdentityIdeal`, `mem_leviNormalizer_centralizerIdentityIdeal_of_mem_normalizer`,
-  `centralizer_isLevi_and_normalizer_le_of_isVeryGood`): for a root datum, `Ω/X` is finite of order
+  `isLeviIdeal_centraliserIdentityIdeal`, `mem_leviNormaliser_centraliserIdentityIdeal_of_mem_normaliser`,
+  `centraliser_isLevi_and_normaliser_le_of_isVeryGood`): for a root datum, `Ω/X` is finite of order
   dividing the Cartan determinant (`RootDatumFundamentalGroup`); if `p` is very good for a connected
   reductive group `G` then `p ∤ |Ω'/X(T')|` for a maximal torus `T'` of `[G,G]`. If `E ≤ T(k)` and the
   roots trivial on `E` satisfy `Φ_E = Φ ∩ ℚΦ_E`, then `C_G(E)°` is a Levi subgroup `C_G(λ)`. For `p`
@@ -113,13 +113,13 @@ subgroups are given by Hopf ideals of `A`.
   proper iff `E` is non-central, and `N_G(E) ≤ N_G(C_G(E))`.
 - **Centres of Levi subgroups** (`subgroupCentre_killSubgroup_eq_torusKernel`, `torusKernelEquivHom`,
   `natCard_centrePTorsion_eq_pow_finrank`, `eq_of_centrePTorsion_le_subgroupCentre`,
-  `centralizer_centrePTorsion_eq_killSubgroup_of_isVeryGood`): for a Levi subgroup `L ⊇ T` of a connected
+  `centraliser_centrePTorsion_eq_killSubgroup_of_isVeryGood`): for a Levi subgroup `L ⊇ T` of a connected
   reductive group `G`, `Z(L) = ⋂_{α∈Φ_L} ker α ≤ T`, whose group of points is `Hom(X/ℤΦ_L, kˣ)`; for a prime
   `p ≠ char k`, `Z(L)_p` has `|Hom(X/ℤΦ_L, ℤ/p)|` elements, i.e. `p^r` with `r` the rank of `X/ℤΦ_L` when
   `X/ℤΦ_L` has no `p`-torsion. If `p` is very good and `L ≠ G`, then `Z(L)_p ≠ 1` and `C_G(Z(L)_p) = L`.
 - **The quotient by the centre** (`exists_isCentreQuotient`, `IsCentreQuotient.isReductive`,
   `IsCentreQuotient.isMaxTorusIdeal_pushIdeal`, `IsCentreQuotient.leviIdealEquiv`,
-  `IsCentreQuotient.map_leviNormalizer_pushIdeal`, `IsCentreQuotient.weylEquiv`,
+  `IsCentreQuotient.map_leviNormaliser_pushIdeal`, `IsCentreQuotient.weylEquiv`,
   `IsCentreQuotient.isVeryGoodCharGroup`): there is a surjective homomorphism `π : G → G'` with kernel `Z(G)`
   on `k`-points, and any such `G'` is connected reductive; `π` maps maximal tori to maximal tori, gives a
   bijection between Levi subgroups with `π⁻¹(π(L)) = L` and `π(N_G(L)) = N_{G'}(π(L))`, and an isomorphism of
@@ -199,11 +199,11 @@ Here `G` is connected reductive over an algebraically closed field `k`, `T` is a
 Here `k` is algebraically closed. Unless stated, `G` is reductive and may be disconnected.
 
 - **Normal subgroups, centralisers, normalisers** of `G`-completely reducible subgroups are `G`-completely reducible, and their identity components are
-  reductive (`normalSubgroupGCROfGCR_disc`, `isGCompletelyReducible_centralizer_disc`, `isGCompletelyReducible_normalizer_disc`,
-  `identityComponentReductiveOfGCR_disc`).
+  reductive (`normalSubgroupGCROfGCR`, `isGCompletelyReducible_centraliser`, `isGCompletelyReducible_normaliser`,
+  `identityComponentReductiveOfGCR`).
 - **Subgroups in between:** `G`-cr if and only if `N`-cr for subgroups of a normal subgroup `N` (`gcrIffNormalSubgroupCR`), of a subgroup of finite index
   (`gcrIffFiniteIndexSubgroupCR`), and of a Levi subgroup (`leviSubgroupCR`, `G` connected).
-- **Linearly reductive groups of automorphisms** (`centralizerLinearlyReductiveCR`, `fixedPointsFiniteOrderCR`), for `G` connected.
+- **Linearly reductive groups of automorphisms** (`centraliserLinearlyReductiveCR`, `fixedPointsFiniteOrderCR`), for `G` connected.
 - **Isogenies** (`gcrUnderNonDegenerateEpi`, `gcrUnderCentralIsogeny`), for connected groups.
 - **Classical groups** (`FormsCR.spGCRIffGLGCR`, `FormsCR.soGCRIffGLGCR`): in characteristic not `2`, completely reducible in `Sp(V)` or `SO(V)` if and only if in `GL(V)`.
 - **Characteristic zero** (`serreCharZeroCR`): a connected closed subgroup of a connected reductive `G` is `G`-completely reducible if and only if it is reductive.

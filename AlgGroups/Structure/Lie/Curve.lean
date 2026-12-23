@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.FixedUnipotent
 
 /-!
@@ -11,7 +16,7 @@ radical (`k[X]` is reduced), so its tangent vector `a ↦ coeff₁ ψ(a)` at `0`
 ## Main results
 
 * `curveTangent`: the tangent vector `a ↦ (ψ a).coeff 1` of a pointed curve.
-* `curveTangent_mem_lieCentralizerRed` (**curve lemma**).
+* `curveTangent_mem_lieCentraliserRed` (**curve lemma**).
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv Polynomial
@@ -38,23 +43,23 @@ lemma curveTangent_apply (ψ : A →ₐ[k] k[X])
     curveTangent ψ hψ a = (ψ a).coeff 1 := rfl
 
 /-- A `J`-invariant curve kills the centraliser ideal of `J`. -/
-lemma centralizerPtsIdeal_le_ker (J : Subgroup (WithConv (A →ₐ[k] k))) (ψ : A →ₐ[k] k[X])
+lemma centraliserPtsIdeal_le_ker (J : Subgroup (WithConv (A →ₐ[k] k))) (ψ : A →ₐ[k] k[X])
     (hJ : ∀ g ∈ J, ∀ a, ψ (conjAlgEquiv g a) = ψ a) :
-    centralizerPtsIdeal J ≤ RingHom.ker (ψ : A →+* k[X]) := by
+    centraliserPtsIdeal J ≤ RingHom.ker (ψ : A →+* k[X]) := by
   refine Ideal.span_le.mpr ?_
   rintro _ ⟨g, hg, a, rfl⟩
   simp [RingHom.mem_ker, hJ g hg a]
 
 /-- **Curve lemma.** The tangent vector at `0` of a `J`-invariant curve through `1` lies in
 `Lie(C_G(J)_red)`. -/
-theorem curveTangent_mem_lieCentralizerRed (J : Subgroup (WithConv (A →ₐ[k] k)))
+theorem curveTangent_mem_lieCentraliserRed (J : Subgroup (WithConv (A →ₐ[k] k)))
     (ψ : A →ₐ[k] k[X]) (hψ : ∀ a, (ψ a).coeff 0 = Coalgebra.counit (R := k) a)
     (hJ : ∀ g ∈ J, ∀ a, ψ (conjAlgEquiv g a) = ψ a) :
-    curveTangent ψ hψ ∈ lieCentralizerRed J := by
+    curveTangent ψ hψ ∈ lieCentraliserRed J := by
   intro x hx
-  have hle : (centralizerPtsIdeal J).radical ≤ RingHom.ker (ψ : A →+* k[X]) := by
+  have hle : (centraliserPtsIdeal J).radical ≤ RingHom.ker (ψ : A →+* k[X]) := by
     rw [← (RingHom.ker_isPrime (ψ : A →+* k[X])).isRadical.radical]
-    exact Ideal.radical_mono (centralizerPtsIdeal_le_ker J ψ hJ)
+    exact Ideal.radical_mono (centraliserPtsIdeal_le_ker J ψ hJ)
   have h0 : ψ x = 0 := hle hx
   simp [h0]
 

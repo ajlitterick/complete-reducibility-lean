@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.FixedUnipotent
-import AlgGroups.Structure.Radical
 
 /-!
 # Root subgroups of a connected reductive group: definition and Lie algebra
@@ -19,18 +23,18 @@ with `⟨α, λ⟩ > 0`, the root subgroup is `U_α = U_{C_α}(λ) = C_α ∩ U_
 
 ## Main statements
 
-* (S1.a) `rootSet_zmultiples_pos_iff`, `exists_rootCochar`: for every `λ` through `T` with
+* `rootSet_zmultiples_pos_iff`, `exists_rootCochar`: for every `λ` through `T` with
   `⟨α, λ⟩ > 0`, the roots `β` of `C_α` with `⟨β, λ⟩ > 0` are exactly `α`.
 * Bridge to `dynamicUnipotent`: `rootSubgroupIdealOf_eq_comap` and
   `rootSubgroupQuotEquiv : A ⧸ rootSubgroupIdealOf I hT α c ≃ₐ[k]
     (A ⧸ J) ⧸ dynamicUnipotentIdeal k (A ⧸ J) (cocharRestrict J c _)`,
   i.e. `k[U_α] = k[U_{C_α}(λ)]` for the Hopf algebra `A ⧸ J` and the cocharacter
   `cocharRestrict J λ _`.
-* (S1.b) `isHopfIdeal_rootSubgroupIdealOf` (instance for `rootSubgroupIdeal`),
+* `isHopfIdeal_rootSubgroupIdealOf` (instance for `rootSubgroupIdeal`),
   `isDomain_rootSubgroupIdealOf`, `isReduced_rootSubgroupIdealOf`,
   `pointDerivationKill_rootSubgroupIdealOf` (`Lie U_α = 𝔤_α`),
   `finrank_pointDerivationKill_rootSubgroupIdealOf` (`= 1`), `algDim_rootSubgroupIdealOf` (`= 1`).
-* (S1.c) `rootSubgroupIdealOf_eq_rootSubgroupIdeal`: the ideal does not depend on `λ`.
+* `rootSubgroupIdealOf_eq_rootSubgroupIdeal`: the ideal does not depend on `λ`.
 -/
 
 universe u
@@ -63,9 +67,9 @@ lemma pointDerivationKill_sup (J K : Ideal A) :
 
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- Some cocharacter through `T` pairs positively with a given nonzero character. -/
-lemma exists_cochar_pos (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+lemma exists_cochar_pos (hT : IsTorus k (Spec[k] (A ⧸ I)))
     (α : CharLattice k I) :
-    ∃ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c),
+    ∃ (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c),
       α ≠ 0 → 0 < cocharLatticeOf I c hc α := by
   by_cases hα : α = 0
   · obtain ⟨c, hc, -⟩ := exists_cocharLatticeOf_eq I hT 0
@@ -84,7 +88,7 @@ lemma exists_cochar_pos (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))
 omit [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- The cocharacter `c_α` with `L_G(c_α) = C_α`, from `exists_cochar_forall_rootSet_eq_zero_iff`. -/
 noncomputable def rootLeviCochar (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I) :
-    Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) :=
+    Cocharacter k (Spec[k] A) :=
   (exists_cochar_forall_rootSet_eq_zero_iff I hT.isTorus α).choose
 
 omit [IsDomain A] [IsDomain (A ⧸ I)] in
@@ -123,18 +127,18 @@ lemma pointDerivationKill_rootLeviIdeal (hT : IsMaxTorusIdeal k A I) (α : CharL
 omit [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- A cocharacter through `T` is a cocharacter of `C_α`. -/
 lemma cocharFactorsThrough_rootLeviIdeal (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c) :
+    {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c) :
     CocharFactorsThrough (rootLeviIdeal I hT α) c :=
   fun a ha => hc a (rootLeviIdeal_le I hT α ha)
 
-/-! ### S1.a: the positive roots of `C_α` -/
+/-! ### The positive roots of `C_α` -/
 
 omit [IsDomain (A ⧸ I)] in
-/-- **S1.a.** For a root `α` and a cocharacter `λ` through `T` with `⟨α, λ⟩ > 0`, the roots `β`
+/-- For a root `α` and a cocharacter `λ` through `T` with `⟨α, λ⟩ > 0`, the roots `β`
 of `C_α` (those with a nonzero multiple in `ℤ α`) with `⟨β, λ⟩ > 0` are exactly `α`. -/
-theorem rootSet_zmultiples_pos_iff (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem rootSet_zmultiples_pos_iff (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     (hpos : 0 < cocharLatticeOf I c hc α) {β : CharLattice k I}
     (hβ : β ∈ rootSet I hT.isTorus) :
     ((∃ m n : ℤ, m ≠ 0 ∧ m • β = n • α) ∧ 0 < cocharLatticeOf I c hc β) ↔ β = α := by
@@ -148,11 +152,11 @@ theorem rootSet_zmultiples_pos_iff (hred : IsReductive k ((Spec ↧A).asOver (Sp
     exact ⟨⟨1, 1, one_ne_zero, rfl⟩, hpos⟩
 
 omit [IsDomain (A ⧸ I)] in
-/-- **S1.a (existence).** For a root `α` there is a cocharacter `λ` through `T` (hence through
+/-- For a root `α` there is a cocharacter `λ` through `T` (hence through
 `C_α`) with `⟨α, λ⟩ > 0`, and the roots of `C_α` positive on `λ` are exactly `α`. -/
-theorem exists_rootCochar (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_rootCochar (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
-    ∃ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c),
+    ∃ (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c),
       0 < cocharLatticeOf I c hc α ∧ CocharFactorsThrough (rootLeviIdeal I hT α) c ∧
       ∀ β ∈ rootSet I hT.isTorus,
         ((∃ m n : ℤ, m ≠ 0 ∧ m • β = n • α) ∧ 0 < cocharLatticeOf I c hc β) ↔ β = α := by
@@ -163,7 +167,7 @@ theorem exists_rootCochar (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))
 omit [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- The chosen cocharacter `λ_α` through `T`, with `⟨α, λ_α⟩ > 0` when `α ≠ 0`. -/
 noncomputable def rootCochar (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I) :
-    Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) :=
+    Cocharacter k (Spec[k] A) :=
   (exists_cochar_pos I hT.isTorus α).choose
 
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
@@ -180,7 +184,7 @@ lemma rootCochar_pos (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : 
 
 /-- The ideal of `C_α ∩ U_G(c)`, i.e. of `U_{C_α}(c)` when `c` factors through `C_α`. -/
 noncomputable def rootSubgroupIdealOf (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) : Ideal A :=
+    (c : Cocharacter k (Spec[k] A)) : Ideal A :=
   rootLeviIdeal I hT α ⊔ dynamicUnipotentIdeal k A c
 
 /-- **The root subgroup `U_α`**, as an ideal of `A`: `U_α = U_{C_α}(λ_α)`. -/
@@ -191,7 +195,7 @@ noncomputable def rootSubgroupIdeal (hT : IsMaxTorusIdeal k A I) (α : CharLatti
 omit [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- **Bridge (ideal form).** `I_{U_α} = π⁻¹(I_{U_{C_α}(c)})` for `π : A → A ⧸ J = k[C_α]`. -/
 theorem rootSubgroupIdealOf_eq_comap (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough (rootLeviIdeal I hT α) c) :
     rootSubgroupIdealOf I hT α c =
       Ideal.comap (Ideal.Quotient.mk (rootLeviIdeal I hT α))
@@ -203,7 +207,7 @@ theorem rootSubgroupIdealOf_eq_comap (hT : IsMaxTorusIdeal k A I) (α : CharLatt
 
 omit [IsDomain A] [IsDomain (A ⧸ I)] in
 lemma isHopfIdeal_rootSubgroupIdealOf (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough (rootLeviIdeal I hT α) c) :
     (rootSubgroupIdealOf I hT α c).IsHopfIdeal k := by
   rw [rootSubgroupIdealOf_eq_comap I hT α c hc]
@@ -220,7 +224,7 @@ omit [IsDomain (A ⧸ I)] in
 `dynamicUnipotent` of the Hopf algebra `A ⧸ J = k[C_α]` and the cocharacter
 `cocharRestrict J c hc`. On representatives it is `a ↦ a`. -/
 noncomputable def rootSubgroupQuotEquiv (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough (rootLeviIdeal I hT α) c) :
     (A ⧸ rootSubgroupIdealOf I hT α c) ≃ₐ[k]
       (A ⧸ rootLeviIdeal I hT α) ⧸ dynamicUnipotentIdeal k (A ⧸ rootLeviIdeal I hT α)
@@ -231,22 +235,22 @@ noncomputable def rootSubgroupQuotEquiv (hT : IsMaxTorusIdeal k A I) (α : CharL
 
 omit [IsDomain A] [IsDomain (A ⧸ I)] in
 lemma rootSubgroupQuotEquiv_mk (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough (rootLeviIdeal I hT α) c) (a : A) :
     rootSubgroupQuotEquiv I hT α c hc (Ideal.Quotient.mk _ a) =
       Ideal.Quotient.mk _ (Ideal.Quotient.mk (rootLeviIdeal I hT α) a) :=
   rfl
 
-/-! ### S1.b: `U_α` is connected, reduced, with Lie algebra `𝔤_α` -/
+/-! ### `U_α` is connected, reduced, with Lie algebra `𝔤_α` -/
 
 omit [IsDomain A] [IsDomain (A ⧸ I)] in
-private lemma finiteType_rootLevi (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I) :
+lemma finiteType_rootLevi (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I) :
     Algebra.FiniteType k (A ⧸ rootLeviIdeal I hT α) :=
   Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
 
 omit [IsDomain (A ⧸ I)] in
 theorem isDomain_rootSubgroupIdealOf (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough (rootLeviIdeal I hT α) c) :
     IsDomain (A ⧸ rootSubgroupIdealOf I hT α c) := by
   have _ := finiteType_rootLevi I hT α
@@ -258,7 +262,7 @@ theorem isDomain_rootSubgroupIdealOf (hT : IsMaxTorusIdeal k A I) (α : CharLatt
 
 omit [IsDomain (A ⧸ I)] in
 theorem isReduced_rootSubgroupIdealOf (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough (rootLeviIdeal I hT α) c) :
     _root_.IsReduced (A ⧸ rootSubgroupIdealOf I hT α c) := by
   have _ := isDomain_rootSubgroupIdealOf I hT α c hc
@@ -267,9 +271,9 @@ theorem isReduced_rootSubgroupIdealOf (hT : IsMaxTorusIdeal k A I) (α : CharLat
 omit [IsDomain (A ⧸ I)] in
 /-- **Lie U_α = 𝔤_α**, for any `λ` through `T` with `⟨α, λ⟩ > 0`. -/
 theorem pointDerivationKill_rootSubgroupIdealOf
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     (hpos : 0 < cocharLatticeOf I c hc α) :
     pointDerivationKill (k := k) (rootSubgroupIdealOf I hT α c) = pdWeightSpace I hT.isTorus α := by
   rw [rootSubgroupIdealOf, pointDerivationKill_sup, pointDerivationKill_rootLeviIdeal,
@@ -302,9 +306,9 @@ theorem pointDerivationKill_rootSubgroupIdealOf
 omit [IsDomain (A ⧸ I)] in
 /-- `dim Lie U_α = 1`. -/
 theorem finrank_pointDerivationKill_rootSubgroupIdealOf
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     (hpos : 0 < cocharLatticeOf I c hc α) :
     Module.finrank k (pointDerivationKill (k := k) (rootSubgroupIdealOf I hT α c)) = 1 := by
   have _ : IsDomain (A ⧸ I) := hT.isDomain
@@ -314,9 +318,9 @@ theorem finrank_pointDerivationKill_rootSubgroupIdealOf
 omit [IsDomain (A ⧸ I)] in
 /-- `dim U_α = 1`. -/
 theorem algDim_rootSubgroupIdealOf
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     (hpos : 0 < cocharLatticeOf I c hc α) :
     algDim (A ⧸ rootSubgroupIdealOf I hT α c) = 1 := by
   have hcJ := cocharFactorsThrough_rootLeviIdeal I hT α hc
@@ -324,15 +328,15 @@ theorem algDim_rootSubgroupIdealOf
     ← pointDerivationKill_sup]
   exact finrank_pointDerivationKill_rootSubgroupIdealOf I hred hT hα c hc hpos
 
-/-! ### S1.c: independence of the cocharacter -/
+/-! ### Independence of the cocharacter -/
 
 omit [IsDomain (A ⧸ I)] in
 /-- `C_α ∩ P_G(c) ≤ C_α ∩ P_G(c')` (as ideals: `J ⊔ I_{P(c')} ≤ J ⊔ I_{P(c)}`) whenever
 `⟨α, c⟩ > 0` and `⟨α, c'⟩ > 0`. -/
 private lemma sup_dynamicParabolicIdeal_le
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (c c' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c c' : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough I c) (hc' : CocharFactorsThrough I c')
     (hpos : 0 < cocharLatticeOf I c hc α) (hpos' : 0 < cocharLatticeOf I c' hc' α) :
     rootLeviIdeal I hT α ⊔ dynamicParabolicIdeal k A c ≤
@@ -382,12 +386,12 @@ private lemma sup_dynamicParabolicIdeal_le
   · exact h1 β hq1
 
 omit [IsDomain (A ⧸ I)] in
-/-- **S1.c.** `C_α ∩ U_G(c)` does not depend on the cocharacter `c` through `T` with
+/-- `C_α ∩ U_G(c)` does not depend on the cocharacter `c` through `T` with
 `⟨α, c⟩ > 0`. -/
 theorem rootSubgroupIdealOf_eq_of_pos
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (c c' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c c' : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough I c) (hc' : CocharFactorsThrough I c')
     (hpos : 0 < cocharLatticeOf I c hc α) (hpos' : 0 < cocharLatticeOf I c' hc' α) :
     rootSubgroupIdealOf I hT α c = rootSubgroupIdealOf I hT α c' := by
@@ -401,7 +405,7 @@ theorem rootSubgroupIdealOf_eq_of_pos
     rw [← map_mk_dynamicParabolicIdeal _ c hcJ, ← map_mk_dynamicParabolicIdeal _ c' hc'J]
     have h := congrArg (Ideal.map (Ideal.Quotient.mk J)) hsup
     rwa [Ideal.map_sup, Ideal.map_sup, Ideal.map_quotient_self, bot_sup_eq, bot_sup_eq] at h
-  have hredJ : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)) :=
+  have hredJ : IsReductive k (Spec[k] (A ⧸ J)) :=
     (isReductive_dynamicLevi hred (rootLeviCochar I hT α)).2
   have hU : dynamicUnipotentIdeal k (A ⧸ J) (cocharRestrict J c hcJ) =
       dynamicUnipotentIdeal k (A ⧸ J) (cocharRestrict J c' hc'J) := by
@@ -411,11 +415,11 @@ theorem rootSubgroupIdealOf_eq_of_pos
   rw [rootSubgroupIdealOf_eq_comap I hT α c hcJ, rootSubgroupIdealOf_eq_comap I hT α c' hc'J, hU]
 
 omit [IsDomain (A ⧸ I)] in
-/-- **S1.c.** Any cocharacter through `T` with `⟨α, c⟩ > 0` gives `U_α`. -/
+/-- Any cocharacter through `T` with `⟨α, c⟩ > 0` gives `U_α`. -/
 theorem rootSubgroupIdealOf_eq_rootSubgroupIdeal
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     (hpos : 0 < cocharLatticeOf I c hc α) :
     rootSubgroupIdealOf I hT α c = rootSubgroupIdeal I hT α :=
   rootSubgroupIdealOf_eq_of_pos I hred hT hα c _ hc (rootCochar_factors I hT α) hpos
@@ -438,21 +442,21 @@ theorem isReduced_rootSubgroupIdeal (hT : IsMaxTorusIdeal k A I) (α : CharLatti
 omit [IsDomain (A ⧸ I)] in
 /-- **Lie U_α = 𝔤_α.** -/
 theorem pointDerivationKill_rootSubgroupIdeal
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     pointDerivationKill (k := k) (rootSubgroupIdeal I hT α) = pdWeightSpace I hT.isTorus α :=
   pointDerivationKill_rootSubgroupIdealOf I hred hT hα _ _ (rootCochar_pos I hT hα.1)
 
 omit [IsDomain (A ⧸ I)] in
 theorem finrank_pointDerivationKill_rootSubgroupIdeal
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     Module.finrank k (pointDerivationKill (k := k) (rootSubgroupIdeal I hT α)) = 1 :=
   finrank_pointDerivationKill_rootSubgroupIdealOf I hred hT hα _ _ (rootCochar_pos I hT hα.1)
 
 omit [IsDomain (A ⧸ I)] in
 theorem algDim_rootSubgroupIdeal
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     algDim (A ⧸ rootSubgroupIdeal I hT α) = 1 :=
   algDim_rootSubgroupIdealOf I hred hT hα _ _ (rootCochar_pos I hT hα.1)

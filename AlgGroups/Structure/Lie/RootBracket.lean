@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.CommutatorUnit
 import AlgGroups.Structure.RootSubgroups.SL2Triple
-import AlgGroups.Structure.CommutingProduct
+import AlgGroups.Structure.Radical.CommutingProduct
 
 /-!
 # Root elements acting on root vectors
@@ -34,7 +39,7 @@ namespace GroupScheme
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-! ### Differentiating along root subgroups -/
 
@@ -365,7 +370,7 @@ theorem lie_eq_zero_of_add_notMem (hδ : δ ∈ rootSet I hT.isTorus)
 `κ ≠ 0` with `Ad(x_δ(s)) e = e + s κ e'` for all `s ∈ k`; moreover `⁅dx_δ(0), e⁆ = κ e'`. -/
 theorem exists_Ad_rootPt_eq_add (hδ : δ ∈ rootSet I hT.isTorus)
     (hρ : ρ ∈ rootSet I hT.isTorus) (hsum : ρ + δ ∈ rootSet I hT.isTorus)
-    (hpair : (rootDatum I hred hT (hasReflections I hred hT)).coroot δ ρ = -1)
+    (hpair : (weylRootDatum I hred hT).coroot δ ρ = -1)
     (h21 : ρ + (2 : ℤ) • δ ∉ rootSet I hT.isTorus)
     (h12 : (2 : ℤ) • ρ + δ ∉ rootSet I hT.isTorus)
     {e e' : PointDerivation k A} (he : e ∈ pdWeightSpace I hT.isTorus ρ) (he0 : e ≠ 0)
@@ -394,7 +399,7 @@ theorem exists_Ad_rootPt_eq_add (hδ : δ ∈ rootSet I hT.isTorus)
 `𝔤_{ρ+δ}` for nonzero root vectors `e_δ`, `e_ρ`, in every characteristic. -/
 theorem lie_ne_zero_of_add_mem (hδ : δ ∈ rootSet I hT.isTorus)
     (hρ : ρ ∈ rootSet I hT.isTorus) (hsum : ρ + δ ∈ rootSet I hT.isTorus)
-    (hpair : (rootDatum I hred hT (hasReflections I hred hT)).coroot δ ρ = -1)
+    (hpair : (weylRootDatum I hred hT).coroot δ ρ = -1)
     (h21 : ρ + (2 : ℤ) • δ ∉ rootSet I hT.isTorus)
     (h12 : (2 : ℤ) • ρ + δ ∉ rootSet I hT.isTorus)
     {d e : PointDerivation k A} (hd : d ∈ pdWeightSpace I hT.isTorus δ) (hd0 : d ≠ 0)
@@ -411,8 +416,8 @@ theorem lie_ne_zero_of_add_mem (hδ : δ ∈ rootSet I hT.isTorus)
 /-- **Opposite root vectors.** For a cocharacter `γ` through `T` realising `δ^∨` and nonzero
 `d ∈ 𝔤_δ`, `d' ∈ 𝔤_{-δ}`, the bracket `⁅d, d'⁆` is a nonzero multiple of `dγ(1)`. -/
 theorem exists_lie_neg_eq_smul_cocharDer (hδ : δ ∈ rootSet I hT.isTorus)
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
-    (hγδ : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot δ)
+    {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
+    (hγδ : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot δ)
     {d d' : PointDerivation k A} (hd : d ∈ pdWeightSpace I hT.isTorus δ) (hd0 : d ≠ 0)
     (hd' : d' ∈ pdWeightSpace I hT.isTorus (-δ)) (hd0' : d' ≠ 0) :
     ∃ c : k, c ≠ 0 ∧ ⁅d, d'⁆ = c • cocharDer k γ := by
@@ -435,11 +440,11 @@ theorem exists_lie_neg_eq_smul_cocharDer (hδ : δ ∈ rootSet I hT.isTorus)
 
 /-- **`dδ^∨(1)` acts on `𝔤_ρ` by `⟨ρ, δ^∨⟩`.** -/
 theorem lie_cocharDer_of_mem_pdWeightSpace_coroot
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
-    (hγδ : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot δ)
+    {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
+    (hγδ : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot δ)
     {x : PointDerivation k A} (hx : x ∈ pdWeightSpace I hT.isTorus ρ) :
     ⁅cocharDer k γ, x⁆ =
-      (((rootDatum I hred hT (hasReflections I hred hT)).coroot δ ρ : ℤ) : k) • x := by
+      (((weylRootDatum I hred hT).coroot δ ρ : ℤ) : k) • x := by
   rw [lie_cocharDer_of_mem_pdWeightSpace I hT.isTorus hγ hx, hγδ]
 
 end Main

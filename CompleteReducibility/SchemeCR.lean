@@ -1,5 +1,8 @@
-import AlgGroups.Structure.Dynamic.DynamicScheme
-import AlgGroups.Foundations.SubgroupOrder
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.RelativeCR
 import AlgGroups.Structure.Dynamic.SchemeContainment
 
@@ -61,23 +64,23 @@ variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
 
 /-- **`G`-complete reducibility** of a closed subgroup scheme `H` of `G`: whenever `H` lies in
 the subgroup scheme `P_λ` there is a cocharacter `ν` with `P_λ = P_ν` and `H ≤ L_ν`. -/
-def IsGCompletelyReducible (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) : Prop :=
-  ∀ c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)), H ≤ dynamicParabolicScheme R A c →
-    ∃ ν : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)),
+def IsGCompletelyReducible (H : ClosedSubgroupScheme (Spec[R] A)) : Prop :=
+  ∀ c : Cocharacter R (Spec[R] A), H ≤ dynamicParabolicScheme R A c →
+    ∃ ν : Cocharacter R (Spec[R] A),
       dynamicParabolicScheme R A c ≤ dynamicParabolicScheme R A ν ∧
       dynamicParabolicScheme R A ν ≤ dynamicParabolicScheme R A c ∧
       H ≤ dynamicLeviScheme R A ν
 
 /-- **`G`-irreducibility** of a closed subgroup scheme: `H ≤ P_λ` forces `P_λ = G`. -/
-def IsGIrreducible (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) : Prop :=
-  ∀ c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)), H ≤ dynamicParabolicScheme R A c →
+def IsGIrreducible (H : ClosedSubgroupScheme (Spec[R] A)) : Prop :=
+  ∀ c : Cocharacter R (Spec[R] A), H ≤ dynamicParabolicScheme R A c →
     top _ ≤ dynamicParabolicScheme R A c
 
 /-- **Relative `G`-complete reducibility** of a closed subgroup scheme `H` of `G` with respect to
 a closed subgroup scheme `K` (Definition 2.1 of Attenborough–Bate–Gruchot–Litterick–Röhrle): for
 every `λ ∈ Y(K)` with `H ≤ P_λ` there is `ν ∈ Y(K)` with `P_λ = P_ν` and `H ≤ L_ν`. -/
 def IsRelativelyGCompletelyReducible
-    (K H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) : Prop :=
+    (K H : ClosedSubgroupScheme (Spec[R] A)) : Prop :=
   ∀ c : Cocharacter R K.carrier, H ≤ dynamicParabolicScheme R A (K.cocharacter R c) →
     ∃ ν : Cocharacter R K.carrier,
       dynamicParabolicScheme R A (K.cocharacter R c) ≤
@@ -89,7 +92,7 @@ def IsRelativelyGCompletelyReducible
 /-- **Relative `G`-irreducibility** with respect to `K`: `H ≤ P_λ` with `λ ∈ Y(K)` forces
 `P_λ = G`. -/
 def IsRelativelyGIrreducible
-    (K H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) : Prop :=
+    (K H : ClosedSubgroupScheme (Spec[R] A)) : Prop :=
   ∀ c : Cocharacter R K.carrier, H ≤ dynamicParabolicScheme R A (K.cocharacter R c) →
     top _ ≤ dynamicParabolicScheme R A (K.cocharacter R c)
 
@@ -97,7 +100,7 @@ variable {R A}
 
 /-- A relatively `G`-irreducible subgroup scheme is relatively `G`-completely reducible. -/
 theorem IsRelativelyGIrreducible.isRelativelyGCompletelyReducible
-    {K H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))}
+    {K H : ClosedSubgroupScheme (Spec[R] A)}
     (h : IsRelativelyGIrreducible R A K H) : IsRelativelyGCompletelyReducible R A K H := by
   intro c hc
   have hP := h c hc
@@ -125,11 +128,11 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 
 section Points
 
-variable {K H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))}
+variable {K H : ClosedSubgroupScheme (Spec[k] A)}
   [IsReduced H.carrier.left] [LocallyOfFiniteType H.carrier.hom]
 
 omit [IsAlgClosed k] [IsReduced H.carrier.left] [LocallyOfFiniteType H.carrier.hom] in
-private lemma parabolic_points_eq {c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+private lemma parabolic_points_eq {c ν : Cocharacter k (Spec[k] A)}
     (h₁ : dynamicParabolicScheme k A c ≤ dynamicParabolicScheme k A ν)
     (h₂ : dynamicParabolicScheme k A ν ≤ dynamicParabolicScheme k A c) :
     dynamicParabolic k A c = dynamicParabolic k A ν := by
@@ -179,10 +182,10 @@ theorem isGCompletelyReducible_iff_pointsSubgroup [Algebra.FiniteType k A]
 
 omit [IsReduced H.carrier.left] [LocallyOfFiniteType H.carrier.hom] in
 private lemma top_le_parabolic_iff [IsReduced (Spec ↧A)] [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     top _ ≤ dynamicParabolicScheme k A c ↔ dynamicParabolic k A c = ⊤ := by
-  have : IsReduced (top ((Spec ↧A).asOver (Spec ↧k))).carrier.left := ‹IsReduced (Spec ↧A)›
-  have : LocallyOfFiniteType (top ((Spec ↧A).asOver (Spec ↧k))).carrier.hom := by
+  have : IsReduced (top (Spec[k] A)).carrier.left := ‹IsReduced (Spec ↧A)›
+  have : LocallyOfFiniteType (top (Spec[k] A)).carrier.hom := by
     change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap k A)))
     rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
     exact (RingHom.finiteType_algebraMap).mpr ‹_›

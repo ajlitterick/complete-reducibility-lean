@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.WeylConj
-import AlgGroups.Structure.LeviWeyl
-import AlgGroups.Structure.CocharImage
+import AlgGroups.Structure.Tori.CocharImage
 
 /-!
 # The action of `N_G(T)(k)` on the root subgroups
@@ -33,12 +37,10 @@ section WeylAction
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
-attribute [local instance] finiteType_quotient
-
 /-- `n C_α n⁻¹ = C_{w α}`: in the convention of `comap_conjAlgEquiv_rootSubgroupIdeal`,
 `comap conj_n C_α = C_{w α}`. -/
 theorem comap_conjAlgEquiv_rootLeviIdeal (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    (n : normalizerPoints k I) :
+    (n : normaliserPoints k I) :
     Ideal.comap (conjAlgEquiv n.1).toRingHom (rootLeviIdeal I hT α) =
       rootLeviIdeal I hT ((QuotientGroup.mk n : WeylGroup k I) • α) := by
   have _ : IsDomain (A ⧸ I) := hT.isDomain
@@ -63,22 +65,22 @@ theorem comap_conjAlgEquiv_rootLeviIdeal (hT : IsMaxTorusIdeal k A I) (α : Char
     have := congrArg (DistribSMul.toAddMonoidHom (CharLattice k I) w⁻¹) h
     simpa only [map_zsmul, DistribSMul.toAddMonoidHom_apply, inv_smul_smul] using this
 
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 include hred
 
 /-- **`n U_α n⁻¹ = U_{w α}`** for any `n ∈ N_G(T)(k)` with Weyl class `w`: in the convention of
 `comap_conjAlgEquiv_rootSubgroupIdeal`, `comap conj_n I_{U_α} = I_{U_{wα}}`. -/
 theorem comap_conjAlgEquiv_rootSubgroupIdeal_smul {α : CharLattice k I}
-    (hα : α ∈ rootSet I hT.isTorus) (n : normalizerPoints k I) :
+    (hα : α ∈ rootSet I hT.isTorus) (n : normaliserPoints k I) :
     Ideal.comap (conjAlgEquiv n.1).toRingHom (rootSubgroupIdeal I hT α) =
       rootSubgroupIdeal I hT ((QuotientGroup.mk n : WeylGroup k I) • α) := by
   set w : WeylGroup k I := QuotientGroup.mk n with hw
   have hα' : w • α ∈ rootSet I hT.isTorus := smul_mem_rootSet I hT.isTorus w hα
   set J := rootLeviIdeal I hT α with hJ
   set J' := rootLeviIdeal I hT (w • α) with hJ'
-  have hJred : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)) :=
+  have hJred : IsReductive k (Spec[k] (A ⧸ J)) :=
     (isReductive_dynamicLevi hred (rootLeviCochar I hT α)).2
-  have hJ'red : IsReductive k ((Spec ↧(A ⧸ J')).asOver (Spec ↧k)) :=
+  have hJ'red : IsReductive k (Spec[k] (A ⧸ J')) :=
     (isReductive_dynamicLevi hred (rootLeviCochar I hT (w • α))).2
   set lam := rootCochar I hT α
   have hlam := rootCochar_factors I hT α
@@ -113,7 +115,7 @@ theorem comap_conjAlgEquiv_rootSubgroupIdeal_smul {α : CharLattice k I}
 
 /-- **`Ad(n) 𝔤_α = 𝔤_{wα}`.** -/
 theorem map_Ad_pdWeightSpace_smul {α : CharLattice k I}
-    (hα : α ∈ rootSet I hT.isTorus) (n : normalizerPoints k I) :
+    (hα : α ∈ rootSet I hT.isTorus) (n : normaliserPoints k I) :
     (pdWeightSpace I hT.isTorus α).map (Ad n.1).toLinearMap =
       pdWeightSpace I hT.isTorus ((QuotientGroup.mk n : WeylGroup k I) • α) := by
   have hα' := smul_mem_rootSet I hT.isTorus (QuotientGroup.mk n : WeylGroup k I) hα
@@ -123,7 +125,7 @@ theorem map_Ad_pdWeightSpace_smul {α : CharLattice k I}
 
 /-- Points version: `n U_α(k) n⁻¹ ⊆ U_{wα}(k)`. -/
 theorem killsIdeal_conj_rootSubgroupIdeal_smul {α : CharLattice k I}
-    (hα : α ∈ rootSet I hT.isTorus) (n : normalizerPoints k I) {x : WithConv (A →ₐ[k] k)}
+    (hα : α ∈ rootSet I hT.isTorus) (n : normaliserPoints k I) {x : WithConv (A →ₐ[k] k)}
     (hx : KillsIdeal k A (rootSubgroupIdeal I hT α) x) :
     KillsIdeal k A (rootSubgroupIdeal I hT ((QuotientGroup.mk n : WeylGroup k I) • α))
       (n.1 * x * n.1⁻¹) := by
@@ -134,7 +136,7 @@ theorem killsIdeal_conj_rootSubgroupIdeal_smul {α : CharLattice k I}
 
 /-- **`n x_α(u) n⁻¹ = x_{wα}(c u)`** for some `c ∈ kˣ` (depending on `n`, `α`). -/
 theorem exists_conj_rootPt_smul {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (n : normalizerPoints k I) :
+    (n : normaliserPoints k I) :
     ∃ c : k, c ≠ 0 ∧ ∀ u : k, n.1 * rootPt I hred hT hα u * n.1⁻¹ =
       rootPt I hred hT (smul_mem_rootSet I hT.isTorus (QuotientGroup.mk n : WeylGroup k I) hα)
         (c * u) := by

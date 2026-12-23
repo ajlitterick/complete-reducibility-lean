@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Subgroup
 
 /-!
@@ -10,9 +15,9 @@ scheme `S`, including:
 * Restriction of actions along group scheme homomorphisms and base change of actions,
 * Left translation, conjugation `Action.conj G`, and simultaneous conjugation `Action.conjPow G n`
   on `G^n`,
-* Orbit morphisms `Action.orbitMap`, stabiliser closed subgroup schemes `Action.stabilizer`, and
+* Orbit morphisms `Action.orbitMap`, stabiliser closed subgroup schemes `Action.stabiliser`, and
   fixed-point closed subschemes `Action.fixedPoints`,
-* Representation schemes `repScheme` (constructed as iterated pullbacks of equalizers inside `G^n`,
+* Representation schemes `repScheme` (constructed as iterated pullbacks of equalisers inside `G^n`,
   one per relator; for a separated `G` these are closed subschemes of `G^n`) and the special case
   `triangleRepScheme G a b c` for the relators of a triangle group. Only the construction and the
   closed-immersion statement are given: no functor-of-points description of `Hom(Γ, G)` is proved.
@@ -338,7 +343,7 @@ lemma comp_orbitMap (α : Action G X) (x : 𝟙_ (Over S) ⟶ X) {T : Over S} (g
     toUnit_unique (g ≫ toUnit G) (toUnit T)]
 
 /-- Fixed-point subscheme `X^g` of a rational point `g : kPoints G` acting on `X`:
-defined as the equalizer of `x ↦ g • x` and `𝟙 X`. -/
+defined as the equaliser of `x ↦ g • x` and `𝟙 X`. -/
 noncomputable def fixedPoints (α : Action G X) (g : kPoints G) : Over S :=
   Limits.equalizer (lift (toUnit X ≫ g) (𝟙 X) ≫ α.act) (𝟙 X)
 
@@ -350,32 +355,32 @@ noncomputable def fixedPointsIncl (α : Action G X) (g : kPoints G) :
 /-- When `X` is separated over `S`, the fixed-point subscheme `X^g ⟶ X` is a closed immersion. -/
 instance isClosedImmersion_fixedPointsIncl (α : Action G X) [IsSeparated X.hom] (g : kPoints G) :
     IsClosedImmersion (α.fixedPointsIncl g).left :=
-  isClosedImmersion_equalizer_ι_over _ _
+  isClosedImmersion_equaliser_ι_over _ _
 
-/-- The stabilizer subscheme `Stab_G(x)` of a rational point `x : 𝟙_ (Over S) ⟶ X` as an object
-over `S`, defined as the equalizer of `orbitMap α x` and the constant map `toUnit G ≫ x`. -/
-noncomputable def stabilizerObj (α : Action G X) (x : 𝟙_ (Over S) ⟶ X) : Over S :=
+/-- The stabiliser subscheme `Stab_G(x)` of a rational point `x : 𝟙_ (Over S) ⟶ X` as an object
+over `S`, defined as the equaliser of `orbitMap α x` and the constant map `toUnit G ≫ x`. -/
+noncomputable def stabiliserObj (α : Action G X) (x : 𝟙_ (Over S) ⟶ X) : Over S :=
   Limits.equalizer (α.orbitMap x) (toUnit G ≫ x)
 
 /-- The canonical inclusion `Stab_G(x) ⟶ G`. -/
-noncomputable def stabilizerIncl (α : Action G X) (x : 𝟙_ (Over S) ⟶ X) :
-    α.stabilizerObj x ⟶ G :=
+noncomputable def stabiliserIncl (α : Action G X) (x : 𝟙_ (Over S) ⟶ X) :
+    α.stabiliserObj x ⟶ G :=
   Limits.equalizer.ι (α.orbitMap x) (toUnit G ≫ x)
 
 /-- When `X` is separated over `S`, `Stab_G(x) ⟶ G` is a closed immersion. -/
-instance isClosedImmersion_stabilizerIncl (α : Action G X) [IsSeparated X.hom]
+instance isClosedImmersion_stabiliserIncl (α : Action G X) [IsSeparated X.hom]
     (x : 𝟙_ (Over S) ⟶ X) :
-    IsClosedImmersion (α.stabilizerIncl x).left :=
-  isClosedImmersion_equalizer_ι_over _ _
+    IsClosedImmersion (α.stabiliserIncl x).left :=
+  isClosedImmersion_equaliser_ι_over _ _
 
 /-- Universal property of `Stab_G(x)` on `T`-points: a `T`-point `g ∈ G(T)` factors through
 `Stab_G(x)` if and only if `g • x_T = x_T`. -/
-lemma mem_stabilizer_iff (α : Action G X) (x : 𝟙_ (Over S) ⟶ X) {T : Over S} (g : Points G T) :
-    (∃ h : T ⟶ α.stabilizerObj x, h ≫ α.stabilizerIncl x = g) ↔
+lemma mem_stabiliser_iff (α : Action G X) (x : 𝟙_ (Over S) ⟶ X) {T : Over S} (g : Points G T) :
+    (∃ h : T ⟶ α.stabiliserObj x, h ≫ α.stabiliserIncl x = g) ↔
       α.smulPoints g (toUnit T ≫ x) = toUnit T ≫ x := by
   constructor
   · rintro ⟨h, rfl⟩
-    dsimp only [stabilizerObj, stabilizerIncl] at h ⊢
+    dsimp only [stabiliserObj, stabiliserIncl] at h ⊢
     have hc : (h ≫ Limits.equalizer.ι (α.orbitMap x) (toUnit G ≫ x)) ≫ α.orbitMap x =
         (h ≫ Limits.equalizer.ι (α.orbitMap x) (toUnit G ≫ x)) ≫ (toUnit G ≫ x) := by
       rw [Category.assoc, Category.assoc, Limits.equalizer.condition]
@@ -389,10 +394,10 @@ lemma mem_stabilizer_iff (α : Action G X) (x : 𝟙_ (Over S) ⟶ X) {T : Over 
     exact ⟨Limits.equalizer.lift g hcond, Limits.equalizer.lift_ι g hcond⟩
 
 /-- `Stab_G(x)` is a closed subgroup scheme of `G` whenever `X` is separated over `S`. -/
-noncomputable def stabilizer (α : Action G X) [IsSeparated X.hom] (x : 𝟙_ (Over S) ⟶ X) :
+noncomputable def stabiliser (α : Action G X) [IsSeparated X.hom] (x : 𝟙_ (Over S) ⟶ X) :
     ClosedSubgroupScheme G := by
-  let Sx : Over S := α.stabilizerObj x
-  let ιx : Sx ⟶ G := α.stabilizerIncl x
+  let Sx : Over S := α.stabiliserObj x
+  let ιx : Sx ⟶ G := α.stabiliserIncl x
   have h1 : η[G] ≫ α.orbitMap x = η[G] ≫ (toUnit G ≫ x) := by
     rw [comp_orbitMap, ← Category.assoc, toUnit_unique (η[G] ≫ toUnit G) (toUnit (𝟙_ (Over S)))]
     have hη : η[G] = (1 : Points G (𝟙_ (Over S))) := (kPoints_one G).symm
@@ -409,16 +414,16 @@ noncomputable def stabilizer (α : Action G X) [IsSeparated X.hom] (x : 𝟙_ (O
     rw [heq, α.smulPoints_mul]
     have hfix₁ : α.smulPoints (fst Sx Sx ≫ ιx) (toUnit (Sx ⊗ Sx) ≫ x) =
         toUnit (Sx ⊗ Sx) ≫ x :=
-      (α.mem_stabilizer_iff x _).mp ⟨fst Sx Sx, rfl⟩
+      (α.mem_stabiliser_iff x _).mp ⟨fst Sx Sx, rfl⟩
     have hfix₂ : α.smulPoints (snd Sx Sx ≫ ιx) (toUnit (Sx ⊗ Sx) ≫ x) =
         toUnit (Sx ⊗ Sx) ≫ x :=
-      (α.mem_stabilizer_iff x _).mp ⟨snd Sx Sx, rfl⟩
+      (α.mem_stabiliser_iff x _).mp ⟨snd Sx Sx, rfl⟩
     rw [hfix₂, hfix₁]
   let mulSx : Sx ⊗ Sx ⟶ Sx := Limits.equalizer.lift ((ιx ⊗ₘ ιx) ≫ μ[G]) hmul
   have hinv : (ιx ≫ ι[G]) ≫ α.orbitMap x = (ιx ≫ ι[G]) ≫ (toUnit G ≫ x) := by
     rw [comp_orbitMap, ← Category.assoc, toUnit_unique ((ιx ≫ ι[G]) ≫ toUnit G) (toUnit Sx)]
     have hfix : α.smulPoints ιx (toUnit Sx ≫ x) = toUnit Sx ≫ x :=
-      (α.mem_stabilizer_iff x ιx).mp ⟨𝟙 Sx, Category.id_comp _⟩
+      (α.mem_stabiliser_iff x ιx).mp ⟨𝟙 Sx, Category.id_comp _⟩
     have hinv_eq : ιx ≫ ι[G] = ιx⁻¹ := rfl
     rw [hinv_eq]
     calc α.smulPoints ιx⁻¹ (toUnit Sx ≫ x)
@@ -494,12 +499,12 @@ noncomputable def stabilizer (α : Action G X) [IsSeparated X.hom] (x : 𝟙_ (O
       isMonHom := { one_hom := hone_ι, mul_hom := hmul_ι }
       isClosedImmersion := inferInstance }
 
-/-- Functor-of-points characterization of `Action.stabilizer α x`:
-`g ∈ (stabilizer α x)(T) ↔ g • x_T = x_T`. -/
-lemma mem_stabilizer_pointsSubgroup_iff (α : Action G X) [IsSeparated X.hom]
+/-- Functor-of-points characterisation of `Action.stabiliser α x`:
+`g ∈ (stabiliser α x)(T) ↔ g • x_T = x_T`. -/
+lemma mem_stabiliser_pointsSubgroup_iff (α : Action G X) [IsSeparated X.hom]
     (x : 𝟙_ (Over S) ⟶ X) (T : Over S) (g : Points G T) :
-    g ∈ (α.stabilizer x).pointsSubgroup T ↔ α.smulPoints g (toUnit T ≫ x) = toUnit T ≫ x :=
-  α.mem_stabilizer_iff x g
+    g ∈ (α.stabiliser x).pointsSubgroup T ↔ α.smulPoints g (toUnit T ≫ x) = toUnit T ≫ x :=
+  α.mem_stabiliser_iff x g
 
 end Action
 
@@ -517,7 +522,7 @@ noncomputable def evalWord (G : Over S) [GrpObj G] {n : ℕ} :
   | (i, k) :: ws => ((Action.powerProj G i) ^ k) * evalWord G ws
 
 /-- A single relation `w = 1` cuts out a closed subscheme of `G^n` (when `G` is separated over
-`S`): the equalizer of `evalWord G w` and the constant identity morphism `toUnit _ ≫ η[G]`. -/
+`S`): the equaliser of `evalWord G w` and the constant identity morphism `toUnit _ ≫ η[G]`. -/
 noncomputable def relationSubscheme (G : Over S) [GrpObj G] {n : ℕ} (w : GroupWord n) :
     Over S :=
   Limits.equalizer (evalWord G w) (toUnit (Action.powerObj G n) ≫ η[G])
@@ -530,7 +535,7 @@ noncomputable def relationSubschemeIncl (G : Over S) [GrpObj G] {n : ℕ} (w : G
 instance isClosedImmersion_relationSubschemeIncl (G : Over S) [GrpObj G] [IsSeparated G.hom]
     {n : ℕ} (w : GroupWord n) :
     IsClosedImmersion (relationSubschemeIncl G w).left :=
-  isClosedImmersion_equalizer_ι_over _ _
+  isClosedImmersion_equaliser_ι_over _ _
 
 /-- Auxiliary construction for `repScheme`: an iterated pullback of the relation subschemes
 `{w = 1} ⊆ G^n`, one for each relator `w` in the list, together with its morphism to `G^n`. (It is

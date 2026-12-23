@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.AlgebraicGeometry.Group.Affine
 import Mathlib.AlgebraicGeometry.Group.Smooth
 import Mathlib.AlgebraicGeometry.Group.Abelian
@@ -7,6 +12,9 @@ import Mathlib.AlgebraicGeometry.Group.Abelian
 
 This file establishes the foundational definitions and results for algebraic groups and group
 schemes following Mathlib's conventions (`Over S` with `GrpObj`).
+
+## Notation
+* `Spec[k] A`: the affine scheme `Spec A` over `Spec k`, i.e. `(Spec ↧A).asOver (Spec ↧k)`.
 
 ## Main definitions
 * `AlgebraicGeometry.IsAlgebraicGroup`: a group scheme over a field `K` that is locally of finite
@@ -39,6 +47,10 @@ open scoped CategoryTheory.MonObj
 namespace AlgebraicGeometry
 
 universe u
+
+set_option quotPrecheck false in
+/-- `Spec[k] A` is `Spec A` as a scheme over `Spec k`. -/
+scoped notation:max "Spec[" k "] " A:max => (Spec ↧A).asOver (Spec ↧k)
 
 section GeneralBase
 
@@ -121,7 +133,7 @@ noncomputable def isoPoints {G H : Over S} [GrpObj G] [GrpObj H] (e : G ≅ H) [
 noncomputable def affinePointsEquiv {R A T : Type u} [CommRing R] [CommRing A] [CommRing T]
     [HopfAlgebra R A] [Algebra R T] :
     WithConv (A →ₐ[R] T) ≃*
-      Points ((Spec ↧A).asOver (Spec ↧R)) ((Spec ↧T).asOver (Spec ↧R)) :=
+      Points (Spec[R] A) (Spec[R] T) :=
   Spec.mapMulEquiv
 
 /-- The `S`-rational points of a group scheme `G` over `S` form a group with identity `η[G]`. -/

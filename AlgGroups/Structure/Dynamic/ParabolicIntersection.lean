@@ -1,4 +1,9 @@
-import AlgGroups.Structure.LeviConjugacy
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Levi.LeviConjugacy
 import AlgGroups.Structure.Dynamic.ParabolicLeviStatements
 
 /-!
@@ -84,7 +89,7 @@ variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
 /-- The limit of a `k`-point `g ∈ P_c(k)` along `c`: a point `ℓ ∈ L_c(k)` with `ℓ⁻¹ g ∈ U_c(k)`
 whose coordinates are `ℓ(a) = g(γ₀ a)`. -/
-lemma exists_limit (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma exists_limit (c : Cocharacter k (Spec[k] A))
     {g : WithConv (A →ₐ[k] k)} (hg : KillsIdeal k A (dynamicParabolicIdeal k A c) g) :
     ∃ ℓ : WithConv (A →ₐ[k] k), (∀ a, ℓ.ofConv a = g.ofConv (dynCoeff k c 0 a)) ∧
       KillsIdeal k A (dynamicLeviIdeal k A c) ℓ ∧
@@ -116,7 +121,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 
 /-- If the conjugates `c(t) g c(t)⁻¹` of `g` lie in a closed subscheme `Spec (A ⧸ J)` then so does
 the limit `ℓ` of `g` along `c`. -/
-lemma killsIdeal_limit_of_conj (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (J : Ideal A)
+lemma killsIdeal_limit_of_conj (c : Cocharacter k (Spec[k] A)) (J : Ideal A)
     {g ℓ : WithConv (A →ₐ[k] k)} (hℓ : ∀ a, ℓ.ofConv a = g.ofConv (dynCoeff k c 0 a))
     (hJ : ∀ lam : kˣ, KillsIdeal k A J
       (cocharEval (k := k) c lam * g * (cocharEval (k := k) c lam)⁻¹)) :
@@ -136,7 +141,7 @@ lemma killsIdeal_limit_of_conj (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k
 
 /-- The limit of `g ∈ P_c(k)` along `c` lies in a closed subgroup `Spec (A ⧸ J)` as soon as the
 conjugates `c(t) g c(t)⁻¹` do: then `g = ℓ (ℓ⁻¹ g)` with `ℓ ∈ L_c ∩ J` and `ℓ⁻¹ g ∈ U_c`. -/
-lemma exists_limit_mem (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (J : Ideal A)
+lemma exists_limit_mem (c : Cocharacter k (Spec[k] A)) (J : Ideal A)
     {g : WithConv (A →ₐ[k] k)} (hg : KillsIdeal k A (dynamicParabolicIdeal k A c) g)
     (hJ : ∀ lam : kˣ, KillsIdeal k A J
       (cocharEval (k := k) c lam * g * (cocharEval (k := k) c lam)⁻¹)) :
@@ -147,7 +152,7 @@ lemma exists_limit_mem (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (J :
 
 
 /-- `c(t)` lies in `L_d` if it commutes with `d(s)` for all `s`. -/
-lemma killsIdeal_levi_cocharEval_of_commute (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma killsIdeal_levi_cocharEval_of_commute (c d : Cocharacter k (Spec[k] A))
     (hcd : ∀ s t : kˣ, cocharEval (k := k) c s * cocharEval (k := k) d t =
       cocharEval (k := k) d t * cocharEval (k := k) c s) (s : kˣ) :
     KillsIdeal k A (dynamicLeviIdeal k A d) (cocharEval (k := k) c s) :=
@@ -156,7 +161,7 @@ lemma killsIdeal_levi_cocharEval_of_commute (c d : Cocharacter k ((Spec ↧A).as
 /-- **Equation (6.3) of Bate–Martin–Röhrle, on `k`-points, for commuting cocharacters.**  If
 `c(s)` and `d(t)` commute for all `s, t`, then every `g ∈ P_c ∩ P_d` is a product
 `l a b v` with `l ∈ L_c ∩ L_d`, `a ∈ L_c ∩ U_d`, `b ∈ U_c ∩ L_d`, `v ∈ U_c ∩ U_d`. -/
-theorem exists_decomp_of_commute (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_decomp_of_commute (c d : Cocharacter k (Spec[k] A))
     (hcd : ∀ s t : kˣ, cocharEval (k := k) c s * cocharEval (k := k) d t =
       cocharEval (k := k) d t * cocharEval (k := k) c s)
     {g : WithConv (A →ₐ[k] k)} (hgc : KillsIdeal k A (dynamicParabolicIdeal k A c) g)
@@ -206,7 +211,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 
 /-- A cocharacter factors through the identity component. -/
 lemma cocharFactorsThrough_identityComponentIdeal_of_mem [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     CocharFactorsThrough (identityComponentIdeal k A) c := by
   have _ : (RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom).IsHopfIdeal k :=
     isHopfIdeal_ker_bialgHom (cocharBialgHom c)
@@ -218,11 +223,9 @@ lemma cocharFactorsThrough_identityComponentIdeal_of_mem [Algebra.FiniteType k A
   exact h
 
 
-attribute [local instance] finiteType_quotient
-
 omit [IsAlgClosed k] in
 lemma dynamicLeviIdeal_cocharRestrict_le_map (J : Ideal A) [J.IsHopfIdeal k]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough J c) :
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough J c) :
     dynamicLeviIdeal k (A ⧸ J) (cocharRestrict J c hc) ≤
       (dynamicLeviIdeal k A c).map (Ideal.Quotient.mk J) := by
   unfold dynamicLeviIdeal
@@ -235,7 +238,7 @@ lemma dynamicLeviIdeal_cocharRestrict_le_map (J : Ideal A) [J.IsHopfIdeal k]
 /-- **A maximal torus whose group contains `L_c` carries `c`.**  If `T = Spec (A ⧸ I)` is a
 maximal torus of `G` (not necessarily connected) with `T ≤ L_c`, then `c` factors through `T`. -/
 lemma cocharFactorsThrough_of_dynamicLeviIdeal_le_of_commute [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {I : Ideal A}
+    (c : Cocharacter k (Spec[k] A)) {I : Ideal A}
     (hT : IsMaxTorusIdeal k A I) (hle : dynamicLeviIdeal k A c ≤ I) :
     CocharFactorsThrough I c := by
   have _ := hT.isHopfIdeal
@@ -255,7 +258,7 @@ lemma cocharFactorsThrough_of_dynamicLeviIdeal_le_of_commute [Algebra.FiniteType
 
 /-- Cocharacters whose Levi subgroups both contain a maximal torus have commuting images. -/
 lemma cocharEval_commute_of_levi_le [Algebra.FiniteType k A] {I : Ideal A}
-    (hT : IsMaxTorusIdeal k A I) (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (hT : IsMaxTorusIdeal k A I) (c d : Cocharacter k (Spec[k] A))
     (hc : dynamicLeviIdeal k A c ≤ I) (hd : dynamicLeviIdeal k A d ≤ I) (s t : kˣ) :
     cocharEval (k := k) c s * cocharEval (k := k) d t =
       cocharEval (k := k) d t * cocharEval (k := k) c s := by
@@ -268,7 +271,7 @@ lemma cocharEval_commute_of_levi_le [Algebra.FiniteType k A] {I : Ideal A}
 
 omit [IsAlgClosed k] in
 /-- If two closed subgroup schemes have the same `T`-points for all `T`, then `H' ≤ H`. -/
-lemma le_of_pointsSubgroup_eq {H H' : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))}
+lemma le_of_pointsSubgroup_eq {H H' : ClosedSubgroupScheme (Spec[k] A)}
     (h : ∀ S, H.pointsSubgroup S = H'.pointsSubgroup S) : H' ≤ H := by
   have : H'.incl ∈ H'.pointsSubgroup H'.carrier := ⟨𝟙 _, by change 𝟙 _ ≫ H'.incl = H'.incl; exact Category.id_comp _⟩
   rw [← h] at this
@@ -278,7 +281,7 @@ lemma le_of_pointsSubgroup_eq {H H' : ClosedSubgroupScheme ((Spec ↧A).asOver (
 /-- A maximal split torus `T` of `G` is, as a closed subgroup scheme, `Spec (A ⧸ I)` for a
 maximal torus ideal `I`. -/
 lemma exists_isMaxTorusIdeal_of_isMaximalSplitTorus
-    (T : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) (hT : T.IsMaximalSplitTorus k) :
+    (T : ClosedSubgroupScheme (Spec[k] A)) (hT : T.IsMaximalSplitTorus k) :
     ∃ (I : Ideal A) (_ : I.IsHopfIdeal k), IsMaxTorusIdeal k A I ∧
       T ≤ ClosedSubgroupScheme.ofHopfIdeal k A I ∧ ClosedSubgroupScheme.ofHopfIdeal k A I ≤ T := by
   classical
@@ -303,13 +306,13 @@ lemma exists_isMaxTorusIdeal_of_isMaximalSplitTorus
         have h2 := congrArg Over.Hom.left (ClosedSubgroupScheme.factor_comp_incl hIT)
         rw [Over.comp_left] at h1 h2
         rw [h1, h2] }
-  have hI_split : IsSplitTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)) := by
+  have hI_split : IsSplitTorus k (Spec[k] (A ⧸ I)) := by
     obtain ⟨r, eT, heT⟩ := (isTorus_iff_isSplitTorus_of_isAlgClosed T.carrier).mp hT_tor
     have : IsMonHom eT.hom := heT
     refine ⟨r, e.symm ≪≫ eT, ?_⟩
     change IsMonHom (e.inv ≫ eT.hom)
     infer_instance
-  have hI_tor : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)) :=
+  have hI_tor : IsTorus k (Spec[k] (A ⧸ I)) :=
     (isTorus_iff_isSplitTorus_of_isAlgClosed _).mpr hI_split
   obtain ⟨r, ⟨eD⟩⟩ := exists_bialgEquiv_diagHopf_of_isTorus (k := k) hI_tor
   have hI_dom : IsDomain (A ⧸ I) :=
@@ -371,7 +374,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 
 open CommutingCocharacters in
 omit [IsAlgClosed k] in
-lemma cEval_eq_cocharEval (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (u : kˣ) :
+lemma cEval_eq_cocharEval (c : Cocharacter k (Spec[k] A)) (u : kˣ) :
     cEval k c k u = cocharEval (k := k) c u := by
   apply WithConv.ofConv_injective
   rw [cEval_ofConv, evalUnit_eq_laurentEvalT]
@@ -380,7 +383,7 @@ lemma cEval_eq_cocharEval (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (
 omit [IsAlgClosed k] in
 open CommutingCocharacters in
 /-- Commuting cocharacters have commuting images on `k`-points. -/
-lemma cocharEval_commute_of_cocharsCommute {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma cocharEval_commute_of_cocharsCommute {c d : Cocharacter k (Spec[k] A)}
     (h : CocharsCommute (R := k) c d) (s t : kˣ) :
     cocharEval (k := k) c s * cocharEval (k := k) d t =
       cocharEval (k := k) d t * cocharEval (k := k) c s := by
@@ -389,7 +392,7 @@ lemma cocharEval_commute_of_cocharsCommute {c d : Cocharacter k ((Spec ↧A).asO
 
 open CommutingCocharacters in
 /-- A cocharacter that agrees with `c d` on `k`-points satisfies `IsComb` for `m = 1`. -/
-lemma isComb_one_of_cocharEval (c d σ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma isComb_one_of_cocharEval (c d σ : Cocharacter k (Spec[k] A))
     (hσ : ∀ t : kˣ, cocharEval (k := k) σ t = cocharEval (k := k) c t * cocharEval (k := k) d t) :
     IsComb k c d σ 1 := by
   have hX : WithConv.toConv (cocharAlg k σ) =
@@ -400,7 +403,7 @@ lemma isComb_one_of_cocharEval (c d σ : Cocharacter k ((Spec ↧A).asOver (Spec
     apply sub_eq_zero.mp
     apply eq_zero_of_forall_laurentEvalT_eq_zero
     intro lam
-    have h1 : ∀ e : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    have h1 : ∀ e : Cocharacter k (Spec[k] A),
         convPost k A (laurentEvalT (k := k) k lam) (WithConv.toConv (cocharAlg k e)) =
           cocharEval (k := k) e lam := fun e => by
       apply WithConv.ofConv_injective; rw [convPost_apply]; rfl
@@ -420,7 +423,7 @@ section Sigma
 open CommutingCocharacters
 
 variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
-  {c d σ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+  {c d σ : Cocharacter k (Spec[k] A)}
 
 lemma dynCoeff_sigma_sum (hn : IsComb k c d σ 1) (a : A) (n : ℤ) :
     dynCoeff k σ n a = ∑ i ∈ ((twoOrbit c d).ofConv a).coeff.support,
@@ -485,7 +488,7 @@ section D3main
 open CommutingCocharacters
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
-  {c d σ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+  {c d σ : Cocharacter k (Spec[k] A)}
 
 omit [IsAlgClosed k] in
 lemma cocharsCommute_symm (hcomm : CocharsCommute (R := k) c d) : CocharsCommute (R := k) d c :=
@@ -572,13 +575,13 @@ section D3points
 open CommutingCocharacters
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
-  {c d σ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+  {c d σ : Cocharacter k (Spec[k] A)}
 
 /-- **Lemma 6.2(iii), the form with `σ = c + d`**: if `c` and `d` commute and `σ(t) = c(t) d(t)`
 for `t ∈ kˣ`, then `U_σ ∩ P_c ∩ P_d = (L_c ∩ U_d)(U_c ∩ L_d)(U_c ∩ U_d)`. -/
 theorem mem_dynamicUnipotent_inf_iff (hcomm : CocharsCommute (R := k) c d)
     (hσ : ∀ t : kˣ, cocharEval (k := k) σ t = cocharEval (k := k) c t * cocharEval (k := k) d t)
-    (g : Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k)) :
+    (g : Points (Spec[k] A) (baseSpec k)) :
     g ∈ dynamicUnipotent k A σ ⊓ (dynamicParabolic k A c ⊓ dynamicParabolic k A d) ↔
       ∃ a ∈ dynamicLevi k A c ⊓ dynamicUnipotent k A d,
       ∃ b ∈ dynamicUnipotent k A c ⊓ dynamicLevi k A d,
@@ -611,8 +614,6 @@ section F
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
-attribute [local instance] finiteType_quotient
-
 /-- Two maximal tori of `G` lying in a connected closed subgroup `Spec (A ⧸ H)` are conjugate
 by a point of that subgroup. -/
 lemma exists_conj_of_isMaxTorusIdeal (H : Ideal A) [H.IsHopfIdeal k] [IsDomain (A ⧸ H)]
@@ -627,7 +628,7 @@ lemma exists_conj_of_isMaxTorusIdeal (H : Ideal A) [H.IsHopfIdeal k] [IsDomain (
   have _ := hT₁.isDomain
   have _ := hT₂.isHopfIdeal
   have _ := hT₂.isDomain
-  obtain ⟨g, hg⟩ := maximalTori_conjugate _ hT₁.isTorus hT₁.forall_eq _ hT₂.isTorus hT₂.forall_eq
+  obtain ⟨g, hg⟩ := maximalTori_conjugate _ hT₁ _ hT₂
   have hg' : ∀ a, a ∈ I₁.map (Ideal.Quotient.mk H) ↔
       conjAlgEquiv g a ∈ I₂.map (Ideal.Quotient.mk H) := fun a => by
     rw [← hg]; rfl
@@ -635,18 +636,18 @@ lemma exists_conj_of_isMaxTorusIdeal (H : Ideal A) [H.IsHopfIdeal k] [IsDomain (
   refine ⟨pull g, killsIdeal_kPointsPullHom_mk H g, fun y hy => ?_, fun z hz => ?_⟩
   · obtain ⟨x, rfl⟩ := exists_kPointsPullHom_mk_eq H (fun a ha => hy a (hH₂ ha))
     have hx : KillsIdeal k (A ⧸ H) (I₂.map (Ideal.Quotient.mk H)) x :=
-      (killsIdeal_map_mk_iff_pull H I₂ x).mpr hy
+      (killsIdeal_map_mk_iff H I₂ x).mpr hy
     have h2 : KillsIdeal k (A ⧸ H) (I₁.map (Ideal.Quotient.mk H)) (g * x * g⁻¹) := by
       intro a ha
       have h := AlgHom.congr_fun (comp_conjAlgEquiv x g) a
       change x.ofConv (conjAlgEquiv g a) = (g * x * g⁻¹).ofConv a at h
       rw [← h]
       exact hx _ ((hg' a).mp ha)
-    have h3 := (killsIdeal_map_mk_iff_pull H I₁ _).mp h2
+    have h3 := (killsIdeal_map_mk_iff H I₁ _).mp h2
     simpa only [pull, map_mul, map_inv] using h3
   · obtain ⟨w, rfl⟩ := exists_kPointsPullHom_mk_eq H (fun a ha => hz a (hH₁ ha))
     have hw : KillsIdeal k (A ⧸ H) (I₁.map (Ideal.Quotient.mk H)) w :=
-      (killsIdeal_map_mk_iff_pull H I₁ w).mpr hz
+      (killsIdeal_map_mk_iff H I₁ w).mpr hz
     have h2 : KillsIdeal k (A ⧸ H) (I₂.map (Ideal.Quotient.mk H)) (g⁻¹ * w * g) := by
       intro a ha
       have h := AlgHom.congr_fun (comp_conjAlgEquiv_symm w g) a
@@ -654,7 +655,7 @@ lemma exists_conj_of_isMaxTorusIdeal (H : Ideal A) [H.IsHopfIdeal k] [IsDomain (
       rw [← h]
       refine hw _ ((hg' _).mpr ?_)
       rwa [AlgEquiv.apply_symm_apply]
-    have h3 := (killsIdeal_map_mk_iff_pull H I₂ _).mp h2
+    have h3 := (killsIdeal_map_mk_iff H I₂ _).mp h2
     simpa only [pull, map_mul, map_inv] using h3
 
 /-- **Conjugacy of maximal tori in R-parabolic subgroups**: any two maximal split tori of `G`
@@ -683,7 +684,7 @@ theorem maximalToriConjugateInParabolics : MaximalToriConjugateInParabolics k A 
     (ClosedSubgroupScheme.ofHopfIdeal_le_ofHopfIdeal_iff _ _).mp
       (K.identityComponent_le k A)
   have hqP : KillsIdeal k A (dynamicParabolicIdeal k A c) q := fun a ha => hqH a (hIPH ha)
-  have hpts : ∀ (T₀ : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) (I : Ideal A)
+  have hpts : ∀ (T₀ : ClosedSubgroupScheme (Spec[k] A)) (I : Ideal A)
       [I.IsHopfIdeal k], T₀ ≤ ClosedSubgroupScheme.ofHopfIdeal k A I →
       ClosedSubgroupScheme.ofHopfIdeal k A I ≤ T₀ →
       T₀.pointsSubgroup (baseSpec k) =
@@ -719,7 +720,7 @@ variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
 /-- A cocharacter of `G` factoring through `Spec (A ⧸ J)` lifts to a cocharacter of it. -/
 lemma exists_cocharacter_of_cocharFactorsThrough (J : Ideal A) [J.IsHopfIdeal k]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough J c) :
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough J c) :
     ∃ c' : Cocharacter k (ClosedSubgroupScheme.ofHopfIdeal k A J).carrier,
       (ClosedSubgroupScheme.ofHopfIdeal k A J).cocharacter k c' = c := by
   have h := (ClosedSubgroupScheme.exists_factor_over_iff J (Gm k) c.hom).mpr
@@ -823,10 +824,10 @@ variable [IsAlgClosed k]
 /-- Two cocharacters whose images commute factor through a common commutative closed subgroup
 scheme (the Zariski closure of the group they generate). -/
 theorem exists_commutative_subgroup_of_cocharEval_commute
-    (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c d : Cocharacter k (Spec[k] A))
     (hcd : ∀ s t : kˣ, cocharEval (k := k) c s * cocharEval (k := k) d t =
       cocharEval (k := k) d t * cocharEval (k := k) c s) :
-    ∃ (T : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) (_ : IsCommMonObj T.carrier)
+    ∃ (T : ClosedSubgroupScheme (Spec[k] A)) (_ : IsCommMonObj T.carrier)
       (c' d' : Cocharacter k T.carrier), T.cocharacter k c' = c ∧ T.cocharacter k d' = d := by
   let S : Set (WithConv (A →ₐ[k] k)) :=
     Set.range (cocharEval (k := k) c) ∪ Set.range (cocharEval (k := k) d)
@@ -849,7 +850,7 @@ theorem exists_commutative_subgroup_of_cocharEval_commute
     (Subgroup.mem_centralizer_iff.mp (h3 hh) g hg)
   have _ : (vanishingIdeal k A Γ).IsHopfIdeal k := isHopfIdeal_vanishingIdeal k A Γ
   have _ := isCocomm_quotient_vanishingIdeal Γ hΓ
-  have hfac : ∀ e : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+  have hfac : ∀ e : Cocharacter k (Spec[k] A),
       (∀ t : kˣ, cocharEval (k := k) e t ∈ Γ) → CocharFactorsThrough (vanishingIdeal k A Γ) e :=
     fun e he => (cocharFactorsThrough_iff_forall_cocharEval _ e).mpr fun t a ha => ha _ (he t)
   obtain ⟨c', hc'⟩ := exists_cocharacter_of_cocharFactorsThrough (vanishingIdeal k A Γ) c
@@ -857,7 +858,7 @@ theorem exists_commutative_subgroup_of_cocharEval_commute
   obtain ⟨d', hd'⟩ := exists_cocharacter_of_cocharFactorsThrough (vanishingIdeal k A Γ) d
     (hfac d fun t => Subgroup.subset_closure (Or.inr ⟨t, rfl⟩))
   refine ⟨ClosedSubgroupScheme.ofHopfIdeal k A (vanishingIdeal k A Γ), ?_, c', d', hc', hd'⟩
-  change IsCommMonObj ((Spec ↧(A ⧸ vanishingIdeal k A Γ)).asOver (Spec ↧k))
+  change IsCommMonObj (Spec[k] (A ⧸ vanishingIdeal k A Γ))
   infer_instance
 
 end LemmaI
@@ -873,10 +874,10 @@ all `s, t ∈ kˣ`, then `λ, μ` factor through a commutative closed subgroup s
 and for all large `m` the cocharacter `ν_m = m c' + d'` (so `ν_m(t) = λ(t)ᵐ μ(t)`) satisfies
 `P_{ν_m} = (P_μ ∩ L_λ) R_u(P_λ)`, `L_{ν_m} = L_λ ∩ L_μ` and `P_{ν_m} ≤ P_λ`. -/
 theorem exists_dynamicParabolic_nsmul_add_eq_of_commute [Algebra.FiniteType k A]
-    (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c d : Cocharacter k (Spec[k] A))
     (hcd : ∀ s t : kˣ, cocharEval (k := k) c s * cocharEval (k := k) d t =
       cocharEval (k := k) d t * cocharEval (k := k) c s) :
-    ∃ (T : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) (_ : IsCommMonObj T.carrier)
+    ∃ (T : ClosedSubgroupScheme (Spec[k] A)) (_ : IsCommMonObj T.carrier)
       (c' d' : Cocharacter k T.carrier), T.cocharacter k c' = c ∧ T.cocharacter k d' = d ∧
       ∃ m₀ : ℕ, ∀ m ≥ m₀,
         (∀ t : kˣ, cocharEval (k := k) (T.cocharacter k (m • c' + d')) t =
@@ -899,12 +900,12 @@ theorem exists_dynamicParabolic_nsmul_add_eq_of_commute [Algebra.FiniteType k A]
 /-- Commuting cocharacters `c, d` admit `σ` with `σ(t) = c(t) d(t)`, and for it
 `U_σ ∩ P_c ∩ P_d = (L_c ∩ U_d)(U_c ∩ L_d)(U_c ∩ U_d)`. -/
 theorem exists_cocharacter_mem_dynamicUnipotent_inf_iff [Algebra.FiniteType k A]
-    (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c d : Cocharacter k (Spec[k] A))
     (hcd : ∀ s t : kˣ, cocharEval (k := k) c s * cocharEval (k := k) d t =
       cocharEval (k := k) d t * cocharEval (k := k) c s) :
-    ∃ σ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    ∃ σ : Cocharacter k (Spec[k] A),
       (∀ t : kˣ, cocharEval (k := k) σ t = cocharEval (k := k) c t * cocharEval (k := k) d t) ∧
-      ∀ g : Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k),
+      ∀ g : Points (Spec[k] A) (baseSpec k),
         g ∈ dynamicUnipotent k A σ ⊓ (dynamicParabolic k A c ⊓ dynamicParabolic k A d) ↔
           ∃ a ∈ dynamicLevi k A c ⊓ dynamicUnipotent k A d,
           ∃ b ∈ dynamicUnipotent k A c ⊓ dynamicLevi k A d,
@@ -922,9 +923,9 @@ theorem exists_cocharacter_mem_dynamicUnipotent_inf_iff [Algebra.FiniteType k A]
 R-parabolic subgroup contained in `P_λ`.  Here `μ(t) ∈ L_λ` commutes with `λ(s)`, so Lemma
 6.2(i) applies. -/
 theorem isRParabolic_of_exists_cocharacter_levi [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (d : Cocharacter k (dynamicLeviScheme k A c).carrier)
-    (Q : Subgroup (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k)))
+    (Q : Subgroup (Points (Spec[k] A) (baseSpec k)))
     (hQ : Q = (dynamicParabolic k A ((dynamicLeviScheme k A c).cocharacter k d) ⊓
               dynamicLevi k A c) ⊔ dynamicUnipotent k A c) :
     IsRParabolic k A Q ∧ Q ≤ dynamicParabolic k A c := by

@@ -1,7 +1,11 @@
-import AlgGroups.Structure.Lie.Weights
-import AlgGroups.Structure.CocharImage
-import AlgGroups.Structure.RootDatum.CartanSubmatrix
-import AlgGroups.Structure.RootDatumBridge
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Tori.CocharImage
+import AlgGroups.RootData.CartanSubmatrix
+import AlgGroups.Structure.RootDatum.RootDatumBridge
 
 /-!
 # Weight spaces, cocharacters and characters under a homomorphism
@@ -47,7 +51,7 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 section Ext
 
 variable [Algebra.FiniteType k A]
-variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
 
 /-- A derivation is determined by its weight components for a torus. -/
 lemma ext_torusWeightProj {D E : PointDerivation k A}
@@ -59,7 +63,7 @@ lemma ext_torusWeightProj {D E : PointDerivation k A}
 omit [Algebra.FiniteType k A] in
 /-- `X(T)` separates points by `Y(T)`. -/
 lemma exists_cocharLattice_ne_zero [IsDomain (A ⧸ I)]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {x : CharLattice k I}
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) {x : CharLattice k I}
     (hx : x ≠ 0) : ∃ y : CocharLattice k I, y x ≠ 0 := by
   have : Module.Free ℤ (CharLattice k I) := free_charLattice I hT
   let b := Module.Free.chooseBasis ℤ (CharLattice k I)
@@ -70,7 +74,7 @@ lemma exists_cocharLattice_ne_zero [IsDomain (A ⧸ I)]
 /-- `𝔤_χ = ⋂_γ 𝔤(γ, ⟨χ, γ⟩)`, over the cocharacters `γ` through `T`. -/
 theorem pdWeightSpace_eq_iInf_dynWeightSpace [IsDomain (A ⧸ I)]
     (χ : CharLattice k I) :
-    pdWeightSpace I hT χ = ⨅ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    pdWeightSpace I hT χ = ⨅ (γ : Cocharacter k (Spec[k] A))
       (h : CocharFactorsThrough I γ), dynWeightSpace γ (cocharLatticeOf I γ h χ) := by
   classical
   apply le_antisymm
@@ -129,7 +133,7 @@ section Bridges
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k A']
   [IsDomain A'] in
 /-- **Bridge (1).** The comorphism of `π ∘ τ` is `cocharAlg τ ∘ f`. -/
-lemma cocharAlg_map (f : A →ₐc[k] A') (τ : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) :
+lemma cocharAlg_map (f : A →ₐc[k] A') (τ : Cocharacter k (Spec[k] A')) :
     cocharAlg k (Cocharacter.map k (ofBialgHom f) τ) = (cocharAlg k τ).comp (f : A →ₐ[k] A') := by
   have := τ.isMonHom
   unfold cocharAlg
@@ -148,7 +152,7 @@ lemma cocharAlg_map (f : A →ₐc[k] A') (τ : Cocharacter k ((Spec ↧A').asOv
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k A']
   [IsDomain A'] in
 private lemma pointsPullHom_orbitHom_map (f : A →ₐc[k] A')
-    (τ : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) (T : Type u) [CommRing T] [Algebra k T]
+    (τ : Cocharacter k (Spec[k] A')) (T : Type u) [CommRing T] [Algebra k T]
     (g : WithConv (A' →ₐ[k] T)) :
     pointsPullHom f (GmHopf T) (orbitHom k T τ g) =
       orbitHom k T (Cocharacter.map k (ofBialgHom f) τ) (pointsPullHom f T g) := by
@@ -170,7 +174,7 @@ private lemma pointsPullHom_orbitHom_map (f : A →ₐc[k] A')
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k A']
   [IsDomain A'] in
 /-- **Bridge (2).** `f (dynCoeff (π ∘ τ) n a) = dynCoeff τ n (f a)`. -/
-lemma dynCoeff_map (f : A →ₐc[k] A') (τ : Cocharacter k ((Spec ↧A').asOver (Spec ↧k)))
+lemma dynCoeff_map (f : A →ₐc[k] A') (τ : Cocharacter k (Spec[k] A'))
     (n : ℤ) (a : A) :
     f (dynCoeff k (Cocharacter.map k (ofBialgHom f) τ) n a) = dynCoeff k τ n (f a) := by
   have h := pointsPullHom_orbitHom_map f τ A' (WithConv.toConv (AlgHom.id k A'))
@@ -185,7 +189,7 @@ lemma dynCoeff_map (f : A →ₐc[k] A') (τ : Cocharacter k ((Spec ↧A').asOve
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k A']
   [IsDomain A'] in
 /-- **Bridge (2').** `dπ ∘ pdWeightProj τ n = pdWeightProj (π ∘ τ) n ∘ dπ`. -/
-lemma pdWeightProj_map (f : A →ₐc[k] A') (τ : Cocharacter k ((Spec ↧A').asOver (Spec ↧k)))
+lemma pdWeightProj_map (f : A →ₐc[k] A') (τ : Cocharacter k (Spec[k] A'))
     (n : ℤ) (D : PointDerivation k A') :
     PointDerivation.map f (pdWeightProj τ n D) =
       pdWeightProj (Cocharacter.map k (ofBialgHom f) τ) n (PointDerivation.map f D) := by
@@ -198,7 +202,7 @@ variable {I_T : Ideal A} [I_T.IsHopfIdeal k] {I' : Ideal A'} [I'.IsHopfIdeal k]
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k A']
   [IsDomain A'] [I_T.IsHopfIdeal k] [I'.IsHopfIdeal k] in
 lemma cocharFactorsThrough_map {f : A →ₐc[k] A'} (hle : I_T ≤ I'.comap f)
-    {τ : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))} (hτ : CocharFactorsThrough I' τ) :
+    {τ : Cocharacter k (Spec[k] A')} (hτ : CocharFactorsThrough I' τ) :
     CocharFactorsThrough I_T (Cocharacter.map k (ofBialgHom f) τ) := by
   intro a ha
   rw [cocharAlg_map]
@@ -208,7 +212,7 @@ omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k
   [IsDomain A'] in
 /-- **Bridge (3).** The class of `π ∘ τ` in `Y(T)` is `(class of τ) ∘ res`. -/
 theorem cocharLatticeOf_map {f : A →ₐc[k] A'} (hle : I_T ≤ I'.comap f)
-    {τ : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))} (hτ : CocharFactorsThrough I' τ) :
+    {τ : Cocharacter k (Spec[k] A')} (hτ : CocharFactorsThrough I' τ) :
     cocharLatticeOf I_T (Cocharacter.map k (ofBialgHom f) τ) (cocharFactorsThrough_map hle hτ) =
       (cocharLatticeOf I' τ hτ).comp (charLatticeRes f I_T I' hle) := by
   refine AddMonoidHom.ext fun x => ?_
@@ -227,7 +231,7 @@ omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k
   [IsDomain A'] in
 /-- `π(c(t)) = (π ∘ c)(t)`. -/
 lemma kPointsPullHom_cocharEval_map (f : A →ₐc[k] A')
-    (c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) (lam : kˣ) :
+    (c : Cocharacter k (Spec[k] A')) (lam : kˣ) :
     kPointsPullHom f (cocharEval (k := k) c lam) =
       cocharEval (k := k) (Cocharacter.map k (ofBialgHom f) c) lam := by
   apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
@@ -248,11 +252,12 @@ lemma Ad_apply_Ad_inv (g : WithConv (A →ₐ[k] k)) (v : PointDerivation k A) :
 section Inj
 
 variable {I_T : Ideal A} [I_T.IsHopfIdeal k] [IsDomain (A ⧸ I_T)]
-  {hT : IsTorus k ((Spec ↧(A ⧸ I_T)).asOver (Spec ↧k))}
+  {hT : IsTorus k (Spec[k] (A ⧸ I_T))}
   {I' : Ideal A'} [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')]
-  {hT' : IsTorus k ((Spec ↧(A' ⧸ I')).asOver (Spec ↧k))}
+  {hT' : IsTorus k (Spec[k] (A' ⧸ I'))}
 
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I_T)] in
+omit [IsDomain A'] in
 /-- `dπ` is injective on a nonzero weight space of a cocharacter `ω̃` through `T̃`, if it maps
 each root space of `T̃` injectively into a root space of `T`, via an injective map of roots. -/
 theorem eq_zero_of_map_eq_zero_of_mem_dynWeightSpace {f : A →ₐc[k] A'}
@@ -260,7 +265,7 @@ theorem eq_zero_of_map_eq_zero_of_mem_dynWeightSpace {f : A →ₐc[k] A'}
     (hmaps : ∀ i' : rootSet I' hT', Set.MapsTo (PointDerivation.map f) (pdWeightSpace I' hT' i'.1)
       (pdWeightSpace I_T hT (φ i').1))
     (hinj : ∀ i' : rootSet I' hT', Set.InjOn (PointDerivation.map f) (pdWeightSpace I' hT' i'.1))
-    (ω : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) (hω : CocharFactorsThrough I' ω)
+    (ω : Cocharacter k (Spec[k] A')) (hω : CocharFactorsThrough I' ω)
     {m : ℤ} (hm : m ≠ 0) {x : PointDerivation k A'} (hx : x ∈ dynWeightSpace ω m)
     (h0 : PointDerivation.map f x = 0) : x = 0 := by
   classical
@@ -327,7 +332,7 @@ end Inj
 section Omega
 
 variable {I' : Ideal A'} [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')]
-  {hred' : IsReductive k ((Spec ↧A').asOver (Spec ↧k))} {hT' : IsMaxTorusIdeal k A' I'}
+  {hred' : IsReductive k (Spec[k] A')} {hT' : IsMaxTorusIdeal k A' I'}
   [Finite (rootSet I' hT'.isTorus)]
 
 open Classical in
@@ -335,7 +340,7 @@ open Classical in
 `K` the Cartan matrix of the base `b̃`. -/
 theorem exists_cochar_apply_root_eq_det_smul_rootCoeff (bt : (reductiveRootDatum I' hred' hT').Base)
     (β : bt.support) :
-    ∃ (ω : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) (hω : CocharFactorsThrough I' ω),
+    ∃ (ω : Cocharacter k (Spec[k] A')) (hω : CocharFactorsThrough I' ω),
       ∀ i', cocharLatticeOf I' ω hω ((reductiveRootDatum I' hred' hT').root i') =
         bt.cartanMatrix.det * rootCoeff bt i' β := by
   classical

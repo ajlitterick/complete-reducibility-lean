@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CitedProducts
-import CompleteReducibility.CommutingReductive
-import CompleteReducibility.Hereditary
-import AlgGroups.Structure.SimpleFactors.Classification
+import CompleteReducibility.DisconnectedKempf
 
 /-!
 # Complete reducibility and simple factors; `(∗)` and simple factors
@@ -17,14 +20,13 @@ product of two commuting connected `G`-cr subgroups is `G`-cr.
 * `exists_not_isGCompletelyReducible_connectedProjection`: a connected
   reductive non-`G`-cr subgroup has a non-`H_C`-cr connected projection (modulo the cited
   `ProductCRViaIsogeny`, BMR 2008, Lemma 4.2).
-* `isGHereditary_of_normal`: a reduced reductive closed normal subgroup is `G`-hereditary (modulo
-  `GCRIffNormalSubgroupCR`, BMR 2008, Prop. 2.8).
+* `isGHereditary_of_normal`: a reduced reductive closed normal subgroup is `G`-hereditary
+  (BMR 2008, Prop. 2.8).
 * `commutingConnectedProductGCR_of_isGHereditary`: `(∗)` passes from `G` to connected
   `G`-hereditary subgroups (no citation).
 * `commutingConnectedProductGCR_simpleFactor`: `(∗)` for `G` implies `(∗)` for every `H_C`.
 * `commutingConnectedProductGCR_of_simpleFactors`: `(∗)` for every `H_C` implies `(∗)` for `G`,
-  modulo `ProductCRViaIsogeny` and `IdentityComponentReductiveOfGCR` (a `G`-cr connected subgroup
-  is reductive); `XY` is connected reductive by `isReductive_vanishingIdeal_sup_of_commute`.
+  modulo `ProductCRViaIsogeny`; `XY` is connected reductive by `isReductive_vanishingIdeal_sup_of_commute`.
 * `commutingConnectedProductGCR_iff_simpleFactors`: the equivalence.
 -/
 
@@ -36,23 +38,21 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient isHopfIdeal_comap_mk
+attribute [local instance] isHopfIdeal_comap_mk
 
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
 /-! ### Hereditary subgroups and `(∗)` -/
 
-/-- **Reduced reductive closed normal subgroups are `G`-hereditary** (modulo the cited
-`GCRIffNormalSubgroupCR`, BMR 2008, Prop. 2.8). -/
-theorem isGHereditary_of_normal (hP : GCRIffNormalSubgroupCR k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (I : Ideal A) [I.IsHopfIdeal k]
+/-- **Reduced reductive closed normal subgroups are `G`-hereditary** (BMR 2008, Prop. 2.8). -/
+theorem isGHereditary_of_normal (hred : IsReductive k (Spec[k] A)) (I : Ideal A) [I.IsHopfIdeal k]
     [_root_.IsReduced (A ⧸ I)]
     (hI : ∀ g : WithConv (A →ₐ[k] k), ∀ n ∈ killSubgroup (k := k) I,
       g * n * g⁻¹ ∈ killSubgroup (k := k) I)
-    (hredI : IsReductive k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) : IsGHereditary k I :=
+    (hredI : IsReductive k (Spec[k] (A ⧸ I))) : IsGHereditary k I :=
   (isGHereditary_iff k I).mpr
-    ⟨hredI, fun X _ => (isGCompletelyReducible_map_pull_iff_of_normal I hP hred hI X).symm⟩
+    ⟨hredI, fun X _ => (isGCompletelyReducible_map_pull_iff_of_normal I hred hI X).symm⟩
 
 /-- **`(∗)` passes to connected `G`-hereditary subgroups**. If
 the product of any two commuting connected `G`-cr subgroups of `G` is `G`-cr, and
@@ -82,7 +82,7 @@ theorem commutingConnectedProductGCR_of_isGHereditary (hstar : CommutingConnecte
 section Projection
 
 variable [IsDomain A] (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 local notation "pullC" C => kPointsPullHom (k := k)
   (Bialgebra.Quotient.mkBialgHom (R := k) (simpleFactorIdeal I hred hT C))
@@ -139,7 +139,7 @@ theorem connectedProjectionInFactor_sup (C : GroupRootComponent I hred hT)
 for some simple factor `H_C` the connected projection `π_C(X)` is not `H_C`-cr. -/
 theorem exists_not_isGCompletelyReducible_connectedProjection (hC13 : ProductCRViaIsogeny k A)
     (K : Ideal A) [K.IsHopfIdeal k] [IsDomain (A ⧸ K)]
-    (hK : IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k)))
+    (hK : IsReductive k (Spec[k] (A ⧸ K)))
     (hX : ¬ IsGCompletelyReducible k A
       ((killSubgroup (k := k) K).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
     ∃ C : GroupRootComponent I hred hT,
@@ -153,34 +153,31 @@ theorem exists_not_isGCompletelyReducible_connectedProjection (hC13 : ProductCRV
 
 /-! ### `(∗)` and the simple factors -/
 
-/-- **`(∗)` for `G` implies `(∗)` for each simple factor** (modulo
-`GCRIffNormalSubgroupCR`, BMR 2008, Prop. 2.8, as `H_C` is normal in `G`). -/
-theorem commutingConnectedProductGCR_simpleFactor (hP : GCRIffNormalSubgroupCR k A)
-    (hstar : CommutingConnectedProductGCR k A) (C : GroupRootComponent I hred hT) :
+/-- **`(∗)` for `G` implies `(∗)` for each simple factor** (BMR 2008, Prop. 2.8, as `H_C` is normal in `G`). -/
+theorem commutingConnectedProductGCR_simpleFactor (hstar : CommutingConnectedProductGCR k A) (C : GroupRootComponent I hred hT) :
     CommutingConnectedProductGCR k (A ⧸ simpleFactorIdeal I hred hT C) :=
   commutingConnectedProductGCR_of_isGHereditary hstar _
-    (isGHereditary_of_normal hP hred _
+    (isGHereditary_of_normal hred _
       (fun g n hn => by
         rw [killSubgroup_simpleFactorIdeal] at hn ⊢
         exact (simpleFactorPoints_normal I hred hT C).conj_mem n hn g)
       (isReductive_simpleFactor I hred hT C))
 
 /-- **`(∗)` for every simple factor implies `(∗)` for `G`** (modulo the cited
-`ProductCRViaIsogeny`, BMR 2008, Lemma 4.2, and `IdentityComponentReductiveOfGCR`, BMR 2005, §2.4).
+`ProductCRViaIsogeny`, BMR 2008, Lemma 4.2).
 Let `X, Y` be commuting connected `G`-cr subgroups. They are reductive, so `XY` is connected
 reductive (`isReductive_vanishingIdeal_sup_of_commute`). By Lemma 4.2, `π_C(X)` and `π_C(Y)` are
 `H_C`-cr; they commute, so `π_C(XY) = π_C(X) π_C(Y)` is `H_C`-cr by `(∗)` for `H_C`, for every
 `C`; hence `XY` is `G`-cr by Lemma 4.2 again. -/
 theorem commutingConnectedProductGCR_of_simpleFactors (hC13 : ProductCRViaIsogeny k A)
-    (hId : IdentityComponentReductiveOfGCR k A)
     (h : ∀ C : GroupRootComponent I hred hT,
       CommutingConnectedProductGCR k (A ⧸ simpleFactorIdeal I hred hT C)) :
     CommutingConnectedProductGCR k A := by
   intro K₁ K₂ _ _ _ _ hc h1 h2
   have : IsDomain (A ⧸ K₁) := Ideal.Quotient.isDomain K₁
   have : IsDomain (A ⧸ K₂) := Ideal.Quotient.isDomain K₂
-  have hr1 := hId hred K₁ h1
-  have hr2 := hId hred K₂ h2
+  have hr1 := identityComponentReductiveOfGCR hred K₁ h1
+  have hr2 := identityComponentReductiveOfGCR hred K₂ h2
   have hr1' := (isReductive_quotient_of_eq _ K₁ (closureIdentityIdeal_killSubgroup K₁)
     ⟨isDomain_closureIdentityIdeal _, hr1⟩).2
   have hr2' := (isReductive_quotient_of_eq _ K₂ (closureIdentityIdeal_killSubgroup K₂)
@@ -210,13 +207,12 @@ theorem commutingConnectedProductGCR_of_simpleFactors (hC13 : ProductCRViaIsogen
   rw [hP₂] at hb
   exact commute_connectedProjectionInFactor I hred hT C hc ha hb
 
-/-- **`(∗)` holds for `G` iff it holds for every simple factor** (modulo `GCRIffNormalSubgroupCR`, `ProductCRViaIsogeny` and `IdentityComponentReductiveOfGCR`). -/
-theorem commutingConnectedProductGCR_iff_simpleFactors (hP : GCRIffNormalSubgroupCR k A)
-    (hC13 : ProductCRViaIsogeny k A) (hId : IdentityComponentReductiveOfGCR k A) :
+/-- **`(∗)` holds for `G` iff it holds for every simple factor** (modulo `ProductCRViaIsogeny`). -/
+theorem commutingConnectedProductGCR_iff_simpleFactors (hC13 : ProductCRViaIsogeny k A) :
     CommutingConnectedProductGCR k A ↔ ∀ C : GroupRootComponent I hred hT,
       CommutingConnectedProductGCR k (A ⧸ simpleFactorIdeal I hred hT C) :=
-  ⟨fun hstar C => commutingConnectedProductGCR_simpleFactor I hred hT hP hstar C,
-    commutingConnectedProductGCR_of_simpleFactors I hred hT hC13 hId⟩
+  ⟨fun hstar C => commutingConnectedProductGCR_simpleFactor I hred hT hstar C,
+    commutingConnectedProductGCR_of_simpleFactors I hred hT hC13⟩
 
 end Projection
 

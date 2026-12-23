@@ -1,30 +1,30 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Isogeny.Cocharacters
 import CompleteReducibility.CitedResults
 import CompleteReducibility.ReductivePair
-import CompleteReducibility.UnipotentConjugacy
-import AlgGroups.Structure.Isogeny.ConnectedCosets
-import AlgGroups.Structure.Kempf.CentralizerMaxTorus
-import AlgGroups.Structure.VeryGoodCentralizers
+import AlgGroups.Structure.Kempf.CentraliserMaxTorus
 
 /-!
 # Centralisers and double centralisers of `G`-completely reducible subgroups
 
 Let `G = Spec A` over an algebraically closed field `k` of characteristic `p ≥ 0`. For a set
-`S ⊆ G(k)`, the centraliser `C_G(S)` is the closed subgroup `killSubgroup (centralizerSetIdeal S)`,
+`S ⊆ G(k)`, the centraliser `C_G(S)` is the closed subgroup `killSubgroup (centraliserSetIdeal S)`,
 whose `k`-points are `Subgroup.centralizer S`, and `C_G(S)°` is
-`killSubgroup (centralizerIdentityIdeal S)`.
+`killSubgroup (centraliserIdentityIdeal S)`.
 
-* `killSubgroup_centralizerSetIdeal`: `C_G(S)(k) = C_{G(k)}(S)` (centralisers are closed).
-* `relIndex_centralizerIdentity_ne_zero`: `[C_G(S) : C_G(S)°]` is finite.
-* `relIndex_centralizerIdentity_eq_index`: `[C_G(S) : C_G(S)°]` is the index of `B°(k)` in `B(k)`
+* `killSubgroup_centraliserSetIdeal`: `C_G(S)(k) = C_{G(k)}(S)` (centralisers are closed).
+* `relIndex_centraliserIdentity_ne_zero`: `[C_G(S) : C_G(S)°]` is finite.
+* `relIndex_centraliserIdentity_eq_index`: `[C_G(S) : C_G(S)°]` is the index of `B°(k)` in `B(k)`
   for `B = A ⧸ I(C_G(S))`.
-* `isGCompletelyReducible_doubleCentralizer`: for `H` closed `G`-cr, `D = C_G(C_G(H))` is `G`-cr
-  (the cited `CentralizerGCROfGCR`, BMR 2005, Cor. 3.17, twice).
-* `doubleCentralizer_le_parSubgroup`: every `P_λ ⊇ H` contains `D` (no citation; `H` may be any
+* `doubleCentraliser_le_parSubgroup`: every `P_λ ⊇ H` contains `D` (`H` may be any
   `G`-cr subgroup of `G(k)`): with `H ≤ L_λ`, `λ(k^*) ≤ C_G(H)`, so `D ≤ C_G(λ(k^*)) = L_λ`.
 * The index `[C_G(H) : C_G(H)°]` and unipotent elements of `C_G(H)` are treated in
   `CompleteReducibility.UnipotentCentraliser`.
-* `isGCompletelyReducible_map_pull_identityComponentIdeal_iff`: the instance `H = G°` of the cited
-  `GCRIffFiniteIndexSubgroupCR` (BMR 2008, Prop. 2.12).
+* `index_killSubgroup_identityComponentIdeal_ne_zero`: `G°` has finite index in `G`.
 * `commute_of_commute_map_of_finite_ker`: if `π` has finite kernel, `Y` is closed and connected and `π(X)`, `π(Y)`
   commute, then `X` and `Y` commute.
 -/
@@ -37,8 +37,6 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
@@ -48,11 +46,11 @@ section Closed
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- The `k`-points of the closed subgroup `C_G(S)` are the centraliser of `S` in `G(k)`. -/
-theorem killSubgroup_centralizerSetIdeal (S : Set (WithConv (A →ₐ[k] k))) :
-    killSubgroup (k := k) (centralizerSetIdeal k A S) = Subgroup.centralizer S := by
+theorem killSubgroup_centraliserSetIdeal (S : Set (WithConv (A →ₐ[k] k))) :
+    killSubgroup (k := k) (centraliserSetIdeal k A S) = Subgroup.centralizer S := by
   ext g
   rw [mem_killSubgroup_iff]
-  exact killsIdeal_centralizerSetIdeal_kPoints_iff k A S g
+  exact killsIdeal_centraliserSetIdeal_kPoints_iff k A S g
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- A point of `B = A ⧸ I` kills `J ≤ B` iff its image in `G(k)` kills the preimage of `J`. -/
@@ -70,18 +68,18 @@ lemma killsIdeal_comap_mk_iff_pull (I : Ideal A) [I.IsHopfIdeal k] (J : Ideal (A
 
 /-- `[C_G(S) : C_G(S)°]` (on `k`-points) is the index of `B°(k)` in `B(k)` for the coordinate ring
 `B = A ⧸ I(C_G(S))` of `C_G(S)`. -/
-theorem relIndex_centralizerIdentity_eq_index (S : Set (WithConv (A →ₐ[k] k))) :
-    (killSubgroup (k := k) (centralizerIdentityIdeal k A S)).relIndex
+theorem relIndex_centraliserIdentity_eq_index (S : Set (WithConv (A →ₐ[k] k))) :
+    (killSubgroup (k := k) (centraliserIdentityIdeal k A S)).relIndex
       (Subgroup.centralizer S) =
-    (killSubgroup (k := k) (identityComponentIdeal k (A ⧸ centralizerSetIdeal k A S))).index := by
-  set I := centralizerSetIdeal k A S
+    (killSubgroup (k := k) (identityComponentIdeal k (A ⧸ centraliserSetIdeal k A S))).index := by
+  set I := centraliserSetIdeal k A S
   set B := A ⧸ I
   set pull := kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) I)
   have hinj : Function.Injective pull := kPointsPullHom_mk_injective I
   -- `C_G(S)(k)` is the image of `B(k)`, and `C_G(S)°(k)` the image of `B°(k)`
   have hC : Subgroup.centralizer S = (⊤ : Subgroup (WithConv (B →ₐ[k] k))).map pull := by
     ext g
-    rw [← killSubgroup_centralizerSetIdeal, mem_killSubgroup_iff]
+    rw [← killSubgroup_centraliserSetIdeal, mem_killSubgroup_iff]
     constructor
     · intro hg
       obtain ⟨x, hx⟩ := exists_kPointsPullHom_mk_eq I hg
@@ -89,14 +87,14 @@ theorem relIndex_centralizerIdentity_eq_index (S : Set (WithConv (A →ₐ[k] k)
     · rintro ⟨x, -, rfl⟩ a ha
       change x.ofConv (Ideal.Quotient.mk I a) = 0
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha, map_zero]
-  have hC0 : killSubgroup (k := k) (centralizerIdentityIdeal k A S) =
+  have hC0 : killSubgroup (k := k) (centraliserIdentityIdeal k A S) =
       (killSubgroup (k := k) (identityComponentIdeal k B)).map pull := by
     ext g
     rw [mem_killSubgroup_iff]
     constructor
     · intro hg
       have hgI : KillsIdeal k A I g := fun a ha =>
-        hg a (centralizerSetIdeal_le_centralizerIdentityIdeal k A S ha)
+        hg a (centraliserSetIdeal_le_centraliserIdentityIdeal k A S ha)
       obtain ⟨x, rfl⟩ := exists_kPointsPullHom_mk_eq I hgI
       refine ⟨x, (mem_killSubgroup_iff _ _).2 ?_, rfl⟩
       exact (killsIdeal_comap_mk_iff_pull I _ x).1 hg
@@ -106,11 +104,11 @@ theorem relIndex_centralizerIdentity_eq_index (S : Set (WithConv (A →ₐ[k] k)
 
 /-- **`C_G(S)°` has finite index in `C_G(S)`** (on `k`-points): the identity component of the
 closed subgroup `C_G(S)` has finitely many cosets. -/
-theorem relIndex_centralizerIdentity_ne_zero (S : Set (WithConv (A →ₐ[k] k))) :
-    (killSubgroup (k := k) (centralizerIdentityIdeal k A S)).relIndex
+theorem relIndex_centraliserIdentity_ne_zero (S : Set (WithConv (A →ₐ[k] k))) :
+    (killSubgroup (k := k) (centraliserIdentityIdeal k A S)).relIndex
       (Subgroup.centralizer S) ≠ 0 := by
-  rw [relIndex_centralizerIdentity_eq_index]
-  set B := A ⧸ centralizerSetIdeal k A S
+  rw [relIndex_centraliserIdentity_eq_index]
+  set B := A ⧸ centraliserSetIdeal k A S
   -- the index of `B°(k)` in `B(k)` is finite
   have hfin := finite_quotient_identityComponent k B
   have hidx : ((identityComponent k B).pointsSubgroup (baseSpec k)).index ≠ 0 :=
@@ -125,36 +123,7 @@ end Closed
 
 /-! ### Double centralisers -/
 
-section DoubleCentralizer
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-private lemma killsIdeal_comap_conj_iff (g x : WithConv (A →ₐ[k] k)) (I : Ideal A) :
-    KillsIdeal k A (I.comap (conjAlgEquiv g).toRingHom) x ↔ KillsIdeal k A I (g⁻¹ * x * g) := by
-  constructor
-  · intro h b hb
-    have h' := h (conjAlgEquiv g⁻¹ b) (by
-      change conjAlgEquiv g (conjAlgEquiv g⁻¹ b) ∈ I
-      rwa [conjAlgEquiv_conjAlgEquiv_inv])
-    rwa [ofConv_conjAlgEquiv_apply, inv_inv] at h'
-  · intro h a ha
-    have h' : (g⁻¹ * x * g).ofConv (conjAlgEquiv g a) = 0 := h _ ha
-    rw [ofConv_conjAlgEquiv_apply] at h'
-    have he : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-    rwa [he] at h'
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-private lemma mem_parSubgroup_cocharConj_iff' (g x : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    x ∈ parSubgroup k k (cocharConj g c) ↔ g⁻¹ * x * g ∈ parSubgroup k k c := by
-  rw [← killsIdeal_parabolic_iff, dynamicParabolicIdeal_cocharConj',
-    killsIdeal_comap_conj_iff, killsIdeal_parabolic_iff]
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-private lemma mem_leviSubgroup_cocharConj_iff' (g x : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    x ∈ leviSubgroup k k (cocharConj g c) ↔ g⁻¹ * x * g ∈ leviSubgroup k k c := by
-  rw [← killsIdeal_levi_iff, dynamicLeviIdeal_cocharConj', killsIdeal_comap_conj_iff,
-    killsIdeal_levi_iff]
+section DoubleCentraliser
 
 omit [Algebra.FiniteType k A] in
 /-- **Parabolic subgroups containing `H` contain `C_G(C_G(H))`.** Let `G = Spec A` be reductive and
@@ -162,11 +131,11 @@ omit [Algebra.FiniteType k A] in
 
 Proof: some `u ∈ U_λ(k)` has `u H u⁻¹ ≤ L_λ`; with `μ = u⁻¹ λ u` we get `H ≤ L_μ` and `P_μ = P_λ`.
 Then `μ(k^*) ≤ C_G(H)`, so `D` centralises `μ(k^*)`, i.e. `D ≤ L_μ ≤ P_μ`. -/
-theorem doubleCentralizer_le_parSubgroup (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem doubleCentraliser_le_parSubgroup (hred : IsReductive k (Spec[k] A))
     {H : Subgroup (WithConv (A →ₐ[k] k))}
     (hH : IsGCompletelyReducible k A
       (H.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hHP : H ≤ parSubgroup k k c) :
+    (c : Cocharacter k (Spec[k] A)) (hHP : H ≤ parSubgroup k k c) :
     Subgroup.centralizer (Subgroup.centralizer (H : Set (WithConv (A →ₐ[k] k))) :
       Set (WithConv (A →ₐ[k] k))) ≤ parSubgroup k k c := by
   obtain ⟨u, hu, hux⟩ := exists_uniSubgroup_conj_eq_limitMapPoints c hred hHP hH
@@ -174,7 +143,7 @@ theorem doubleCentralizer_le_parSubgroup (hred : IsReductive k ((Spec ↧A).asOv
     (mem_parSubgroup_iff k k c u).mpr ((mem_uniSubgroup_iff k k c u).mp hu).1
   set d := cocharConj u⁻¹ c
   have hHL : H ≤ leviSubgroup k k d := fun x hx => by
-    rw [mem_leviSubgroup_cocharConj_iff', inv_inv, ← hux x hx]
+    rw [mem_leviSubgroup_conj_iff, inv_inv, ← hux x hx]
     exact limitMapPoints_mem_leviSubgroup c _
   have hcom := commute_cocharEval_of_le_leviSubgroup hHL
   intro g hg
@@ -187,34 +156,16 @@ theorem doubleCentralizer_le_parSubgroup (hred : IsReductive k ((Spec ↧A).asOv
   have hgP : g ∈ parSubgroup k k d :=
     (mem_parSubgroup_iff k k d g).mpr fun a n hn =>
       (mem_leviSubgroup_iff k k d g).mp hgL a n hn.ne
-  rw [mem_parSubgroup_cocharConj_iff', inv_inv] at hgP
+  rw [mem_parSubgroup_conj_iff, inv_inv] at hgP
   have he : g = u⁻¹ * (u * g * u⁻¹) * u := by group
   rw [he]
   exact mul_mem (mul_mem (inv_mem huP) hgP) huP
 
 variable [IsDomain A]
 
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-/-- **The double centraliser of a `G`-cr subgroup is `G`-cr** (modulo the cited
-`CentralizerGCROfGCR`, BMR 2005, Cor. 3.17). Let `G = Spec A` be connected reductive and
-`H = killSubgroup K` closed and `G`-completely reducible. Then `C_G(H)` and
-`D = C_G(C_G(H))` are `G`-completely reducible. -/
-theorem isGCompletelyReducible_doubleCentralizer (hCent : CentralizerGCROfGCR k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (K : Ideal A) [K.IsHopfIdeal k]
-    (hH : IsGCompletelyReducible k A
-      ((killSubgroup (k := k) K).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
-    IsGCompletelyReducible k A
-      ((Subgroup.centralizer (Subgroup.centralizer
-        (killSubgroup (k := k) K : Set (WithConv (A →ₐ[k] k))) : Set (WithConv (A →ₐ[k] k)))).map
-        (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
-  have h1 := hCent hred K hH
-  set S := (killSubgroup (k := k) K : Set (WithConv (A →ₐ[k] k)))
-  rw [← killSubgroup_centralizerSetIdeal S] at h1 ⊢
-  exact hCent hred _ h1
+end DoubleCentraliser
 
-end DoubleCentralizer
-
-/-! ### The identity component, and BMR 2008 Prop. 2.12 for `H = G°` -/
+/-! ### The identity component -/
 
 section IdentityComponent
 
@@ -227,21 +178,6 @@ theorem index_killSubgroup_identityComponentIdeal_ne_zero :
         (affinePointsEquiv (R := k) (A := A) (T := k)).toMonoidHom := rfl
   rw [he, Subgroup.index_comap_of_surjective _ (affinePointsEquiv (R := k) (A := A) (T := k)).surjective]
   exact Subgroup.index_ne_zero_of_finite
-
-/-- **`G°`-complete reducibility versus `G`-complete reducibility** (modulo the cited
-`GCRIffFiniteIndexSubgroupCR`, BMR 2008, Prop. 2.12, for `H = G°`). For `G` reductive (possibly
-non-connected) and `K` a closed subgroup of `G°`, `K` is `G`-cr iff it is `G°`-cr. -/
-theorem isGCompletelyReducible_map_pull_identityComponentIdeal_iff
-    (hC6 : GCRIffFiniteIndexSubgroupCR k A) (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (K' : Ideal (A ⧸ identityComponentIdeal k A)) [K'.IsHopfIdeal k] :
-    IsGCompletelyReducible k A
-        (((killSubgroup (k := k) K').map (kPointsPullHom (k := k)
-          (Bialgebra.Quotient.mkBialgHom (R := k) (identityComponentIdeal k A)))).map
-          (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ↔
-      IsGCompletelyReducible k (A ⧸ identityComponentIdeal k A)
-        ((killSubgroup (k := k) K').map
-          (Spec.mapMulEquiv (R := k) (S := A ⧸ identityComponentIdeal k A) (T := k)).toMonoidHom) :=
-  hC6 hred _ inferInstance index_killSubgroup_identityComponentIdeal_ne_zero K'
 
 end IdentityComponent
 
@@ -263,7 +199,7 @@ theorem commute_of_commute_map_of_finite_ker {B : Type u} [CommRing B] [HopfAlge
   intro x hx
   set π := kPointsPullHom (k := k) f
   have hW : IsZariskiClosedPoints (Subgroup.centralizer ({x} : Set (WithConv (A →ₐ[k] k)))) := by
-    rw [← killSubgroup_centralizerSetIdeal]
+    rw [← killSubgroup_centraliserSetIdeal]
     intro y hy
     rw [mem_killSubgroup_iff]
     exact fun a ha => hy a fun z hz => (mem_killSubgroup_iff _ _).1 hz a ha

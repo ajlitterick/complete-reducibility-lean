@@ -1,16 +1,21 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.CentralProduct
 import AlgGroups.Structure.SimpleFactors.Factors
 
 /-!
 # Isogenies and the central product `Z° × ∏_C H_C → H`
 
-* `IsIsogeny f` / `IsCentralIsogeny f` for a bialgebra map `f : B →ₐc[k] A'` (the comorphism of a
+* `IsIsogeny f` / `IsCentralIsogenyOnPoints f` for a bialgebra map `f : B →ₐc[k] A'` (the comorphism of a
   homomorphism `Spec A' → Spec B`): surjective on `k`-points with finite kernel (BMR 2008, p. 214:
   "an epimorphism with finite kernel"; groups are reduced, so this is read on `k`-points), and,
   for a central isogeny, kernel contained in the centre.
 * Generic criteria for the multiplication map of a commuting family `Γ` (`CentralProduct.lean`):
   `surjective_kPointsPullHom_productMul`, `isCentralIsogeny_productMul`.
-* **L16–L18** for a connected reductive `H = Spec A` with maximal torus `T = Spec (A ⧸ I)`: the
+* For a connected reductive `H = Spec A` with maximal torus `T = Spec (A ⧸ I)`: the
   family `Z(H)° = R(H)`, `H_C` (`C` running over the components of `Φ(H, T)`), indexed by
   `Option (GroupRootComponent I hred hT)` and transported to `Fin n` along `factorEquiv` (because
   `TupleRing` takes index types in `Type`): `centralProductFamily`, the coordinate ring
@@ -39,16 +44,16 @@ section Isogeny
 variable {k : Type u} [Field k] [IsAlgClosed k]
   {B A' : Type u} [CommRing B] [HopfAlgebra k B] [CommRing A'] [HopfAlgebra k A']
 
-/-- **L18**: `f : B →ₐc[k] A'` (the comorphism of a homomorphism `Spec A' → Spec B`) is an
+/-- `f : B →ₐc[k] A'` (the comorphism of a homomorphism `Spec A' → Spec B`) is an
 **isogeny** on `k`-points: the induced map on `k`-points is surjective with finite kernel. -/
 def IsIsogeny (f : B →ₐc[k] A') : Prop :=
   Function.Surjective (kPointsPullHom f) ∧
     ((kPointsPullHom f).ker : Set (WithConv (A' →ₐ[k] k))).Finite
 
-/-- **L18**: a **central isogeny** on `k`-points: an isogeny whose kernel on `k`-points is central. This is weaker than the usual
+/-- A **central isogeny** on `k`-points: an isogeny whose kernel on `k`-points is central. This is weaker than the usual
 scheme-theoretic notion: a Frobenius endomorphism satisfies it, as its kernel has only one `k`-point. For the stronger notion, with
 isomorphisms of root spaces, see `IsCentralIsogenyData`. -/
-def IsCentralIsogeny (f : B →ₐc[k] A') : Prop :=
+def IsCentralIsogenyOnPoints (f : B →ₐc[k] A') : Prop :=
   IsIsogeny f ∧ (kPointsPullHom f).ker ≤ Subgroup.center (WithConv (A' →ₐ[k] k))
 
 end Isogeny
@@ -85,7 +90,7 @@ theorem surjective_kPointsPullHom_productMul (htop : ∀ g, g ∈ ⨆ i, Γ i) :
   exact hle (htop g)
 
 /-- A point of `G~` all of whose coordinates are central in `G(k)` is central in `G~(k)`. -/
-lemma mem_center_of_productPointsHom {x : WithConv (ProductRing Γ →ₐ[k] k)}
+lemma mem_centre_of_productPointsHom {x : WithConv (ProductRing Γ →ₐ[k] k)}
     (h : ∀ i, productPointsHom Γ x i ∈ Subgroup.center (WithConv (A →ₐ[k] k))) :
     x ∈ Subgroup.center (WithConv (ProductRing Γ →ₐ[k] k)) := by
   rw [Subgroup.mem_center_iff]
@@ -102,7 +107,7 @@ theorem isCentralIsogeny_productMul (htop : ∀ g, g ∈ ⨆ i, Γ i)
     (hfin : {f : κ → WithConv (A →ₐ[k] k) | (∀ i, f i ∈ Γ i) ∧ tupleProd f = 1}.Finite)
     (hcen : ∀ f : κ → WithConv (A →ₐ[k] k), (∀ i, f i ∈ Γ i) → tupleProd f = 1 →
       ∀ i, f i ∈ Subgroup.center (WithConv (A →ₐ[k] k))) :
-    IsCentralIsogeny (productMul Γ hcomm hΓ) := by
+    IsCentralIsogenyOnPoints (productMul Γ hcomm hΓ) := by
   have hker : ∀ x ∈ (kPointsPullHom (productMul Γ hcomm hΓ)).ker,
       (∀ i, productPointsHom Γ x i ∈ Γ i) ∧ tupleProd (productPointsHom Γ x) = 1 := by
     intro x hx
@@ -113,19 +118,19 @@ theorem isCentralIsogeny_productMul (htop : ∀ g, g ∈ ⨆ i, Γ i)
   · refine Set.Finite.of_injOn (f := productPointsHom Γ) (fun x hx => hker x hx) ?_ hfin
     exact (productPointsHom_injective Γ).injOn
   · intro x hx
-    exact mem_center_of_productPointsHom Γ fun i =>
+    exact mem_centre_of_productPointsHom Γ fun i =>
       hcen _ (hker x hx).1 (hker x hx).2 i
 
 end ProductCriteria
 
-/-! ### L16–L18: `Z° × ∏_C H_C → H` -/
+/-! ### `Z° × ∏_C H_C → H` -/
 
 section CentralProduct
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- The number of factors of `H~ = Z° × ∏_C H_C` (one more than the number of components). -/
 noncomputable abbrev factorCount : ℕ := Nat.card (Option (GroupRootComponent I hred hT))
@@ -190,20 +195,20 @@ lemma centralProductFamily_closed (j : Fin (factorCount I hred hT)) (g : WithCon
   | none => exact (killsIdeal_radicalIdeal_iff g).mp hg
   | some C => exact (killsIdeal_simpleFactorIdeal_iff I hred hT C g).mp hg
 
-/-- **L16**: the coordinate ring of `H~ = Z° × ∏_C H_C`, a reduced closed subgroup of
+/-- The coordinate ring of `H~ = Z° × ∏_C H_C`, a reduced closed subgroup of
 `H^{n}` (`n = factorCount`). -/
 abbrev CentralProductRing : Type u := ProductRing (centralProductFamily I hred hT)
 
-/-- **L16**: the projection `H~ → H_C ⊆ H` (comorphism, a bialgebra map). -/
+/-- The projection `H~ → H_C ⊆ H` (comorphism, a bialgebra map). -/
 noncomputable def centralProductProjFactor (C : GroupRootComponent I hred hT) :
     A →ₐc[k] CentralProductRing I hred hT :=
   productProj _ (factorEquiv I hred hT (some C))
 
-/-- **L16**: the projection `H~ → Z° ⊆ H` (comorphism, a bialgebra map). -/
+/-- The projection `H~ → Z° ⊆ H` (comorphism, a bialgebra map). -/
 noncomputable def centralProductProjRadical : A →ₐc[k] CentralProductRing I hred hT :=
   productProj _ (factorEquiv I hred hT none)
 
-/-- **L16**: the `k`-points of `H~` are the families `(z, (h_C)_C)` with `z ∈ Z°(k)`,
+/-- The `k`-points of `H~` are the families `(z, (h_C)_C)` with `z ∈ Z°(k)`,
 `h_C ∈ H_C(k)`. -/
 lemma kPointsPullHom_centralProductProjFactor_mem (C : GroupRootComponent I hred hT)
     (x : WithConv (CentralProductRing I hred hT →ₐ[k] k)) :
@@ -243,23 +248,23 @@ lemma exists_centralProductPoint {z : WithConv (A →ₐ[k] k)} (hz : z ∈ radi
     rw [hx]
     simp [f]
 
-/-- **L17**: the comorphism of the multiplication map `φ : H~ = Z° × ∏_C H_C → H`, a bialgebra
+/-- The comorphism of the multiplication map `φ : H~ = Z° × ∏_C H_C → H`, a bialgebra
 map. -/
 noncomputable def centralProductMul : A →ₐc[k] CentralProductRing I hred hT :=
   productMul _ (centralProductFamily_commute I hred hT) (centralProductFamily_closed I hred hT)
 
-/-- **L17**: `φ` is a homomorphism of group schemes. -/
+/-- `φ` is a homomorphism of group schemes. -/
 instance isMonHom_centralProductMul :
     IsMonHom (ofBialgHom (centralProductMul I hred hT)) := inferInstance
 
-/-- **L17**: on `k`-points `φ(x)` is the product of the coordinates of `x` (in the order of
+/-- On `k`-points `φ(x)` is the product of the coordinates of `x` (in the order of
 `Finset.univ.toList` on `Fin n`; the factors commute, so the order is irrelevant). -/
 theorem kPointsPullHom_centralProductMul (x : WithConv (CentralProductRing I hred hT →ₐ[k] k)) :
     kPointsPullHom (centralProductMul I hred hT) x =
       tupleProd (productPointsHom (centralProductFamily I hred hT) x) :=
   kPointsPullHom_productMul _ _ _ x
 
-/-- **L17**: `φ(z, (h_C)) = z · ∏_C h_C` (any order): the image of a point of `H~` with radical
+/-- `φ(z, (h_C)) = z · ∏_C h_C` (any order): the image of a point of `H~` with radical
 coordinate `z` and factor coordinates `h_C` is `z` times the product of the `h_C`. -/
 theorem kPointsPullHom_centralProductMul_eq (x : WithConv (CentralProductRing I hred hT →ₐ[k] k)) :
     kPointsPullHom (centralProductMul I hred hT) x =
@@ -321,7 +326,7 @@ lemma mem_complementPoints_of_tupleProd_eq_one
   | some D =>
     exact simpleFactorPoints_le_complementPoints I hred hT (fun h => hne' (congrArg some h)) hfi
 
-lemma mem_center_of_tupleProd_eq_one {f : Fin (factorCount I hred hT) → WithConv (A →ₐ[k] k)}
+lemma mem_centre_of_tupleProd_eq_one {f : Fin (factorCount I hred hT) → WithConv (A →ₐ[k] k)}
     (hf : ∀ j, f j ∈ centralProductFamily I hred hT j) (h1 : tupleProd f = 1)
     (j : Fin (factorCount I hred hT)) :
     f j ∈ Subgroup.center (WithConv (A →ₐ[k] k)) := by
@@ -334,7 +339,7 @@ lemma mem_center_of_tupleProd_eq_one {f : Fin (factorCount I hred hT) → WithCo
     exact Subgroup.mem_center_iff.mpr fun g => radicalPoints_central hred g hfj
   | some C =>
     rw [centralProductFamily_some] at hfj
-    exact inf_complementPoints_le_center I hred hT C
+    exact inf_complementPoints_le_centre I hred hT C
       ⟨hfj, mem_complementPoints_of_tupleProd_eq_one I hred hT hf h1 C⟩
 
 lemma finite_tupleProd_eq_one :
@@ -369,12 +374,12 @@ lemma finite_tupleProd_eq_one :
       exact hsome i (hj ▸ ((List.Nodup.mem_erase_iff (Finset.nodup_toList _)).mp hi).1)
     · exact hsome j hj
 
-/-- **L18**: the multiplication map `φ : Z° × ∏_C H_C → H` is a central isogeny. -/
+/-- The multiplication map `φ : Z° × ∏_C H_C → H` is a central isogeny. -/
 theorem isCentralIsogeny_centralProductMul :
-    IsCentralIsogeny (centralProductMul I hred hT) :=
+    IsCentralIsogenyOnPoints (centralProductMul I hred hT) :=
   isCentralIsogeny_productMul _ _ _ (mem_iSup_centralProductFamily I hred hT)
     (finite_tupleProd_eq_one I hred hT)
-    (fun _ hf h1 j => mem_center_of_tupleProd_eq_one I hred hT hf h1 j)
+    (fun _ hf h1 j => mem_centre_of_tupleProd_eq_one I hred hT hf h1 j)
 
 end CentralProduct
 

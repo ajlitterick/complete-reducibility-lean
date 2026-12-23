@@ -80,7 +80,7 @@ The library is developed in this repository. The shared Lean project on the auth
 ## Conventions
 
 A group scheme is `G : Over S` with `[GrpObj G]`. An affine group scheme over a commutative ring
-`R` is `(Spec ↧A).asOver (Spec ↧R)` for a commutative Hopf algebra `A`. `Points G T` is the group
+`R` is `Spec[R] A` (notation for `(Spec ↧A).asOver (Spec ↧R)`) for a commutative Hopf algebra `A`. `Points G T` is the group
 of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (baseSpec R)` is
 `G(R)`. A cocharacter is a homomorphism `𝔾ₘ ⟶ G` over `R`.
 

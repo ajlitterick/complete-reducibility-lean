@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.Order.ModularLattice
 import Mathlib.Order.Atoms
 import Mathlib.Order.WellFounded
@@ -35,8 +40,10 @@ theorem Compl.upper {X Y Z : L} (h : Compl X Y) (hXZ : X ≤ Z) (hZY : Z ≤ Y) 
   · rw [← inf_sup_assoc_of_le _ h1, h3, sup_eq_right.2 hXZ]
   · rw [← sup_assoc, h4, sup_eq_left.2 hZY]
 
+omit [IsModularLattice L] in
 theorem compl_self (X : L) : Compl X X := fun N h1 h2 => ⟨X, inf_eq_right.2 h1, sup_eq_right.2 h2⟩
 
+omit [IsModularLattice L] in
 theorem compl_of_covBy {X Y : L} (h : X ⋖ Y) : Compl X Y := fun N h1 h2 => by
   rcases h.eq_or_eq h1 h2 with rfl | rfl
   · exact ⟨Y, inf_eq_left.2 h2, sup_eq_right.2 h2⟩
@@ -44,6 +51,7 @@ theorem compl_of_covBy {X Y : L} (h : X ⋖ Y) : Compl X Y := fun N h1 h2 => by
 
 variable [WellFoundedGT L]
 
+omit [IsModularLattice L] in
 theorem exists_maximal_mem {P : L → Prop} {X : L} (h : P X) : ∃ Y, X ≤ Y ∧ P Y ∧ ∀ Z, Y ≤ Z → P Z → Z = Y := by
   obtain ⟨Y, hY, hmax⟩ := WellFounded.has_min (wellFounded_gt (α := L)) {Y | X ≤ Y ∧ P Y} ⟨X, le_rfl, h⟩
   exact ⟨Y, hY.1, hY.2, fun Z hZ hP => by
@@ -72,6 +80,7 @@ theorem Compl.sup {R X Y : L} (hRX : R ≤ X) (hRY : R ≤ Y) (hX : Compl R X) (
 
 variable [WellFoundedLT L]
 
+omit [IsModularLattice L] [WellFoundedGT L] in
 theorem exists_covBy {X Y : L} (h : X < Y) : ∃ S, X ⋖ S ∧ S ≤ Y := by
   obtain ⟨S, hS, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := L)) {S | X < S ∧ S ≤ Y} ⟨Y, h, le_rfl⟩
   exact ⟨S, ⟨hS.1, fun Z h1 h2 => hmin Z ⟨h1, h2.le.trans hS.2⟩ h2⟩, hS.2⟩
@@ -115,6 +124,7 @@ namespace Duality
 variable [BoundedOrder L] {M : Type*} {o : L → L} {m : M → L → ℕ} {d : L → ℕ} (h : Duality o m d)
 include h
 
+omit [IsModularLattice L] [WellFoundedGT L] [WellFoundedLT L] in
 theorem o_sup (X Y : L) : o (X ⊔ Y) = o X ⊓ o Y := by
   refine le_antisymm (le_inf (h.anti le_sup_left) (h.anti le_sup_right)) ?_
   rw [← h.invol (o X ⊓ o Y)]
@@ -125,6 +135,7 @@ theorem o_sup (X Y : L) : o (X ⊔ Y) = o X ⊓ o Y := by
 theorem o_inf (X Y : L) : o (X ⊓ Y) = o X ⊔ o Y := by
   rw [← h.invol (o X ⊔ o Y), h.o_sup, h.invol, h.invol]
 
+omit [IsModularLattice L] [WellFoundedGT L] [WellFoundedLT L] in
 /-- For `R = U ∩ U^⊥` and `R ⋖ S ≤ U`, either `S ∩ S^⊥ = R` or `S ≤ S^⊥`. -/
 theorem inf_o_eq {R S U : L} (hR : U ⊓ o U = R) (hS : R ⋖ S) (hSU : S ≤ U) : S ⊓ o S = R ∨ S ≤ o S := by
   rcases hS.eq_or_eq (le_inf hS.le ((hR.ge.trans inf_le_right).trans (h.anti hSU))) inf_le_left with h1 | h1

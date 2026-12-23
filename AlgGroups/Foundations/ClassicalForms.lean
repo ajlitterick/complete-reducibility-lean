@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.ClassicalGroups
 import Mathlib.LinearAlgebra.SymplecticGroup
 import Mathlib.LinearAlgebra.QuadraticForm.Radical
@@ -261,7 +266,7 @@ lemma polarBilin_qB_ker_eq_span (h2 : (2 : k) = 0) :
   · rintro ⟨h1, -⟩
     refine ⟨v none, ?_⟩
     funext a
-    rcases a with _ | a <;> simp [Pi.single_apply, h1]
+    rcases a with _ | a <;> simp [h1]
   · rintro ⟨c, rfl⟩
     refine ⟨fun a => by simp, ?_⟩
     simp [h2]
@@ -291,7 +296,7 @@ lemma qB_nondegenerate : (qB l k).Nondegenerate where
       obtain ⟨h1, -⟩ := (polarBilin_qB_eq_zero_iff l k v).1 (LinearMap.mem_ker.1 hv)
       refine Submodule.mem_span_singleton.2 ⟨v none, ?_⟩
       funext a
-      rcases a with _ | a <;> simp [Pi.single_apply, h1]
+      rcases a with _ | a <;> simp [h1]
     refine (Submodule.rank_mono this).trans ?_
     exact (rank_span_le _).trans (by simp)
 

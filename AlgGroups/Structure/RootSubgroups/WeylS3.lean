@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.WeylElements
-import AlgGroups.Structure.SemisimpleAut
-import AlgGroups.Structure.CentreQuotient
-import AlgGroups.Structure.LeviWeyl
+import AlgGroups.Structure.CentreQuotient.Basic
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 /-!
@@ -171,7 +174,7 @@ variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- `γ(ζ) ≠ 1` as soon as `ζ ^ ⟨χ, γ⟩ ≠ 1` for some character `χ` of `T`. -/
-lemma cocharEval_ne_one_of_zpow_ne_one {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma cocharEval_ne_one_of_zpow_ne_one {γ : Cocharacter k (Spec[k] A)}
     (hγ : CocharFactorsThrough I γ) {ζ : kˣ} (χ : CharLattice k I)
     (h : ζ ^ (cocharLatticeOf I γ hγ χ) ≠ 1) : cocharEval (k := k) γ ζ ≠ 1 := by
   intro h1
@@ -191,7 +194,7 @@ lemma cocharEval_ne_one_of_zpow_ne_one {γ : Cocharacter k ((Spec ↧A).asOver (
   change ((ζ ^ (cocharLatticeOf I γ hγ (Additive.ofMul (Additive.toMul χ))) : kˣ) : k) = 1
   rw [← e1, hpa, h1, ← cocharEval_one (k := k) γ, ← hp1a, e2, one_zpow, Units.val_one]
 
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- **The subgroup `⟨α^∨(ζ), n_α(1)⟩ ≅ S₃` in characteristic `2`.** Let `2 = 0` in `k`, `α` a
 root and `ζ ∈ kˣ` of order `3`. There are a Steinberg normalisation `c ≠ 0` and a cocharacter `γ`
@@ -200,18 +203,18 @@ through `T` realising `α^∨` such that, with `t = γ(ζ) = α^∨(ζ)` and `w 
 `⟨t, w⟩ ≅ S₃`. -/
 theorem exists_steinM_coroot_S3 {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (h2 : (2 : k) = 0) {ζ : kˣ} (hζ : orderOf ζ = 3) :
-    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I,
-      (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-        (rootDatum I hred hT (hasReflections I hred hT)).s α ∧
-      ∃ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ),
-        cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α ∧
+    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I,
+      (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+        (weylRootDatum I hred hT).s α ∧
+      ∃ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ),
+        cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α ∧
         cocharEval (k := k) γ ζ ^ 3 = 1 ∧ cocharEval (k := k) γ ζ ≠ 1 ∧
         steinM I hred hT hα c 1 ^ 2 = 1 ∧
         steinM I hred hT hα c 1 * cocharEval (k := k) γ ζ * (steinM I hred hT hα c 1)⁻¹ =
           (cocharEval (k := k) γ ζ)⁻¹ ∧
         Nonempty (Subgroup.closure {cocharEval (k := k) γ ζ, steinM I hred hT hα c 1} ≃*
           Equiv.Perm (Fin 3)) := by
-  set D := rootDatum I hred hT (hasReflections I hred hT)
+  set D := weylRootDatum I hred hT
   obtain ⟨c, hc, hm, hms, hact, hγall⟩ := exists_steinM_weyl I hred hT hα
   obtain ⟨γ, hγ, hγα⟩ := exists_cocharLatticeOf_eq I hT.isTorus (D.coroot α)
   obtain ⟨-, -, hw2'⟩ := hγall γ hγ hγα
@@ -226,12 +229,12 @@ theorem exists_steinM_coroot_S3 {α : CharLattice k I} (hα : α ∈ rootSet I h
     rw [hγα, hαα, zpow_two, ← pow_two]
     exact pow_ne_one_of_lt_orderOf (by norm_num) (by rw [hζ]; norm_num)
   -- `w⁻¹ = w` since `w² = 1`.
-  have hwinv : (⟨w, hm⟩ : normalizerPoints k I)⁻¹ = ⟨w, hm⟩ := by
+  have hwinv : (⟨w, hm⟩ : normaliserPoints k I)⁻¹ = ⟨w, hm⟩ := by
     apply Subtype.ext
     change w⁻¹ = w
     rw [inv_eq_iff_mul_eq_one, ← pow_two, hw2]
   have hlat : cocharLatticeOf I γ.neg (cocharFactorsThrough_neg I hγ) =
-      (QuotientGroup.mk (⟨w, hm⟩ : normalizerPoints k I) : WeylGroup k I) •
+      (QuotientGroup.mk (⟨w, hm⟩ : normaliserPoints k I) : WeylGroup k I) •
         cocharLatticeOf I γ hγ := by
     refine AddMonoidHom.ext fun x => ?_
     rw [cocharLatticeOf_neg I γ hγ, weylGroup_smul_cocharLattice_apply, ← QuotientGroup.mk_inv, hwinv,

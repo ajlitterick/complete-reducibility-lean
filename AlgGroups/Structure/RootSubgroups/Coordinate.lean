@@ -1,7 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Basic
 import AlgGroups.Structure.RootSubgroups.Polynomial
-import AlgGroups.Structure.LeviCentre
-import AlgGroups.Structure.SolvableTori
+import AlgGroups.Structure.Levi.LeviCentre
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
 
 /-!
@@ -13,16 +17,16 @@ the root subgroup (`I_{U_α} = rootSubgroupIdeal I hT α`).
 
 ## Main definitions and statements
 
-* (S1.d) `rootSubgroupQuotBialgEquiv`: the bridge `rootSubgroupQuotEquiv` as a bialgebra
+* `rootSubgroupQuotBialgEquiv`: the bridge `rootSubgroupQuotEquiv` as a bialgebra
   isomorphism `k[U_α] ≃ k[U_{C_α}(λ_α)]`.
-* (S1.d) `rootSubgroupBialgEquiv hred hT hα : GaHopf k ≃ₐc[k] A ⧸ I_{U_α}`, the comorphism of an
+* `rootSubgroupBialgEquiv hred hT hα : GaHopf k ≃ₐc[k] A ⧸ I_{U_α}`, the comorphism of an
   isomorphism `x_α : 𝔾ₐ ≅ U_α`, and `rootCoord hred hT hα`, the image of `X`; it is homogeneous of
   positive degree for the `λ_α`-grading (`rootCoord_mem_uniGradeSubmodule`).
-* (S1.e) `torusPtChar t ht : X(T) → k`, the evaluation `χ ↦ χ(t)` of characters at a `k`-point `t`
+* `torusPtChar t ht : X(T) → k`, the evaluation `χ ↦ χ(t)` of characters at a `k`-point `t`
   of `T`, and `Ad_of_mem_pdWeightSpace`: `Ad(t) D = α(t) D` for `D ∈ 𝔤_α`.
-* (S1.e) `rootConj t ht`: the automorphism of `k[U_α]` induced by `conj_t`, and
+* `rootConj t ht`: the automorphism of `k[U_α]` induced by `conj_t`, and
   `rootConj_rootCoord`: `conj_t (x) = α(t) x` for the coordinate `x = rootCoord`.
-* (S1.e) `rootPt a`: the `k`-point `x_α(a)` of `G`, and `torusPt_mul_rootPt_mul_inv`:
+* `rootPt a`: the `k`-point `x_α(a)` of `G`, and `torusPt_mul_rootPt_mul_inv`:
   `t · x_α(a) · t⁻¹ = x_α(α(t) a)`, the convention of `RootSubgroup.conj_eq`.
 -/
 
@@ -40,12 +44,6 @@ section Bridge
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k]
-
-omit [IsDomain A] in
-/-- The coefficient ring `A ⧸ J` of the Levi subgroup `C_α` is of finite type. -/
-lemma finiteType_rootLeviQuot (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I) :
-    Algebra.FiniteType k (A ⧸ rootLeviIdeal I hT α) :=
-  Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
 
 omit [IsDomain A] in
 lemma rootCochar_factors_rootLevi (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I) :
@@ -86,23 +84,23 @@ lemma rootSubgroupQuotBialgEquiv_mk (hT : IsMaxTorusIdeal k A I) (α : CharLatti
 
 end Bridge
 
-/-! ### S1.d: `U_α ≅ 𝔾ₐ` -/
+/-! ### `U_α ≅ 𝔾ₐ` -/
 
 section Coordinate
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k]
 
-/-- **S1.d.** `k[U_α] ≅ k[𝔾ₐ]` as bialgebras, the image of `X` in `k[U_{C_α}(λ_α)]` being
+/-- `k[U_α] ≅ k[𝔾ₐ]` as bialgebras, the image of `X` in `k[U_{C_α}(λ_α)]` being
 homogeneous of positive degree for the `λ_α`-grading. -/
-theorem exists_rootSubgroupBialgEquiv (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_rootSubgroupBialgEquiv (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     ∃ (n₀ : ℕ) (e : GaHopf k ≃ₐc[k] A ⧸ rootSubgroupIdeal I hT α), 0 < n₀ ∧
       rootSubgroupQuotBialgEquiv I hT α (e (GaHopf.X k)) ∈
         uniGradeSubmodule (k := k) (A := A ⧸ rootLeviIdeal I hT α)
           (cocharRestrict (rootLeviIdeal I hT α) (rootCochar I hT α)
           (rootCochar_factors_rootLevi I hT α)) n₀ := by
-  have _ := finiteType_rootLeviQuot I hT α
+  have _ := finiteType_rootLevi I hT α
   have _ : _root_.IsReduced (A ⧸ rootLeviIdeal I hT α) := inferInstance
   set c' := cocharRestrict (rootLeviIdeal I hT α) (rootCochar I hT α)
     (rootCochar_factors_rootLevi I hT α)
@@ -124,30 +122,30 @@ theorem exists_rootSubgroupBialgEquiv (hred : IsReductive k ((Spec ↧A).asOver 
   rw [BialgEquiv.apply_symm_apply, hex]
   exact hx
 
-/-- **S1.d.** The comorphism `k[U_α] → k[𝔾ₐ]`, inverted: `x_α : 𝔾ₐ ≅ U_α`. -/
-noncomputable def rootSubgroupBialgEquiv (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+/-- The comorphism `k[U_α] → k[𝔾ₐ]`, inverted: `x_α : 𝔾ₐ ≅ U_α`. -/
+noncomputable def rootSubgroupBialgEquiv (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     GaHopf k ≃ₐc[k] A ⧸ rootSubgroupIdeal I hT α :=
   (exists_rootSubgroupBialgEquiv I hred hT hα).choose_spec.choose
 
 /-- The `λ_α`-degree of the coordinate of `U_α`. -/
-noncomputable def rootCoordDeg (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def rootCoordDeg (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) : ℕ :=
   (exists_rootSubgroupBialgEquiv I hred hT hα).choose
 
 /-- **The coordinate `x` of `U_α`**: `k[U_α] = k[x]`, `x` primitive. -/
-noncomputable def rootCoord (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def rootCoord (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     A ⧸ rootSubgroupIdeal I hT α :=
   rootSubgroupBialgEquiv I hred hT hα (GaHopf.X k)
 
-lemma rootCoordDeg_pos (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootCoordDeg_pos (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     0 < rootCoordDeg I hred hT hα :=
   (exists_rootSubgroupBialgEquiv I hred hT hα).choose_spec.choose_spec.1
 
 /-- The coordinate is homogeneous of positive degree for the `λ_α`-grading of `k[U_{C_α}(λ_α)]`. -/
-lemma rootCoord_mem_uniGradeSubmodule (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootCoord_mem_uniGradeSubmodule (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     rootSubgroupQuotBialgEquiv I hT α (rootCoord I hred hT hα) ∈
       uniGradeSubmodule (k := k) (A := A ⧸ rootLeviIdeal I hT α) (cocharRestrict (rootLeviIdeal I hT α) (rootCochar I hT α)
@@ -156,7 +154,7 @@ lemma rootCoord_mem_uniGradeSubmodule (hred : IsReductive k ((Spec ↧A).asOver 
 
 end Coordinate
 
-/-! ### S1.e: the action of `T(k)` on `Lie G` and on the coordinate of `U_α` -/
+/-! ### The action of `T(k)` on `Lie G` and on the coordinate of `U_α` -/
 
 section TorusPoints
 
@@ -178,7 +176,7 @@ lemma torusPtChar_ofAdd (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofCo
       Ideal.Quotient.liftₐ I t.ofConv ht (Additive.toMul χ).val := rfl
 
 /-- A `k`-point of a torus `T` is the point of `T` given by evaluating characters at it. -/
-lemma diagPoint_torusPtChar (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+lemma diagPoint_torusPtChar (hT : IsTorus k (Spec[k] (A ⧸ I)))
     (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) :
     diagPoint (M := CharLattice k I) (torusChar I hT) (torusPtChar I t ht) = t := by
   have key : (AddMonoidAlgebra.lift k k (CharLattice k I) (torusPtChar I t ht)).comp
@@ -223,7 +221,7 @@ lemma conjAlgEquiv_diagPoint_diagConjCoeff [Algebra.FiniteType k A] [_root_.IsRe
 /-- **Weights of `T(k)` on `Lie G`.** For `D` in the `α`-weight space `𝔤_α` and `t ∈ T(k)`,
 `D ∘ conj_t = α(t) D`, i.e. `Ad(t) D = α(t) D`. -/
 theorem pointDerivation_conjAlgEquiv_of_mem_pdWeightSpace [Algebra.FiniteType k A]
-    [_root_.IsReduced A] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+    [_root_.IsReduced A] (hT : IsTorus k (Spec[k] (A ⧸ I)))
     (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) {α : CharLattice k I}
     {D : PointDerivation k A} (hD : D ∈ pdWeightSpace I hT α) (a : A) :
     D (conjAlgEquiv t a) = torusPtChar I t ht (Multiplicative.ofAdd α) * D a := by
@@ -250,7 +248,7 @@ theorem pointDerivation_conjAlgEquiv_of_mem_pdWeightSpace [Algebra.FiniteType k 
 
 /-- **Weights of `T(k)` on `Lie G`** (`Ad` form): `Ad(t) D = α(t) • D` for `D ∈ 𝔤_α`. -/
 theorem Ad_of_mem_pdWeightSpace [Algebra.FiniteType k A]
-    [_root_.IsReduced A] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+    [_root_.IsReduced A] (hT : IsTorus k (Spec[k] (A ⧸ I)))
     (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) {α : CharLattice k I}
     {D : PointDerivation k A} (hD : D ∈ pdWeightSpace I hT α) :
     Ad t D = torusPtChar I t ht (Multiplicative.ofAdd α) • D := by
@@ -268,14 +266,14 @@ variable (I : Ideal A) [I.IsHopfIdeal k]
 omit [IsDomain A] [I.IsHopfIdeal k] in
 /-- A `k`-point of `T` lies in the Levi subgroup `L_G(λ)` of a cocharacter `λ` through `T`. -/
 lemma mem_leviSubgroup_of_torus (hT : IsMaxTorusIdeal k A I)
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c)
+    {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c)
     (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) : t ∈ leviSubgroup k k c :=
   (killsIdeal_levi_iff k t).mp fun x hx =>
     ht x (dynamicLeviIdeal_le_of_cocharFactorsThrough hT.toIsTorusIdeal hc hx)
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 /-- Conjugation by `g ∈ L_G(λ)(k)` preserves `I_{U_G(λ)}`. -/
-lemma conjAlgEquiv_mem_dynamicUnipotentIdeal {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma conjAlgEquiv_mem_dynamicUnipotentIdeal {c : Cocharacter k (Spec[k] A)}
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) {a : A}
     (ha : a ∈ dynamicUnipotentIdeal k A c) : conjAlgEquiv g a ∈ dynamicUnipotentIdeal k A c := by
   have hle : dynamicUnipotentIdeal k A c ≤
@@ -349,7 +347,7 @@ lemma pointDerivation_aeval_eq_zero {D : PointDerivation k A} {a₀ : A} (h : D 
 
 /-- `conj_t` scales the coordinate of `U_α`: `conj_t (x) = s x` for some `s ∈ k`
 (automorphisms of `k[x]` preserving the counit are `x ↦ s x`). -/
-lemma exists_rootConj_rootCoord (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma exists_rootConj_rootCoord (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) :
     ∃ s : k, rootConj I hT α t ht (rootCoord I hred hT hα) = s • rootCoord I hred hT hα := by
@@ -389,11 +387,11 @@ lemma exists_rootConj_rootCoord (hred : IsReductive k ((Spec ↧A).asOver (Spec 
   change rootConj I hT α t ht (e (GaHopf.X k)) = _ • e (GaHopf.X k)
   rw [← map_smul, ← hpX, hp, BialgEquiv.apply_symm_apply]
 
-/-- **S1.e (coordinates).** For `t ∈ T(k)`, conjugation by `t` multiplies the coordinate `x` of
+/-- For `t ∈ T(k)`, conjugation by `t` multiplies the coordinate `x` of
 `U_α` by `α(t)`: `conj_t (x) = α(t) • x`, where `conj_t` is the comorphism of `g ↦ t g t⁻¹`
 (`h ∘ conj_t = t h t⁻¹` on points). The scalar is identified through `Lie U_α = 𝔤_α`, on which
 `Ad(t)` acts by `α(t)` (`pointDerivation_conjAlgEquiv_of_mem_pdWeightSpace`). -/
-theorem rootConj_rootCoord (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem rootConj_rootCoord (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) :
     rootConj I hT α t ht (rootCoord I hred hT hα) =
@@ -444,16 +442,16 @@ theorem rootConj_rootCoord (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)
 
 /-- **The root homomorphism on `k`-points**: `x_α(a) ∈ G(k)` for `a ∈ k`, the composite
 `A → k[U_α] ≅ k[𝔾ₐ] → k`, `X ↦ a`. -/
-noncomputable def rootPt (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def rootPt (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) (a : k) :
     WithConv (A →ₐ[k] k) :=
   WithConv.toConv ((GaHopf.aeval k a).comp
     (((rootSubgroupBialgEquiv I hred hT hα).symm : A ⧸ rootSubgroupIdeal I hT α →ₐ[k] GaHopf k).comp
       (Ideal.Quotient.mkₐ k (rootSubgroupIdeal I hT α))))
 
-/-- **S1.e (points).** For `t ∈ T(k)` and `a ∈ k`: `t · x_α(a) · t⁻¹ = x_α(α(t) a)` in `G(k)`
+/-- For `t ∈ T(k)` and `a ∈ k`: `t · x_α(a) · t⁻¹ = x_α(α(t) a)` in `G(k)`
 (the convention of `RootSubgroup.conj_eq`). -/
-theorem torusPt_mul_rootPt_mul_inv (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem torusPt_mul_rootPt_mul_inv (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) (a : k) :
     t * rootPt I hred hT hα a * t⁻¹ =
@@ -486,20 +484,20 @@ theorem torusPt_mul_rootPt_mul_inv (hred : IsReductive k ((Spec ↧A).asOver (Sp
   rfl
 
 /-- The comorphism `A → k[U_α] ≅ k[𝔾ₐ]` of the root subgroup `x_α : 𝔾ₐ → G`. -/
-noncomputable def rootComorph (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def rootComorph (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     A →ₐ[k] GaHopf k :=
   ((rootSubgroupBialgEquiv I hred hT hα).symm : A ⧸ rootSubgroupIdeal I hT α →ₐ[k] GaHopf k).comp
     (Ideal.Quotient.mkₐ k (rootSubgroupIdeal I hT α))
 
-lemma counit_rootComorph (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma counit_rootComorph (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) (a : A) :
     Coalgebra.counit (R := k) (rootComorph I hred hT hα a) = Coalgebra.counit (R := k) a := by
   change Coalgebra.counit (R := k)
     ((rootSubgroupBialgEquiv I hred hT hα).symm (Ideal.Quotient.mk _ a)) = _
   rw [CoalgHomClass.counit_comp_apply, Bialgebra.Quotient.counit_mk]
 
-lemma rootComorph_surjective (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootComorph_surjective (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     Function.Surjective (rootComorph I hred hT hα) := by
   intro q

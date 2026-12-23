@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.RootData.ExceptionalCartanData
 
 /-!
@@ -22,7 +27,7 @@ All results are proved by `decide +kernel` on the explicit Bourbaki-ordered matr
   graphs.
 * `levi_components_rank_ge_three_E8`: the node subsets of `E₈` all of whose components have at
   least `3` nodes have types `A₃, A₃A₃, A₃A₄, A₄, …, A₇, D₄, …, D₇, E₆, E₇, E₈`.
-* `cartanMatrix_E7_eq_submatrix_E8`, `cartanMatrix_E6_eq_submatrix_E7`: `E₆ ⊂ E₇ ⊂ E₈` as the first
+* `cartanMatrixE7_eq_submatrix_E8`, `cartanMatrixE6_eq_submatrix_E7`: `E₆ ⊂ E₇ ⊂ E₈` as the first
   nodes.
 * `F₄`: connected `3`-subsets are the `B₃` and `C₃` bases, the small-subset analysis, and
   orthogonality of the highest short (long) root to the `B₃` (`C₃`) base.
@@ -87,36 +92,36 @@ least `3` nodes has type `A₃`, `A₃A₃`, `A₃A₄`, `A₄`, `A₅`, `A₆`,
 `E₆`, `E₇` or `E₈`. (The list is exact: it omits nothing that occurs and contains nothing
 that does not; the latter is the content of `exists_levi_types_E8` below.) -/
 theorem levi_components_rank_ge_three_E8 :
-    ∀ S : Finset (Fin 8), S.Nonempty → (∀ C ∈ components cartanMatrix_E8 S, 3 ≤ C.card) →
-      leviTypes cartanMatrix_E8 S ∈ leviTypesRankGeThree := by
-  rw [show cartanMatrix_E8 = _ from cartanMatrix_E8_eq]
+    ∀ S : Finset (Fin 8), S.Nonempty → (∀ C ∈ components cartanMatrixE8 S, 3 ≤ C.card) →
+      leviTypes cartanMatrixE8 S ∈ leviTypesRankGeThree := by
+  rw [show cartanMatrixE8 = _ from cartanMatrixE8_eq]
   decide +kernel
 
 /-- Every type in the list actually occurs (witnessing node subsets in Bourbaki order). -/
 theorem exists_levi_types_E8 :
     ∀ T ∈ leviTypesRankGeThree, ∃ S : Finset (Fin 8), S.Nonempty ∧
-      (∀ C ∈ components cartanMatrix_E8 S, 3 ≤ C.card) ∧ leviTypes cartanMatrix_E8 S = T := by
-  rw [show cartanMatrix_E8 = _ from cartanMatrix_E8_eq]
+      (∀ C ∈ components cartanMatrixE8 S, 3 ≤ C.card) ∧ leviTypes cartanMatrixE8 S = T := by
+  rw [show cartanMatrixE8 = _ from cartanMatrixE8_eq]
   decide +kernel
 
 /-- `E₇` is the subdiagram of `E₈` on the first seven nodes. -/
-theorem cartanMatrix_E7_eq_submatrix_E8 :
-    cartanMatrix_E8.submatrix (Fin.castLE (by norm_num : 7 ≤ 8))
-      (Fin.castLE (by norm_num : 7 ≤ 8)) = cartanMatrix_E7 := by
-  rw [cartanMatrix_E8_eq, cartanMatrix_E7_eq]; decide +kernel
+theorem cartanMatrixE7_eq_submatrix_E8 :
+    cartanMatrixE8.submatrix (Fin.castLE (by norm_num : 7 ≤ 8))
+      (Fin.castLE (by norm_num : 7 ≤ 8)) = cartanMatrixE7 := by
+  rw [cartanMatrixE8_eq, cartanMatrixE7_eq]; decide +kernel
 
 /-- `E₆` is the subdiagram of `E₇` on the first six nodes. -/
-theorem cartanMatrix_E6_eq_submatrix_E7 :
-    cartanMatrix_E7.submatrix (Fin.castLE (by norm_num : 6 ≤ 7))
-      (Fin.castLE (by norm_num : 6 ≤ 7)) = cartanMatrix_E6 := by
-  rw [cartanMatrix_E7_eq, cartanMatrix_E6_eq]; decide +kernel
+theorem cartanMatrixE6_eq_submatrix_E7 :
+    cartanMatrixE7.submatrix (Fin.castLE (by norm_num : 6 ≤ 7))
+      (Fin.castLE (by norm_num : 6 ≤ 7)) = cartanMatrixE6 := by
+  rw [cartanMatrixE7_eq, cartanMatrixE6_eq]; decide +kernel
 
 /-- The node subsets of `E₈` consisting of the first `7` (resp. `6`) nodes have types `E₇`
 (resp. `E₆`). -/
 theorem leviTypes_E8_first_nodes :
-    leviTypes cartanMatrix_E8 (univ.filter fun i : Fin 8 => i.val < 7) = {some .E7} ∧
-    leviTypes cartanMatrix_E8 (univ.filter fun i : Fin 8 => i.val < 6) = {some .E6} := by
-  rw [cartanMatrix_E8_eq]; decide +kernel
+    leviTypes cartanMatrixE8 (univ.filter fun i : Fin 8 => i.val < 7) = {some .E7} ∧
+    leviTypes cartanMatrixE8 (univ.filter fun i : Fin 8 => i.val < 6) = {some .E6} := by
+  rw [cartanMatrixE8_eq]; decide +kernel
 
 /-! ### Type `F₄` -/
 
@@ -130,41 +135,41 @@ def reflectCoeff {n : ℕ} (K : Matrix (Fin n) (Fin n) ℤ) (i : Fin n) (c : Fin
 
 /-- The coefficient vector of the highest short root of `F₄` in the simple roots `α₁, …, α₄`
 (`α₁, α₂` long), the dominant short root. -/
-def highestShortRootCoeff_F4 : Fin 4 → ℤ := ![1, 2, 3, 2]
+def highestShortRootCoeffF4 : Fin 4 → ℤ := ![1, 2, 3, 2]
 
 /-- The highest long root of `F₄`, as an integer vector. -/
-def highestLongRootCoeff_F4 : Fin 4 → ℤ := fun i => (highestRootCoeffData_F4 i : ℤ)
+def highestLongRootCoeffF4 : Fin 4 → ℤ := fun i => (highestRootCoeffDataF4 i : ℤ)
 
 /-- The squared length `(β, β)` of `β = ∑ c_i α_i` for the normalised form (long roots have
 length `2`). -/
-def normSq_F4 (c : Fin 4 → ℤ) : ℚ :=
-  ∑ i, ∑ j, (c i : ℚ) * (c j : ℚ) * gramOfCartan cartanMatrix_F4 normalisedSymmetriser_F4 i j
+def normSqF4 (c : Fin 4 → ℤ) : ℚ :=
+  ∑ i, ∑ j, (c i : ℚ) * (c j : ℚ) * gramOfCartan cartanMatrixF4 normalisedSymmetriserF4 i j
 
 /-- The highest short root of `F₄` is a root (it is `s₄ s₃ s₂ s₃ s₁ s₂ s₃`-type word applied to
 the simple root `α₄`, i.e. in the Weyl-group orbit of `α₄`), is short, and is dominant with
 `⟨β, α_i^∨⟩ = δ_{i4}`; hence it is the highest short root. -/
 theorem highestShortRoot_F4_isRoot :
     (([2, 1, 0, 2, 1, 2, 3] : List (Fin 4)).foldl
-        (fun c i => reflectCoeff cartanMatrix_F4 i c) ![0, 0, 0, 1]) = highestShortRootCoeff_F4 ∧
-    normSq_F4 highestShortRootCoeff_F4 = 1 ∧
-    (∀ i, coeffPairing cartanMatrix_F4 highestShortRootCoeff_F4 i = if i = 3 then 1 else 0) := by
-  rw [cartanMatrix_F4_eq]
+        (fun c i => reflectCoeff cartanMatrixF4 i c) ![0, 0, 0, 1]) = highestShortRootCoeffF4 ∧
+    normSqF4 highestShortRootCoeffF4 = 1 ∧
+    (∀ i, coeffPairing cartanMatrixF4 highestShortRootCoeffF4 i = if i = 3 then 1 else 0) := by
+  rw [cartanMatrixF4_eq]
   refine ⟨?_, ?_, ?_⟩
   · decide +kernel
-  · simp [normSq_F4, highestShortRootCoeff_F4, gramOfCartan, normalisedSymmetriser_F4,
-      cartanMatrix_F4_eq, Fin.sum_univ_four]
+  · simp [normSqF4, highestShortRootCoeffF4, gramOfCartan, normalisedSymmetriserF4,
+      cartanMatrixF4_eq, Fin.sum_univ_four]
     norm_num
   · intro i; fin_cases i <;> decide +kernel
 
 /-- The highest long root of `F₄` has length `2` (is long) and is orthogonal exactly to the nodes
 `α₂, α₃, α₄`. -/
 theorem highestLongRoot_F4_pairing :
-    normSq_F4 highestLongRootCoeff_F4 = 2 ∧
-    (∀ i, coeffPairing cartanMatrix_F4 highestLongRootCoeff_F4 i = if i = 0 then 1 else 0) := by
-  rw [cartanMatrix_F4_eq]
+    normSqF4 highestLongRootCoeffF4 = 2 ∧
+    (∀ i, coeffPairing cartanMatrixF4 highestLongRootCoeffF4 i = if i = 0 then 1 else 0) := by
+  rw [cartanMatrixF4_eq]
   refine ⟨?_, ?_⟩
-  · simp [normSq_F4, highestLongRootCoeff_F4, highestRootCoeffData_F4, gramOfCartan,
-      normalisedSymmetriser_F4, cartanMatrix_F4_eq, Fin.sum_univ_four]
+  · simp [normSqF4, highestLongRootCoeffF4, highestRootCoeffDataF4, gramOfCartan,
+      normalisedSymmetriserF4, cartanMatrixF4_eq, Fin.sum_univ_four]
     norm_num
   · intro i; fin_cases i <;> decide +kernel
 
@@ -172,7 +177,7 @@ theorem highestLongRoot_F4_pairing :
 is orthogonal to the simple roots `α₁, α₂, α₃` (the base of the `B₃` Levi subsystem), hence to
 every root of it. -/
 theorem highestShortRoot_F4_orthogonal_B3 :
-    ∀ i : Fin 4, i.val < 3 → coeffPairing cartanMatrix_F4 highestShortRootCoeff_F4 i = 0 := by
+    ∀ i : Fin 4, i.val < 3 → coeffPairing cartanMatrixF4 highestShortRootCoeffF4 i = 0 := by
   intro i hi
   have := (highestShortRoot_F4_isRoot).2.2 i
   rw [this]; simp; omega
@@ -180,7 +185,7 @@ theorem highestShortRoot_F4_orthogonal_B3 :
 /-- **`F₄`, `C₃` case**: the highest long root is orthogonal to `α₂, α₃, α₄` (the base of the `C₃`
 Levi subsystem), hence to every root of it. -/
 theorem highestLongRoot_F4_orthogonal_C3 :
-    ∀ i : Fin 4, 1 ≤ i.val → coeffPairing cartanMatrix_F4 highestLongRootCoeff_F4 i = 0 := by
+    ∀ i : Fin 4, 1 ≤ i.val → coeffPairing cartanMatrixF4 highestLongRootCoeffF4 i = 0 := by
   intro i hi
   have := (highestLongRoot_F4_pairing).2 i
   rw [this]; simp; omega
@@ -188,23 +193,23 @@ theorem highestLongRoot_F4_orthogonal_C3 :
 /-- The `B₃` Levi subsystem of `F₄` is on the nodes `0, 1, 2`: the first three nodes have the
 Cartan matrix of `B₃`. -/
 theorem cartanMatrix_B3_eq_submatrix_F4 :
-    cartanMatrix_F4.submatrix (Fin.castLE (by norm_num : 3 ≤ 4))
+    cartanMatrixF4.submatrix (Fin.castLE (by norm_num : 3 ≤ 4))
       (Fin.castLE (by norm_num : 3 ≤ 4)) = CartanMatrix.B 3 := by
-  rw [cartanMatrix_F4_eq]; decide +kernel
+  rw [cartanMatrixF4_eq]; decide +kernel
 
 /-- The `C₃` Levi subsystem of `F₄` is on the nodes `1, 2, 3`, in the reversed order (Mathlib's
 `C n` has its long root last). -/
 theorem cartanMatrix_C3_eq_submatrix_F4 :
-    cartanMatrix_F4.submatrix (fun i : Fin 3 => Fin.succ (Fin.rev i))
+    cartanMatrixF4.submatrix (fun i : Fin 3 => Fin.succ (Fin.rev i))
       (fun i : Fin 3 => Fin.succ (Fin.rev i)) = CartanMatrix.C 3 := by
-  rw [cartanMatrix_F4_eq]; decide +kernel
+  rw [cartanMatrixF4_eq]; decide +kernel
 
 /-- The connected node subsets of `F₄` with three nodes are exactly `{α₁,α₂,α₃}` (type `B₃`) and
 `{α₂,α₃,α₄}` (type `C₃`). -/
 theorem connected_three_subsets_F4 :
-    ∀ S : Finset (Fin 4), S.card = 3 → (components cartanMatrix_F4 S).card = 1 →
+    ∀ S : Finset (Fin 4), S.card = 3 → (components cartanMatrixF4 S).card = 1 →
       S = {0, 1, 2} ∨ S = {1, 2, 3} := by
-  rw [cartanMatrix_F4_eq]; decide +kernel
+  rw [cartanMatrixF4_eq]; decide +kernel
 
 /-- The Cartan entries at `(i, j)` are of type `A₂` (`-1, -1`) or `B₂` (product `2`). -/
 def isA2OrB2Entries {n : ℕ} (K : Matrix (Fin n) (Fin n) ℤ) (i j : Fin n) : Bool :=
@@ -222,11 +227,11 @@ subsystem) with no component of size `3` and some component of size `2` has exac
 of size `2` and no other component of size `≥ 2`; that component is `{i, j}` with Cartan entries
 of type `A₂` (`-1, -1`) or `B₂` (product `2`). -/
 theorem small_levi_F4 :
-    ∀ S : Finset (Fin 4), S ≠ univ → (∀ C ∈ components cartanMatrix_F4 S, C.card ≠ 3) →
-      (∃ C ∈ components cartanMatrix_F4 S, C.card = 2) →
-      S.card ≤ 3 ∧ ∃ C ∈ components cartanMatrix_F4 S, C.card = 2 ∧
-        (∀ D ∈ components cartanMatrix_F4 S, D ≠ C → D.card = 1) ∧
-        IsA2OrB2Pair cartanMatrix_F4 C := by
+    ∀ S : Finset (Fin 4), S ≠ univ → (∀ C ∈ components cartanMatrixF4 S, C.card ≠ 3) →
+      (∃ C ∈ components cartanMatrixF4 S, C.card = 2) →
+      S.card ≤ 3 ∧ ∃ C ∈ components cartanMatrixF4 S, C.card = 2 ∧
+        (∀ D ∈ components cartanMatrixF4 S, D ≠ C → D.card = 1) ∧
+        IsA2OrB2Pair cartanMatrixF4 C := by
   decide +kernel
 
 end SimpleDynkinType

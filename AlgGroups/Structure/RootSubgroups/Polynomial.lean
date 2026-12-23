@@ -1,8 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Graded
 import AlgGroups.Structure.RootSubgroups.Cotangent
 import AlgGroups.Structure.RootSubgroups.Ga
 import Mathlib.RingTheory.MvPolynomial.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # `k[U_G(λ)]` is a polynomial ring
@@ -153,7 +157,7 @@ lemma polynomial_aeval_bijective_of_fin_one {k B : Type*} [CommRing k] [CommRing
 section Dynamic
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 local notation "I_U" => dynamicUnipotentIdeal k A c
 
@@ -288,7 +292,7 @@ theorem bialgEquiv_gaHopf_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k
   obtain ⟨deg, x, hdeg, hx, hbij⟩ := exists_algEquiv_mvPolynomial_dynamicUnipotent c
   have h1 := polynomial_aeval_bijective_of_fin_one hd x hbij
   set i₀ : Fin (Module.finrank k (PointDerivation k (A ⧸ I_U))) := ⟨0, by omega⟩
-  refine ⟨deg i₀, x i₀, bialgEquiv_gaHopf_of_graded (uniGradeSubmodule c) (hdeg i₀) (hx i₀) h1
+  refine ⟨deg i₀, x i₀, bialgEquivGaHopfOfGraded (uniGradeSubmodule c) (hdeg i₀) (hx i₀) h1
     (gradedComul_uniGradeSubmodule c), hdeg i₀, hx i₀, ?_⟩
   change GaHopf.aeval k (x i₀) (GaHopf.X k) = _
   simp

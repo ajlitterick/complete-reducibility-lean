@@ -1,10 +1,11 @@
-import AlgGroups.Structure.NilpotentH1
-import AlgGroups.Structure.CocharImage
-import AlgGroups.Structure.SubgroupClass
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.TwoRootFixed
-import CompleteReducibility.CitedLinearlyReductive
+import CompleteReducibility.LeviCR
 import CompleteReducibility.ReductivePair
-import CompleteReducibility.UnipotentConjugacy
 
 /-!
 # Complete reducibility of `⟨t, w⟩` for `t` in a maximal torus and `w` in its normaliser
@@ -16,13 +17,12 @@ import CompleteReducibility.UnipotentConjugacy
   `U_λ(k)`-conjugate into `L_λ(k)`.
 * `cocharFactorsThrough_of_commute`: if no root of `L` is trivial on `t ∈ T(k)`, every cocharacter
   of `L` commuting with `t` is a cocharacter of `T`.
-* `mem_leviSubgroup_of_mem_normalizerPoints_of_mem_parSubgroup`: `N_G(T)(k) ∩ P_d(k) ≤ L_d(k)` for
+* `mem_leviSubgroup_of_mem_normaliserPoints_of_mem_parSubgroup`: `N_G(T)(k) ∩ P_d(k) ≤ L_d(k)` for
   `d ∈ Y(T)`.
 * `isGCompletelyReducible_levi_of_torus_of_weyl`: if `t ∈ T(k)` has order prime to `p`, no root of
   `L` is trivial on `t`, and `w ∈ N_L(T)(k)`, then `⟨t, w⟩` is `L`-completely reducible.
 * `isGCompletelyReducible_of_torus_of_weyl`: if moreover `⟨t, w⟩` is Zariski closed, it is
-  `G`-completely reducible, modulo the cited `LeviSubgroupCR` (Bate–Martin–Röhrle 2005,
-  Corollary 3.22).
+  `G`-completely reducible (by `leviSubgroupCR`: Bate–Martin–Röhrle 2005, Corollary 3.22).
 -/
 
 universe u
@@ -42,7 +42,7 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
 
 /-- If `t ∈ P_λ(k)` satisfies `tⁿ = 1` with `n ≠ 0` in `k`, then `v t v⁻¹ ∈ L_λ(k)` for some
 `v ∈ U_λ(k)`. -/
-theorem exists_uniSubgroup_conj_mem_leviSubgroup (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_uniSubgroup_conj_mem_leviSubgroup (c : Cocharacter k (Spec[k] A))
     {t : WithConv (A →ₐ[k] k)} (ht : t ∈ parSubgroup k k c) {n : ℕ} (hn0 : 0 < n)
     (hn : (n : k) ≠ 0) (htn : t ^ n = 1) :
     ∃ v ∈ uniSubgroup k k c, v * t * v⁻¹ ∈ leviSubgroup k k c := by
@@ -151,8 +151,8 @@ theorem eq_of_le_of_pointDerivationKill_le {V J : Ideal A} [V.IsHopfIdeal k] [J.
   exact absurd (Submodule.finrank_mono hLie) (by omega)
 
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
-variable {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
+variable {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c)
   {t : WithConv (A →ₐ[k] k)} (ht : ∀ a ∈ I, t.ofConv a = 0)
   (hreg : ∀ α ∈ rootSet I hT.isTorus, cocharLatticeOf I c hc α = 0 →
     torusPtChar I t ht (Multiplicative.ofAdd α) ≠ 1)
@@ -193,7 +193,7 @@ theorem mem_pointDerivationKill_of_Ad_eq_self {D : PointDerivation k A}
 
 /-- **Cocharacters of `C_{L_G(c)}(t)`, `t ∈ T(k)`.** If no root of `L_G(c)` is trivial on `t`,
 every cocharacter of `L_G(c)` commuting with `t` is a cocharacter of `T`. -/
-theorem cocharFactorsThrough_of_commute (d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+theorem cocharFactorsThrough_of_commute (d : Cocharacter k (Spec[k] A))
     (hdL : ∀ lam : kˣ, cocharEval (k := k) d lam ∈ leviSubgroup k k c)
     (hdt : ∀ lam : kˣ, Commute t (cocharEval (k := k) d lam)) :
     CocharFactorsThrough I d := by
@@ -226,7 +226,7 @@ theorem cocharFactorsThrough_of_commute (d : Cocharacter k ((Spec ↧A).asOver (
           (cocharFactorsThrough_iff_le_cocharImageIdeal _ d).mp
             ((cocharFactorsThrough_iff_forall_cocharEval _ d).mpr fun lam =>
               (killsIdeal_levi_iff k _).mpr (hdL lam))
-        have h2 := centralizerPtsIdeal_le_cocharImageIdeal (Subgroup.closure {t}) d (by
+        have h2 := centraliserPtsIdeal_le_cocharImageIdeal (Subgroup.closure {t}) d (by
           intro lam x hx
           have : Subgroup.closure {t} ≤ Subgroup.centralizer {cocharEval (k := k) d lam} := by
             rw [Subgroup.closure_le, Set.singleton_subset_iff, SetLike.mem_coe,
@@ -234,9 +234,9 @@ theorem cocharFactorsThrough_of_commute (d : Cocharacter k ((Spec ↧A).asOver (
             exact (hdt lam).eq
           exact Subgroup.mem_centralizer_singleton_iff.mp (this hx))
         refine ⟨?_, (killsIdeal_levi_iff k _).mp fun a ha => hi a (h1 ha)⟩
-        have h3 : ∀ a ∈ centralizerPtsIdeal (Subgroup.closure {t}), x.ofConv a = 0 :=
+        have h3 : ∀ a ∈ centraliserPtsIdeal (Subgroup.closure {t}), x.ofConv a = 0 :=
           fun a ha => hi a (h2 ha)
-        rw [forall_ofConv_centralizerPtsIdeal_iff, Subgroup.centralizer_closure] at h3
+        rw [forall_ofConv_centraliserPtsIdeal_iff, Subgroup.centralizer_closure] at h3
         exact h3
     intro g hg
     obtain ⟨h1, h2⟩ := this hg
@@ -259,11 +259,11 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 
 /-- If `d ∈ Y(T)`, then `N_G(T)(k) ∩ P_d(k) ≤ L_d(k)`. -/
-theorem mem_leviSubgroup_of_mem_normalizerPoints_of_mem_parSubgroup
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem mem_leviSubgroup_of_mem_normaliserPoints_of_mem_parSubgroup
+    (hred : IsReductive k (Spec[k] A))
     {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I)
-    {d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hd : CocharFactorsThrough I d)
-    {w : WithConv (A →ₐ[k] k)} (hwN : w ∈ normalizerPoints k I) (hwP : w ∈ parSubgroup k k d) :
+    {d : Cocharacter k (Spec[k] A)} (hd : CocharFactorsThrough I d)
+    {w : WithConv (A →ₐ[k] k)} (hwN : w ∈ normaliserPoints k I) (hwP : w ∈ parSubgroup k k d) :
     w ∈ leviSubgroup k k d := by
   have _ : IsDomain (A ⧸ dynamicParabolicIdeal k A d) := isDomain_dynamicParabolic d
   have _ : IsDomain (A ⧸ dynamicParabolicIdeal k A (cocharConj w d)) := isDomain_dynamicParabolic _
@@ -279,7 +279,7 @@ theorem mem_leviSubgroup_of_mem_normalizerPoints_of_mem_parSubgroup
     rw [cocharFactorsThrough_iff_forall_cocharEval] at hd ⊢
     intro s
     rw [cocharEval_cocharConj]
-    exact ((mem_normalizerPoints_iff I w).mp hwN _ (hd s)).1
+    exact ((mem_normaliserPoints_iff I w).mp hwN _ (hd s)).1
   have hL := dynamicLeviIdeal_eq_of_dynamicParabolicIdeal_eq hred hT _ _ hd' hd hP
   obtain ⟨l, v, hl, hv, rfl⟩ := exists_levi_mul_unipotent d ((killsIdeal_parabolic_iff k w).mpr hwP)
   rw [killsIdeal_levi_iff] at hl
@@ -314,13 +314,13 @@ section Main
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
-variable {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
+variable {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c)
   {t : WithConv (A →ₐ[k] k)} (ht : ∀ a ∈ I, t.ofConv a = 0)
   (hreg : ∀ α ∈ rootSet I hT.isTorus, cocharLatticeOf I c hc α = 0 →
     torusPtChar I t ht (Multiplicative.ofAdd α) ≠ 1)
   {m : ℕ} (hm0 : 0 < m) (hm : (m : k) ≠ 0) (htm : t ^ m = 1)
-  {w : WithConv (A →ₐ[k] k)} (hwN : w ∈ normalizerPoints k I) (hwL : w ∈ leviSubgroup k k c)
+  {w : WithConv (A →ₐ[k] k)} (hwN : w ∈ normaliserPoints k I) (hwL : w ∈ leviSubgroup k k c)
 include hred hreg hm0 hm htm hwN hwL
 
 local notation "J" => dynamicLeviIdeal k A c
@@ -369,11 +369,11 @@ theorem isGCompletelyReducible_levi_of_torus_of_weyl :
       (fun s => by
         rw [hde, ← ht', Commute, SemiconjBy, ← map_mul, ← map_mul, (hLiff t').mp hvt s])
   have hwd : w ∈ parSubgroup k k d := by
-    rw [← killsIdeal_parabolic_iff, ← hw', ← killsIdeal_map_mk_iff_pull,
+    rw [← killsIdeal_parabolic_iff, ← hw', ← killsIdeal_map_mk_iff,
       map_mk_dynamicParabolicIdeal _ d hdJ, cocharRestrict_cocharOfQuotient,
       killsIdeal_dynamicParabolicIdeal_cocharConj_iff, inv_inv, killsIdeal_parabolic_iff]
     exact mul_mem (mul_mem hvP hwP) (inv_mem hvP)
-  have hwLd := mem_leviSubgroup_of_mem_normalizerPoints_of_mem_parSubgroup hred hT hdI hwN hwd
+  have hwLd := mem_leviSubgroup_of_mem_normaliserPoints_of_mem_parSubgroup hred hT hdI hwN hwd
   have hvw : v * w' * v⁻¹ ∈ leviSubgroup k k ν := (hLiff w').mpr fun s => hinj (by
     have h := (killsIdeal_dynamicLeviIdeal_iff_commute d w).mp ((killsIdeal_levi_iff k w).mpr hwLd) s
     rw [map_mul, map_mul, ← hde, hw']
@@ -383,11 +383,10 @@ theorem isGCompletelyReducible_levi_of_torus_of_weyl :
   · exact hvt
   · exact hvw
 
-/-- **`⟨t, w⟩` is `G`-completely reducible**, modulo the cited `LeviSubgroupCR` (Bate–Martin–Röhrle
-2005, Corollary 3.22), if it is Zariski closed (for instance finite). The hypotheses on `t` and `w`
+/-- **`⟨t, w⟩` is `G`-completely reducible** if it is Zariski closed (for instance finite). The hypotheses on `t` and `w`
 are those of `isGCompletelyReducible_levi_of_torus_of_weyl`; no condition on the action of `w` on
 the roots of `L` is needed. -/
-theorem isGCompletelyReducible_of_torus_of_weyl (hLevi : LeviSubgroupCR k A)
+theorem isGCompletelyReducible_of_torus_of_weyl
     (hcl : IsZariskiClosedPoints (Subgroup.closure {t, w})) :
     IsGCompletelyReducible k A ((Subgroup.closure {t, w}).map
       (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
@@ -399,7 +398,7 @@ theorem isGCompletelyReducible_of_torus_of_weyl (hLevi : LeviSubgroupCR k A)
     · exact exists_kPointsPullHom_mk_eq J ((killsIdeal_levi_iff k _).mpr hwL)
   have hmap : ((Subgroup.closure {t, w}).comap pull).map pull = Subgroup.closure {t, w} := by
     rw [Subgroup.map_comap_eq, inf_eq_right.mpr hle]
-  have h := (hLevi hred c ((Subgroup.closure {t, w}).comap pull)
+  have h := (leviSubgroupCR hred c ((Subgroup.closure {t, w}).comap pull)
     ((isZariskiClosedPoints_map_pull_iff J _).mp (hmap.symm ▸ hcl))).mp
     (isGCompletelyReducible_levi_of_torus_of_weyl I hred hT hc ht hreg hm0 hm htm hwN hwL)
   rwa [hmap] at h

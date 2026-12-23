@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.SL2.Tensor
 
 /-!
@@ -43,7 +48,7 @@ theorem lin_b {c : ℕ} {M : Type*} [AddCommGroup M] [Module k M] (f : ℕ → M
   rw [this, lin, Module.Basis.constr_basis]
 
 /-- The module of highest weight `c` and dimension `c + 1`. It is simple for `c < p`, but in general not for `c ≥ p`. -/
-noncomputable def simp (k : Type*) [Field k] (c : ℕ) : Fam k (Sp k c) where
+noncomputable def simp (k : Type*) [Field k] (c : ℕ) : OperatorFamily k (Sp k c) where
   X n := lin fun i => if n ≤ i then ((c - i + n).choose n : k) • b k c (i - n) else 0
   Y n := lin fun i => ((i + n).choose n : k) • b k c (i + n)
 
@@ -61,7 +66,7 @@ theorem simp_Y {c i : ℕ} (n : ℕ) : (simp k c).Y n (b k c i) = ((i + n).choos
   · rw [b_of_lt hi, map_zero, b_of_lt (by omega), smul_zero]
 
 theorem simp_h {c i : ℕ} (hi : i ≤ c) : (simp k c).h (b k c i) = ((c : k) - 2 * i) • b k c i := by
-  rw [Fam.h_apply, simp_Y, map_smul]
+  rw [OperatorFamily.h_apply, simp_Y, map_smul]
   have h1 : ((c - i : ℕ) : k) = c - i := Nat.cast_sub hi
   have e1 : (simp k c).Y 1 ((simp k c).X 1 (b k c i)) = ((i : k) * (c - i + 1)) • b k c i := by
     rcases i with _ | i
@@ -93,7 +98,7 @@ theorem lev_simp {p q : ℕ} [CharP k p] (hp : p.Prime) (hle : p ≤ q) (c : ℕ
     push_cast at this; linear_combination this
   have pas2 : ∀ N n : ℕ, ((N + n + 1).choose (n + 1) : k) = ((N + n).choose n : k) + ((N + n).choose (n + 1) : k) := fun N n => by
     rw [Nat.choose_succ_succ]; push_cast; rfl
-  refine Dv.lev hle ⟨?_, ?_, fun a m => ?_, fun a m => ?_⟩ (fun n => ?_) (fun n => ?_) ?_
+  refine DividedPowerRelations.lev hle ⟨?_, ?_, fun a m => ?_, fun a m => ?_⟩ (fun n => ?_) (fun n => ?_) ?_
   · refine lift (g := LinearMap.id) fun i hi => ?_
     rw [simp_X hi (Nat.zero_le _)]; simp
   · refine lift (g := LinearMap.id) fun i hi => ?_
@@ -241,7 +246,7 @@ theorem tq_ind {P : V ⊗[k] W → Prop} (h1 : ∀ x y, P x → P y → P (x + y
   | add x y hx hy => rw [map_add]; exact h1 _ _ hx hy
   | tmul v w => exact h2 _ v.2 _
 
-theorem stab_tq {F : Fam k V} {q : ℕ} (hQ : F.Stab q Q) (G : Fam k W) : (tens F G).Stab q (tq Q) := by
+theorem stab_tq {F : OperatorFamily k V} {q : ℕ} (hQ : F.Stab q Q) (G : OperatorFamily k W) : (tens F G).Stab q (tq Q) := by
   intro n hn
   refine tq_ind (P := fun t => (tens F G).X n t ∈ tq Q ∧ (tens F G).Y n t ∈ tq Q)
     (fun x y hx hy => by rw [map_add, map_add]; exact ⟨add_mem hx.1 hy.1, add_mem hx.2 hy.2⟩) fun v hv w => ?_
@@ -458,7 +463,7 @@ theorem be_inv (hp : p.Prime) {c : ℕ} (hc : c < p) (n : ℕ) (hn : n ≠ 0) (t
     rw [← smul_tmul', tmul_smul, map_smul, map_smul, be_b h, ite_eq_right (by omega), smul_zero, smul_zero]
 
 /-- Tensoring with an invariant vector. -/
-theorem hom_ins {U : Type*} [AddCommGroup U] [Module k U] {F : Fam k V} {G : Fam k U} (hG : Dv G) {w : U}
+theorem hom_ins {U : Type*} [AddCommGroup U] [Module k U] {F : OperatorFamily k V} {G : OperatorFamily k U} (hG : DividedPowerRelations G) {w : U}
     (hw : ∀ n, n ≠ 0 → G.X n w = 0 ∧ G.Y n w = 0) (q : ℕ) :
     F.Hom q (tens F G) ((TensorProduct.mk k V U).flip w) := by
   intro n _ v
@@ -475,7 +480,7 @@ theorem hom_ins {U : Type*} [AddCommGroup U] [Module k U] {F : Fam k V} {G : Fam
   · rw [(hw y hy).1, tmul_zero]
 
 /-- Contracting with an invariant linear form. -/
-theorem hom_ctr {U : Type*} [AddCommGroup U] [Module k U] {F : Fam k V} {G : Fam k U} (hG : Dv G) {φ : U →ₗ[k] k}
+theorem hom_ctr {U : Type*} [AddCommGroup U] [Module k U] {F : OperatorFamily k V} {G : OperatorFamily k U} (hG : DividedPowerRelations G) {φ : U →ₗ[k] k}
     (hφ : ∀ n, n ≠ 0 → ∀ u, φ (G.X n u) = 0 ∧ φ (G.Y n u) = 0) (q : ℕ) : (tens F G).Hom q F (ctr φ) := by
   refine hom_of_tmul fun n _ v u => ?_
   rw [tens_X, tens_Y, map_sum, map_sum, Finset.sum_eq_single (n, 0), Finset.sum_eq_single (n, 0), hG.X_zero, hG.Y_zero, ctr_tmul, ctr_tmul,
@@ -491,9 +496,9 @@ theorem hom_ctr {U : Type*} [AddCommGroup U] [Module k U] {F : Fam k V} {G : Fam
   · rw [ctr_tmul, (hφ y hy u).1, zero_smul]
 
 /-- **Serre's argument.** If `c + 1 ≠ 0` in `k` then `simp k c` can be removed from a semisimple tensor product. -/
-theorem ss_of_tens_simp (hp : p.Prime) {c : ℕ} (hc : c + 1 < p) {q : ℕ} {F : Fam k V} (hS : (tens F (simp k c)).SS q) :
-    F.SS q := by
-  refine Fam.ss_of_proj fun Q hQ => ?_
+theorem ss_of_tens_simp (hp : p.Prime) {c : ℕ} (hc : c + 1 < p) {q : ℕ} {F : OperatorFamily k V} (hS : (tens F (simp k c)).HasStableComplements q) :
+    F.HasStableComplements q := by
+  refine OperatorFamily.ss_of_proj fun Q hQ => ?_
   obtain ⟨π, h1, h2, h3⟩ := hS.exists_proj (stab_tq hQ (simp k c))
   have hL := (lev_simp (k := k) hp le_rfl c).dv
   let f1 := (TensorProduct.mk k V (Sp k c ⊗[k] Sp k c)).flip (om k c)
@@ -535,13 +540,13 @@ section steinberg
 variable {V : Type*} [AddCommGroup V] [Module k V] {p : ℕ} [CharP k p]
 
 /-- The vectors on which the first Frobenius kernel acts trivially. -/
-def triv (F : Fam k V) : Submodule k V := LinearMap.ker (F.X 1) ⊓ LinearMap.ker (F.Y 1)
+def triv (F : OperatorFamily k V) : Submodule k V := LinearMap.ker (F.X 1) ⊓ LinearMap.ker (F.Y 1)
 
-theorem stab_triv (hp : p.Prime) {q : ℕ} {F : Fam k V} (hF : Lev p q F) : F.Stab q (triv F) := by
+theorem stab_triv (hp : p.Prime) {q : ℕ} {F : OperatorFamily k V} (hF : Lev p q F) : F.Stab q (triv F) := by
   intro n hn v hv
   have hx : F.X 1 v = 0 := hv.1
   have hy : F.Y 1 v = 0 := hv.2
-  have hh : F.h v = 0 := by rw [Fam.h_apply, hx, hy, map_zero, map_zero, sub_zero]
+  have hh : F.h v = 0 := by rw [OperatorFamily.h_apply, hx, hy, map_zero, map_zero, sub_zero]
   have hpos := hp.pos
   rcases n with _ | n
   · rw [hF.X_zero, hF.Y_zero]; exact ⟨hv, hv⟩
@@ -569,7 +574,7 @@ theorem stab_triv (hp : p.Prime) {q : ℕ} {F : Fam k V} (hF : Lev p q F) : F.St
   · change F.Y 1 (F.Y (n + 1) v) = 0; rw [hF.Y_comm, hy, map_zero]
 
 /-- If the tensor product with `simp k (p - 1)` is semisimple then `X₁` and `Y₁` act trivially. -/
-theorem triv_eq_top (hp : p.Prime) (hp2 : p ≠ 2) {q : ℕ} {F : Fam k V} (hF : Lev p q F) (hS : (tens F (simp k (p - 1))).SS q) :
+theorem triv_eq_top (hp : p.Prime) (hp2 : p ≠ 2) {q : ℕ} {F : OperatorFamily k V} (hF : Lev p q F) (hS : (tens F (simp k (p - 1))).HasStableComplements q) :
     triv F = ⊤ := by
   by_contra hne
   have hpos := hp.pos
@@ -629,16 +634,16 @@ theorem triv_eq_top (hp : p.Prime) (hp2 : p ≠ 2) {q : ℕ} {F : Fam k V} (hF :
   have hye : F.Y 1 e ∈ triv F := by
     by_contra h
     have h8 : F.X 1 (F.Y 1 e) = F.h e := by
-      rw [Fam.h_apply F e, hy0 _ hxe, sub_zero]
+      rw [OperatorFamily.h_apply F e, hy0 _ hxe, sub_zero]
     have h9 := key (p - 2) (by omega) _ h (h8 ▸ hhe) (by
       rw [hF.h_Y, hy0 _ hhe, zero_sub, ← neg_add', ← add_smul, Nat.cast_sub h2p, CharP.cast_eq_zero k p]
       simp)
     omega
-  have hh0 : F.h e = 0 := by rw [Fam.h_apply, hx0 _ hye, hy0 _ hxe, sub_zero]
+  have hh0 : F.h e = 0 := by rw [OperatorFamily.h_apply, hx0 _ hye, hy0 _ hxe, sub_zero]
   have h20 : (2 : k) ≠ 0 := by
     have := cast_ne_zero_of_lt k p (n := 2) (by omega) (by omega)
     exact_mod_cast this
-  have h11 : ∀ v ∈ triv F, F.h v = 0 := fun v hv => by rw [Fam.h_apply, hx0 v hv, hy0 v hv, map_zero, map_zero, sub_zero]
+  have h11 : ∀ v ∈ triv F, F.h v = 0 := fun v hv => by rw [OperatorFamily.h_apply, hx0 v hv, hy0 v hv, map_zero, map_zero, sub_zero]
   refine he ⟨?_, ?_⟩
   · have h := hF.h_X 1 e
     rw [h11 _ hxe, hh0, map_zero, zero_add, Nat.cast_one, mul_one] at h

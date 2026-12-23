@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.BlockSubgroups
 import AlgGroups.Foundations.Lie.SL2
-import AlgGroups.Foundations.IdentityComponent
 
 /-!
 # Diagonal images of `SL₂` in classical groups
@@ -249,7 +253,7 @@ theorem blockIdeal_le_ker_diagSp [IsAlgClosed k] (a b : ℕ) :
   change natDiag (Fin (a + b)) A c d = 0
   rw [natDiag_apply]
   split_ifs with h
-  · exact absurd (by unfold SameBlk InBlk1; rw [show spIdx a b c = spIdx a b d from h]) hcd
+  · exact absurd (by unfold SameBlk InFirstBlock; rw [show spIdx a b c = spIdx a b d from h]) hcd
   · rfl
 
 /-- `X ⊆ Sp°`. -/

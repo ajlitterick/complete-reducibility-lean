@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.BlockSubgroupsSO
 
 /-!
@@ -37,7 +42,7 @@ variable (a b : ℕ)
 /-- Membership of a basis vector in the first block `V_1` (never `e_none`). -/
 def InBlk1B : Option (Fin (a + b) ⊕ Fin (a + b)) → Prop
   | none => False
-  | some c => InBlk1 a b c
+  | some c => InFirstBlock a b c
 
 instance (c : Option (Fin (a + b) ⊕ Fin (a + b))) : Decidable (InBlk1B a b c) := by
   cases c <;> (unfold InBlk1B; infer_instance)
@@ -192,15 +197,15 @@ theorem matrixGroupIdeal_blockB_le_wtTorusIdeal :
       rw [wtBialgHom_glX']
   have hoff : ∀ c d : Option (Fin (a + b) ⊕ Fin (a + b)), c ≠ d →
       ((g : Matrix.GeneralLinearGroup _ k) : Matrix _ _ k) c d = 0 :=
-    fun c d hcd => by rw [hent, if_neg hcd, map_zero]
+    fun c d hcd => by rw [hent, ite_eq_right hcd, map_zero]
   have ho : g ∈ oGroup k (Option (Fin (a + b) ⊕ Fin (a + b))) (qB (Fin (a + b)) k) := by
     refine mem_oGroup_qB_of_diagonal g hoff ?_ (fun i => ?_)
-    · rw [hent, if_pos rfl]
+    · rw [hent, ite_eq_left rfl]
       have h0 : wtVec.{u} (orthWeightsB (a + b)) none = 0 := by
         apply ULift.ext
         simp [wtVec]
       rw [h0, ← AddMonoidAlgebra.one_def, map_one]; simp
-    · rw [hent, hent, if_pos rfl, if_pos rfl, ← map_mul, AddMonoidAlgebra.single_mul_single]
+    · rw [hent, hent, ite_eq_left rfl, ite_eq_left rfl, ← map_mul, AddMonoidAlgebra.single_mul_single]
       have h0 : wtVec.{u} (orthWeightsB (a + b)) (some (Sum.inl i)) +
           wtVec.{u} (orthWeightsB (a + b)) (some (Sum.inr i)) = 0 := by
         apply ULift.ext
@@ -241,7 +246,7 @@ variable (a b : ℕ)
 lemma InBlk1B_none : ¬ InBlk1B a b none := fun h => h
 
 @[simp] lemma InBlk1B_some (c : Fin (a + b) ⊕ Fin (a + b)) :
-    InBlk1B a b (some c) ↔ InBlk1 a b c := Iff.rfl
+    InBlk1B a b (some c) ↔ InFirstBlock a b c := Iff.rfl
 
 lemma sameBlkB_of_not_blk1 {c d : Option (Fin (a + b) ⊕ Fin (a + b))} (hc : ¬ InBlk1B a b c)
     (hd : ¬ InBlk1B a b d) : SameBlkB a b c d :=
@@ -255,8 +260,8 @@ lemma abs_le_one_of_mem_PhiB {n : ℕ} {v : Fin n → ℤ} (hv : v ∈ PhiB n) (
       by_cases hmi : m = i <;> by_cases hmj : m = j <;>
       first
         | (exfalso; exact hij (hmi.symm.trans hmj))
-        | simp [eps, Pi.single_apply, hmi, hmj, hij, hij.symm]
-  · rcases hs with rfl | rfl <;> by_cases hmi : m = i <;> simp [eps, Pi.single_apply, hmi]
+        | simp [eps, hmi, hmj, hij, hij.symm]
+  · rcases hs with rfl | rfl <;> by_cases hmi : m = i <;> simp [eps, hmi]
 
 lemma sum_abs_PhiB_cases {n : ℕ} {v : Fin n → ℤ} (hv : v ∈ PhiB n) :
     ∑ i, |v i| = 2 ∨ ∑ i, |v i| = 1 := by
@@ -266,7 +271,7 @@ lemma sum_abs_PhiB_cases {n : ℕ} {v : Fin n → ℤ} (hv : v ∈ PhiB n) :
   · right
     have : ∀ m, |(s • eps i) m| = if m = i then 1 else 0 := by
       intro m
-      rcases hs with rfl | rfl <;> by_cases hmi : m = i <;> simp [eps, Pi.single_apply, hmi]
+      rcases hs with rfl | rfl <;> by_cases hmi : m = i <;> simp [eps, hmi]
     simp only [this]
     simp
 
@@ -331,15 +336,15 @@ lemma blkSuppB_of_same {c d : Option (Fin (a + b) ⊕ Fin (a + b))} (h : SameBlk
     (¬ InBlk1B a b c → BlkSupp2 a b (orthWeightsB (a + b) c - orthWeightsB (a + b) d)) := by
   rcases c with _ | c <;> rcases d with _ | d
   · exact ⟨fun h => absurd h (InBlk1B_none a b), fun _ m _ => by simp⟩
-  · have hd : ¬ InBlk1 a b d := fun hd => absurd (h.2 hd) (InBlk1B_none a b)
+  · have hd : ¬ InFirstBlock a b d := fun hd => absurd (h.2 hd) (InBlk1B_none a b)
     refine ⟨fun h => absurd h (InBlk1B_none a b), fun _ m hm => ?_⟩
     simp only [orthWeightsB_none, orthWeightsB_some, Pi.sub_apply, Pi.zero_apply, zero_sub,
       neg_eq_zero]
-    exact spWeights_eq_zero_of_ne a b d m (by intro e; rw [e] at hm; unfold InBlk1 at hd; omega)
-  · have hc : ¬ InBlk1 a b c := fun hc => absurd (h.1 hc) (InBlk1B_none a b)
+    exact spWeights_eq_zero_of_ne a b d m (by intro e; rw [e] at hm; unfold InFirstBlock at hd; omega)
+  · have hc : ¬ InFirstBlock a b c := fun hc => absurd (h.1 hc) (InBlk1B_none a b)
     refine ⟨fun h' => absurd ((InBlk1B_some a b c).1 h') hc, fun _ m hm => ?_⟩
     simp only [orthWeightsB_none, orthWeightsB_some, Pi.sub_apply, Pi.zero_apply, sub_zero]
-    exact spWeights_eq_zero_of_ne a b c m (by intro e; rw [e] at hm; unfold InBlk1 at hc; omega)
+    exact spWeights_eq_zero_of_ne a b c m (by intro e; rw [e] at hm; unfold InFirstBlock at hc; omega)
   · exact blkSuppD_of_same a b h
 
 lemma not_blkSuppB_of_not_same {c d : Fin (a + b) ⊕ Fin (a + b)} (h : ¬ SameBlk a b c d) :
@@ -369,18 +374,18 @@ lemma isCurveIn_blockB_rootBl {x y : Fin (a + b) ⊕ Fin (a + b)} (hxy : x ≠ y
   have hc : c ≠ d := fun h => hcd (by subst h; exact Iff.rfl)
   have hr : (rootBl x y : Matrix _ _ k) c d = 0 := by
     simp only [rootBl, Matrix.sub_apply, Matrix.single_apply]
-    rw [if_neg, if_neg]
+    rw [ite_eq_right, ite_eq_right]
     · simp
     · rintro ⟨rfl, rfl⟩; exact hcd (sameBlk_swap_swap a b hs)
     · rintro ⟨rfl, rfl⟩; exact hcd hs
-  simp [Matrix.one_apply, hc, hr]
+  simp [hc, hr]
 
 /-- The short root curve `1 + t (E_{0,c'} - 2 E_{c,0}) - t² E_{c,c'}` for `c ∈ V_2` lies in `H`. -/
-lemma isCurveIn_blockB_rootBs {c : Fin (a + b) ⊕ Fin (a + b)} (hc : ¬ InBlk1 a b c) :
+lemma isCurveIn_blockB_rootBs {c : Fin (a + b) ⊕ Fin (a + b)} (hc : ¬ InFirstBlock a b c) :
     IsCurveIn (blockB a b k) (polyCurve (rootBsN c) (rootBsM c)) := by
   have hO := isCurveIn_oGroup_rootBs (k := k) (l := Fin (a + b)) c
-  have hc' : ¬ InBlk1 a b c.swap := by
-    unfold InBlk1 at hc ⊢; rw [spIdx_swap]; exact hc
+  have hc' : ¬ InFirstBlock a b c.swap := by
+    unfold InFirstBlock at hc ⊢; rw [spIdx_swap]; exact hc
   refine ⟨hO.at_zero, fun t => ?_⟩
   obtain ⟨g, hg, hge⟩ := hO.mem t
   refine ⟨g, (mem_blockB_iff a b g).2 ⟨hg, fun c1 d1 hcd => ?_⟩, hge⟩
@@ -388,7 +393,7 @@ lemma isCurveIn_blockB_rootBs {c : Fin (a + b) ⊕ Fin (a + b)} (hc : ¬ InBlk1 
   have hne : c1 ≠ d1 := fun h => hcd (by subst h; exact Iff.rfl)
   have hN : (rootBsN c : Matrix _ _ k) c1 d1 = 0 := by
     simp only [rootBsN, Matrix.sub_apply, Matrix.single_apply]
-    rw [if_neg, if_neg]
+    rw [ite_eq_right, ite_eq_right]
     · simp
     · rintro ⟨rfl, rfl⟩
       exact hcd (sameBlkB_of_not_blk1 a b hc (InBlk1B_none a b))
@@ -396,11 +401,11 @@ lemma isCurveIn_blockB_rootBs {c : Fin (a + b) ⊕ Fin (a + b)} (hc : ¬ InBlk1 
       exact hcd (sameBlkB_of_not_blk1 a b (InBlk1B_none a b) hc')
   have hM : (rootBsM c : Matrix _ _ k) c1 d1 = 0 := by
     simp only [rootBsM, Matrix.neg_apply, Matrix.single_apply]
-    rw [if_neg]
+    rw [ite_eq_right]
     · simp
     · rintro ⟨rfl, rfl⟩
       exact hcd (sameBlkB_of_not_blk1 a b hc hc')
-  simp [Matrix.one_apply, hne, hN, hM]
+  simp [hne, hN, hM]
 
 end Curves
 
@@ -479,7 +484,7 @@ theorem mem_blockRootSetB_iff (α : CharLattice k (torusIdealB k (a + b))) :
         (torusWeightProj_wt_glX hw (soB k (a + b)) hJ α D i j)
     have hcond : α = wtChi hw (soB k (a + b)) hJ i - wtChi hw (soB k (a + b)) hJ j := by
       by_contra hc
-      rw [if_neg hc] at h2
+      rw [ite_eq_right hc] at h2
       exact hij h2
     have hψ := (charEquivB_eq_iff α i j).1 hcond
     have hsame : SameBlkB a b i j := by
@@ -602,8 +607,8 @@ theorem mem_blockRootSetB_iff (α : CharLattice k (torusIdealB k (a + b))) :
       rintro ⟨i, s, hs, hv⟩ hsp
       have hc : orthWeightsD (a + b) (signIdx s i) = charEquivB k (a + b) α := by
         rw [orthWeightsD_signIdx hs, hv]
-      have hi : ¬ InBlk1 a b (signIdx s i) := by
-        unfold InBlk1
+      have hi : ¬ InFirstBlock a b (signIdx s i) := by
+        unfold InFirstBlock
         rw [spIdx_signIdx]
         intro hlt
         have := hsp i hlt

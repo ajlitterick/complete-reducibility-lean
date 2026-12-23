@@ -1,6 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.LinearAlgebra.RootSystem.Base
-import Mathlib.LinearAlgebra.RootSystem.Chain
-import Mathlib.LinearAlgebra.RootSystem.Reduced
 import AlgGroups.RootData.ChainPairing
 
 /-!
@@ -41,12 +44,15 @@ structure IsG2Base (B : P.Base) (i j : ι) : Prop where
 def positiveRoots (α β : X) : Set X :=
   {α, β, α + β, (2 : ℕ) • α + β, (3 : ℕ) • α + β, (3 : ℕ) • α + (2 : ℕ) • β}
 
+omit [Finite ι] [Module.IsTorsionFree ℤ X] [P.IsReduced] [P.IsCrystallographic] in
 lemma coroot'_self (i : ι) : P.coroot' i (P.root i) = 2 := by simp
 
 variable {B : P.Base} {i j : ι} (h : IsG2Base B i j)
 include h
 
+omit [Finite ι] [Module.IsTorsionFree ℤ X] [P.IsReduced] [P.IsCrystallographic] in
 lemma mem_support_left : i ∈ B.support := (h.mem_support_iff i).2 (Or.inl rfl)
+omit [Finite ι] [Module.IsTorsionFree ℤ X] [P.IsReduced] [P.IsCrystallographic] in
 lemma mem_support_right : j ∈ B.support := (h.mem_support_iff j).2 (Or.inr rfl)
 
 lemma linearIndependent_pair : LinearIndependent ℤ ![P.root i, P.root j] :=
@@ -85,8 +91,10 @@ lemma add_nsmul_right_mem_iff (n : ℕ) :
     (linearIndependent_pair' h)
   rw [this, chainTop_right_left h]
 
+omit [Finite ι] [Module.IsTorsionFree ℤ X] [P.IsReduced] [P.IsCrystallographic] in
 lemma coroot'_left_right : P.coroot' i (P.root j) = -3 := by
   rw [P.root_coroot'_eq_pairing, h.pairing_long_short]
+omit [Finite ι] [Module.IsTorsionFree ℤ X] [P.IsReduced] [P.IsCrystallographic] in
 lemma coroot'_right_left : P.coroot' j (P.root i) = -1 := by
   rw [P.root_coroot'_eq_pairing, h.pairing_short_long]
 
@@ -262,7 +270,7 @@ theorem mem_range_root_iff (v : X) :
       v ∈ positiveRoots (P.root i) (P.root j) ∨ -v ∈ positiveRoots (P.root i) (P.root j) := by
   constructor
   · rintro ⟨k, rfl⟩
-    letI := P.indexNeg
+    let := P.indexNeg
     rcases RootPairing.Base.IsPos.or_neg B k with hk | hk
     · exact Or.inl ((isPos_iff h).1 hk)
     · right

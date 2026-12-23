@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Transporter.Mult
 
 /-!
@@ -36,7 +41,7 @@ namespace AlgebraicGeometry.GroupScheme
 section Cotangent
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -172,7 +177,7 @@ lemma ptT_self (j : WithConv (A →ₐ[k] k)) : ptT k j = j := by
   rw [convPost_ofConv_apply]; rfl
 
 /-- Conjugation by `g ∈ L_λ(k)` preserves `I_{U_G(λ)}`. -/
-lemma conjAlgEquiv_mem_dynamicUnipotentIdeal_of_mem {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma conjAlgEquiv_mem_dynamicUnipotentIdeal_of_mem {c : Cocharacter k (Spec[k] A)}
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) {a : A}
     (ha : a ∈ dynamicUnipotentIdeal k A c) : conjAlgEquiv g a ∈ dynamicUnipotentIdeal k A c := by
   have hle : dynamicUnipotentIdeal k A c ≤
@@ -189,13 +194,13 @@ lemma conjAlgEquiv_mem_dynamicUnipotentIdeal_of_mem {c : Cocharacter k ((Spec �
   exact hle ha
 
 variable [IsAlgClosed k] [Algebra.FiniteType k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
 /-- **The transporter factorises (no quotients).** Let `H = Spec (A ⧸ I_H)` be a reduced closed subgroup
 with `λ ∈ Y(H)`, `R = U_H(λ)` (ideal `I_H ⊔ I_Q`), and `J ≤ L_λ(k) ∩ H(k)` a subgroup. Let
-`Γ = U_{C_G(J)_red}(λ)` (ideal `rad (centralizerPtsIdeal J) ⊔ I_Q`). Suppose
+`Γ = U_{C_G(J)_red}(λ)` (ideal `rad (centraliserPtsIdeal J) ⊔ I_Q`). Suppose
 1. `Lie R` has a complement `V` in `Lie Q` with `Ad j (V) ⊆ V` for all `j ∈ J`;
 2. `dim (Q ∩ C_G(J)) = dim (Lie Q)^J`.
 
@@ -209,17 +214,17 @@ theorem exists_unipotent_mul_eq_of_killsIdeal_transporterIdeal (I_H : Ideal A) [
     (hVR : V ⊓ pointDerivationKill (k := k) (I_H ⊔ I_Q) = ⊥)
     (hVQ : V ⊔ pointDerivationKill (k := k) (I_H ⊔ I_Q) = pointDerivationKill (k := k) I_Q)
     (hVJ : ∀ j ∈ J, ∀ D ∈ V, Ad j D ∈ V)
-    (hdim : algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J)) =
+    (hdim : algDim (A ⧸ (I_Q ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) I_Q :
         Submodule k (PointDerivation k A)))
     (u : WithConv (A →ₐ[k] k))
     (hu : KillsIdeal k A (transporterIdeal I_Q (I_H ⊔ I_Q) (J : Set (WithConv (A →ₐ[k] k)))) u) :
     ∃ g r : WithConv (A →ₐ[k] k),
-      KillsIdeal k A ((centralizerPtsIdeal J).radical ⊔ I_Q) g ∧
+      KillsIdeal k A ((centraliserPtsIdeal J).radical ⊔ I_Q) g ∧
         KillsIdeal k A (I_H ⊔ I_Q) r ∧ u = g * r := by
   classical
   set I_R := I_H ⊔ I_Q with hI_R
-  set I_C := (centralizerPtsIdeal J).radical
+  set I_C := (centraliserPtsIdeal J).radical
   set I_Z := transporterIdeal I_Q I_R (J : Set (WithConv (A →ₐ[k] k))) with hI_Z
   set B := A ⧸ I_Q
   set 𝔍 := I_Z.map (Ideal.Quotient.mk I_Q)
@@ -236,7 +241,7 @@ theorem exists_unipotent_mul_eq_of_killsIdeal_transporterIdeal (I_H : Ideal A) [
   -- charts on `Γ` and `R`
   have _ : _root_.IsReduced (A ⧸ I_C) :=
     (Ideal.isRadical_iff_quotient_reduced _).mp (Ideal.radical_isRadical _)
-  obtain ⟨χΓ⟩ := nonempty_unipotentChart c I_C (cocharFactorsThrough_radical_centralizerPtsIdeal hJL)
+  obtain ⟨χΓ⟩ := nonempty_unipotentChart c I_C (cocharFactorsThrough_radical_centraliserPtsIdeal hJL)
   obtain ⟨χR⟩ := nonempty_unipotentChart c I_H hc
   have hlift : ∀ (I : Ideal A) (χ : UnipotentChart c I) (s : Fin χ.d),
       ∃ z : A, χ.P (Ideal.Quotient.mk I_Q z) = X s := fun I χ s => by
@@ -315,7 +320,7 @@ theorem exists_unipotent_mul_eq_of_killsIdeal_transporterIdeal (I_H : Ideal A) [
   have hrQ : KillsIdeal k A I_Q r := fun a ha => hr a (Ideal.mem_sup_right ha)
   have hrH : KillsIdeal k A I_H r := fun a ha => hr a (Ideal.mem_sup_left ha)
   have hgC : g ∈ Subgroup.centralizer (J : Set (WithConv (A →ₐ[k] k))) :=
-    (forall_ofConv_centralizerPtsIdeal_iff J g).1 fun a ha =>
+    (forall_ofConv_centraliserPtsIdeal_iff J g).1 fun a ha =>
       hg a (Ideal.mem_sup_left (Ideal.le_radical ha))
   have hZ : KillsIdeal k A I_Z (g * r) := by
     rw [hI_Z, killsIdeal_transporterIdeal_iff]

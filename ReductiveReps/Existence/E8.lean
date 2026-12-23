@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Existence.ChevalleyGroup
 import AlgGroups.Structure.MatrixGroup.TypeA
 import AlgGroups.RootData.ExceptionalCartanData
@@ -41,7 +46,7 @@ def invE8 : Matrix (Fin 8) (Fin 8) ℤ :=
      4, 6, 8, 12, 10, 8, 6, 3;
      2, 3, 4, 6, 5, 4, 3, 2]
 
-lemma matE8_add_transpose : matE8 + matE8ᵀ = SimpleDynkinType.cartanMatrix_E8 := by rw [SimpleDynkinType.cartanMatrix_E8_eq]; decide
+lemma matE8_add_transpose : matE8 + matE8ᵀ = SimpleDynkinType.cartanMatrixE8 := by rw [SimpleDynkinType.cartanMatrixE8_eq]; decide
 
 lemma matE8_pos (x : Fin 8 → ℤ) (hx : x ≠ 0) : 0 < x ⬝ᵥ (matE8 *ᵥ x) := by
   have h : 120 * (x ⬝ᵥ (matE8 *ᵥ x)) = 30 * (2 * x 0 - x 2) ^ 2 + 10 * (3 * x 2 - 2 * x 3) ^ 2 + 30 * (2 * x 1 - x 3) ^ 2 + 30 * (2 * x 7 - x 6) ^ 2 +
@@ -83,7 +88,7 @@ variable (k : Type u) [Field k] [IsAlgClosed k]
 
 /-- **Existence of the simply connected group of type `E₈`** over every algebraically closed field. -/
 theorem exists_group_E8 : ∃ (E : Type u) (_ : CommRing E) (_ : HopfAlgebra k E) (_ : Algebra.FiniteType k E) (_ : IsDomain E)
-    (hred : IsReductive k ((Spec ↧E).asOver (Spec ↧k))), (∃ (I : Ideal E) (_ : I.IsHopfIdeal k) (_ : IsDomain (E ⧸ I)), IsMaxTorusIdeal k E I) ∧
+    (hred : IsReductive k (Spec[k] E)), (∃ (I : Ideal E) (_ : I.IsHopfIdeal k) (_ : IsDomain (E ⧸ I)), IsMaxTorusIdeal k E I) ∧
       ∀ (I : Ideal E) (_ : I.IsHopfIdeal k) (_ : IsDomain (E ⧸ I)) (hT : IsMaxTorusIdeal k E I), IsOfDynkinType I hred hT .E8 ∧ IsSimplyConnected I hred hT := by
   have h := isSimplyConnectedOfType_autG formE8 k (t := .E8) (Equiv.refl _) fun i j => congrFun (congrFun matE8_add_transpose i) j
   refine ⟨GLHopf k formE8.Ix ⧸ autIdeal formE8 k, inferInstance, inferInstance, inferInstance, inferInstance, isReductive_autG formE8 k,

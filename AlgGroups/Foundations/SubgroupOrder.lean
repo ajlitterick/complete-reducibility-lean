@@ -1,4 +1,8 @@
-import AlgGroups.Foundations.Subgroup
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.LieAlgebra
 
 /-!
@@ -173,20 +177,20 @@ variable {R A : Type u} [CommRing R] [CommRing A] [HopfAlgebra R A]
 
 /-- The underlying morphism of schemes `T.left ⟶ Spec A` of a morphism `T ⟶ Spec A` in
 `Over (Spec R)`, with the target displayed as `Spec A` rather than `(Spec A).asOver.left`. -/
-noncomputable def affineLeft {T : Over (Spec ↧R)} (g : T ⟶ (Spec ↧A).asOver (Spec ↧R)) :
+noncomputable def affineLeft {T : Over (Spec ↧R)} (g : T ⟶ Spec[R] A) :
     T.left ⟶ Spec ↧A :=
   g.left
 
 /-- For a closed subgroup scheme `H` of the affine group scheme `Spec A`, the ring homomorphism
 `A → Γ(H, ⊤)` giving the pullback of functions along `H.incl`. -/
-noncomputable def sectionsHom (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def sectionsHom (H : ClosedSubgroupScheme (Spec[R] A)) :
     ↧A ⟶ Γ(H.carrier.left, ⊤) :=
   sectionsPullback (affineLeft H.incl)
 
 /-- A morphism `g : T ⟶ Spec A` in `Over (Spec R)` factors through `Spec (A / J)` over `Spec R`
 if and only if its underlying morphism of schemes factors through `Spec (A / J)`. -/
 lemma exists_factor_over_iff (J : Ideal A) [J.IsHopfIdeal R] (T : Over (Spec ↧R))
-    (g : T ⟶ (Spec ↧A).asOver (Spec ↧R)) :
+    (g : T ⟶ Spec[R] A) :
     (∃ h : T ⟶ (ofHopfIdeal R A J).carrier, h ≫ (ofHopfIdeal R A J).incl = g) ↔
       ∃ f : T.left ⟶ Spec (CommRingCat.of (A ⧸ J)),
         f ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J)) = affineLeft g := by
@@ -209,7 +213,7 @@ lemma exists_factor_over_iff (J : Ideal A) [J.IsHopfIdeal R] (T : Over (Spec ↧
 /-- A closed subgroup scheme `H` of the affine group scheme `Spec A` is contained in the closed
 subgroup scheme `Spec (A / J)` if and only if every `a ∈ J` pulls back to the zero global function
 on `H.carrier.left`. -/
-lemma le_ofHopfIdeal_iff (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)))
+lemma le_ofHopfIdeal_iff (H : ClosedSubgroupScheme (Spec[R] A))
     (J : Ideal A) [J.IsHopfIdeal R] :
     H ≤ ofHopfIdeal R A J ↔ ∀ a ∈ J, sectionsHom H a = 0 :=
   (exists_factor_over_iff J H.carrier H.incl).trans
@@ -243,7 +247,7 @@ theorem ofHopfIdeal_le_ofHopfIdeal_iff (I J : Ideal A) [I.IsHopfIdeal R] [J.IsHo
 /-- A `T`-point `g` of `Spec A` lies in `Spec (A / J)(T)` if and only if every `a ∈ J` pulls back
 to the zero function along `g`. -/
 lemma mem_ofHopfIdeal_pointsSubgroup_iff (J : Ideal A) [J.IsHopfIdeal R] (T : Over (Spec ↧R))
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) T) :
+    (g : Points (Spec[R] A) T) :
     g ∈ (ofHopfIdeal R A J).pointsSubgroup T ↔
       ∀ a ∈ J, sectionsPullback (affineLeft g) a = 0 :=
   (exists_factor_over_iff J T g).trans
@@ -252,7 +256,7 @@ lemma mem_ofHopfIdeal_pointsSubgroup_iff (J : Ideal A) [J.IsHopfIdeal R] (T : Ov
 /-- A rational point `g` of `Spec A` over `Spec R` lies in the closed subgroup scheme
 `Spec (A / I)` if and only if the corresponding ring homomorphism `A → R` kills `I`. -/
 lemma mem_ofHopfIdeal_pointsSubgroup_baseSpec_iff (I : Ideal A) [I.IsHopfIdeal R]
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+    (g : Points (Spec[R] A) (baseSpec R)) :
     g ∈ (ofHopfIdeal R A I).pointsSubgroup (baseSpec R) ↔
       ∀ a ∈ I, (Spec.preimage (affineLeft g)).hom a = 0 := by
   rw [mem_ofHopfIdeal_pointsSubgroup_iff]
@@ -345,7 +349,7 @@ commutative Hopf algebra over `k`, `J` a Hopf ideal of `A`, and `H` a closed sub
 `Spec A` whose underlying scheme is reduced and locally of finite type over `k`.  Then `H` is
 contained in `Spec (A / J)` if and only if every `k`-point of `H` lies in `Spec (A / J)`. -/
 theorem le_ofHopfIdeal_iff_pointsSubgroup_le [IsAlgClosed k]
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)))
+    (H : ClosedSubgroupScheme (Spec[k] A))
     [IsReduced H.carrier.left] [LocallyOfFiniteType H.carrier.hom]
     (J : Ideal A) [J.IsHopfIdeal k] :
     H ≤ ofHopfIdeal k A J ↔

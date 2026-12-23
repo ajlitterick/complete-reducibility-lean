@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.HighestWeight.Basic
 import Mathlib.FieldTheory.Perfect
 import Mathlib.LinearAlgebra.Dimension.Basic
@@ -101,7 +106,7 @@ variable {I : Ideal A} [I.IsHopfIdeal k]
 theorem toTwist_mem_wt {μ : CharLattice k I} {v : V} (hv : v ∈ wt I ρ μ) : toTwist k p r v ∈ wt I (twistRep p r ρ) (p ^ r • μ) := fun t ht => by
   rw [twistRep_apply, hv t ht, toTwist_smul, ofAdd_nsmul, map_pow]
 
-variable [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+variable [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
 
 include hT in
 /-- The weights of the twist are the multiples by `p ^ r` of the weights of `V`. -/

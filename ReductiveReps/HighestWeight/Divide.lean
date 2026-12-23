@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.HighestWeight.Primitive
 import ReductiveReps.HighestWeight.Normal
-import AlgGroups.Structure.Dynamic.ParabolicIntersection
 import AlgGroups.Structure.Lie.TwoRootFixed
 
 /-!
@@ -24,14 +28,14 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
   {b : (reductiveRootDatum I hred hT).Base}
 
 section Limit
 
 open scoped MonoidalCategory MonObj
 
-variable (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable (c : Cocharacter k (Spec[k] A))
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 /-- Limits along `c` are multiplicative on `P_c(k)`. -/
@@ -71,7 +75,7 @@ end Limit
 /-- The unipotent radicals of the two opposite Borel subgroups, on a highest weight vector: `U_c` fixes it, and `U_{-c}` fixes it modulo the other
 weight spaces. -/
 theorem IsHighest.unipotent_apply {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
-    (hρ : IsRational ρ) {mu : CharLattice k I} (h : IsHighest b ρ mu) {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c)
+    (hρ : IsRational ρ) {mu : CharLattice k I} (h : IsHighest b ρ mu) {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c)
     (hy : PosOn b (cocharLatticeOf I c hc)) {v : V} (hv : v ∈ wt I ρ mu) :
     (∀ x, KillsIdeal k A (dynamicUnipotentIdeal k A c) x → ρ x v = v) ∧
     ∀ x, KillsIdeal k A (dynamicUnipotentIdeal k A c.neg) x → ρ x v - v ∈ ⨆ (ν) (_ : ν ≠ mu), wt I ρ ν := by

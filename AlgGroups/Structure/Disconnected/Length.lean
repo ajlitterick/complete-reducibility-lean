@@ -1,7 +1,10 @@
-import AlgGroups.Structure.Disconnected.WeylDatum
-import AlgGroups.Structure.CentralizerE
-import AlgGroups.Structure.WeylLength
-import AlgGroups.Structure.Dynamic.ParabolicIntersection
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.RootData.WeylDatum
+import AlgGroups.Structure.Weyl.WeylLength
 
 /-!
 # An `N_G(T)`-invariant length on cocharacters, `G` possibly disconnected
@@ -11,7 +14,7 @@ Let `G = Spec A` be reductive, `T = Spec (A ⧸ I_T)` a maximal torus and `W = N
 * `exists_weylGroup_smul_cocharLatticeOf`: if `γ, γ'` are cocharacters of `T` and `γ' = g γ g⁻¹` with `g ∈ G(k)`,
   then `[γ'] = w • [γ]` for some `w ∈ W`. Proof: `T` and `g T g⁻¹` are maximal tori of the connected group
   `L_G(γ')°`, so some `q ∈ L_G(γ')°(k)` conjugates `g T g⁻¹` to `T`; then `q g ∈ N_G(T)(k)` and
-  `q g γ (q g)⁻¹ = γ'`. (`AlgGroups.Structure.WeylLength` has the case of connected `G`, with `L_G(γ')`.)
+  `q g γ (q g)⁻¹ = γ'`. (`AlgGroups.Structure.Weyl.WeylLength` has the case of connected `G`, with `L_G(γ')`.)
 * `exists_invForm`: a finite group acting on a finitely generated `X` preserves a positive definite form on
   `Hom(X, ℚ)` with integer values on `Hom(X, ℤ)`.
 * `exists_length`: the length `‖γ‖ = √b(y, y)`, `y ∈ Y(T)` the class of any conjugate of `γ` in `T`, for a
@@ -80,7 +83,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 /-- **Cocharacters of `T` conjugate under `G(k)` are conjugate under `N_G(T)(k)`**, for `G` not assumed
 connected or reductive: if `γ'(t) = g γ(t) g⁻¹` for all `t`, then `[γ'] = w • [γ]` in `Y(T)` for some `w ∈ W`. -/
 theorem exists_weylGroup_smul_cocharLatticeOf {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    (hT : IsMaxTorusIdeal k A I) (γ γ' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (hT : IsMaxTorusIdeal k A I) (γ γ' : Cocharacter k (Spec[k] A))
     (hγ : CocharFactorsThrough I γ) (hγ' : CocharFactorsThrough I γ') (g : WithConv (A →ₐ[k] k))
     (h : ∀ t : kˣ, cocharEval (k := k) γ' t = g * cocharEval (k := k) γ t * g⁻¹) :
     ∃ w : WeylGroup k I, cocharLatticeOf I γ' hγ' = w • cocharLatticeOf I γ hγ := by
@@ -115,8 +118,8 @@ theorem exists_weylGroup_smul_cocharLatticeOf {I : Ideal A} [I.IsHopfIdeal k] [I
     (comap_identityComponentIdeal_le L I hLI (killsIdeal_one I))
     (comap_identityComponentIdeal_le L T' hLT' (killsIdeal_one T'))
   have hqc := (killsIdeal_dynamicLeviIdeal_iff_commute γ' q).mp fun a ha => hq a (hLH ha)
-  have hn : q * g ∈ normalizerPoints k I := by
-    rw [mem_normalizerPoints_iff]
+  have hn : q * g ∈ normaliserPoints k I := by
+    rw [mem_normaliserPoints_iff]
     refine fun x hx => ⟨?_, ?_⟩
     · have h1 := hq1 (g * x * g⁻¹) ((hT'k _).mpr (by
         rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group]))
@@ -139,7 +142,7 @@ omit [_root_.IsReduced A] in
 /-- Every cocharacter of `G` is `G(k)`-conjugate to one of the maximal torus `T`, for `G` not assumed
 connected. -/
 theorem exists_cocharFactorsThrough_cocharConj_disc {I : Ideal A} (hT : IsMaxTorusIdeal k A I)
-    (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (γ : Cocharacter k (Spec[k] A)) :
     ∃ g : WithConv (A →ₐ[k] k), CocharFactorsThrough I (cocharConj g γ) := by
   have _ := hT.isHopfIdeal
   have _ := hT.isDomain
@@ -154,14 +157,14 @@ theorem exists_cocharFactorsThrough_cocharConj_disc {I : Ideal A} (hT : IsMaxTor
 
 /-- **An `N_G(T)`-invariant integral form on `Y(T)` and the length it defines on `Y(G)`**, for `G` reductive
 and possibly disconnected. (Reductivity is not used in the proof.) -/
-theorem exists_length (_hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_length (_hred : IsReductive k (Spec[k] A))
     {I_T : Ideal A} [I_T.IsHopfIdeal k] [IsDomain (A ⧸ I_T)] (hT : IsMaxTorusIdeal k A I_T) :
     ∃ (b : LinearMap.BilinForm ℤ (CocharLattice k I_T))
       (B : LinearMap.BilinForm ℚ (CharLattice k I_T →+ ℚ))
-      (N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ),
+      (N : Cocharacter k (Spec[k] A) → ℝ),
       IsInvForm (WeylGroup k I_T) B ∧ (∀ y z, B (toQ y) (toQ z) = (b y z : ℚ)) ∧
       IsConjInvariantLength k A N ∧
-      ∀ (gam : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hg : CocharFactorsThrough I_T gam),
+      ∀ (gam : Cocharacter k (Spec[k] A)) (hg : CocharFactorsThrough I_T gam),
         N gam ^ 2 = ((b (cocharLatticeOf I_T gam hg) (cocharLatticeOf I_T gam hg) : ℤ) : ℝ) := by
   have _ : Finite (WeylGroup k I_T) := finite_weylGroup I_T hT.isTorus
   have _ : Module.Finite ℤ (CharLattice k I_T) := moduleFinite_charLattice I_T hT.isTorus
@@ -184,10 +187,10 @@ theorem exists_length (_hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
     rw [← h1, hBb, hBb] at h2
     exact_mod_cast h2
   choose g₀ hg₀ using exists_cocharFactorsThrough_cocharConj_disc hT
-  let N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ := fun γ =>
+  let N : Cocharacter k (Spec[k] A) → ℝ := fun γ =>
     √((b (cocharLatticeOf I_T _ (hg₀ γ)) (cocharLatticeOf I_T _ (hg₀ γ)) : ℤ) : ℝ)
   -- `N γ` may be computed from any conjugate of `γ` in `T`
-  have hN : ∀ (γ δ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hδ : CocharFactorsThrough I_T δ)
+  have hN : ∀ (γ δ : Cocharacter k (Spec[k] A)) (hδ : CocharFactorsThrough I_T δ)
       (g : WithConv (A →ₐ[k] k)),
       (∀ t : kˣ, cocharEval (k := k) δ t = g * cocharEval (k := k) γ t * g⁻¹) →
       N γ = √((b (cocharLatticeOf I_T δ hδ) (cocharLatticeOf I_T δ hδ) : ℤ) : ℝ) := fun γ δ hδ g h => by

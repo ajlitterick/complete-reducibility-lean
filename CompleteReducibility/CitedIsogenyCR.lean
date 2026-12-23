@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.GCR
-import AlgGroups.Structure.CentralizerE
-import AlgGroups.Structure.CitedIsogeny
+import AlgGroups.Structure.Cited.CitedIsogeny
 
 /-!
 # `G`-complete reducibility under a central isogeny
@@ -57,8 +61,8 @@ Proved: `gcrUnderCentralIsogeny` in `CompleteReducibility.EpimorphismCR`. -/
 def GCRUnderCentralIsogeny : Prop :=
   ∀ (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
     (A' : Type u) [CommRing A'] [HopfAlgebra k A'] [Algebra.FiniteType k A'] [IsDomain A']
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (hred' : IsReductive k ((Spec ↧A').asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
+    (hred' : IsReductive k (Spec[k] A'))
     (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
     (I' : Ideal A') [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')]
     (hT : IsMaxTorusIdeal k A I) (hT' : IsMaxTorusIdeal k A' I')

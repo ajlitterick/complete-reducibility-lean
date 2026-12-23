@@ -1,4 +1,8 @@
-import AlgGroups.Structure.RootDatumBridge
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Commutator
 import AlgGroups.RootData.Components
 
@@ -140,7 +144,7 @@ section Group
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- The irreducible components of the root system `Φ(G, T)` of a connected reductive group. -/
 abbrev GroupRootComponent : Type u := RootComponent (reductiveRootDatum I hred hT)

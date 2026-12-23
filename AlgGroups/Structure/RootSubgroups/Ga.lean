@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Linear
 import Mathlib.RingTheory.GradedAlgebra.Basic
 import Mathlib.RingTheory.Bialgebra.Equiv
@@ -8,7 +13,7 @@ import Mathlib.RingTheory.Bialgebra.Equiv
 Let `B` be a commutative bialgebra over a commutative ring `k` (a field in the graded part) and
 `x ∈ B`.
 
-* `bialgEquiv_gaHopf_of_primitive`: if `Δ x = x ⊗ 1 + 1 ⊗ x` and `k[X] → B`, `X ↦ x`, is bijective,
+* `bialgEquivGaHopfOfPrimitive`: if `Δ x = x ⊗ 1 + 1 ⊗ x` and `k[X] → B`, `X ↦ x`, is bijective,
   then this map is an equivalence of bialgebras `GaHopf k ≃ₐc[k] B`.  (The counit condition
   `ε x = 0` is deduced.)
 * `comul_eq_of_graded`: the degree argument.  Suppose `k[X] → B`, `X ↦ x`, is bijective, `B` has an
@@ -16,7 +21,7 @@ Let `B` be a commutative bialgebra over a commutative ring `k` (a field in the g
   sense that `Δ (𝒜 n) ⊆ ∑_{i+j=n} 𝒜 i ⊗ 𝒜 j`
   (`GradedComul`).  Then `Δ x = x ⊗ 1 + 1 ⊗ x`.  The hypothesis `𝒜 0 = k` is not needed: it is a
   consequence of the other hypotheses.
-* `bialgEquiv_gaHopf_of_graded`: the two combined.
+* `bialgEquivGaHopfOfGraded`: the two combined.
 -/
 
 open scoped TensorProduct Polynomial
@@ -41,7 +46,7 @@ lemma gaHopf_aeval_bijective {x : B} (h : Function.Bijective (Polynomial.aeval (
 
 /-- If `x ∈ B` is primitive and generates `B` freely as a polynomial algebra, then
 `GaHopf k ≃ₐc[k] B`. -/
-noncomputable def bialgEquiv_gaHopf_of_primitive (x : B)
+noncomputable def bialgEquivGaHopfOfPrimitive (x : B)
     (hx : CoalgebraStruct.comul (R := k) x = x ⊗ₜ[k] (1 : B) + (1 : B) ⊗ₜ[k] x)
     (hε : CoalgebraStruct.counit (R := k) x = 0)
     (h : Function.Bijective (Polynomial.aeval (R := k) x)) :
@@ -54,11 +59,11 @@ noncomputable def bialgEquiv_gaHopf_of_primitive (x : B)
       apply GaHopf.algHom_ext k
       simp [hx])
 
-lemma bialgEquiv_gaHopf_of_primitive_apply_X (x : B)
+lemma bialgEquivGaHopfOfPrimitive_apply_X (x : B)
     (hx : CoalgebraStruct.comul (R := k) x = x ⊗ₜ[k] (1 : B) + (1 : B) ⊗ₜ[k] x)
     (hε : CoalgebraStruct.counit (R := k) x = 0)
     (h : Function.Bijective (Polynomial.aeval (R := k) x)) :
-    bialgEquiv_gaHopf_of_primitive x hx hε h (GaHopf.X k) = x := by
+    bialgEquivGaHopfOfPrimitive x hx hε h (GaHopf.X k) = x := by
   change GaHopf.aeval k x (GaHopf.X k) = x
   simp
 
@@ -244,11 +249,11 @@ theorem comul_eq_of_graded (hn₀ : 0 < n₀) (hx : x ∈ 𝒜 n₀)
 
 /-- Combined recognition theorem: a graded polynomial Hopf algebra `B = k[x]` with `x` homogeneous of
 positive degree is isomorphic to `GaHopf k` as a bialgebra, via `X ↦ x`. -/
-noncomputable def bialgEquiv_gaHopf_of_graded (hn₀ : 0 < n₀) (hx : x ∈ 𝒜 n₀)
+noncomputable def bialgEquivGaHopfOfGraded (hn₀ : 0 < n₀) (hx : x ∈ 𝒜 n₀)
     (h : Function.Bijective (Polynomial.aeval (R := k) x)) (hΔ : GradedComul 𝒜) :
     GaHopf k ≃ₐc[k] B :=
   have hp := comul_eq_of_graded 𝒜 hn₀ hx h hΔ
-  bialgEquiv_gaHopf_of_primitive x hp (counit_eq_zero_of_primitive hp) h
+  bialgEquivGaHopfOfPrimitive x hp (counit_eq_zero_of_primitive hp) h
 
 end Graded
 

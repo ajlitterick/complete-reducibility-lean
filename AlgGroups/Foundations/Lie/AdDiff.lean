@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Lie.Bracket
 import AlgGroups.Foundations.Lie.Finite
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -106,7 +111,7 @@ end AdR
 
 section Diff
 
-local notation "kε" => DualNumbers k
+local notation "kε" => DualNumber k
 
 private noncomputable abbrev incl : WithConv (A →ₗ[k] k) →ₐ[k] WithConv (A →ₗ[k] kε) :=
   AlgHom.convPostcomp (Algebra.ofId k kε)

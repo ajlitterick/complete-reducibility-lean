@@ -1,4 +1,8 @@
-import AlgGroups.Structure.Dynamic.DynamicScheme
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.LeviConjugacyCR
 
 /-!
@@ -24,8 +28,8 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 /-- **Levi conjugacy.** If `Y ≤ P_c(k)` is `G`-completely reducible, `G` reductive, then
 `v⁻¹ Y v ≤ L_c(k)` for some `v ∈ U_c(k)`. -/
 theorem exists_uniSubgroup_conj_le_leviSubgroup_of_isGCompletelyReducible
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {Y : Subgroup (WithConv (A →ₐ[k] k))}
+    (hred : IsReductive k (Spec[k] A))
+    (c : Cocharacter k (Spec[k] A)) {Y : Subgroup (WithConv (A →ₐ[k] k))}
     (hY : Y ≤ parSubgroup k k c)
     (hcr : IsGCompletelyReducible k A
       (Y.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :

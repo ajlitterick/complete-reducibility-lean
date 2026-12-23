@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Lie.Adjoint
-import AlgGroups.Structure.Dynamic.DynamicCell
-import AlgGroups.Structure.Reflections
+import AlgGroups.Structure.Weyl.Reflections
 
 /-!
 # The adjoint action of a dynamic Levi subgroup and the weight decomposition of `Lie G`
@@ -40,7 +44,7 @@ variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
 /-- Naturality of `orbitHom` under post-composition with an algebra map `ψ : T₁ → T₂`. -/
 lemma orbitHom_convPost {T₁ T₂ : Type u} [CommRing T₁] [CommRing T₂] [Algebra k T₁]
-    [Algebra k T₂] (ψ : T₁ →ₐ[k] T₂) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    [Algebra k T₂] (ψ : T₁ →ₐ[k] T₂) (c : Cocharacter k (Spec[k] A))
     (g : WithConv (A →ₐ[k] T₁)) :
     orbitHom k T₂ c (convPost k A ψ g) =
       convPost k A (laurentMap k ψ) (orbitHom k T₁ c g) := by
@@ -51,7 +55,7 @@ lemma orbitHom_convPost {T₁ T₂ : Type u} [CommRing T₁] [CommRing T₂] [Al
 /-- A `k`-point of the dynamic Levi subgroup, viewed as a `T`-point, is fixed by the `λ`-orbit
 map: its orbit is the constant `T[t, t⁻¹]`-point. -/
 lemma orbitHom_convPost_ofId_of_mem_leviSubgroup (T : Type u) [CommRing T] [Algebra k T]
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {g : WithConv (A →ₐ[k] k)}
+    {c : Cocharacter k (Spec[k] A)} {g : WithConv (A →ₐ[k] k)}
     (hg : g ∈ leviSubgroup k k c) :
     orbitHom k T c (convPost k A (Algebra.ofId k T) g) =
       convPost k A (Algebra.ofId k (GmHopf T)) g := by
@@ -64,7 +68,7 @@ lemma orbitHom_convPost_ofId_of_mem_leviSubgroup (T : Type u) [CommRing T] [Alge
   rw [hψ]
 
 /-- For `g ∈ L_λ(k)`, the universal `λ`-orbit commutes with conjugation by `g`. -/
-lemma univOrbit_conjAlgEquiv {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma univOrbit_conjAlgEquiv {c : Cocharacter k (Spec[k] A)}
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) (a : A) :
     univOrbit k c (conjAlgEquiv g a) =
       laurentMap k (conjAlgEquiv g).toAlgHom (univOrbit k c a) := by
@@ -91,39 +95,39 @@ lemma univOrbit_conjAlgEquiv {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))
   rfl
 
 /-- For `g ∈ L_λ(k)`, `dynCoeff λ n ∘ conj_g = conj_g ∘ dynCoeff λ n`. -/
-lemma dynCoeff_conjAlgEquiv {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma dynCoeff_conjAlgEquiv {c : Cocharacter k (Spec[k] A)}
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) (n : ℤ) (a : A) :
     dynCoeff k c n (conjAlgEquiv g a) = conjAlgEquiv g (dynCoeff k c n a) := by
   rw [dynCoeff, univOrbit_conjAlgEquiv hg, laurentMap_coeff]
   rfl
 
 /-- **(a)** For `g ∈ L_λ(k)`, `Ad g` commutes with every `λ`-weight projection. -/
-theorem pdWeightProj_Ad {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem pdWeightProj_Ad {c : Cocharacter k (Spec[k] A)}
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) (n : ℤ) (D : PointDerivation k A) :
     pdWeightProj c n (Ad g D) = Ad g (pdWeightProj c n D) := by
   ext a
   rw [pdWeightProj_apply, Ad_apply, Ad_apply, pdWeightProj_apply, dynCoeff_conjAlgEquiv hg]
 
 /-- The `λ`-weight-`n` subspace of `Lie G`: the image of `pdWeightProj λ n`. -/
-noncomputable def dynWeightSpace (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) :
+noncomputable def dynWeightSpace (c : Cocharacter k (Spec[k] A)) (n : ℤ) :
     Submodule k (PointDerivation k A) :=
   LinearMap.range (pdWeightProj c n)
 
-lemma mem_dynWeightSpace_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ)
+lemma mem_dynWeightSpace_iff (c : Cocharacter k (Spec[k] A)) (n : ℤ)
     (D : PointDerivation k A) : D ∈ dynWeightSpace c n ↔ pdWeightProj c n D = D := by
   constructor
   · rintro ⟨E, rfl⟩
     rw [pdWeightProj_comp, ite_eq_left rfl]
   · intro h; exact ⟨D, h⟩
 
-lemma pdWeightProj_of_mem_dynWeightSpace {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma pdWeightProj_of_mem_dynWeightSpace {c : Cocharacter k (Spec[k] A)}
     {n : ℤ} {D : PointDerivation k A} (hD : D ∈ dynWeightSpace c n) (m : ℤ) :
     pdWeightProj c m D = if m = n then D else 0 := by
   obtain ⟨E, rfl⟩ := hD
   rw [pdWeightProj_comp]
 
 /-- **(a)** `Ad g` preserves each `λ`-weight space for `g ∈ L_λ(k)`. -/
-theorem Ad_mem_dynWeightSpace {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem Ad_mem_dynWeightSpace {c : Cocharacter k (Spec[k] A)}
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) {n : ℤ} {D : PointDerivation k A}
     (hD : D ∈ dynWeightSpace c n) : Ad g D ∈ dynWeightSpace c n := by
   rw [mem_dynWeightSpace_iff] at hD ⊢
@@ -132,13 +136,13 @@ theorem Ad_mem_dynWeightSpace {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)
 /-! ### Weight-space descriptions of `Lie L_λ`, `Lie Q_λ`, `Lie Q_{-λ}` -/
 
 lemma eq_zero_of_forall_pdWeightProj_eq_zero [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {D : PointDerivation k A}
+    (c : Cocharacter k (Spec[k] A)) {D : PointDerivation k A}
     (h : ∀ n : ℤ, pdWeightProj c n D = 0) : D = 0 := by
   obtain ⟨S, hS⟩ := exists_finset_pdWeightProj_eq_zero (k := k) (A := A) c
   rw [← pdWeightProj_sum c hS D]
   exact Finset.sum_eq_zero fun n _ => h n
 
-lemma pdWeightProj_sum_apply (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma pdWeightProj_sum_apply (c : Cocharacter k (Spec[k] A))
     (T : Finset ℤ) (D : PointDerivation k A) (m : ℤ) :
     pdWeightProj c m (∑ n ∈ T, pdWeightProj c n D) = if m ∈ T then pdWeightProj c m D else 0 := by
   classical
@@ -153,7 +157,7 @@ lemma pdWeightProj_sum_apply (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))
 
 /-- **(b)** `Lie L_λ` is the `λ`-weight-`0` space. -/
 theorem pointDerivationKill_dynamicLevi_eq [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     pointDerivationKill (k := k) (dynamicLeviIdeal k A c) = dynWeightSpace c 0 := by
   ext D
   rw [mem_pointDerivationKill_dynamicLevi_iff, mem_dynWeightSpace_iff]
@@ -171,7 +175,7 @@ theorem pointDerivationKill_dynamicLevi_eq [Algebra.FiniteType k A]
 /-- A derivation lies in the span of the weight spaces `n ∈ P` as soon as its weights outside `P`
 vanish. -/
 lemma mem_iSup_dynWeightSpace_of [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (P : ℤ → Prop) {D : PointDerivation k A}
+    (c : Cocharacter k (Spec[k] A)) (P : ℤ → Prop) {D : PointDerivation k A}
     (h : ∀ n : ℤ, ¬ P n → pdWeightProj c n D = 0) :
     D ∈ ⨆ (n : ℤ) (_ : P n), dynWeightSpace c n := by
   obtain ⟨S, hS⟩ := exists_finset_pdWeightProj_eq_zero (k := k) (A := A) c
@@ -183,7 +187,7 @@ lemma mem_iSup_dynWeightSpace_of [Algebra.FiniteType k A]
 
 /-- **(b)** `Lie Q_λ = ⨆_{n > 0}` (`λ`-weight-`n` space). -/
 theorem pointDerivationKill_dynamicUnipotent_eq [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) =
       ⨆ (n : ℤ) (_ : 0 < n), dynWeightSpace c n := by
   apply le_antisymm
@@ -197,7 +201,7 @@ theorem pointDerivationKill_dynamicUnipotent_eq [Algebra.FiniteType k A]
 
 /-- **(b)** `Lie Q_{-λ} = ⨆_{n < 0}` (`λ`-weight-`n` space). -/
 theorem pointDerivationKill_dynamicUnipotent_neg_eq [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg) =
       ⨆ (n : ℤ) (_ : n < 0), dynWeightSpace c n := by
   apply le_antisymm
@@ -211,7 +215,7 @@ theorem pointDerivationKill_dynamicUnipotent_neg_eq [Algebra.FiniteType k A]
 
 /-! ### `Ad(L_λ(k))`-stability of the three summands -/
 
-theorem Ad_mem_pointDerivationKill_dynamicLevi {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem Ad_mem_pointDerivationKill_dynamicLevi {c : Cocharacter k (Spec[k] A)}
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) {D : PointDerivation k A}
     (hD : D ∈ pointDerivationKill (k := k) (dynamicLeviIdeal k A c)) :
     Ad g D ∈ pointDerivationKill (k := k) (dynamicLeviIdeal k A c) := by
@@ -220,7 +224,7 @@ theorem Ad_mem_pointDerivationKill_dynamicLevi {c : Cocharacter k ((Spec ↧A).a
   rw [pdWeightProj_Ad hg, hD n hn, map_zero]
 
 theorem Ad_mem_pointDerivationKill_dynamicUnipotent
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+    {c : Cocharacter k (Spec[k] A)}
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) {D : PointDerivation k A}
     (hD : D ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c)) :
     Ad g D ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) := by
@@ -229,7 +233,7 @@ theorem Ad_mem_pointDerivationKill_dynamicUnipotent
   rw [pdWeightProj_Ad hg, hD n hn, map_zero]
 
 theorem Ad_mem_pointDerivationKill_dynamicUnipotent_neg
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+    {c : Cocharacter k (Spec[k] A)}
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) {D : PointDerivation k A}
     (hD : D ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg)) :
     Ad g D ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg) := by
@@ -242,7 +246,7 @@ theorem Ad_mem_pointDerivationKill_dynamicUnipotent_neg
 /-- **(c)** Every `D ∈ Lie G` is a sum `D₁ + D₂ + D₃` with `D₁ ∈ Lie Q_{-λ}`, `D₂ ∈ Lie L_λ`,
 `D₃ ∈ Lie Q_λ`. -/
 theorem exists_lie_decomp [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (D : PointDerivation k A) :
+    (c : Cocharacter k (Spec[k] A)) (D : PointDerivation k A) :
     ∃ D₁ ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg),
     ∃ D₂ ∈ pointDerivationKill (k := k) (dynamicLeviIdeal k A c),
     ∃ D₃ ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c),
@@ -272,7 +276,7 @@ theorem exists_lie_decomp [Algebra.FiniteType k A]
 /-- **(c)** Independence: if `D₁ + D₂ + D₃ = 0` with `D₁ ∈ Lie Q_{-λ}`, `D₂ ∈ Lie L_λ`,
 `D₃ ∈ Lie Q_λ`, then all three vanish. -/
 theorem lie_decomp_eq_zero [Algebra.FiniteType k A]
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {D₁ D₂ D₃ : PointDerivation k A}
+    {c : Cocharacter k (Spec[k] A)} {D₁ D₂ D₃ : PointDerivation k A}
     (h₁ : D₁ ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg))
     (h₂ : D₂ ∈ pointDerivationKill (k := k) (dynamicLeviIdeal k A c))
     (h₃ : D₃ ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c))
@@ -298,7 +302,7 @@ theorem lie_decomp_eq_zero [Algebra.FiniteType k A]
 
 /-- **(c)** Uniqueness of the decomposition `Lie G = Lie Q_{-λ} ⊕ Lie L_λ ⊕ Lie Q_λ`. -/
 theorem lie_decomp_unique [Algebra.FiniteType k A]
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {D₁ D₂ D₃ E₁ E₂ E₃ : PointDerivation k A}
+    {c : Cocharacter k (Spec[k] A)} {D₁ D₂ D₃ E₁ E₂ E₃ : PointDerivation k A}
     (h₁ : D₁ ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg))
     (h₂ : D₂ ∈ pointDerivationKill (k := k) (dynamicLeviIdeal k A c))
     (h₃ : D₃ ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c))
@@ -326,7 +330,7 @@ lemma mem_lieFixed_iff (J : Subgroup (WithConv (A →ₐ[k] k))) (D : PointDeriv
 /-- **(c)** For `J ≤ L_λ(k)`, the decomposition `Lie G = Lie Q_{-λ} ⊕ Lie L_λ ⊕ Lie Q_λ` restricts to
 the `J`-fixed vectors: each component of a `J`-fixed vector is `J`-fixed. -/
 theorem lie_decomp_mem_lieFixed [Algebra.FiniteType k A]
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c) {D₁ D₂ D₃ : PointDerivation k A}
     (h₁ : D₁ ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg))
     (h₂ : D₂ ∈ pointDerivationKill (k := k) (dynamicLeviIdeal k A c))
@@ -343,7 +347,7 @@ theorem lie_decomp_mem_lieFixed [Algebra.FiniteType k A]
 /-- **(c)** Every `J`-fixed vector (`J ≤ L_λ(k)`) decomposes as a sum of `J`-fixed vectors in
 `Lie Q_{-λ}`, `Lie L_λ`, `Lie Q_λ`. -/
 theorem exists_lie_decomp_lieFixed [Algebra.FiniteType k A]
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c) {D : PointDerivation k A} (hD : D ∈ lieFixed J) :
     ∃ D₁ ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg) ⊓ lieFixed J,
     ∃ D₂ ∈ pointDerivationKill (k := k) (dynamicLeviIdeal k A c) ⊓ lieFixed J,

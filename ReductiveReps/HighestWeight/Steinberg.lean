@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.HighestWeight.Restricted
 import ReductiveReps.HighestWeight.Twist
 
@@ -26,7 +31,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
   {V W : Type*} [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
   {ρ : Representation k (WithConv (A →ₐ[k] k)) V} {σ : Representation k (WithConv (A →ₐ[k] k)) W}
 

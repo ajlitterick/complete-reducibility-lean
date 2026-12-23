@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Basic
 import Mathlib.AlgebraicGeometry.Geometrically.Connected
 
@@ -267,8 +272,8 @@ lemma extendScalarsPoints_injective {K L : Type u} [Field K] [Field L] [Algebra 
 to `Spec S` is canonically isomorphic as a group scheme over `Spec S` to `Spec (S ⊗[R] A)`. -/
 noncomputable def affineBaseChangeIso (R S A : Type u) [CommRing R] [CommRing S] [CommRing A]
     [Algebra R S] [HopfAlgebra R A] :
-    extendScalars R S ((Spec ↧A).asOver (Spec ↧R)) ≅
-      (Spec ↧(S ⊗[R] A)).asOver (Spec ↧S) :=
+    extendScalars R S (Spec[R] A) ≅
+      Spec[S] (S ⊗[R] A) :=
   Over.isoMk (pullbackSymmetry _ _ ≪≫ pullbackSpecIso' R S A)
     (by
       have h : ((pullbackSymmetry (Spec ↧A ↘ Spec ↧R) (Spec ↧S ↘ Spec ↧R) ≪≫

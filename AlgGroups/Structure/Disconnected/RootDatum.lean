@@ -1,5 +1,10 @@
-import AlgGroups.Structure.Disconnected.WeylDatum
-import AlgGroups.Structure.BialgEquivTransport
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.RootData.WeylDatum
+import AlgGroups.Structure.RootDatum.BialgEquivTransport
 import AlgGroups.Structure.Dynamic.ParabolicsInParabolic
 import AlgGroups.Structure.Lie.SubgroupRoots
 
@@ -38,8 +43,6 @@ open CategoryTheory AlgebraicGeometry WithConv RootPairing
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 /-! ### A torus in a closed subgroup `K = Spec (A ⧸ J)` -/
 
@@ -89,7 +92,7 @@ lemma subgroupCocharEquiv_apply (y : CocharLattice k I₀) (x : CharLattice k I)
 omit [I₀.IsHopfIdeal k] in
 include h in
 /-- A cocharacter of `K` factors through `T` iff it does so as a cocharacter of `G`. -/
-lemma cocharFactorsThrough_cocharRestrict_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma cocharFactorsThrough_cocharRestrict_iff (c : Cocharacter k (Spec[k] A))
     (hcJ : CocharFactorsThrough J c) :
     CocharFactorsThrough (k := k) (A := A ⧸ J) I₀ (cocharRestrict J c hcJ) ↔
       CocharFactorsThrough I c := by
@@ -105,7 +108,7 @@ lemma cocharFactorsThrough_cocharRestrict_iff (c : Cocharacter k ((Spec ↧A).as
 
 /-- The classes in `Y(T)` of a cocharacter of `T`, computed in `K` and in `G`, correspond. -/
 theorem cocharLatticeOf_cocharRestrict_subgroupCharEquiv
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hcJ : CocharFactorsThrough J c)
+    (c : Cocharacter k (Spec[k] A)) (hcJ : CocharFactorsThrough J c)
     (hc₀ : CocharFactorsThrough (k := k) (A := A ⧸ J) I₀ (cocharRestrict J c hcJ))
     (hc : CocharFactorsThrough I c) :
     subgroupCocharEquiv k J I I₀ h
@@ -123,8 +126,8 @@ theorem cocharLatticeOf_cocharRestrict_subgroupCharEquiv
   exact AddMonoidAlgebra.single_left_injective one_ne_zero (h2.symm.trans h1)
 
 variable [IsAlgClosed k]
-variable (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-  (hT₀ : IsTorus k ((Spec ↧((A ⧸ J) ⧸ I₀)).asOver (Spec ↧k)))
+variable (hT : IsTorus k (Spec[k] (A ⧸ I)))
+  (hT₀ : IsTorus k (Spec[k] ((A ⧸ J) ⧸ I₀)))
 
 /-- `torusChar` for `T` in `K` and in `G`. -/
 lemma torusChar_mk_eq_mapDomain (a : A) :
@@ -190,11 +193,11 @@ lemma killsIdeal_kPointsPullHom_mk_iff [J.IsHopfIdeal k] (x : WithConv ((A ⧸ J
 omit [I.IsHopfIdeal k] [I₀.IsHopfIdeal k] in
 include h in
 /-- `N_K(T)(k) ≤ N_G(T)(k)`. -/
-lemma kPointsPullHom_mk_mem_normalizerPoints {n : WithConv ((A ⧸ J) →ₐ[k] k)}
-    (hn : n ∈ normalizerPoints k I₀) :
-    kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) J) n ∈ normalizerPoints k I := by
+lemma kPointsPullHom_mk_mem_normaliserPoints {n : WithConv ((A ⧸ J) →ₐ[k] k)}
+    (hn : n ∈ normaliserPoints k I₀) :
+    kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) J) n ∈ normaliserPoints k I := by
   have hk := killsIdeal_kPointsPullHom_mk_iff (k := k) J I I₀ h
-  rw [mem_normalizerPoints_iff] at hn ⊢
+  rw [mem_normaliserPoints_iff] at hn ⊢
   intro x hx
   obtain ⟨y, rfl⟩ := exists_kPointsPullHom_mk_eq J (g := x) fun a ha =>
     hx a (by rw [← h, Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr ha]; exact I₀.zero_mem)
@@ -204,10 +207,10 @@ lemma kPointsPullHom_mk_mem_normalizerPoints {n : WithConv ((A ⧸ J) →ₐ[k] 
 omit [I.IsHopfIdeal k] [I₀.IsHopfIdeal k] in
 include h in
 /-- `C_K(T)(k) ≤ C_G(T)(k)`. -/
-lemma kPointsPullHom_mk_mem_centralizerPoints {n : WithConv ((A ⧸ J) →ₐ[k] k)}
-    (hn : n ∈ centralizerPoints k I₀) :
-    kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) J) n ∈ centralizerPoints k I := by
-  rw [mem_centralizerPoints_iff] at hn ⊢
+lemma kPointsPullHom_mk_mem_centraliserPoints {n : WithConv ((A ⧸ J) →ₐ[k] k)}
+    (hn : n ∈ centraliserPoints k I₀) :
+    kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) J) n ∈ centraliserPoints k I := by
+  rw [mem_centraliserPoints_iff] at hn ⊢
   intro x hx
   obtain ⟨y, rfl⟩ := exists_kPointsPullHom_mk_eq J (g := x) fun a ha =>
     hx a (by rw [← h, Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr ha]; exact I₀.zero_mem)
@@ -216,22 +219,22 @@ lemma kPointsPullHom_mk_mem_centralizerPoints {n : WithConv ((A ⧸ J) →ₐ[k]
 
 variable (k) in
 /-- The inclusion `N_K(T)(k) → N_G(T)(k)`. -/
-noncomputable def subgroupNormalizerHom : normalizerPoints k I₀ →* normalizerPoints k I :=
+noncomputable def subgroupNormaliserHom : normaliserPoints k I₀ →* normaliserPoints k I :=
   ((kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) J)).comp
-    (normalizerPoints k I₀).subtype).codRestrict _
-    fun n => kPointsPullHom_mk_mem_normalizerPoints J I I₀ h n.2
+    (normaliserPoints k I₀).subtype).codRestrict _
+    fun n => kPointsPullHom_mk_mem_normaliserPoints J I I₀ h n.2
 
 variable (k) in
 /-- The homomorphism `W(K, T) → W(G, T)`. -/
 noncomputable def subgroupWeylHom : WeylGroup k I₀ →* WeylGroup k I :=
-  QuotientGroup.map _ _ (subgroupNormalizerHom k J I I₀ h) fun _ hn =>
+  QuotientGroup.map _ _ (subgroupNormaliserHom k J I I₀ h) fun _ hn =>
     Subgroup.mem_comap.2 <| Subgroup.mem_subgroupOf.2
-      (kPointsPullHom_mk_mem_centralizerPoints J I I₀ h (Subgroup.mem_subgroupOf.1 hn))
+      (kPointsPullHom_mk_mem_centraliserPoints J I I₀ h (Subgroup.mem_subgroupOf.1 hn))
 
 omit [I.IsHopfIdeal k] [I₀.IsHopfIdeal k] in
-lemma subgroupWeylHom_mk (n : normalizerPoints k I₀) :
+lemma subgroupWeylHom_mk (n : normaliserPoints k I₀) :
     subgroupWeylHom k J I I₀ h (QuotientGroup.mk n) =
-      QuotientGroup.mk (subgroupNormalizerHom k J I I₀ h n) := rfl
+      QuotientGroup.mk (subgroupNormaliserHom k J I I₀ h n) := rfl
 
 /-- `ψ : X(T) ≃ X(T)` is equivariant for `W(K, T) → W(G, T)`. -/
 theorem subgroupCharEquiv_subgroupWeylHom_smul [_root_.IsReduced A] [_root_.IsReduced (A ⧸ J)]
@@ -243,7 +246,7 @@ theorem subgroupCharEquiv_subgroupWeylHom_smul [_root_.IsReduced A] [_root_.IsRe
   apply Additive.toMul.injective
   apply GroupLike.val_injective
   change subgroupTorusEquiv k J I I₀ h
-      (quotConj I (subgroupNormalizerHom k J I I₀ h n)⁻¹ (Additive.toMul x).val) =
+      (quotConj I (subgroupNormaliserHom k J I I₀ h n)⁻¹ (Additive.toMul x).val) =
     quotConj I₀ n⁻¹ (subgroupTorusEquiv k J I I₀ h (Additive.toMul x).val)
   obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (Additive.toMul x).val
   rw [← ha, quotConj_mk, subgroupTorusEquiv_mk, subgroupTorusEquiv_mk, quotConj_mk, ← map_inv]
@@ -341,29 +344,29 @@ variable [_root_.IsReduced A] {I : Ideal A} [I.IsHopfIdeal k]
   (h : I₀.comap (Ideal.Quotient.mk (identityComponentIdeal k A)) = I)
 
 /-- The roots of `(G, T)` and `(G°, T)` correspond. -/
-theorem subgroupCharEquiv_mem_rootSet_iff (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    (hT₀ : IsTorus k ((Spec ↧((A ⧸ identityComponentIdeal k A) ⧸ I₀)).asOver (Spec ↧k)))
+theorem subgroupCharEquiv_mem_rootSet_iff (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    (hT₀ : IsTorus k (Spec[k] ((A ⧸ identityComponentIdeal k A) ⧸ I₀)))
     (α : CharLattice k I) :
     subgroupCharEquiv k _ I I₀ h α ∈ rootSet I₀ hT₀ ↔ α ∈ rootSet I hT :=
   subgroupCharEquiv_mem_rootSet_iff_of_kill_eq_top _ I I₀ h hT hT₀
     (pointDerivationKill_identityComponentIdeal k A) α
 
 /-- The bijection between the roots of `(G, T)` and `(G°, T)`. -/
-noncomputable def rootSetIdentityEquiv (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    (hT₀ : IsTorus k ((Spec ↧((A ⧸ identityComponentIdeal k A) ⧸ I₀)).asOver (Spec ↧k))) :
+noncomputable def rootSetIdentityEquiv (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    (hT₀ : IsTorus k (Spec[k] ((A ⧸ identityComponentIdeal k A) ⧸ I₀))) :
     rootSet I hT ≃ rootSet I₀ hT₀ :=
   (subgroupCharEquiv k _ I I₀ h).toEquiv.subtypeEquiv fun α =>
     (subgroupCharEquiv_mem_rootSet_iff h hT hT₀ α).symm
 
-lemma rootSetIdentityEquiv_val (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    (hT₀ : IsTorus k ((Spec ↧((A ⧸ identityComponentIdeal k A) ⧸ I₀)).asOver (Spec ↧k)))
+lemma rootSetIdentityEquiv_val (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    (hT₀ : IsTorus k (Spec[k] ((A ⧸ identityComponentIdeal k A) ⧸ I₀)))
     (i : rootSet I hT) :
     (rootSetIdentityEquiv h hT hT₀ i).1 = subgroupCharEquiv k _ I I₀ h i.1 := rfl
 
 /-! ### The root datum -/
 
 variable [IsDomain (A ⧸ I)] [IsDomain ((A ⧸ identityComponentIdeal k A) ⧸ I₀)]
-  (hred₀ : IsReductive k ((Spec ↧(A ⧸ identityComponentIdeal k A)).asOver (Spec ↧k)))
+  (hred₀ : IsReductive k (Spec[k] (A ⧸ identityComponentIdeal k A)))
   (hT : IsMaxTorusIdeal k A I) (hT₀ : IsMaxTorusIdeal k (A ⧸ identityComponentIdeal k A) I₀)
 
 /-- The root datum of `(G°, T)`, on the character lattice of `T` as a subgroup of `G`. -/
@@ -453,7 +456,7 @@ end Identity
 `W = N_G(T)/C_G(T)`. -/
 theorem exists_discRootDatum {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A]
     [HopfAlgebra k A] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     {I_T : Ideal A} [I_T.IsHopfIdeal k] [IsDomain (A ⧸ I_T)] (hT : IsMaxTorusIdeal k A I_T) :
     ∃ P : RootDatum (rootSet I_T hT.isTorus) (CharLattice k I_T) (CharLattice k I_T →+ ℤ),
       (∀ i, P.root i = i.1) ∧ P.IsReduced ∧ IsWDatum (WeylGroup k I_T) P := by
@@ -485,7 +488,7 @@ theorem coroot_apply_eq_reductiveRootDatum {k : Type u} [Field k] [IsAlgClosed k
     {I₀ : Ideal (A ⧸ identityComponentIdeal k A)} [I₀.IsHopfIdeal k]
     [IsDomain ((A ⧸ identityComponentIdeal k A) ⧸ I₀)]
     (h : I₀.comap (Ideal.Quotient.mk (identityComponentIdeal k A)) = I)
-    (hred₀ : IsReductive k ((Spec ↧(A ⧸ identityComponentIdeal k A)).asOver (Spec ↧k)))
+    (hred₀ : IsReductive k (Spec[k] (A ⧸ identityComponentIdeal k A)))
     (hT : IsMaxTorusIdeal k A I) (hT₀ : IsMaxTorusIdeal k (A ⧸ identityComponentIdeal k A) I₀)
     {P : RootDatum (rootSet I hT.isTorus) (CharLattice k I) (CharLattice k I →+ ℤ)}
     (hroot : ∀ i, P.root i = i.1) (hP : IsWDatum (WeylGroup k I) P)

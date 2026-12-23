@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Dynamic.WeightFiltration
-import AlgGroups.Structure.Dynamic.ParabolicsInParabolic
 import AlgGroups.Structure.Kempf.StateFunction
-import AlgGroups.Structure.Roots
 
 /-!
 # Weight filtrations of commuting cocharacters
@@ -27,7 +30,7 @@ variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
 
 section Stabiliser
 
-variable [_root_.IsReduced A] [Algebra.FiniteType k A] {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+variable [_root_.IsReduced A] [Algebra.FiniteType k A] {c d : Cocharacter k (Spec[k] A)}
 
 omit [IsAlgClosed k] [_root_.IsReduced A] [Algebra.FiniteType k A] in
 private lemma linearMap_ext_wt' {M : Type*} [AddCommGroup M] [Module k M] {f g : A →ₗ[k] M} (h : ∀ i x, IsWt c i x → f x = g x) : f = g := by
@@ -73,11 +76,11 @@ end Stabiliser
 section Joint
 
 /-- The weight projections of `d` preserve the weight spaces of `c` if `c` and `d` commute. -/
-theorem IsWt.wtProj_commute {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem IsWt.wtProj_commute {c d : Cocharacter k (Spec[k] A)}
     (hcd : ∀ s t : kˣ, cocharEval (k := k) c s * cocharEval (k := k) d t = cocharEval (k := k) d t * cocharEval (k := k) c s)
     {i : ℤ} {x : A} (hx : IsWt c i x) (n : ℤ) : IsWt c i (wtProj d n x) := by
   refine isWt_of_forall fun t => ?_
-  have h1 : cocharConj (cocharEval (k := k) c t) d = d := cocharacter_ext_cocharEval fun s => by
+  have h1 : cocharConj (cocharEval (k := k) c t) d = d := cochar_ext_eval fun s => by
     rw [cocharEval_cocharConj, hcd t s, mul_inv_cancel_right]
   have h2 := wtProj_cocharConj (c := d) (cocharEval (k := k) c t) n (rightTransAlgHom (cocharEval (k := k) c t) x)
   have h3 : rightTransAlgHom (cocharEval (k := k) c t)⁻¹ (rightTransAlgHom (cocharEval (k := k) c t) x) = x := by
@@ -85,7 +88,7 @@ theorem IsWt.wtProj_commute {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)
   rw [h1, h3, hx.rightTrans t, map_smul] at h2
   exact h2.symm
 
-variable {κ : Type*} (ν : κ → Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable {κ : Type*} (ν : κ → Cocharacter k (Spec[k] A))
 
 /-- The cocharacters `ν p` commute pairwise. -/
 def CommuteFamily : Prop :=
@@ -109,7 +112,7 @@ theorem joint_induction (hν : CommuteFamily ν) (s : Finset κ) {U : Submodule 
     · obtain ⟨i, hi⟩ := hz p hp
       exact ⟨i, hi.wtProj_commute (hν p q) n⟩
 
-lemma wtProj_mem_wtFil_commute {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma wtProj_mem_wtFil_commute {c d : Cocharacter k (Spec[k] A)}
     (hcd : ∀ s t : kˣ, cocharEval (k := k) c s * cocharEval (k := k) d t = cocharEval (k := k) d t * cocharEval (k := k) c s)
     {i : ℤ} {x : A} (hx : x ∈ wtFil c i) (n : ℤ) : wtProj d n x ∈ wtFil c i :=
   wtFil_induction (p := fun x => wtProj d n x ∈ wtFil c i) (by simp) (fun a b ha hb => by rw [map_add]; exact add_mem ha hb)
@@ -120,21 +123,21 @@ end Joint
 section Sum
 
 variable [Algebra.FiniteType k A] [IsDomain A] (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+  (hT : IsTorus k (Spec[k] (A ⧸ I)))
 include hT
 
 omit [IsDomain A] in
 /-- Cocharacters of a torus commute. -/
-theorem commute_of_factorsThrough {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c) (hd : CocharFactorsThrough I d) (s t : kˣ) :
+theorem commute_of_factorsThrough {c d : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c) (hd : CocharFactorsThrough I d) (s t : kˣ) :
     cocharEval (k := k) c s * cocharEval (k := k) d t = cocharEval (k := k) d t * cocharEval (k := k) c s := by
   have h1 := dynamicLeviIdeal_le_of_cocharFactorsThrough ⟨inferInstance, inferInstance, hT⟩ hc
   exact (killsIdeal_dynamicLeviIdeal_iff_commute c _).1 (fun a ha => (cocharFactorsThrough_iff_forall_cocharEval I d).1 hd t a (h1 ha)) s
 
-variable {κ : Type*} {ν : κ → Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+variable {κ : Type*} {ν : κ → Cocharacter k (Spec[k] A)}
 
 private lemma exists_partial_sum (hν : ∀ p, CocharFactorsThrough I (ν p)) {P : Ideal A} (hP : ∀ p, dynamicParabolicIdeal k A (ν p) = P)
     {s : Finset κ} (hs : s.Nonempty) :
-    ∃ τ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), CocharFactorsThrough I τ ∧ dynamicParabolicIdeal k A τ = P ∧
+    ∃ τ : Cocharacter k (Spec[k] A), CocharFactorsThrough I τ ∧ dynamicParabolicIdeal k A τ = P ∧
       ∀ (z : A) (n : κ → ℤ), (∀ p ∈ s, IsWt (ν p) (n p) z) → IsWt τ (∑ p ∈ s, n p) z := by
   classical
   induction hs using Finset.Nonempty.cons_induction with
@@ -158,7 +161,7 @@ private lemma exists_partial_sum (hν : ∀ p, CocharFactorsThrough I (ν p)) {P
 
 /-- **The sum of cocharacters of a torus with the same parabolic subgroup.** -/
 theorem exists_sum_cocharacter [Fintype κ] [Nonempty κ] (hν : ∀ p, CocharFactorsThrough I (ν p)) {P : Ideal A} (hP : ∀ p, dynamicParabolicIdeal k A (ν p) = P) :
-    ∃ τ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), dynamicParabolicIdeal k A τ = P ∧
+    ∃ τ : Cocharacter k (Spec[k] A), dynamicParabolicIdeal k A τ = P ∧
       ∀ n, wtFil τ n = Submodule.span k {y | ∃ m : κ → ℤ, n ≤ ∑ p, m p ∧ ∀ p, y ∈ wtFil (ν p) (m p)} := by
   obtain ⟨τ, hτI, hτP, hτ⟩ := exists_partial_sum I hT hν hP (Finset.univ_nonempty (α := κ))
   have hc : CommuteFamily ν := fun p q => commute_of_factorsThrough I hT (hν p) (hν q)

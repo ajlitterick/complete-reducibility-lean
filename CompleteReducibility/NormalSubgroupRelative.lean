@@ -1,9 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Disconnected.TorusData
-import CompleteReducibility.CitedResults
 import CompleteReducibility.CommutingReductive
-import CompleteReducibility.CommutingProducts
 import CompleteReducibility.LeviCR
-import AlgGroups.Structure.Isogeny.Cocharacters
 
 /-!
 # Complete reducibility relative to a normal subgroup
@@ -12,10 +14,10 @@ Let `G = Spec A` be a reductive group over `k = k̄` and `N` a closed normal sub
 `G`-completely reducible iff it is `N`-completely reducible (Bate–Martin–Röhrle, *Complete reducibility and commuting subgroups*, J. reine angew.
 Math. 621 (2008), Proposition 2.8). It is proved here with nothing assumed.
 
-* `isGCompletelyReducible_map_pull_iff_of_isReductive_of_normal`: the equivalence, for abstract subgroups `X`.
+* `isGCompletelyReducible_map_pull_iff_of_normal`: the equivalence, for abstract subgroups `X`.
 * `gcrIffNormalSubgroupCR`: the named proposition `GCRIffNormalSubgroupCR k A` holds.
-* `isGCompletelyReducible_map_pull_of_cochar_normalizes`: `N`-cr implies `G`-cr whenever `N` is reductive and normalised by all cocharacters of `G`.
-* `exists_centralizing_mul_cochar_of_normalizes`: if a cocharacter `c` normalises a reductive group `N`, then a multiple of `c` is the product of a
+* `isGCompletelyReducible_map_pull_of_cochar_normalises`: `N`-cr implies `G`-cr whenever `N` is reductive and normalised by all cocharacters of `G`.
+* `exists_centralising_mul_cochar_of_normalises`: if a cocharacter `c` normalises a reductive group `N`, then a multiple of `c` is the product of a
   cocharacter centralising `N` and a cocharacter of `N`.
 * `isReductive_vanishingIdeal_sup_cocharImage`: in that situation `N c(𝔾ₘ)` is closed and reductive.
 * `isReductive_quotient_of_normal`: a reduced closed normal subgroup of a reductive group is reductive.
@@ -34,107 +36,12 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
 /-! ### Maximal tori and their normalisers -/
 
-/-- In a connected reductive group, a cocharacter of a maximal torus `T` centralised by `N_G(T)` is central. -/
-private lemma commute_of_forall_normalizer_commute [IsDomain A]
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I)
-    (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ)
-    (h : ∀ n ∈ normalizerPoints k I, ∀ lam : kˣ, Commute n (cocharEval (k := k) γ lam))
-    (g : WithConv (A →ₐ[k] k)) (lam : kˣ) : Commute g (cocharEval (k := k) γ lam) := by
-  have h0 : ∀ α ∈ rootSet I hT.isTorus, cocharLatticeOf I γ hγ α = 0 := by
-    intro α hα
-    obtain ⟨s, -, -, -, -, hs, -⟩ := exists_weyl_reflection I hred hT α hα
-    obtain ⟨n, rfl⟩ := QuotientGroup.mk_surjective s
-    have h1 := (mk_smul_cocharLatticeOf_eq_iff I hT.isTorus γ hγ n).mpr
-      ((killsIdeal_dynamicLeviIdeal_iff_commute γ n.1).mpr fun t => (h n.1 n.2 t).eq.symm)
-    have h2 := hs (cocharLatticeOf I γ hγ)
-    rw [h1] at h2
-    omega
-  have e : dynamicLeviIdeal k A γ = dynamicLeviIdeal k A (trivialCocharacter k _) := by
-    refine (dynamicLeviIdeal_eq_dynamicLeviIdeal_iff I hT.isTorus _ _ hγ
-      (cocharFactorsThrough_trivialCocharacter I)).mpr fun α hα => ?_
-    rw [cocharLatticeOf_trivialCocharacter]
-    exact ⟨fun _ => rfl, fun _ => h0 α hα⟩
-  rw [dynamicLeviIdeal_trivial] at e
-  have hg : KillsIdeal k A (dynamicLeviIdeal k A γ) g := by
-    rw [e]
-    intro a ha
-    rw [(Submodule.mem_bot A).mp ha, map_zero]
-  exact ((killsIdeal_dynamicLeviIdeal_iff_commute γ g).mp hg lam).symm
-
-/-- The same for a connected reductive closed subgroup `L = Spec (A ⧸ K)` of `G` containing the maximal torus `T`
-of `G`: if `N_L(T)` centralises `γ ∈ Y(T)`, then `L` does. -/
-private lemma commute_of_forall_normalizer_commute_subgroup
-    (K : Ideal A) [K.IsHopfIdeal k] [IsDomain (A ⧸ K)]
-    (hred : IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k)))
-    {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I) (hKI : K ≤ I)
-    (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ)
-    (h : ∀ n ∈ normalizerPoints k I, KillsIdeal k A K n →
-      ∀ lam : kˣ, Commute n (cocharEval (k := k) γ lam))
-    {g : WithConv (A →ₐ[k] k)} (hg : KillsIdeal k A K g) (lam : kˣ) :
-    Commute g (cocharEval (k := k) γ lam) := by
-  have hγK : CocharFactorsThrough K γ := fun a ha => hγ a (hKI ha)
-  have hT' := hT.map_mk K hKI
-  have _ := hT'.isHopfIdeal
-  have _ := hT'.isDomain
-  have hγ' : CocharFactorsThrough (k := k) (A := A ⧸ K) (I.map (Ideal.Quotient.mk K))
-      (cocharRestrict K γ hγK) := by
-    intro z hz
-    obtain ⟨a, ha, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective).mp hz
-    rw [cocharAlg_cocharRestrict]
-    exact hγ a ha
-  obtain ⟨x, rfl⟩ := exists_kPointsPullHom_mk_eq K hg
-  have hN : ∀ n ∈ normalizerPoints k (I.map (Ideal.Quotient.mk K)), ∀ t : kˣ,
-      n * cocharEval (k := k) (cocharRestrict K γ hγK) t =
-        cocharEval (k := k) (cocharRestrict K γ hγK) t * n := by
-    intro n hn t
-    apply kPointsPullHom_mk_injective K
-    rw [map_mul, map_mul, kPointsPullHom_cocharEval_cocharRestrict]
-    refine (h _ ?_ (killsIdeal_kPointsPullHom_mk K n) t).eq
-    rw [mem_normalizerPoints_iff] at hn ⊢
-    intro y hy
-    obtain ⟨y, rfl⟩ := exists_kPointsPullHom_mk_eq K (fun a ha => hy a (hKI ha))
-    have h2 := hn y ((killsIdeal_map_mk_iff K I y).mpr hy)
-    rw [killsIdeal_map_mk_iff, killsIdeal_map_mk_iff] at h2
-    simpa only [map_mul, map_inv] using h2
-  have h1 := congrArg (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) K))
-    (commute_of_forall_normalizer_commute hred hT' (cocharRestrict K γ hγK) hγ' hN x lam).eq
-  rw [map_mul, map_mul, kPointsPullHom_cocharEval_cocharRestrict] at h1
-  exact h1
-
-/-- Frattini argument: if `x` normalises the connected subgroup `L = Spec (A ⧸ K) ≥ T`, then `q x ∈ N_G(T)`
-for some `q ∈ L(k)`. -/
-private lemma exists_mul_mem_normalizerPoints [_root_.IsReduced A]
-    (K : Ideal A) [K.IsHopfIdeal k] [IsDomain (A ⧸ K)]
-    {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I) (hKI : K ≤ I)
-    (x : WithConv (A →ₐ[k] k)) (hx : ∀ y, KillsIdeal k A K y → KillsIdeal k A K (x * y * x⁻¹)) :
-    ∃ q, KillsIdeal k A K q ∧ q * x ∈ normalizerPoints k I := by
-  obtain ⟨_, _, _, hk, _, _⟩ := conj_hopfIdeal_properties x I
-  have hT' := hT.conj x
-  have hK' : K ≤ Ideal.comap (conjAlgEquiv x).toRingHom I := by
-    refine le_of_forall_killsIdeal (k := k) _ _ fun y hy => ?_
-    have h1 := hx _ fun a ha => (hk y).mp hy a (hKI ha)
-    have e : x * (x⁻¹ * y * x) * x⁻¹ = y := by group
-    rwa [e] at h1
-  obtain ⟨q, hq, h1, h2⟩ := BMR.exists_conj_of_isMaxTorusIdeal K hT hT' hKI hK'
-  refine ⟨q, hq, (mem_normalizerPoints_iff I _).mpr fun h hh => ⟨?_, ?_⟩⟩
-  · have h3 := h1 (x * h * x⁻¹) ((hk _).mpr (by
-      have e : x⁻¹ * (x * h * x⁻¹) * x = h := by group
-      rwa [e]))
-    have e : q * x * h * (q * x)⁻¹ = q * (x * h * x⁻¹) * q⁻¹ := by group
-    rwa [e]
-  · have h3 := (hk _).mp (h2 h hh)
-    have e : (q * x)⁻¹ * h * (q * x) = x⁻¹ * (q⁻¹ * h * q) * x := by group
-    rwa [e]
-
 /-- The `k`-points of the image of a cocharacter `c` are the points `c(t)`, `t ∈ kˣ`. -/
-theorem exists_cocharEval_eq_of_mem_cocharImageIdeal (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {s : WithConv (A →ₐ[k] k)}
+theorem exists_cocharEval_eq_of_mem_cocharImageIdeal (c : Cocharacter k (Spec[k] A)) {s : WithConv (A →ₐ[k] k)}
     (hs : s ∈ killSubgroup (k := k) (cocharImageIdeal k c)) : ∃ t : kˣ, cocharEval (k := k) c t = s := by
   have hs' : KillsIdeal k A (RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom) s := by
     intro a ha
@@ -158,7 +65,7 @@ theorem exists_cocharEval_eq_of_mem_cocharImageIdeal (c : Cocharacter k ((Spec �
   rfl
 
 /-- Every cocharacter of `H`, possibly disconnected, factors through a maximal torus of `H`. -/
-theorem exists_isMaxTorusIdeal_cocharFactorsThrough (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+theorem exists_isMaxTorusIdeal_cocharFactorsThrough (c : Cocharacter k (Spec[k] A)) :
     ∃ I : Ideal A, IsMaxTorusIdeal k A I ∧ CocharFactorsThrough I c := by
   set J := identityComponentIdeal k A with hJ
   have hc0 : CocharFactorsThrough J c := cocharFactorsThrough_identityComponentIdeal' c
@@ -183,8 +90,8 @@ private lemma smul_sum_smul_eq {W Y : Type*} [Group W] [Fintype W] [AddCommGroup
 /-- If `N` contains all commutators and `[e] = ∑ w ∈ s, ([c] - w • [c])` in `Y(T)`, then `e` has values in `N`. -/
 private lemma cocharEval_mem_of_sum_sub_smul [_root_.IsReduced A] (N : Subgroup (WithConv (A →ₐ[k] k)))
     (hN : ∀ x y : WithConv (A →ₐ[k] k), x * y * x⁻¹ * y⁻¹ ∈ N) {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c) (s : Finset (WeylGroup k I)) :
-    ∀ (e : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (he : CocharFactorsThrough I e),
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c) (s : Finset (WeylGroup k I)) :
+    ∀ (e : Cocharacter k (Spec[k] A)) (he : CocharFactorsThrough I e),
       cocharLatticeOf I e he = ∑ w ∈ s, (cocharLatticeOf I c hc - w • cocharLatticeOf I c hc) → ∀ t : kˣ, cocharEval (k := k) e t ∈ N := by
   classical
   set y := cocharLatticeOf I c hc with hy
@@ -215,10 +122,10 @@ private lemma cocharEval_mem_of_sum_sub_smul [_root_.IsReduced A] (N : Subgroup 
 `N ≤ H(k)` contain all commutators, and let `c` be a cocharacter of `H`. Then `c(tⁿ) = e(t) = z(t) d(t)` for some `n ≥ 1`, a cocharacter `z` centralised
 by `H(k)`, and a cocharacter `d` with values in `N`. Take a maximal torus `T` containing the image of `c`, let `n` be the order of the Weyl group
 `W = N_H(T)/C_H(T)`, and let `z` be the sum of the `W`-conjugates of `c`. -/
-theorem exists_central_mul_cochar_of_commutator_mem [_root_.IsReduced A] (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_central_mul_cochar_of_commutator_mem [_root_.IsReduced A] (hred : IsReductive k (Spec[k] A))
     (N : Subgroup (WithConv (A →ₐ[k] k))) (hN : ∀ x y : WithConv (A →ₐ[k] k), x * y * x⁻¹ * y⁻¹ ∈ N)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    ∃ (n : ℕ) (e z d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))), 0 < n ∧ IsCocharPow e c n ∧ (∀ g t, Commute g (cocharEval (k := k) z t)) ∧
+    (c : Cocharacter k (Spec[k] A)) :
+    ∃ (n : ℕ) (e z d : Cocharacter k (Spec[k] A)), 0 < n ∧ IsCocharPow e c n ∧ (∀ g t, Commute g (cocharEval (k := k) z t)) ∧
       (∀ t, cocharEval (k := k) d t ∈ N) ∧ ∀ t, cocharEval (k := k) e t = cocharEval (k := k) z t * cocharEval (k := k) d t := by
   classical
   obtain ⟨I, hT, hc⟩ := exists_isMaxTorusIdeal_cocharFactorsThrough c
@@ -230,7 +137,7 @@ theorem exists_central_mul_cochar_of_commutator_mem [_root_.IsReduced A] (hred :
   obtain ⟨z, hz, hzl⟩ := exists_cocharLatticeOf_eq I hT.isTorus (∑ w : WeylGroup k I, w • y)
   obtain ⟨d, hd, hdl⟩ := exists_cocharLatticeOf_eq I hT.isTorus (∑ w : WeylGroup k I, (y - w • y))
   -- `z` is centralised by `N_H(T)`
-  have hzN : ∀ n ∈ normalizerPoints k I, ∀ t : kˣ, Commute n (cocharEval (k := k) z t) := by
+  have hzN : ∀ n ∈ normaliserPoints k I, ∀ t : kˣ, Commute n (cocharEval (k := k) z t) := by
     intro n hn t
     refine ((killsIdeal_dynamicLeviIdeal_iff_commute z n).mp ((mk_smul_cocharLatticeOf_eq_iff I hT.isTorus z hz ⟨n, hn⟩).mp ?_) t).symm
     rw [hzl]
@@ -240,11 +147,11 @@ theorem exists_central_mul_cochar_of_commutator_mem [_root_.IsReduced A] (hred :
   have hIprime : I.IsPrime := (Ideal.Quotient.isDomain_iff_prime I).mp hT.isDomain
   have hJI : J₀ ≤ I := identityComponentIdeal_le_of_isPrime I
   have hz0 : ∀ g, KillsIdeal k A J₀ g → ∀ t : kˣ, Commute g (cocharEval (k := k) z t) := fun g hg t =>
-    commute_of_forall_normalizer_commute_subgroup J₀ (isReductive_quotient_identityComponentIdeal hred) hT hJI z hz
+    commute_of_forall_normaliser_commute_subgroup J₀ (isReductive_quotient_identityComponentIdeal hred) hT hJI z hz
       (fun n hn _ => hzN n hn) hg t
   have hzc : ∀ g t, Commute g (cocharEval (k := k) z t) := by
     intro g t
-    obtain ⟨q, hq, hqg⟩ := exists_mul_mem_normalizerPoints J₀ hT hJI g fun y hy => killsIdeal_identityComponentIdeal_conj g hy
+    obtain ⟨q, hq, hqg⟩ := exists_mul_mem_normaliserPoints J₀ hT hJI g fun y hy => killsIdeal_identityComponentIdeal_conj g hy
     have h2 := (hz0 q hq t).inv_left.mul_left (hzN _ hqg t)
     rwa [inv_mul_cancel_left] at h2
   have hdN := cocharEval_mem_of_sum_sub_smul N hN hT c hc
@@ -260,9 +167,9 @@ theorem exists_central_mul_cochar_of_commutator_mem [_root_.IsReduced A] (hred :
 /-- **A reduced closed subgroup `K` normalised by a reductive closed subgroup `J ≥ K` is reductive.** Neither group need be connected
 (for connected ones see `isReductive_of_normalised`). -/
 theorem isReductive_of_forall_conj_mem [_root_.IsReduced A] (J K : Ideal A) [J.IsHopfIdeal k] [K.IsHopfIdeal k]
-    [_root_.IsReduced (A ⧸ J)] [_root_.IsReduced (A ⧸ K)] (hJK : J ≤ K) (hJ : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)))
+    [_root_.IsReduced (A ⧸ J)] [_root_.IsReduced (A ⧸ K)] (hJK : J ≤ K) (hJ : IsReductive k (Spec[k] (A ⧸ J)))
     (hnorm : ∀ h ∈ killSubgroup (k := k) J, ∀ x ∈ killSubgroup (k := k) K, h * x * h⁻¹ ∈ killSubgroup (k := k) K) :
-    IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (A ⧸ K)) := by
   set R := unipotentRadicalIdealOf (k := k) K with hR
   have hRdom : IsDomain (A ⧸ R) := isDomain_quotient_unipotentRadicalIdealOf K
   have hN : ∀ h x : WithConv (A →ₐ[k] k), KillsIdeal k A J h → KillsIdeal k A R x → KillsIdeal k A R (h * x * h⁻¹) := by
@@ -342,7 +249,7 @@ theorem isZariskiClosedPoints_sup_of_isDomain (K₁ K₂ : Ideal A) [K₁.IsHopf
 
 section Extend
 
-variable (K : Ideal A) [K.IsHopfIdeal k] [_root_.IsReduced (A ⧸ K)] (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable (K : Ideal A) [K.IsHopfIdeal k] [_root_.IsReduced (A ⧸ K)] (c : Cocharacter k (Spec[k] A))
 
 omit [_root_.IsReduced (A ⧸ K)] in
 /-- If every `c(t)` normalises `N`, then so does every point of the image of `c`. -/
@@ -354,9 +261,9 @@ private lemma conj_mem_of_killsIdeal_cocharImageIdeal
   exact hc t x hx
 
 /-- **`N c(𝔾ₘ)` is closed and reductive, with commutators in `N`,** if `N = Spec (A ⧸ K)` is reductive and normalised by the cocharacter `c`. -/
-theorem isReductive_vanishingIdeal_sup_cocharImage [_root_.IsReduced A] (hN : IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k)))
+theorem isReductive_vanishingIdeal_sup_cocharImage [_root_.IsReduced A] (hN : IsReductive k (Spec[k] (A ⧸ K)))
     (hc : ∀ t : kˣ, ∀ x ∈ killSubgroup (k := k) K, cocharEval (k := k) c t * x * (cocharEval (k := k) c t)⁻¹ ∈ killSubgroup (k := k) K) :
-    IsReductive k ((Spec ↧(A ⧸ vanishingIdeal k A (killSubgroup (k := k) K ⊔ killSubgroup (k := k) (cocharImageIdeal k c)))).asOver (Spec ↧k)) ∧
+    IsReductive k (Spec[k] (A ⧸ vanishingIdeal k A (killSubgroup (k := k) K ⊔ killSubgroup (k := k) (cocharImageIdeal k c)))) ∧
       IsZariskiClosedPoints (killSubgroup (k := k) K ⊔ killSubgroup (k := k) (cocharImageIdeal k c)) ∧
       ∀ x ∈ killSubgroup (k := k) K ⊔ killSubgroup (k := k) (cocharImageIdeal k c),
         ∀ y ∈ killSubgroup (k := k) K ⊔ killSubgroup (k := k) (cocharImageIdeal k c), x * y * x⁻¹ * y⁻¹ ∈ killSubgroup (k := k) K := by
@@ -400,7 +307,7 @@ theorem isReductive_vanishingIdeal_sup_cocharImage [_root_.IsReduced A] (hN : Is
     (mem_killSubgroup_iff _ _).mp hx a (hKK₀ ha)
   have hN₀conj : ∀ m ∈ M, ∀ x ∈ killSubgroup (k := k) K₀, m * x * m⁻¹ ∈ killSubgroup (k := k) K₀ := fun m hm x hx =>
     conj_mem_killSubgroup_closureIdentityIdeal (hMN m hm) hx
-  have hN₀red : IsReductive k ((Spec ↧(A ⧸ K₀)).asOver (Spec ↧k)) :=
+  have hN₀red : IsReductive k (Spec[k] (A ⧸ K₀)) :=
     isReductive_of_forall_conj_mem K K₀ hKK₀ hN fun h hh => hN₀conj h (Subgroup.mem_sup_left hh)
   have hidx : (killSubgroup (k := k) K₀).relIndex N ≠ 0 := by
     have h := relIndex_closureIdentity_ne_zero N
@@ -521,7 +428,7 @@ end Extend
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- `(π ∘ c)(t) = π(c(t))`. -/
-private lemma cocharEval_cocharPush {B : Type u} [CommRing B] [HopfAlgebra k B] (f : B →ₐc[k] A) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private lemma cocharEval_cocharPush {B : Type u} [CommRing B] [HopfAlgebra k B] (f : B →ₐc[k] A) (c : Cocharacter k (Spec[k] A))
     (t : kˣ) : cocharEval (k := k) (cocharPush f c) t = kPointsPullHom (k := k) f (cocharEval c t) := by
   apply WithConv.ofConv_injective; apply AlgHom.ext; intro b
   change laurentEvalT k t (cocharAlg k (cocharPush f c) b) = laurentEvalT k t (cocharAlg k c (f b))
@@ -530,10 +437,10 @@ private lemma cocharEval_cocharPush {B : Type u} [CommRing B] [HopfAlgebra k B] 
 /-- **Decomposition of a cocharacter normalising a reductive subgroup.** Let `N = Spec (A ⧸ K)` be a reductive closed subgroup of `G = Spec A`,
 possibly disconnected, normalised by the cocharacter `c` of `G`. Then `c(tⁿ) = e(t) = z(t) d(t)` for some `n ≥ 1` and cocharacters `e`, `z`, `d`,
 where `z` centralises `N` and `d` is a cocharacter of `N`. -/
-theorem exists_centralizing_mul_cochar_of_normalizes [_root_.IsReduced A] (K : Ideal A) [K.IsHopfIdeal k] [_root_.IsReduced (A ⧸ K)]
-    (hN : IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k))) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_centralising_mul_cochar_of_normalises [_root_.IsReduced A] (K : Ideal A) [K.IsHopfIdeal k] [_root_.IsReduced (A ⧸ K)]
+    (hN : IsReductive k (Spec[k] (A ⧸ K))) (c : Cocharacter k (Spec[k] A))
     (hc : ∀ t : kˣ, ∀ x ∈ killSubgroup (k := k) K, cocharEval (k := k) c t * x * (cocharEval (k := k) c t)⁻¹ ∈ killSubgroup (k := k) K) :
-    ∃ (n : ℕ) (e z d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))), 0 < n ∧ IsCocharPow e c n ∧
+    ∃ (n : ℕ) (e z d : Cocharacter k (Spec[k] A)), 0 < n ∧ IsCocharPow e c n ∧
       (∀ x ∈ killSubgroup (k := k) K, ∀ t, Commute x (cocharEval (k := k) z t)) ∧
       (∀ t, cocharEval (k := k) d t ∈ killSubgroup (k := k) K) ∧ ∀ t, cocharEval (k := k) e t = cocharEval (k := k) z t * cocharEval (k := k) d t := by
   obtain ⟨hMred, hMcl, hcomm⟩ := isReductive_vanishingIdeal_sup_cocharImage K c hN hc
@@ -562,7 +469,7 @@ theorem exists_centralizing_mul_cochar_of_normalizes [_root_.IsReduced A] (K : I
 
 omit [Algebra.FiniteType k A] in
 /-- If `e(t) = z(t) d(t)` and `x` centralises `z`, then `x` has the same orbit maps for `e` and `d`. -/
-private lemma orbitHom_eq_of_commute {e z d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma orbitHom_eq_of_commute {e z d : Cocharacter k (Spec[k] A)}
     (h : ∀ t, cocharEval (k := k) e t = cocharEval (k := k) z t * cocharEval (k := k) d t)
     {x : WithConv (A →ₐ[k] k)} (hx : ∀ t, Commute x (cocharEval (k := k) z t))
     (hzd : ∀ t, Commute (cocharEval (k := k) z t) (cocharEval (k := k) d t)) : orbitHom k k e x = orbitHom k k d x := by
@@ -587,14 +494,14 @@ local notation "pull" => kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom 
 
 /-- **`N`-completely reducible subgroups are `G`-completely reducible** for `N = Spec (A ⧸ K)` a reductive closed subgroup of `G = Spec A` which is
 normalised by every cocharacter of `G`, for example a normal subgroup. Here `G` and `N` may be disconnected and `X ≤ N(k)` is any abstract subgroup. -/
-theorem isGCompletelyReducible_map_pull_of_cochar_normalizes [_root_.IsReduced A] [_root_.IsReduced (A ⧸ K)]
-    (hN : IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k)))
-    (hc : ∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (t : kˣ), ∀ x ∈ killSubgroup (k := k) K,
+theorem isGCompletelyReducible_map_pull_of_cochar_normalises [_root_.IsReduced A] [_root_.IsReduced (A ⧸ K)]
+    (hN : IsReductive k (Spec[k] (A ⧸ K)))
+    (hc : ∀ (c : Cocharacter k (Spec[k] A)) (t : kˣ), ∀ x ∈ killSubgroup (k := k) K,
       cocharEval (k := k) c t * x * (cocharEval (k := k) c t)⁻¹ ∈ killSubgroup (k := k) K) (X : Subgroup (WithConv ((A ⧸ K) →ₐ[k] k)))
     (hX : IsGCompletelyReducible k (A ⧸ K) (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ K) (T := k)).toMonoidHom)) :
     IsGCompletelyReducible k A ((X.map pull).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
   refine isGCompletelyReducible_of_forall_conj fun c hXc => ?_
-  obtain ⟨n, e, z, d, hn, he, hz, hd, hed⟩ := exists_centralizing_mul_cochar_of_normalizes K hN c (hc c)
+  obtain ⟨n, e, z, d, hn, he, hz, hd, hed⟩ := exists_centralising_mul_cochar_of_normalises K hN c (hc c)
   have horb : ∀ x ∈ killSubgroup (k := k) K, orbitHom k k e x = orbitHom k k d x := fun x hx =>
     orbitHom_eq_of_commute hed (hz x hx) fun t => (hz _ (hd t) t).symm
   have hXN : ∀ x ∈ X.map pull, x ∈ killSubgroup (k := k) K := by
@@ -627,7 +534,7 @@ theorem isGCompletelyReducible_map_pull_of_cochar_normalizes [_root_.IsReduced A
 omit [Algebra.FiniteType k A] in
 /-- **`G`-completely reducible subgroups of a normal subgroup `N` are `N`-completely reducible.** Here `G = Spec A` is reductive and
 `N = Spec (A ⧸ K)` is a closed normal subgroup scheme on `k`-points; `X ≤ N(k)` is any abstract subgroup. -/
-theorem isGCompletelyReducible_of_map_pull_of_normal (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem isGCompletelyReducible_of_map_pull_of_normal (hred : IsReductive k (Spec[k] A))
     (hK : ∀ g : WithConv (A →ₐ[k] k), ∀ n ∈ killSubgroup (k := k) K, g * n * g⁻¹ ∈ killSubgroup (k := k) K)
     (X : Subgroup (WithConv ((A ⧸ K) →ₐ[k] k)))
     (hX : IsGCompletelyReducible k A ((X.map pull).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
@@ -659,9 +566,9 @@ theorem isGCompletelyReducible_of_map_pull_of_normal (hred : IsReductive k ((Spe
   simpa using huX x hx
 
 /-- A reduced closed normal subgroup of a reductive group is reductive. Neither group need be connected. -/
-theorem isReductive_quotient_of_normal (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) [_root_.IsReduced (A ⧸ K)]
+theorem isReductive_quotient_of_normal (hred : IsReductive k (Spec[k] A)) [_root_.IsReduced (A ⧸ K)]
     (hK : ∀ g : WithConv (A →ₐ[k] k), ∀ n ∈ killSubgroup (k := k) K, g * n * g⁻¹ ∈ killSubgroup (k := k) K) :
-    IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (A ⧸ K)) := by
   have _ := isReduced_of_isReductive hred
   have _ : (⊥ : Ideal A).IsHopfIdeal k := by
     convert isHopfIdeal_ker_bialgHom (BialgHom.id k A); ext x; simp
@@ -672,21 +579,21 @@ theorem isReductive_quotient_of_normal (hred : IsReductive k ((Spec ↧A).asOver
 /-- **Complete reducibility relative to a normal subgroup** (Bate–Martin–Röhrle, *Complete reducibility and commuting subgroups*, J. reine angew.
 Math. 621 (2008), Proposition 2.8). Let `G = Spec A` be reductive and `N = Spec (A ⧸ K)` a reduced closed normal subgroup; `G` and `N` may be
 disconnected. A subgroup `X ≤ N(k)` is `G`-completely reducible iff it is `N`-completely reducible. -/
-theorem isGCompletelyReducible_map_pull_iff_of_isReductive_of_normal (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) [_root_.IsReduced (A ⧸ K)]
+theorem isGCompletelyReducible_map_pull_iff_of_normal (hred : IsReductive k (Spec[k] A)) [_root_.IsReduced (A ⧸ K)]
     (hK : ∀ g : WithConv (A →ₐ[k] k), ∀ n ∈ killSubgroup (k := k) K, g * n * g⁻¹ ∈ killSubgroup (k := k) K)
     (X : Subgroup (WithConv ((A ⧸ K) →ₐ[k] k))) :
     IsGCompletelyReducible k A ((X.map pull).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ↔
       IsGCompletelyReducible k (A ⧸ K) (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ K) (T := k)).toMonoidHom) := by
   have _ := isReduced_of_isReductive hred
   exact ⟨isGCompletelyReducible_of_map_pull_of_normal K hred hK X,
-    isGCompletelyReducible_map_pull_of_cochar_normalizes K (isReductive_quotient_of_normal K hred hK) (fun c t => hK _) X⟩
+    isGCompletelyReducible_map_pull_of_cochar_normalises K (isReductive_quotient_of_normal K hred hK) (fun c t => hK _) X⟩
 
 end Normal
 
 variable (k A) in
 /-- The named proposition `GCRIffNormalSubgroupCR k A` holds. -/
 theorem gcrIffNormalSubgroupCR : GCRIffNormalSubgroupCR k A := fun hred K _ _ hK K' _ =>
-  isGCompletelyReducible_map_pull_iff_of_isReductive_of_normal K hred hK (killSubgroup (k := k) K')
+  isGCompletelyReducible_map_pull_iff_of_normal K hred hK (killSubgroup (k := k) K')
 
 end GroupScheme
 end AlgebraicGeometry

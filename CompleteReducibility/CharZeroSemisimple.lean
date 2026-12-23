@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.HighestWeight.Casimir
 import ReductiveReps.Weights.Linearise
 
@@ -19,56 +24,6 @@ open CategoryTheory AlgebraicGeometry TensorProduct ReflectionParabolic
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-/-! ### A faithful module -/
-
-/-- A finitely generated commutative Hopf algebra is a quotient of some `GLHopf k (Fin m)`. -/
-theorem exists_surjective_glHopf {k : Type u} [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] :
-    ∃ (m : ℕ) (f : GLHopf k (Fin m) →ₐc[k] A), Function.Surjective f := by
-  classical
-  obtain ⟨S, hS⟩ := (Algebra.FiniteType.out (R := k) (A := A))
-  obtain ⟨W, hWfin, hSW⟩ := (regularComodule k A).exists_fg_subcomodule_containing S
-  let m : ℕ := Module.finrank k W.toSubmodule
-  let b : Module.Basis (Fin m) k W.toSubmodule := Module.finBasis k W.toSubmodule
-  let f : GLHopf k (Fin m) →ₐc[k] A := W.toComodule.glBialgHom b
-  have hsurj : Function.Surjective f := by
-    have hrange : ∀ s ∈ S, s ∈ f.toAlgHom.range := by
-      intro s hs
-      have hWmem : ∀ w : W.toSubmodule, w.1 ∈ f.toAlgHom.range := by
-        intro w
-        have hbj : ∀ j : Fin m, (b j).1 ∈ f.toAlgHom.range := by
-          intro j
-          have hco := W.toComodule_coact (b j)
-          rw [W.toComodule.coact_basis b j, map_sum] at hco
-          have hlc := congrArg (TensorProduct.lid k A).toLinearMap
-            (LinearMap.congr_fun (Coalgebra.rTensor_counit_comp_comul (R := k) (A := A)) (b j).1)
-          simp only [LinearMap.comp_apply, TensorProduct.mk_apply, LinearEquiv.coe_toLinearMap,
-            TensorProduct.lid_tmul, one_smul] at hlc
-          have hco' : Coalgebra.comul (R := k) (b j).1 =
-              ∑ i : Fin m, (b i).1 ⊗ₜ[k] W.toComodule.matrixCoeff b i j := by
-            simpa [regularComodule] using hco.symm
-          rw [hco', map_sum, map_sum] at hlc
-          rw [← hlc]
-          refine Subalgebra.sum_mem _ fun i _ => ?_
-          simp only [LinearMap.rTensor_tmul, TensorProduct.lid_tmul]
-          refine Subalgebra.smul_mem _ ?_ _
-          exact ⟨glX k (Fin m) i j, W.toComodule.glBialgHom_glX b i j⟩
-        have hrepr : w = ∑ j : Fin m, b.repr w j • b j := (b.sum_repr w).symm
-        have hw1 : w.1 = ∑ j : Fin m, b.repr w j • (b j).1 := by
-          conv_lhs => rw [hrepr]
-          rw [Submodule.coe_sum]
-          rfl
-        rw [hw1]
-        exact Subalgebra.sum_mem _ fun j _ => Subalgebra.smul_mem _ (hbj j) _
-      exact hWmem ⟨s, hSW s hs⟩
-    have htop : f.toAlgHom.range = ⊤ := by
-      rw [eq_top_iff, ← hS, Algebra.adjoin_le_iff]
-      intro s hs
-      exact hrange s hs
-    intro a
-    have ha : a ∈ f.toAlgHom.range := by rw [htop]; trivial
-    exact ha
-  exact ⟨m, f, hsurj⟩
 
 /-! ### Complements of submodules -/
 
@@ -208,7 +163,7 @@ end Complements
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
   {b : (reductiveRootDatum I hred hT).Base}
 
 /-! ### The highest weight space -/
@@ -563,7 +518,7 @@ variable (k) in
 /-- **Weyl's theorem.** Every finite-dimensional rational module of a connected reductive group over an algebraically closed field of characteristic `0` is
 semisimple. -/
 theorem hasComplements_of_charZero [CharZero k] (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) : HasComplements (k := k) A := by
+    (hred : IsReductive k (Spec[k] A)) : HasComplements (k := k) A := by
   obtain ⟨I, hT⟩ := exists_isMaxTorusIdeal (k := k) A
   have := hT.isHopfIdeal
   have := hT.isDomain

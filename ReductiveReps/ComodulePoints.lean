@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.ReductiveModule
-import ReductiveReps.ComoduleTensor
 import ReductiveReps.SL2.TensorFactor
-import AlgGroups.Structure.ChevalleyQuotient
 
 /-!
 # Comodules and representations of the group of points

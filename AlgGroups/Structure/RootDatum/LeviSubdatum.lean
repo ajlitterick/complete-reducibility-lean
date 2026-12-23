@@ -1,6 +1,11 @@
-import AlgGroups.Structure.RootDatum.LeviCover
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.RootData.LeviCover
 import AlgGroups.Structure.SimpleFactors.Components
-import AlgGroups.Structure.Disconnected.WeylDatum
+import AlgGroups.RootData.WeylDatum
 
 /-!
 # The root datum of a Levi subsystem

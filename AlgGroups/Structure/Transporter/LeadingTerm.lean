@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Transporter.Main
 
 /-!
@@ -35,7 +40,7 @@ namespace LeadingTerm
 section Product
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+  {c : Cocharacter k (Spec[k] A)}
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -137,7 +142,7 @@ end Product
 section Functional
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+  {c : Cocharacter k (Spec[k] A)}
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -207,7 +212,7 @@ end Functional
 section Main
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] [IsAlgClosed k]
-  [Algebra.FiniteType k A] {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+  [Algebra.FiniteType k A] {c : Cocharacter k (Spec[k] A)}
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -216,7 +221,7 @@ local notation "I_Q" => dynamicUnipotentIdeal k A c
 elements of `k[Q]` of degree `m` for `0 < m < n`, and agrees with `D` on those of degree `n`. (Only
 the weight-`n` component of `D` matters, so `D` need not be homogeneous.) -/
 theorem exists_leadingTerm {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c)
-    (hdim : algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J)) =
+    (hdim : algDim (A ⧸ (I_Q ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) I_Q :
         Submodule k (PointDerivation k A)))
     {n : ℕ} (hn : 0 < n) {D : PointDerivation k A}
@@ -227,11 +232,11 @@ theorem exists_leadingTerm {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤
         Ideal.Quotient.mk I_Q a ∈ uniGradeSubmodule c m → φ.ofConv a = 0) ∧
       ∀ a : A, Ideal.Quotient.mk I_Q a ∈ uniGradeSubmodule c n → φ.ofConv a = D a := by
   classical
-  set I_C := (centralizerPtsIdeal J).radical
+  set I_C := (centraliserPtsIdeal J).radical
   have hD' := lieFixed_inf_le_of_algDim_eq hJ hdim hD
   have _ : _root_.IsReduced (A ⧸ I_C) :=
     (Ideal.isRadical_iff_quotient_reduced _).mp (Ideal.radical_isRadical _)
-  obtain ⟨χ⟩ := nonempty_unipotentChart c I_C (cocharFactorsThrough_radical_centralizerPtsIdeal hJ)
+  obtain ⟨χ⟩ := nonempty_unipotentChart c I_C (cocharFactorsThrough_radical_centraliserPtsIdeal hJ)
   have hlift : ∀ s : Fin χ.d, ∃ z : A, χ.P (Ideal.Quotient.mk I_Q z) = X s := fun s => by
     obtain ⟨b, hb⟩ := χ.surj (X s)
     obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective b
@@ -246,7 +251,7 @@ theorem exists_leadingTerm {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤
   have hkill : KillsIdeal k A (I_C ⊔ I_Q) φ := fun a ha => by
     rw [hφ, (χ.ker_iff a).2 ha, map_zero]
   have hcent : φ ∈ Subgroup.centralizer (J : Set (WithConv (A →ₐ[k] k))) :=
-    (forall_ofConv_centralizerPtsIdeal_iff J φ).1 fun a ha =>
+    (forall_ofConv_centraliserPtsIdeal_iff J φ).1 fun a ha =>
       hkill a (Ideal.mem_sup_left (Ideal.le_radical ha))
   -- in degree `0 < m ≤ n` only the linear part contributes
   have hlin : ∀ m : ℕ, 0 < m → m ≤ n → ∀ a : A,
@@ -289,7 +294,7 @@ conjugation by `J`. Then some `φ ∈ Q(k)` centralising `J` vanishes in degrees
 with `d` in degree `n`. -/
 theorem exists_leadingTerm_of_functional {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c)
-    (hdim : algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J)) =
+    (hdim : algDim (A ⧸ (I_Q ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) I_Q :
         Submodule k (PointDerivation k A)))
     {n : ℕ} (hn : 0 < n) (d : (A ⧸ I_Q) →ₗ[k] k)

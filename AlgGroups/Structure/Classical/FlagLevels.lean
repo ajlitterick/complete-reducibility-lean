@@ -1,4 +1,8 @@
-import AlgGroups.RootData.ClassicalRoots
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.FlagParabolics
 
 /-!
@@ -32,9 +36,9 @@ lemma pairB (k j : Fin n) : simpleB n k ⬝ᵥ flagWt n (j + 1) = if k = j then 
   have hk := k.2; have hj := j.2
   unfold simpleB
   by_cases h1 : (k : ℕ) + 1 < n
-  · rw [if_pos h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
+  · rw [ite_eq_left h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
     simp only [Fin.ext_iff]; split_ifs <;> omega
-  · rw [if_neg h1, epsN_dot_flagWt]
+  · rw [ite_eq_right h1, epsN_dot_flagWt]
     simp only [Fin.ext_iff]; split_ifs <;> omega
 
 lemma pairC (k j : Fin n) : simpleC n k ⬝ᵥ flagWt n (j + 1) =
@@ -42,9 +46,9 @@ lemma pairC (k j : Fin n) : simpleC n k ⬝ᵥ flagWt n (j + 1) =
   have hk := k.2; have hj := j.2
   unfold simpleC
   by_cases h1 : (k : ℕ) + 1 < n
-  · rw [if_pos h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
+  · rw [ite_eq_left h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
     simp only [Fin.ext_iff]; split_ifs <;> omega
-  · rw [if_neg h1, smul_dotProduct, epsN_dot_flagWt]
+  · rw [ite_eq_right h1, smul_dotProduct, epsN_dot_flagWt]
     simp only [Fin.ext_iff, smul_eq_mul]; split_ifs <;> omega
 
 lemma pairD (k j : Fin n) (hj : j.val + 2 < n) :
@@ -52,9 +56,9 @@ lemma pairD (k j : Fin n) (hj : j.val + 2 < n) :
   have hk := k.2
   unfold simpleD
   by_cases h1 : (k : ℕ) + 1 < n
-  · rw [if_pos h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
+  · rw [ite_eq_left h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
     simp only [Fin.ext_iff]; split_ifs <;> omega
-  · rw [if_neg h1, add_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
+  · rw [ite_eq_right h1, add_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
     simp only [Fin.ext_iff]; split_ifs <;> omega
 
 /-- D spin nodes, `λ_{n-1}`: pairs to `1` with `α_{n-1}` and `α_n`, `0` with the others. -/
@@ -64,9 +68,9 @@ lemma pairD_spin1 (hn : 2 ≤ n) (k : Fin n) :
   have hk := k.2
   unfold simpleD
   by_cases h1 : (k : ℕ) + 1 < n
-  · rw [if_pos h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
+  · rw [ite_eq_left h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
     split_ifs <;> omega
-  · rw [if_neg h1, add_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
+  · rw [ite_eq_right h1, add_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
     split_ifs <;> omega
 
 /-- D, `λ_n = Σ ε`: pairs to `0` with `α_k` (`k < n-1`) and to `2` with `α_n` (doubled). -/
@@ -75,9 +79,9 @@ lemma pairD_spin2 (hn : 2 ≤ n) (k : Fin n) :
   have hk := k.2
   unfold simpleD
   by_cases h1 : (k : ℕ) + 1 < n
-  · rw [if_pos h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
+  · rw [ite_eq_left h1, sub_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
     split_ifs <;> omega
-  · rw [if_neg h1, add_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
+  · rw [ite_eq_right h1, add_dotProduct, epsN_dot_flagWt, epsN_dot_flagWt]
     split_ifs <;> omega
 
 /-- Pairing with `λ` of a combination of simple roots picks out the weighted coefficient. -/

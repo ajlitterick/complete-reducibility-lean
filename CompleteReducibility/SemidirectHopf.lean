@@ -1,6 +1,10 @@
-import AlgGroups.Structure.LinearlyReductive
-import AlgGroups.Structure.UnipotentRadicalParabolic
-import AlgGroups.Structure.SolvableTori
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.FixedPoints.LinearlyReductive
+import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
 
 /-!
 # Semidirect products of affine algebraic groups
@@ -23,8 +27,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
@@ -363,7 +365,7 @@ lemma semiInr_aux (s : WithConv (B →ₐ[k] k)) :
 
 /-- The comorphism of `G → G ⋊ S`. -/
 noncomputable def semiInl : SemidirectRing hα →ₐc[k] A :=
-  mkBialgHom_of_kPoints_isMonHom (semiLift hα (.id k A) ((Algebra.ofId k A).comp (Bialgebra.counitAlgHom k B)))
+  mkBialgHomOfKPointsIsMonHom (semiLift hα (.id k A) ((Algebra.ofId k A).comp (Bialgebra.counitAlgHom k B)))
     (by rw [semiInl_aux hα 1, ← semiPt_one hα])
     (fun x y => by
       rw [semiInl_aux, semiInl_aux, semiInl_aux]
@@ -372,7 +374,7 @@ noncomputable def semiInl : SemidirectRing hα →ₐc[k] A :=
 
 /-- The comorphism of `S → G ⋊ S`. -/
 noncomputable def semiInr : SemidirectRing hα →ₐc[k] B :=
-  mkBialgHom_of_kPoints_isMonHom (semiLift hα ((Algebra.ofId k B).comp (Bialgebra.counitAlgHom k A)) (.id k B))
+  mkBialgHomOfKPointsIsMonHom (semiLift hα ((Algebra.ofId k B).comp (Bialgebra.counitAlgHom k A)) (.id k B))
     (by rw [semiInr_aux hα 1, ← semiPt_one hα])
     (fun x y => by
       rw [semiInr_aux, semiInr_aux, semiInr_aux]
@@ -381,7 +383,7 @@ noncomputable def semiInr : SemidirectRing hα →ₐc[k] B :=
 
 /-- The comorphism of `G ⋊ S → S`. -/
 noncomputable def semiProj : B →ₐc[k] SemidirectRing hα :=
-  mkBialgHom_of_kPoints_isMonHom (semiR hα)
+  mkBialgHomOfKPointsIsMonHom (semiR hα)
     (by
       rw [← semiPt_one hα]; apply WithConv.ofConv_injective
       exact semiHom_comp_semiR hα 1 1)
@@ -411,20 +413,20 @@ theorem isReductive_of_extension {A B D : Type u} [CommRing A] [HopfAlgebra k A]
     [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B] [_root_.IsReduced B] [CommRing D] [HopfAlgebra k D] [Algebra.FiniteType k D] [_root_.IsReduced D]
     (f : D →ₐc[k] A) (hf : Function.Surjective f) (p : B →ₐc[k] D) (hp : Function.Surjective (kPointsPullHom (k := k) p))
     (hexact : ∀ x : WithConv (D →ₐ[k] k), kPointsPullHom (k := k) p x = 1 → ∃ y, kPointsPullHom (k := k) f y = x)
-    (hA : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hB : IsReductive k ((Spec ↧B).asOver (Spec ↧k))) :
-    IsReductive k ((Spec ↧D).asOver (Spec ↧k)) := by
+    (hA : IsReductive k (Spec[k] A)) (hB : IsReductive k (Spec[k] B)) :
+    IsReductive k (Spec[k] D) := by
   set R := unipotentRadicalIdeal k D with hR
   obtain ⟨hdom, hnorm, hunip, -⟩ := unipotentRadical_spec (k := k) (A := D)
   have hdomR : IsDomain (D ⧸ R) := hdom
   have hRP : R.IsPrime := (Ideal.Quotient.isDomain_iff_prime R).1 hdomR
-  have hunipR : IsUnipotent k ((Spec ↧(D ⧸ R)).asOver (Spec ↧k)) := hunip
+  have hunipR : IsUnipotent k (Spec[k] (D ⧸ R)) := hunip
   -- the image of the radical in `S`
   let q : B →ₐc[k] (D ⧸ R) := (Bialgebra.Quotient.mkBialgHom (R := k) R).comp p
   let P : Ideal B := RingHom.ker q.toAlgHom.toRingHom
   have hPH : P.IsHopfIdeal k := isHopfIdeal_ker_bialgHom q
   have hPP : P.IsPrime := RingHom.ker_isPrime _
   have hPd : IsDomain (B ⧸ P) := Ideal.Quotient.isDomain P
-  have hPU : IsUnipotent k ((Spec ↧(B ⧸ P)).asOver (Spec ↧k)) := isUnipotent_image_of_bialgHom q hunipR
+  have hPU : IsUnipotent k (Spec[k] (B ⧸ P)) := isUnipotent_image_of_bialgHom q hunipR
   have hPpts : ∀ x : WithConv (D →ₐ[k] k), KillsIdeal k D R x → KillsIdeal k B P (kPointsPullHom (k := k) p x) := fun x hx b hb =>
     hx (p b) (Ideal.Quotient.eq_zero_iff_mem.1 hb)
   have hPsurj : ∀ y : WithConv (B →ₐ[k] k), KillsIdeal k B P y → ∃ x, KillsIdeal k D R x ∧ kPointsPullHom (k := k) p x = y := by
@@ -450,7 +452,7 @@ theorem isReductive_of_extension {A B D : Type u} [CommRing A] [HopfAlgebra k A]
   have hKH : K.IsHopfIdeal k := isHopfIdeal_ker_bialgHom f
   let e : (D ⧸ K) ≃ₐc[k] A := quotBialgEquivOfSurjective K f hf fun a => Iff.rfl
   have hKr : _root_.IsReduced (D ⧸ K) := isReduced_of_injective e.toAlgEquiv.toRingEquiv.toRingHom e.injective
-  have hKred : IsReductive k ((Spec ↧(D ⧸ K)).asOver (Spec ↧k)) := isReductive_of_bialgEquiv e hA
+  have hKred : IsReductive k (Spec[k] (D ⧸ K)) := isReductive_of_bialgEquiv e hA
   have hKR : K ≤ R := by
     intro a ha
     rw [← vanishingIdeal_killSubgroup (k := k) R, mem_vanishingIdeal_iff]
@@ -477,8 +479,8 @@ theorem isReductive_of_extension {A B D : Type u} [CommRing A] [HopfAlgebra k A]
 /-- `G ⋊ S` is reductive if `G` and `S` are. -/
 theorem isReductive_semidirect {A B : Type u} [CommRing A] [HopfAlgebra k A] [CommRing B] [HopfAlgebra k B] {α : A →ₐ[k] B ⊗[k] A}
     [Algebra.FiniteType k A] [_root_.IsReduced A] [Algebra.FiniteType k B] [_root_.IsReduced B] (hα : IsActionByAutomorphisms α)
-    (hA : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hB : IsReductive k ((Spec ↧B).asOver (Spec ↧k))) :
-    IsReductive k ((Spec ↧(SemidirectRing hα)).asOver (Spec ↧k)) := by
+    (hA : IsReductive k (Spec[k] A)) (hB : IsReductive k (Spec[k] B)) :
+    IsReductive k (Spec[k] (SemidirectRing hα)) := by
   refine isReductive_of_extension (semiInl hα) (semiInl_surjective hα) (semiProj hα) (fun s => ⟨semiPt hα 1 s, kPointsPullHom_semiProj hα 1 s⟩) (fun x hx => ?_) hA hB
   obtain ⟨g, s, rfl⟩ := exists_semiPt hα x
   rw [kPointsPullHom_semiProj] at hx

@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Coordinate
-import AlgGroups.Structure.MaximalTorus
 
 /-!
 # Comparison of the two notions of root
@@ -7,9 +11,9 @@ import AlgGroups.Structure.MaximalTorus
 Setting of `AlgGroups.Structure.RootSubgroups.Coordinate`: `G = Spec A` connected reductive over
 `k = k̄`, `T = Spec (A ⧸ I)` a maximal torus (as a closed subgroup scheme,
 `ClosedSubgroupScheme.ofHopfIdeal k A I`; see `isMaxTorusIdeal_iff_isMaximalTorus`).  The library
-has two notions of root: `rootSet I hT` (nonzero weights of `T` on `Lie G`, in `Structure/Roots`)
+has two notions of root: `rootSet I hT` (nonzero weights of `T` on `Lie G`, in `Structure/RootDatum/Roots`)
 and `ClosedSubgroupScheme.IsRoot` (characters of `T` admitting a root subgroup `𝔾ₐ ⟶ G`, in
-`Structure/MaximalTorus`).  This file shows that they agree.
+`Structure/Tori/MaximalTorus`).  This file shows that they agree.
 
 ## Main definitions and statements
 
@@ -43,7 +47,7 @@ section PointsDictionary
 /-- Composition of `Spec`-points with a morphism of affine schemes over `Spec k`. -/
 lemma mapMulEquiv_comp_eq {S S' B : Type u} [CommRing S] [CommRing S'] [CommRing B]
     [Bialgebra k S] [Bialgebra k S'] [Algebra k B] (f : WithConv (S →ₐ[k] B))
-    (g : (Spec ↧S).asOver (Spec ↧k) ⟶ (Spec ↧S').asOver (Spec ↧k)) :
+    (g : Spec[k] S ⟶ Spec[k] S') :
     Spec.mapMulEquiv f ≫ g = Spec.mapMulEquiv
       (WithConv.toConv (f.ofConv.comp ((Spec.mapMulEquiv (R := k) (S := S') (T := S)).symm g).ofConv)) := by
   obtain ⟨h, rfl⟩ := (Spec.mapMulEquiv (R := k) (S := S') (T := S)).surjective g
@@ -87,7 +91,7 @@ section ConjDictionary
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] (I : Ideal A) [I.IsHopfIdeal k]
 
 /-- The comorphism `A → k[X]` of a morphism `𝔾ₐ ⟶ Spec A`. -/
-noncomputable def gaComorph (u : Ga k ⟶ (Spec ↧A).asOver (Spec ↧k)) : A →ₐ[k] GaHopf k :=
+noncomputable def gaComorph (u : Ga k ⟶ Spec[k] A) : A →ₐ[k] GaHopf k :=
   ((Spec.mapMulEquiv (R := k) (S := A) (T := GaHopf k)).symm u).ofConv
 
 /-- The group-like element `χ(T) ∈ A ⧸ I` of a character `χ` of `Spec (A ⧸ I)`. -/
@@ -98,7 +102,7 @@ noncomputable def charElem (χ : Character k (ClosedSubgroupScheme.ofHopfIdeal k
 
 /-- **Dictionary.** The condition `RootSubgroup.conj_eq` at the `B`-points `t = Spec τ` of
 `T = Spec (A ⧸ I)` and `x = Spec ξ` of `𝔾ₐ`, as an identity in `WithConv (A →ₐ[k] B)`. -/
-lemma conj_eq_iff_conv (u : Ga k ⟶ (Spec ↧A).asOver (Spec ↧k))
+lemma conj_eq_iff_conv (u : Ga k ⟶ Spec[k] A)
     (χ : Character k (ClosedSubgroupScheme.ofHopfIdeal k A I).carrier)
     (B : Type u) [CommRing B] [Algebra k B]
     (τ : WithConv (A ⧸ I →ₐ[k] B)) (ξ : WithConv (GaHopf k →ₐ[k] B)) :
@@ -161,7 +165,7 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
 variable (I : Ideal A) [I.IsHopfIdeal k]
 
 /-- The `k`-point case of the weight identity: `torusPt_mul_rootPt_mul_inv`. -/
-lemma conjConv_rootComorph_field (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma conjConv_rootComorph_field (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (τ : A ⧸ I →ₐ[k] k) (b : k) :
     conjConv I (rootComorph I hred hT hα) τ b =
@@ -186,7 +190,7 @@ lemma conjConv_rootComorph_field (hred : IsReductive k ((Spec ↧A).asOver (Spec
 suffices to treat the universal point of `T × 𝔾ₐ`, with values in `(A ⧸ I)[X]`; this ring is
 reduced and of finite type, so the identity follows from its `k`-points
 (`conjConv_rootComorph_field`). -/
-theorem conjConv_rootComorph (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem conjConv_rootComorph (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     {B : Type u} [CommRing B] [Algebra k B] (τ : A ⧸ I →ₐ[k] B) (b : B) :
     conjConv I (rootComorph I hred hT hα) τ b =
@@ -226,29 +230,29 @@ theorem conjConv_rootComorph (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧
   rfl
 
 /-- The root homomorphism `x_α : 𝔾ₐ ⟶ G` as a homomorphism of group schemes. -/
-noncomputable def rootHom (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def rootHom (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
-    Ga k ⟶ (Spec ↧A).asOver (Spec ↧k) :=
+    Ga k ⟶ Spec[k] A :=
   hopfSpecHom k (CommHopfAlgCat.ofHom
     (((rootSubgroupBialgEquiv I hred hT hα).symm.toBialgHom : A ⧸ rootSubgroupIdeal I hT α →ₐc[k] GaHopf k).comp
       (Bialgebra.Quotient.mkBialgHom (R := k) (rootSubgroupIdeal I hT α))))
 
-instance (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+instance (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     IsMonHom (rootHom I hred hT hα) :=
   instIsMonHomHopfSpecHom k _
 
-lemma rootHom_eq (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootHom_eq (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     rootHom I hred hT hα = Spec.mapMulEquiv (WithConv.toConv (rootComorph I hred hT hα)) := by
   ext1; rfl
 
-lemma gaComorph_rootHom (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma gaComorph_rootHom (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     gaComorph (rootHom I hred hT hα) = rootComorph I hred hT hα := by
   rw [gaComorph, rootHom_eq, MulEquiv.symm_apply_apply]
 
-instance (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+instance (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     IsClosedImmersion (rootHom I hred hT hα).left := by
   change IsClosedImmersion (Spec.map (CommRingCat.ofHom (rootComorph I hred hT hα).toRingHom))
@@ -271,7 +275,7 @@ lemma charElem_charOf (α : CharLattice k I) :
 
 /-- **S1.f.** For `α ∈ Φ(G, T)` (a nonzero weight of `T` on `Lie G`), `x_α : 𝔾ₐ ⟶ G` is a root
 subgroup of `G` for the character `α` of `T`, in the sense of `ClosedSubgroupScheme.RootSubgroup`. -/
-noncomputable def rootSubgroupOfMemRootSet (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def rootSubgroupOfMemRootSet (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     (ClosedSubgroupScheme.ofHopfIdeal k A I).RootSubgroup k (charOf I α) where
   u := rootHom I hred hT hα
@@ -373,17 +377,17 @@ lemma charOf_eq_zero_iff (α : CharLattice k I) : charOf I α = 0 ↔ α = 0 := 
     rfl
 
 /-- The differential at `1` of a homomorphism `u : 𝔾ₐ ⟶ G`: `D(a) = (d/dX) u^*(a) |_{X = 0}`. -/
-noncomputable def gaDiff (u : Ga k ⟶ (Spec ↧A).asOver (Spec ↧k)) [IsMonHom u] :
+noncomputable def gaDiff (u : Ga k ⟶ Spec[k] A) [IsMonHom u] :
     PointDerivation k A :=
   PointDerivation.map (comorph u) ((PointDerivation.gaEquiv k).symm 1)
 
 omit [I.IsHopfIdeal k] in
-lemma gaDiff_apply (u : Ga k ⟶ (Spec ↧A).asOver (Spec ↧k)) [IsMonHom u] (a : A) :
+lemma gaDiff_apply (u : Ga k ⟶ Spec[k] A) [IsMonHom u] (a : A) :
     gaDiff u a = ((GaHopf.equivPoly k).symm (comorph u a)).coeff 1 :=
   one_mul _
 
 omit [I.IsHopfIdeal k] in
-lemma gaComorph_eq_comorph (u : Ga k ⟶ (Spec ↧A).asOver (Spec ↧k)) [IsMonHom u] :
+lemma gaComorph_eq_comorph (u : Ga k ⟶ Spec[k] A) [IsMonHom u] :
     gaComorph u = (comorph u : A →ₐ[k] GaHopf k) := by
   have hu : u = Spec.mapMulEquiv (WithConv.toConv (comorph u : A →ₐ[k] GaHopf k)) := by
     ext1; exact (specMap_comorph u).symm
@@ -392,7 +396,7 @@ lemma gaComorph_eq_comorph (u : Ga k ⟶ (Spec ↧A).asOver (Spec ↧k)) [IsMonH
 
 omit [I.IsHopfIdeal k] in
 /-- The differential of a closed immersion `𝔾ₐ ⟶ G` is nonzero. -/
-lemma gaDiff_ne_zero (u : Ga k ⟶ (Spec ↧A).asOver (Spec ↧k)) [IsMonHom u]
+lemma gaDiff_ne_zero (u : Ga k ⟶ Spec[k] A) [IsMonHom u]
     [IsClosedImmersion u.left] : gaDiff u ≠ 0 := by
   have hsurj : Function.Surjective (comorph u) := by
     have : IsClosedImmersion (Spec.map (CommRingCat.ofHom
@@ -412,8 +416,8 @@ lemma gaDiff_ne_zero (u : Ga k ⟶ (Spec ↧A).asOver (Spec ↧k)) [IsMonHom u]
 /-- If conjugation by the universal point of `T` acts on `u` through `α`, the differential of `u`
 lies in the weight space `𝔤_α`. -/
 lemma gaDiff_mem_pdWeightSpace [IsAlgClosed k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    (u : Ga k ⟶ (Spec ↧A).asOver (Spec ↧k)) [IsMonHom u] {α : CharLattice k I}
+    (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    (u : Ga k ⟶ Spec[k] A) [IsMonHom u] {α : CharLattice k I}
     (horb : diagOrbitHom (M := CharLattice k I) (GaHopf k) (torusChar I hT)
         (WithConv.toConv (comorph u : A →ₐ[k] GaHopf k)) =
       WithConv.toConv ((GaHopf.aeval k
@@ -435,7 +439,7 @@ lemma gaDiff_mem_pdWeightSpace [IsAlgClosed k]
 
 /-- The universal-point form of `RootSubgroup.conj_eq`. -/
 lemma diagOrbitHom_comorph_of_rootSubgroup [IsAlgClosed k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {α : CharLattice k I}
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) {α : CharLattice k I}
     (r : (ClosedSubgroupScheme.ofHopfIdeal k A I).RootSubgroup k (charOf I α)) :
     diagOrbitHom (M := CharLattice k I) (GaHopf k) (torusChar I hT)
         (WithConv.toConv (comorph r.u : A →ₐ[k] GaHopf k)) =
@@ -473,7 +477,7 @@ lemma diagOrbitHom_comorph_of_rootSubgroup [IsAlgClosed k]
 `ClosedSubgroupScheme.IsRoot` (it is nonzero and has a root subgroup `u : 𝔾ₐ ⟶ G`), then `α` is a
 root in the sense of `rootSet` (a nonzero weight of `T` on `Lie G`): the differential of `u` at
 `1` is a nonzero vector of `Lie G` of weight `α`. -/
-theorem mem_rootSet_of_isRoot [IsAlgClosed k] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+theorem mem_rootSet_of_isRoot [IsAlgClosed k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
     {α : CharLattice k I} (h : (ClosedSubgroupScheme.ofHopfIdeal k A I).IsRoot k (charOf I α)) :
     α ∈ rootSet I hT := by
   obtain ⟨hne, ⟨r⟩⟩ := h
@@ -498,7 +502,7 @@ lemma charOf_bijective : Function.Bijective (charOf (k := k) I) :=
 
 /-- **S1.f.** Every root `α ∈ Φ(G, T)` (a nonzero weight of `T` on `Lie G`) is a root of `G` with
 respect to `T` in the sense of `ClosedSubgroupScheme.IsRoot`. -/
-theorem isRoot_charOf_of_mem_rootSet (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem isRoot_charOf_of_mem_rootSet (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     (ClosedSubgroupScheme.ofHopfIdeal k A I).IsRoot k (charOf I α) :=
   ⟨fun h => hα.1 ((charOf_eq_zero_iff I α).1 h), ⟨rootSubgroupOfMemRootSet I hred hT hα⟩⟩
@@ -507,7 +511,7 @@ theorem isRoot_charOf_of_mem_rootSet (hred : IsReductive k ((Spec ↧A).asOver (
 maximal torus `T = Spec (A ⧸ I)`, the character of `T` attached to `α ∈ X(T)` has a root subgroup
 (`ClosedSubgroupScheme.IsRoot`) if and only if `α` is a nonzero weight of `T` on `Lie G`
 (`rootSet`). -/
-theorem isRoot_charOf_iff_mem_rootSet (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem isRoot_charOf_iff_mem_rootSet (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I) :
     (ClosedSubgroupScheme.ofHopfIdeal k A I).IsRoot k (charOf I α) ↔ α ∈ rootSet I hT.isTorus :=
   ⟨mem_rootSet_of_isRoot I hT.isTorus, isRoot_charOf_of_mem_rootSet I hred hT⟩
@@ -515,7 +519,7 @@ theorem isRoot_charOf_iff_mem_rootSet (hred : IsReductive k ((Spec ↧A).asOver 
 /-- **The two notions of root agree** (set form): the roots of `G` with respect to
 `T = Spec (A ⧸ I)` in the sense of `ClosedSubgroupScheme.roots` are the images under `charOf` of
 the roots `rootSet` defined by the weights of `T` on `Lie G`. -/
-theorem roots_eq_image_rootSet (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem roots_eq_image_rootSet (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) :
     (ClosedSubgroupScheme.ofHopfIdeal k A I).roots k = charOf I '' rootSet I hT.isTorus := by
   ext χ

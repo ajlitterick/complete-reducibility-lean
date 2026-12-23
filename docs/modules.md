@@ -13,11 +13,12 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Basic`](../AlgGroups/Foundations/Basic.lean) | Algebraic groups and group schemes: foundational API |
 | [`ClassicalForms`](../AlgGroups/Foundations/ClassicalForms.lean) | Standard forms for the classical groups, and linear algebra of quadratic forms |
 | [`ClassicalGroups`](../AlgGroups/Foundations/ClassicalGroups.lean) | The classical groups `SL(V)`, `Sp(V, ω)`, `O(V, q)`, `SO(V, q)` as closed subgroups of `GL(V)` |
-| [`Diagonalizable`](../AlgGroups/Foundations/Diagonalizable.lean) | Characters, cocharacters, diagonalisable group schemes, and tori |
+| [`Diagonalisable`](../AlgGroups/Foundations/Diagonalisable.lean) | Characters, cocharacters, diagonalisable group schemes, and tori |
 | [`Dimension`](../AlgGroups/Foundations/Dimension.lean) | Dimension theory, Chevalley's theorem, generation by irreducibles, and fiber dimension |
 | [`EpiGeneric`](../AlgGroups/Foundations/EpiGeneric.lean) | Ring epimorphisms: fields, generic isomorphism, and dimension |
 | [`FixedScheme`](../AlgGroups/Foundations/FixedScheme.lean) | The fixed-point scheme of a set of rational points |
-| [`IdentityComponent`](../AlgGroups/Foundations/IdentityComponent.lean) | Linearization, Nullstellensatz, Zariski closure, and the identity component `G°` |
+| [`HopfPoints`](../AlgGroups/Foundations/HopfPoints.lean) | Points of an affine group scheme as algebra maps |
+| [`IdentityComponent`](../AlgGroups/Foundations/IdentityComponent.lean) | Linearisation, Nullstellensatz, Zariski closure, and the identity component `G°` |
 | [`LieAlgebra`](../AlgGroups/Foundations/LieAlgebra.lean) | Tangent groups of group schemes via dual numbers |
 | [`Linear`](../AlgGroups/Foundations/Linear.lean) | Classical linear algebraic group schemes over arbitrary commutative rings |
 | [`NormalForms`](../AlgGroups/Foundations/NormalForms.lean) | Normal forms of alternating and quadratic forms, and generation by symplectic transvections |
@@ -68,100 +69,79 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 
 | Module | Contents |
 |---|---|
+| [`AffineWeyl`](../AlgGroups/RootData/AffineWeyl.lean) | Affine Weyl Group Stabiliser Theorem and Alcove Automorphisms |
+| [`AffineWeylGroup`](../AlgGroups/RootData/AffineWeylGroup.lean) | The affine Weyl group and its alcoves |
+| [`BaseConjugacy`](../AlgGroups/RootData/BaseConjugacy.lean) | Any two bases of a root datum are conjugate under the Weyl group |
+| [`Bases`](../AlgGroups/RootData/Bases.lean) | Bases of finite reduced root data over `ℤ` |
+| [`BorelDeSiebenthal`](../AlgGroups/RootData/BorelDeSiebenthal.lean) | The Borel–de Siebenthal theorem |
+| [`CartanSubmatrix`](../AlgGroups/RootData/CartanSubmatrix.lean) | Principal submatrices of the Cartan matrix of a base |
 | [`ChainPairing`](../AlgGroups/RootData/ChainPairing.lean) | Pairing in the `A₂` configuration |
 | [`ClassicalRoots`](../AlgGroups/RootData/ClassicalRoots.lean) | Classical root systems `B_n`, `C_n`, `D_n` in `ℤ^n` |
+| [`ClosedSubsystems`](../AlgGroups/RootData/ClosedSubsystems.lean) | Closed subsystems of a root datum |
 | [`Components`](../AlgGroups/RootData/Components.lean) | Components of the root system of a Levi subgroup |
+| [`ConnectionIndex`](../AlgGroups/RootData/ConnectionIndex.lean) | The connection index of a root datum |
 | [`CorootRatioThree`](../AlgGroups/RootData/CorootRatioThree.lean) | Coroot length ratio `3` forces rank at most `2` |
 | [`CorootSaturation`](../AlgGroups/RootData/CorootSaturation.lean) | Coroots of a base of a simply connected root datum span a saturated sublattice |
+| [`D4Roots`](../AlgGroups/RootData/D4Roots.lean) | The roots of a root datum of type `D₄` in coordinates |
+| [`DatumPrimes`](../AlgGroups/RootData/DatumPrimes.lean) | Bad primes and torsion primes of a root datum |
+| [`DominantBase`](../AlgGroups/RootData/DominantBase.lean) | Dominant bases and covectors vanishing on prescribed roots |
 | [`DynkinClassification`](../AlgGroups/RootData/DynkinClassification.lean) | Classification of Indecomposable Finite-Type Cartan Matrices (Dynkin Classification) |
+| [`DynkinFamilies`](../AlgGroups/RootData/DynkinFamilies.lean) | The Cartan matrices of the standard Dynkin types |
+| [`DynkinTheorem`](../AlgGroups/RootData/DynkinTheorem.lean) | The classification of indecomposable Cartan matrices of finite type |
 | [`DynkinType`](../AlgGroups/RootData/DynkinType.lean) | Bridge to Mathlib's `CartanMatrix.DynkinType` |
+| [`DynkinUniqueness`](../AlgGroups/RootData/DynkinUniqueness.lean) | Uniqueness of the canonical Dynkin type |
 | [`ExceptionalCartanData`](../AlgGroups/RootData/ExceptionalCartanData.lean) | Cartan data of the exceptional simple types |
+| [`ExtendedDynkin`](../AlgGroups/RootData/ExtendedDynkin.lean) | Extended Dynkin diagrams, and heredity of bad and torsion primes |
 | [`G2Roots`](../AlgGroups/RootData/G2Roots.lean) | Roots of a reduced root pairing with a `G₂` base |
+| [`HerpelLemma`](../AlgGroups/RootData/HerpelLemma.lean) | Herpel's lemma and torsion primes, for root data |
+| [`HighestRoots`](../AlgGroups/RootData/HighestRoots.lean) | Irreducible components and highest roots of a root datum |
 | [`InvariantForm`](../AlgGroups/RootData/InvariantForm.lean) | Invariant forms on root data: Gram matrices and orthogonality |
+| [`LatticeRootDatum`](../AlgGroups/RootData/LatticeRootDatum.lean) | The root datum of a lattice reflection datum |
+| [`LeviCover`](../AlgGroups/RootData/LeviCover.lean) | Levi root components covered by a root datum |
 | [`LeviSubsystems`](../AlgGroups/RootData/LeviSubsystems.lean) | Levi (node-subset) subsystems of the exceptional Dynkin diagrams |
+| [`MaximalSubsystems`](../AlgGroups/RootData/MaximalSubsystems.lean) | Bases of the maximal closed subsystems |
 | [`PrimeTables`](../AlgGroups/RootData/PrimeTables.lean) | Tables of bad/good/torsion primes by Dynkin type, and root subsets of a root datum |
+| [`ReflectionParabolic`](../AlgGroups/RootData/ReflectionParabolic.lean) | Parabolic subgroups of a lattice reflection group are the stabilisers of covectors |
+| [`RescaledRoots`](../AlgGroups/RootData/RescaledRoots.lean) | Root systems with the same root lines |
+| [`RootCoordinates`](../AlgGroups/RootData/RootCoordinates.lean) | Roots as vectors of coefficients |
 | [`RootLength`](../AlgGroups/RootData/RootLength.lean) | Root lengths and Weyl-group transitivity on roots of a given length |
+| [`WeylDatum`](../AlgGroups/RootData/WeylDatum.lean) | A finite group acting on a root datum |
 
-## `AlgGroups.Structure`
+## `AlgGroups.Structure.Borel`
 
 | Module | Contents |
 |---|---|
-| [`AffineWeyl`](../AlgGroups/Structure/AffineWeyl.lean) | Affine Weyl Group Stabilizer Theorem and Alcove Automorphisms |
-| [`BialgEquivTransport`](../AlgGroups/Structure/BialgEquivTransport.lean) | Transport of structure along a bialgebra isomorphism between different rings |
-| [`BorelConjugacy`](../AlgGroups/Structure/BorelConjugacy.lean) | Borel Subgroups, Conjugacy of Maximal Tori, and the Covering Theorem |
-| [`BorelCover`](../AlgGroups/Structure/BorelCover.lean) | Every element of a connected group lies in a Borel subgroup |
-| [`BorelFixedPoint`](../AlgGroups/Structure/BorelFixedPoint.lean) | The Borel Fixed Point Theorem, Lie–Kolchin, and Structure of Connected Solvable Groups |
-| [`CenterDerived`](../AlgGroups/Structure/CenterDerived.lean) | The scheme-theoretic centre and derived subgroup of a connected reductive group |
-| [`CentralizerContraction`](../AlgGroups/Structure/CentralizerContraction.lean) | Elements contracted to `1` inside a centraliser lie in its identity component |
-| [`CentralizerE`](../AlgGroups/Structure/CentralizerE.lean) | Centralizers of finite commutative subgroups of order prime to the characteristic |
-| [`CentreQuotient`](../AlgGroups/Structure/CentreQuotient.lean) | The quotient `H / Z(H)` of a connected reductive group by its centre |
-| [`CentreQuotientWeyl`](../AlgGroups/Structure/CentreQuotientWeyl.lean) | Very good characteristic passes to `H / Z(H)` |
-| [`ChevalleyQuotient`](../AlgGroups/Structure/ChevalleyQuotient.lean) | Chevalley's Semi-Invariant Lemma, Affine Quotients, and Projective Varieties |
-| [`CitedGaribaldi`](../AlgGroups/Structure/CitedGaribaldi.lean) | Cited result: the invariant bilinear form on `Lie G` (Garibaldi) |
-| [`CitedIsogeny`](../AlgGroups/Structure/CitedIsogeny.lean) | A central isogeny from a simply connected group (cited) |
-| [`CitedIsomorphism`](../AlgGroups/Structure/CitedIsomorphism.lean) | The isomorphism theorem for simply connected groups (cited) |
-| [`CitedMalleTesterman`](../AlgGroups/Structure/CitedMalleTesterman.lean) | Cited results from Malle–Testerman |
-| [`ClosedSubgroup`](../AlgGroups/Structure/ClosedSubgroup.lean) | Closed subgroups of an affine algebraic group |
-| [`CocharImage`](../AlgGroups/Structure/CocharImage.lean) | The image of a cocharacter, and moving a cocharacter into a maximal torus |
-| [`CommutingProduct`](../AlgGroups/Structure/CommutingProduct.lean) | Commuting root subgroups and normalised subgroups of reductive groups |
-| [`DerivedGroupType`](../AlgGroups/Structure/DerivedGroupType.lean) | The derived group of a group of Dynkin type `t` is semisimple of type `t` |
-| [`DerivedSemisimple`](../AlgGroups/Structure/DerivedSemisimple.lean) | The derived group of a connected reductive group is semisimple |
-| [`DimRootBound`](../AlgGroups/Structure/DimRootBound.lean) | Dimension bounds from the root system |
-| [`E8Form`](../AlgGroups/Structure/E8Form.lean) | The Weyl-invariant form of a simply connected group of type `E₈` |
-| [`FixedRadical`](../AlgGroups/Structure/FixedRadical.lean) | The unipotent radical of `(G^σ)°` lies in every `σ`-stable Borel subgroup |
-| [`Frobenius`](../AlgGroups/Structure/Frobenius.lean) | Frobenius endomorphisms, fixed points `G^σ`, and abstract Lang-map lemmas |
-| [`G2RootData`](../AlgGroups/Structure/G2RootData.lean) | `G₂` root data of groups |
-| [`GammaPoints`](../AlgGroups/Structure/GammaPoints.lean) | Points of an affine group scheme with values in an arbitrary scheme |
-| [`Herpel`](../AlgGroups/Structure/Herpel.lean) | Borel–de Siebenthal Theory, Herpel's Lemma, and Combinatorial Torsion Primes |
-| [`ImageReductive`](../AlgGroups/Structure/ImageReductive.lean) | Homomorphic images of connected reductive groups are reductive |
-| [`InvariantEigenReps`](../AlgGroups/Structure/InvariantEigenReps.lean) | Invariant eigenvectors, and reductivity of `(G^σ)°` |
-| [`JordanKolchin`](../AlgGroups/Structure/JordanKolchin.lean) | Multiplicative Jordan–Chevalley Decomposition, Kolchin's Theorem, and Unipotent Radical |
-| [`LevelsIrreducible`](../AlgGroups/Structure/LevelsIrreducible.lean) | Irreducibility of the levels of a maximal parabolic subgroup (simply laced case) |
-| [`LeviCentre`](../AlgGroups/Structure/LeviCentre.lean) | The centre of a Levi subgroup containing a maximal torus |
-| [`LeviComponentType`](../AlgGroups/Structure/LeviComponentType.lean) | Levi subgroups whose derived group has a prescribed type inside one simple factor |
-| [`LeviConjugacy`](../AlgGroups/Structure/LeviConjugacy.lean) | Conjugacy of R-Levi subgroups |
-| [`LeviNormalizer`](../AlgGroups/Structure/LeviNormalizer.lean) | Normalisers of Levi subgroups and parabolic subgroups of the Weyl group |
-| [`LeviParabolic`](../AlgGroups/Structure/LeviParabolic.lean) | Levi subgroups containing a maximal torus and parabolic subgroups of the Weyl group |
-| [`LeviRootDatum`](../AlgGroups/Structure/LeviRootDatum.lean) | Sub-bases of root data cut out by a sub-diagram |
-| [`LeviTorus`](../AlgGroups/Structure/LeviTorus.lean) | Levi subgroups and maximal tori |
-| [`LeviWeyl`](../AlgGroups/Structure/LeviWeyl.lean) | Levi subgroups containing a maximal torus and parabolic subgroups of the Weyl group |
-| [`LinearlyReductive`](../AlgGroups/Structure/LinearlyReductive.lean) | Linearly reductive groups and actions by automorphisms |
-| [`Luna`](../AlgGroups/Structure/Luna.lean) | Luna's proof of Chevalley's theorem; maximal tori are self-centralizing and contain the centre |
-| [`MaximalTorus`](../AlgGroups/Structure/MaximalTorus.lean) | Maximal tori and root subgroups, and the case of `GL_m` |
-| [`NilpotentBorel`](../AlgGroups/Structure/NilpotentBorel.lean) | Every nilpotent element of `Lie G` lies in the nilradical of a Borel subalgebra |
-| [`NilpotentH1`](../AlgGroups/Structure/NilpotentH1.lean) | Vanishing of `H¹` of a cyclic group with values in a nilpotent group of `n`-divisible type |
-| [`Radical`](../AlgGroups/Structure/Radical.lean) | The radical of a connected linear algebraic group |
-| [`RankOne`](../AlgGroups/Structure/RankOne.lean) | Groups with a Weyl group of order two |
-| [`RankTwoSubgroup`](../AlgGroups/Structure/RankTwoSubgroup.lean) | Reductive subgroups of rank two of the groups of type `A₂` and `B₂` |
-| [`ReductiveDecomposition`](../AlgGroups/Structure/ReductiveDecomposition.lean) | The structure of a connected reductive group on `k`-points |
-| [`ReductiveInParabolic`](../AlgGroups/Structure/ReductiveInParabolic.lean) | Reductive subgroups of parabolic subgroups |
-| [`ReflectionParabolic`](../AlgGroups/Structure/ReflectionParabolic.lean) | Parabolic subgroups of a lattice reflection group are the stabilisers of covectors |
-| [`Reflections`](../AlgGroups/Structure/Reflections.lean) | Reflections in the Weyl group |
-| [`Regular`](../AlgGroups/Structure/Regular.lean) | Regular cocharacters and Borel subgroups containing a maximal torus |
-| [`RestrictedNullcone`](../AlgGroups/Structure/RestrictedNullcone.lean) | The restricted nullcone lies in the weight-`≥ 2` part of a cocharacter |
-| [`RootDatumBridge`](../AlgGroups/Structure/RootDatumBridge.lean) | Bridging Reductive Algebraic Groups to Mathlib `RootDatum` and the Dynkin Classification |
-| [`Roots`](../AlgGroups/Structure/Roots.lean) | Weight spaces and roots with respect to a torus |
-| [`SemisimpleAut`](../AlgGroups/Structure/SemisimpleAut.lean) | Fixed points of semisimple automorphisms of reductive groups |
-| [`SimplyConnected`](../AlgGroups/Structure/SimplyConnected.lean) | Simply connected groups and simply connected covers of Levi components |
-| [`SimplyConnectedDetOne`](../AlgGroups/Structure/SimplyConnectedDetOne.lean) | Semisimple groups with unimodular Cartan matrix are simply connected |
-| [`SolvableTori`](../AlgGroups/Structure/SolvableTori.lean) | Structure and Maximal Tori of Connected Solvable Algebraic Groups |
-| [`SteinbergTorsion`](../AlgGroups/Structure/SteinbergTorsion.lean) | Steinberg's Theorem on Torsion Primes |
-| [`SubgroupClass`](../AlgGroups/Structure/SubgroupClass.lean) | Classes of subgroups of `G(k)` closed under conjugation |
-| [`SubgroupClassSurjective`](../AlgGroups/Structure/SubgroupClassSurjective.lean) | Closed connected subgroups and surjective bialgebra maps |
-| [`SubgroupCorootLength`](../AlgGroups/Structure/SubgroupCorootLength.lean) | Coroot lengths of a simple subgroup measured by the Weyl-invariant form of `G` |
-| [`SubgroupCorootRatio`](../AlgGroups/Structure/SubgroupCorootRatio.lean) | No coroot length ratio `3` in a simple subgroup of rank at least `3` |
-| [`SubgroupRankBound`](../AlgGroups/Structure/SubgroupRankBound.lean) | Rank bounds for closed subgroups |
-| [`SubtorusForm`](../AlgGroups/Structure/SubtorusForm.lean) | The Weyl-invariant form on the cocharacters of a subtorus |
-| [`ToriRigidity`](../AlgGroups/Structure/ToriRigidity.lean) | Diagonalisable Groups, Tori, Commutative Decomposition, Centralizers, and Rigidity of Tori |
-| [`TorusCent`](../AlgGroups/Structure/TorusCent.lean) | Centralizers of tori and Borel subgroups |
-| [`TorusIndependence`](../AlgGroups/Structure/TorusIndependence.lean) | Independence of the maximal torus: transport of the root set along conjugation |
-| [`TorusIndependenceSemisimple`](../AlgGroups/Structure/TorusIndependenceSemisimple.lean) | Independence of the maximal torus for semisimple groups |
-| [`TwistedCover`](../AlgGroups/Structure/TwistedCover.lean) | A twisted covering theorem |
-| [`UnipotentRadicalParabolic`](../AlgGroups/Structure/UnipotentRadicalParabolic.lean) | Unipotent radicals of subgroups of `G(k)`, and `R_u(P_c(G)) = U_c(G)` |
-| [`UnipotentRadicalRelative`](../AlgGroups/Structure/UnipotentRadicalRelative.lean) | Unipotent radicals relative to a subgroup, and the relative form of Lemma 2.6(ii) |
-| [`VeryGoodCentralizers`](../AlgGroups/Structure/VeryGoodCentralizers.lean) | Centralisers of elementary abelian `p`-subgroups for very good primes |
-| [`WeylForm`](../AlgGroups/Structure/WeylForm.lean) | The Weyl-invariant form on `Y(T) ⊗ ℚ` |
-| [`WeylLength`](../AlgGroups/Structure/WeylLength.lean) | A Weyl-invariant length on cocharacters |
+| [`BorelCover`](../AlgGroups/Structure/Borel/BorelCover.lean) | Every element of a connected group lies in a Borel subgroup |
+| [`BorelFixedPoint`](../AlgGroups/Structure/Borel/BorelFixedPoint.lean) | The Borel fixed point theorem and the Lie–Kolchin theorem |
+| [`BorelSubgroups`](../AlgGroups/Structure/Borel/BorelSubgroups.lean) | Borel subgroups and conjugacy of maximal tori |
+| [`ChevalleyQuotient`](../AlgGroups/Structure/Borel/ChevalleyQuotient.lean) | Chevalley's Semi-Invariant Lemma, Affine Quotients, and Projective Varieties |
+| [`CompleteFlags`](../AlgGroups/Structure/Borel/CompleteFlags.lean) | The variety of complete flags |
+| [`ConjugateUnion`](../AlgGroups/Structure/Borel/ConjugateUnion.lean) | The union of the conjugates of a Borel subgroup is closed |
+| [`CoveringTheorem`](../AlgGroups/Structure/Borel/CoveringTheorem.lean) | Borel Subgroups, Conjugacy of Maximal Tori, and the Covering Theorem |
+| [`FixedPointDimOne`](../AlgGroups/Structure/Borel/FixedPointDimOne.lean) | The Borel fixed point theorem in dimension one |
+| [`JordanKolchin`](../AlgGroups/Structure/Borel/JordanKolchin.lean) | Multiplicative Jordan–Chevalley Decomposition, Kolchin's Theorem, and Unipotent Radical |
+| [`NilpotentBorel`](../AlgGroups/Structure/Borel/NilpotentBorel.lean) | Every nilpotent element of `Lie G` lies in the nilradical of a Borel subalgebra |
+| [`NilpotentH1`](../AlgGroups/Structure/Borel/NilpotentH1.lean) | Vanishing of `H¹` of a cyclic group with values in a nilpotent group of `n`-divisible type |
+| [`ProjectiveQuotient`](../AlgGroups/Structure/Borel/ProjectiveQuotient.lean) | Closed orbits in projective space for Borel subgroups |
+| [`Regular`](../AlgGroups/Structure/Borel/Regular.lean) | Regular cocharacters and Borel subgroups containing a maximal torus |
+| [`ValuationsAtInfinity`](../AlgGroups/Structure/Borel/ValuationsAtInfinity.lean) | Valuation rings at infinity of an affine curve |
+
+## `AlgGroups.Structure.CentreQuotient`
+
+| Module | Contents |
+|---|---|
+| [`Basic`](../AlgGroups/Structure/CentreQuotient/Basic.lean) | The quotient `H / Z(H)` of a connected reductive group by its centre |
+| [`Weyl`](../AlgGroups/Structure/CentreQuotient/Weyl.lean) | Very good characteristic passes to `H / Z(H)` |
+
+## `AlgGroups.Structure.Cited`
+
+| Module | Contents |
+|---|---|
+| [`CitedGaribaldi`](../AlgGroups/Structure/Cited/CitedGaribaldi.lean) | Cited result: the invariant bilinear form on `Lie G` (Garibaldi) |
+| [`CitedIsogeny`](../AlgGroups/Structure/Cited/CitedIsogeny.lean) | A central isogeny from a simply connected group (cited) |
+| [`CitedIsomorphism`](../AlgGroups/Structure/Cited/CitedIsomorphism.lean) | The isomorphism theorem for simply connected groups (cited) |
+| [`CitedMalleTesterman`](../AlgGroups/Structure/Cited/CitedMalleTesterman.lean) | Cited results from Malle–Testerman |
+| [`RestrictedNullcone`](../AlgGroups/Structure/Cited/RestrictedNullcone.lean) | The restricted nullcone lies in the weight-`≥ 2` part of a cocharacter |
 
 ## `AlgGroups.Structure.Classical`
 
@@ -199,11 +179,9 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 
 | Module | Contents |
 |---|---|
-| [`FixedFactors`](../AlgGroups/Structure/Disconnected/FixedFactors.lean) | Fixed points of `C_{N_G(T)}(S)` on `Y(T)`, for every maximal torus `T ≥ S` |
 | [`Length`](../AlgGroups/Structure/Disconnected/Length.lean) | An `N_G(T)`-invariant length on cocharacters, `G` possibly disconnected |
 | [`RootDatum`](../AlgGroups/Structure/Disconnected/RootDatum.lean) | The root datum of a disconnected reductive group |
 | [`TorusData`](../AlgGroups/Structure/Disconnected/TorusData.lean) | Maximal tori `S ≤ T` of `C_G(J)°` and `G`, `G` possibly disconnected |
-| [`WeylDatum`](../AlgGroups/Structure/Disconnected/WeylDatum.lean) | A finite group acting on a root datum |
 
 ## `AlgGroups.Structure.Dynamic`
 
@@ -214,7 +192,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`CommutingCocharacters`](../AlgGroups/Structure/Dynamic/CommutingCocharacters.lean) | Commuting cocharacters (Bate–Martin–Röhrle, Lemma 6.2) |
 | [`CommutingFiltrations`](../AlgGroups/Structure/Dynamic/CommutingFiltrations.lean) | Weight filtrations of commuting cocharacters |
 | [`Dynamic`](../AlgGroups/Structure/Dynamic/Dynamic.lean) | The dynamic definition of `P_G(c)`, `L_G(c)`, `U_G(c)` |
-| [`DynamicCell`](../AlgGroups/Structure/Dynamic/DynamicCell.lean) | Smooth Dimension, Connectedness, Open Cell, and Torus Centralizers |
+| [`DynamicCell`](../AlgGroups/Structure/Dynamic/DynamicCell.lean) | Smooth Dimension, Connectedness, Open Cell, and Torus Centralisers |
 | [`DynamicScheme`](../AlgGroups/Structure/Dynamic/DynamicScheme.lean) | The dynamic subgroups `P_G(c)`, `L_G(c)`, `U_G(c)` as closed subgroup schemes |
 | [`DynamicSmooth`](../AlgGroups/Structure/Dynamic/DynamicSmooth.lean) | Smoothness, Tangent Spaces, Dynamic Subgroups, and the Open Cell Theorem |
 | [`FiltrationRationality`](../AlgGroups/Structure/Dynamic/FiltrationRationality.lean) | Rational cocharacters for parabolic subgroups defined over a subfield |
@@ -227,6 +205,22 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`ScalarExtension`](../AlgGroups/Structure/Dynamic/ScalarExtension.lean) | The dynamic subgroups under extension of the base field |
 | [`SchemeContainment`](../AlgGroups/Structure/Dynamic/SchemeContainment.lean) | Containment of closed subgroup schemes in `P_λ`, `L_λ`, `U_λ` |
 | [`WeightFiltration`](../AlgGroups/Structure/Dynamic/WeightFiltration.lean) | The weight filtration of the coordinate ring attached to a cocharacter |
+
+## `AlgGroups.Structure.FixedPoints`
+
+| Module | Contents |
+|---|---|
+| [`CentraliserContraction`](../AlgGroups/Structure/FixedPoints/CentraliserContraction.lean) | Elements contracted to `1` inside a centraliser lie in its identity component |
+| [`CentraliserE`](../AlgGroups/Structure/FixedPoints/CentraliserE.lean) | Centralisers of finite commutative subgroups of order prime to the characteristic |
+| [`FixedRadical`](../AlgGroups/Structure/FixedPoints/FixedRadical.lean) | The unipotent radical of `(G^σ)°` lies in every `σ`-stable Borel subgroup |
+| [`Frobenius`](../AlgGroups/Structure/FixedPoints/Frobenius.lean) | Frobenius endomorphisms, fixed points `G^σ`, and abstract Lang-map lemmas |
+| [`Herpel`](../AlgGroups/Structure/FixedPoints/Herpel.lean) | Herpel's lemma for a reductive group |
+| [`InvariantEigenReps`](../AlgGroups/Structure/FixedPoints/InvariantEigenReps.lean) | Invariant eigenvectors, and reductivity of `(G^σ)°` |
+| [`LinearlyReductive`](../AlgGroups/Structure/FixedPoints/LinearlyReductive.lean) | Linearly reductive groups and actions by automorphisms |
+| [`SemisimpleAut`](../AlgGroups/Structure/FixedPoints/SemisimpleAut.lean) | Fixed points of semisimple automorphisms of reductive groups |
+| [`SteinbergTorsion`](../AlgGroups/Structure/FixedPoints/SteinbergTorsion.lean) | Steinberg's Theorem on Torsion Primes |
+| [`TwistedCover`](../AlgGroups/Structure/FixedPoints/TwistedCover.lean) | A twisted covering theorem |
+| [`VeryGoodCentralisers`](../AlgGroups/Structure/FixedPoints/VeryGoodCentralisers.lean) | Centralisers of elementary abelian `p`-subgroups for very good primes |
 
 ## `AlgGroups.Structure.FlagVariety`
 
@@ -241,7 +235,11 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 
 | Module | Contents |
 |---|---|
+| [`BorelCentralisers`](../AlgGroups/Structure/GIT/BorelCentralisers.lean) | Centralisers of maximal tori lie in Borel subgroups |
 | [`Invariants`](../AlgGroups/Structure/GIT/Invariants.lean) | Invariants and the quotient map `Gⁿ → Gⁿ//G` on `k`-points |
+| [`KostantRosenlicht`](../AlgGroups/Structure/GIT/KostantRosenlicht.lean) | The Kostant–Rosenlicht theorem |
+| [`Luna`](../AlgGroups/Structure/GIT/Luna.lean) | Maximal tori are self-centralising and contain the centre |
+| [`LunaChevalley`](../AlgGroups/Structure/GIT/LunaChevalley.lean) | Luna's proof of Chevalley's theorem |
 | [`SignLemma`](../AlgGroups/Structure/GIT/SignLemma.lean) | Integral linear forms with prescribed signs |
 | [`Tuples`](../AlgGroups/Structure/GIT/Tuples.lean) | Tuples `Gⁿ` of an affine group and simultaneous conjugation |
 | [`ZariskiPoints`](../AlgGroups/Structure/GIT/ZariskiPoints.lean) | Zariski-closed sets of `k`-points |
@@ -259,8 +257,8 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | Module | Contents |
 |---|---|
 | [`BruhatDecomposition`](../AlgGroups/Structure/Kempf/BruhatDecomposition.lean) | The Bruhat decomposition on `k`-points, and a common maximal torus of two parabolic subgroups |
-| [`CentralizerMaxTorus`](../AlgGroups/Structure/Kempf/CentralizerMaxTorus.lean) | A maximal torus of `C_G(J)°` containing `S_λ`, its centraliser, and its weight spaces |
-| [`CentralizerTorus`](../AlgGroups/Structure/Kempf/CentralizerTorus.lean) | A cocharacter centralising `J` and a maximal torus of `C_G(J)°` factors through that torus |
+| [`CentraliserMaxTorus`](../AlgGroups/Structure/Kempf/CentraliserMaxTorus.lean) | A maximal torus of `C_G(J)°` containing `S_λ`, its centraliser, and its weight spaces |
+| [`CentraliserTorus`](../AlgGroups/Structure/Kempf/CentraliserTorus.lean) | A cocharacter centralising `J` and a maximal torus of `C_G(J)°` factors through that torus |
 | [`KempfTheorem`](../AlgGroups/Structure/Kempf/KempfTheorem.lean) | Kempf's theorem for the adjoint representation |
 | [`MinWeight`](../AlgGroups/Structure/Kempf/MinWeight.lean) | Minimal weight of a tangent vector for a cocharacter |
 | [`Nilpotent`](../AlgGroups/Structure/Kempf/Nilpotent.lean) | Nilpotent elements of `Lie G` are unstable |
@@ -268,8 +266,22 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`OrbitBoundary`](../AlgGroups/Structure/Kempf/OrbitBoundary.lean) | Functions vanishing on the boundary of an orbit |
 | [`QuadraticMin`](../AlgGroups/Structure/Kempf/QuadraticMin.lean) | Minimising a positive definite form on a rational polyhedron |
 | [`RationalRep`](../AlgGroups/Structure/Kempf/RationalRep.lean) | The least weight of a cocharacter in a vector of a rational representation |
-| [`SelfNormalizing`](../AlgGroups/Structure/Kempf/SelfNormalizing.lean) | Parabolic subgroups are self-normalizing |
+| [`SelfNormalising`](../AlgGroups/Structure/Kempf/SelfNormalising.lean) | Parabolic subgroups are self-normalising |
 | [`StateFunction`](../AlgGroups/Structure/Kempf/StateFunction.lean) | Kempf's theorem for functions with finitely many states |
+
+## `AlgGroups.Structure.Levi`
+
+| Module | Contents |
+|---|---|
+| [`LeviCentre`](../AlgGroups/Structure/Levi/LeviCentre.lean) | The centre of a Levi subgroup containing a maximal torus |
+| [`LeviComponentType`](../AlgGroups/Structure/Levi/LeviComponentType.lean) | Levi subgroups whose derived group has a prescribed type inside one simple factor |
+| [`LeviConjugacy`](../AlgGroups/Structure/Levi/LeviConjugacy.lean) | Conjugacy of R-Levi subgroups |
+| [`LeviNormaliser`](../AlgGroups/Structure/Levi/LeviNormaliser.lean) | Normalisers of Levi subgroups and parabolic subgroups of the Weyl group |
+| [`LeviParabolic`](../AlgGroups/Structure/Levi/LeviParabolic.lean) | Levi subgroups containing a maximal torus and parabolic subgroups of the Weyl group |
+| [`LeviRootDatum`](../AlgGroups/Structure/Levi/LeviRootDatum.lean) | Sub-bases of root data cut out by a sub-diagram |
+| [`LeviTorus`](../AlgGroups/Structure/Levi/LeviTorus.lean) | Levi subgroups and maximal tori |
+| [`LeviWeyl`](../AlgGroups/Structure/Levi/LeviWeyl.lean) | Levi subgroups containing a maximal torus and parabolic subgroups of the Weyl group |
+| [`ReductiveInParabolic`](../AlgGroups/Structure/Levi/ReductiveInParabolic.lean) | Reductive subgroups of parabolic subgroups |
 
 ## `AlgGroups.Structure.Lie`
 
@@ -300,24 +312,40 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`DynamicBlocks`](../AlgGroups/Structure/MatrixGroup/DynamicBlocks.lean) | Dynamic parabolics, Levis and unipotent radicals of matrix groups: block form |
 | [`MaxTorus`](../AlgGroups/Structure/MatrixGroup/MaxTorus.lean) | A criterion for the diagonal torus of a matrix group to be maximal |
 | [`Reductive`](../AlgGroups/Structure/MatrixGroup/Reductive.lean) | Reductivity from a semisimple faithful module |
-| [`RootDatumOfModel`](../AlgGroups/Structure/MatrixGroup/RootDatumOfModel.lean) | The root datum of a group whose roots match a classical model |
+| [`RootDatumOfModel`](../AlgGroups/Structure/MatrixGroup/RootDatumOfModel.lean) | The root datum of a group whose roots match a lattice model |
 | [`RootSpaces`](../AlgGroups/Structure/MatrixGroup/RootSpaces.lean) | Root spaces of a matrix group containing a diagonal torus |
 | [`TypeA`](../AlgGroups/Structure/MatrixGroup/TypeA.lean) | Recognising type `A_n`, and independence of the maximal torus |
 | [`WeightTorus`](../AlgGroups/Structure/MatrixGroup/WeightTorus.lean) | Diagonal tori of matrix groups from a weight map |
+
+## `AlgGroups.Structure.Radical`
+
+| Module | Contents |
+|---|---|
+| [`Basic`](../AlgGroups/Structure/Radical/Basic.lean) | The radical of a connected linear algebraic group |
+| [`CentreDerived`](../AlgGroups/Structure/Radical/CentreDerived.lean) | The scheme-theoretic centre and derived subgroup of a connected reductive group |
+| [`CommutingProduct`](../AlgGroups/Structure/Radical/CommutingProduct.lean) | Commuting root subgroups and normalised subgroups of reductive groups |
+| [`DerivedGroupType`](../AlgGroups/Structure/Radical/DerivedGroupType.lean) | The derived group of a group of Dynkin type `t` is semisimple of type `t` |
+| [`DerivedSemisimple`](../AlgGroups/Structure/Radical/DerivedSemisimple.lean) | The derived group of a connected reductive group is semisimple |
+| [`ImageReductive`](../AlgGroups/Structure/Radical/ImageReductive.lean) | Homomorphic images of connected reductive groups are reductive |
+| [`ReductiveDecomposition`](../AlgGroups/Structure/Radical/ReductiveDecomposition.lean) | The structure of a connected reductive group on `k`-points |
+| [`UnipotentRadicalParabolic`](../AlgGroups/Structure/Radical/UnipotentRadicalParabolic.lean) | Unipotent radicals of subgroups of `G(k)`, and `R_u(P_c(G)) = U_c(G)` |
+| [`UnipotentRadicalRelative`](../AlgGroups/Structure/Radical/UnipotentRadicalRelative.lean) | Unipotent radicals relative to a subgroup, and the relative form of Lemma 2.6(ii) |
 
 ## `AlgGroups.Structure.RootDatum`
 
 | Module | Contents |
 |---|---|
-| [`BaseConjugacy`](../AlgGroups/Structure/RootDatum/BaseConjugacy.lean) | Any two bases of a root datum are conjugate under the Weyl group |
-| [`CartanSubmatrix`](../AlgGroups/Structure/RootDatum/CartanSubmatrix.lean) | Principal submatrices of the Cartan matrix of a base |
+| [`BialgEquivTransport`](../AlgGroups/Structure/RootDatum/BialgEquivTransport.lean) | Transport of structure along a bialgebra isomorphism between different rings |
 | [`CorootOfRoots`](../AlgGroups/Structure/RootDatum/CorootOfRoots.lean) | Coroots are determined by the root set |
-| [`D4Roots`](../AlgGroups/Structure/RootDatum/D4Roots.lean) | The roots of a root datum of type `D₄` in coordinates |
-| [`DominantBase`](../AlgGroups/Structure/RootDatum/DominantBase.lean) | Dominant bases and covectors vanishing on prescribed roots |
-| [`LeviCover`](../AlgGroups/Structure/RootDatum/LeviCover.lean) | Levi root components covered by a root datum |
+| [`DimRootBound`](../AlgGroups/Structure/RootDatum/DimRootBound.lean) | Dimension bounds from the root system |
+| [`E8Form`](../AlgGroups/Structure/RootDatum/E8Form.lean) | The Weyl-invariant form of a simply connected group of type `E₈` |
+| [`G2RootData`](../AlgGroups/Structure/RootDatum/G2RootData.lean) | `G₂` root data of groups |
+| [`LevelsIrreducible`](../AlgGroups/Structure/RootDatum/LevelsIrreducible.lean) | Irreducibility of the levels of a maximal parabolic subgroup (simply laced case) |
 | [`LeviSubdatum`](../AlgGroups/Structure/RootDatum/LeviSubdatum.lean) | The root datum of a Levi subsystem |
-| [`RescaledRoots`](../AlgGroups/Structure/RootDatum/RescaledRoots.lean) | Root systems with the same root lines |
-| [`RootCoordinates`](../AlgGroups/Structure/RootDatum/RootCoordinates.lean) | Roots as vectors of coefficients |
+| [`RootDatumBridge`](../AlgGroups/Structure/RootDatum/RootDatumBridge.lean) | The root datum of a connected reductive group |
+| [`Roots`](../AlgGroups/Structure/RootDatum/Roots.lean) | Weight spaces and roots with respect to a torus |
+| [`SimplyConnected`](../AlgGroups/Structure/RootDatum/SimplyConnected.lean) | Simply connected groups and simply connected covers of Levi components |
+| [`SimplyConnectedDetOne`](../AlgGroups/Structure/RootDatum/SimplyConnectedDetOne.lean) | Semisimple groups with unimodular Cartan matrix are simply connected |
 
 ## `AlgGroups.Structure.RootSubgroups`
 
@@ -337,13 +365,13 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Graded`](../AlgGroups/Structure/RootSubgroups/Graded.lean) | The `λ`-grading of `k[U_G(λ)]` |
 | [`Polynomial`](../AlgGroups/Structure/RootSubgroups/Polynomial.lean) | `k[U_G(λ)]` is a polynomial ring |
 | [`Product`](../AlgGroups/Structure/RootSubgroups/Product.lean) | Root subgroups: the product map `∏ U_α → U_G(λ)` (S2) |
-| [`ProductIso`](../AlgGroups/Structure/RootSubgroups/ProductIso.lean) | Root subgroups: `∏ U_α ≅ U_G(λ)` (S2.d, S2.e) |
-| [`SL2Bialg`](../AlgGroups/Structure/RootSubgroups/SL2Bialg.lean) | `φ_α : SL₂ → G` is a homomorphism (P7) |
+| [`ProductIso`](../AlgGroups/Structure/RootSubgroups/ProductIso.lean) | Root subgroups: `∏ U_α ≅ U_G(λ)` |
+| [`SL2Bialg`](../AlgGroups/Structure/RootSubgroups/SL2Bialg.lean) | `φ_α : SL₂ → G` is a homomorphism |
 | [`SL2Chart`](../AlgGroups/Structure/RootSubgroups/SL2Chart.lean) | Gluing comorphisms into `SL₂` from the two big-cell charts |
-| [`SL2Diff`](../AlgGroups/Structure/RootSubgroups/SL2Diff.lean) | Restrictions and differential of `φ_α : SL₂ → G` (P7(b), P8) |
-| [`SL2Hom`](../AlgGroups/Structure/RootSubgroups/SL2Hom.lean) | The homomorphism `φ_α : SL₂ → G` as a comorphism (P6) |
-| [`SL2Triple`](../AlgGroups/Structure/RootSubgroups/SL2Triple.lean) | The `𝔰𝔩₂`-triple of a root (P5′, P6′) |
-| [`Steinberg`](../AlgGroups/Structure/RootSubgroups/Steinberg.lean) | Steinberg calculus on `k`-points in `C_α` (P4) |
+| [`SL2Diff`](../AlgGroups/Structure/RootSubgroups/SL2Diff.lean) | Restrictions and differential of `φ_α : SL₂ → G` |
+| [`SL2Hom`](../AlgGroups/Structure/RootSubgroups/SL2Hom.lean) | The homomorphism `φ_α : SL₂ → G` as a comorphism |
+| [`SL2Triple`](../AlgGroups/Structure/RootSubgroups/SL2Triple.lean) | The `𝔰𝔩₂`-triple of a root |
+| [`Steinberg`](../AlgGroups/Structure/RootSubgroups/Steinberg.lean) | Steinberg calculus on `k`-points in `C_α` |
 | [`Weyl`](../AlgGroups/Structure/RootSubgroups/Weyl.lean) | Weyl elements of the rank-one subgroups `C_α` |
 | [`WeylAction`](../AlgGroups/Structure/RootSubgroups/WeylAction.lean) | The action of `N_G(T)(k)` on the root subgroups |
 | [`WeylConj`](../AlgGroups/Structure/RootSubgroups/WeylConj.lean) | A Weyl element of `C_α` conjugates `U_α` onto `U_{-α}` |
@@ -364,12 +392,43 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Isogeny`](../AlgGroups/Structure/SimpleFactors/Isogeny.lean) | Isogenies and the central product `Z° × ∏_C H_C → H` |
 | [`OfType`](../AlgGroups/Structure/SimpleFactors/OfType.lean) | The simple factors of a group of Dynkin type `t` |
 | [`Projection`](../AlgGroups/Structure/SimpleFactors/Projection.lean) | Connected projections `π_C(K)` to the simple factors |
-| [`ProjectionCentralizer`](../AlgGroups/Structure/SimpleFactors/ProjectionCentralizer.lean) | Projections to a simple factor preserve centralising a torus |
+| [`ProjectionCentraliser`](../AlgGroups/Structure/SimpleFactors/ProjectionCentraliser.lean) | Projections to a simple factor preserve centralising a torus |
 | [`ProjectionFixed`](../AlgGroups/Structure/SimpleFactors/ProjectionFixed.lean) | Fixed points and parabolics under the projection to a simple factor |
 | [`ProjectionReductive`](../AlgGroups/Structure/SimpleFactors/ProjectionReductive.lean) | Connected projections of reductive subgroups are reductive |
 | [`RankOneCover`](../AlgGroups/Structure/SimpleFactors/RankOneCover.lean) | Groups of rank one are images of `SL₂` |
 | [`Simple`](../AlgGroups/Structure/SimpleFactors/Simple.lean) | Connected normal subgroups of a group of simple type |
 | [`TupleHopf`](../AlgGroups/Structure/SimpleFactors/TupleHopf.lean) | The Hopf algebra of `G^ι` |
+
+## `AlgGroups.Structure.Subgroups`
+
+| Module | Contents |
+|---|---|
+| [`AffineClosedSubgroup`](../AlgGroups/Structure/Subgroups/AffineClosedSubgroup.lean) | Closed subgroups of an affine algebraic group |
+| [`GammaPoints`](../AlgGroups/Structure/Subgroups/GammaPoints.lean) | Points of an affine group scheme with values in an arbitrary scheme |
+| [`RankTwoSubgroup`](../AlgGroups/Structure/Subgroups/RankTwoSubgroup.lean) | Reductive subgroups of rank two of the groups of type `A₂` and `B₂` |
+| [`SubgroupClass`](../AlgGroups/Structure/Subgroups/SubgroupClass.lean) | Classes of subgroups of `G(k)` closed under conjugation |
+| [`SubgroupClassSurjective`](../AlgGroups/Structure/Subgroups/SubgroupClassSurjective.lean) | Closed connected subgroups and surjective bialgebra maps |
+| [`SubgroupCorootLength`](../AlgGroups/Structure/Subgroups/SubgroupCorootLength.lean) | Coroot lengths of a simple subgroup measured by the Weyl-invariant form of `G` |
+| [`SubgroupCorootRatio`](../AlgGroups/Structure/Subgroups/SubgroupCorootRatio.lean) | No coroot length ratio `3` in a simple subgroup of rank at least `3` |
+| [`SubgroupRankBound`](../AlgGroups/Structure/Subgroups/SubgroupRankBound.lean) | Rank bounds for closed subgroups |
+
+## `AlgGroups.Structure.Tori`
+
+| Module | Contents |
+|---|---|
+| [`CocharImage`](../AlgGroups/Structure/Tori/CocharImage.lean) | The image of a cocharacter, and moving a cocharacter into a maximal torus |
+| [`MaximalTorus`](../AlgGroups/Structure/Tori/MaximalTorus.lean) | Maximal tori and root subgroups, and the case of `GL_m` |
+| [`SolvableCentralisers`](../AlgGroups/Structure/Tori/SolvableCentralisers.lean) | Centralisers of diagonalisable subgroups of solvable groups |
+| [`SolvableConjugacy`](../AlgGroups/Structure/Tori/SolvableConjugacy.lean) | Structure and Maximal Tori of Connected Solvable Algebraic Groups |
+| [`SolvableMaximalTori`](../AlgGroups/Structure/Tori/SolvableMaximalTori.lean) | Maximal tori of connected solvable groups |
+| [`SolvablePullbacks`](../AlgGroups/Structure/Tori/SolvablePullbacks.lean) | Connected pullbacks and the rank of tori in solvable groups |
+| [`SolvableUnipotentPart`](../AlgGroups/Structure/Tori/SolvableUnipotentPart.lean) | The unipotent part of a connected solvable group |
+| [`SubtorusForm`](../AlgGroups/Structure/Tori/SubtorusForm.lean) | The Weyl-invariant form on the cocharacters of a subtorus |
+| [`ToriRigidity`](../AlgGroups/Structure/Tori/ToriRigidity.lean) | Diagonalisable Groups, Tori, Commutative Decomposition, Centralisers, and Rigidity of Tori |
+| [`TorusCent`](../AlgGroups/Structure/Tori/TorusCent.lean) | Centralisers of tori and Borel subgroups |
+| [`TorusIdeal`](../AlgGroups/Structure/Tori/TorusIdeal.lean) | Torus ideals and maximal torus ideals |
+| [`TorusIndependence`](../AlgGroups/Structure/Tori/TorusIndependence.lean) | Independence of the maximal torus: transport of the root set along conjugation |
+| [`TorusIndependenceSemisimple`](../AlgGroups/Structure/Tori/TorusIndependenceSemisimple.lean) | Independence of the maximal torus for semisimple groups |
 
 ## `AlgGroups.Structure.Transporter`
 
@@ -386,6 +445,15 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`LiftTorus`](../AlgGroups/Structure/Transporter/LiftTorus.lean) | The lifting lemma in a Levi subgroup, with weights of a torus |
 | [`Main`](../AlgGroups/Structure/Transporter/Main.lean) | Points of the transporter: conjugating into the unipotent radical, without quotients 4.1. |
 | [`Mult`](../AlgGroups/Structure/Transporter/Mult.lean) | The multiplication map `Γ × R → Q` in coordinates |
+
+## `AlgGroups.Structure.Weyl`
+
+| Module | Contents |
+|---|---|
+| [`RankOne`](../AlgGroups/Structure/Weyl/RankOne.lean) | Groups with a Weyl group of order two |
+| [`Reflections`](../AlgGroups/Structure/Weyl/Reflections.lean) | Reflections in the Weyl group |
+| [`WeylForm`](../AlgGroups/Structure/Weyl/WeylForm.lean) | The Weyl-invariant form on `Y(T) ⊗ ℚ` |
+| [`WeylLength`](../AlgGroups/Structure/Weyl/WeylLength.lean) | A Weyl-invariant length on cocharacters |
 
 ## `ReductiveReps`
 
@@ -414,7 +482,6 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`DiagonalTorus`](../ReductiveReps/Existence/DiagonalTorus.lean) | Points of the diagonal torus of a weight map |
 | [`E8`](../ReductiveReps/Existence/E8.lean) | Existence of the group of type `E₈` |
 | [`FixedReductive`](../ReductiveReps/Existence/FixedReductive.lean) | A criterion for `(G^σ)°` to be reductive, in every characteristic |
-| [`LatticeModel`](../ReductiveReps/Existence/LatticeModel.lean) | The root datum of a group whose roots match a lattice model |
 | [`UnimodularForm`](../ReductiveReps/Existence/UnimodularForm.lean) | Even positive definite unimodular lattices with a base of roots |
 
 ## `ReductiveReps.HighestWeight`
@@ -475,10 +542,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Linearise`](../ReductiveReps/Weights/Linearise.lean) | Rational representations are given by homomorphisms to `GL_m` |
 | [`MajorCount`](../ReductiveReps/Weights/MajorCount.lean) | The number of integer vectors majorised by a given vector |
 | [`MinusOne`](../ReductiveReps/Weights/MinusOne.lean) | Groups whose Weyl group contains `-1` |
-| [`NonsplitTensor`](../ReductiveReps/Weights/NonsplitTensor.lean) | Extensions which become semisimple after tensoring with a self-dual module |
 | [`Orbits`](../ReductiveReps/Weights/Orbits.lean) | Semisimplicity from the Weyl group orbits of the weights |
-| [`PlaneSets`](../ReductiveReps/Weights/PlaneSets.lean) | Modules for groups of type `B_2` in characteristic `5` |
-| [`PlaneWeights`](../ReductiveReps/Weights/PlaneWeights.lean) | Weights of `Sp_4` in characteristic `5`: combinatorics in the plane |
 | [`RankOneDigits`](../ReductiveReps/Weights/RankOneDigits.lean) | Digits of the weights of a primitive vector for `SL₂` |
 | [`RankOneSmall`](../ReductiveReps/Weights/RankOneSmall.lean) | Small modules of semisimple groups of rank one |
 | [`Rational`](../ReductiveReps/Weights/Rational.lean) | Rational representations and their weight spaces |
@@ -486,12 +550,11 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`ShortRootModule`](../ReductiveReps/Weights/ShortRootModule.lean) | Modules whose nonzero weights are multiples of short roots |
 | [`SignedPerm`](../ReductiveReps/Weights/SignedPerm.lean) | Orbits of signed permutations |
 | [`SmallModules`](../ReductiveReps/Weights/SmallModules.lean) | Modules of dimension three and eight |
+| [`Splitting`](../ReductiveReps/Weights/Splitting.lean) | Dual modules, submodules and quotients: weights and semisimplicity |
 | [`Subquotients`](../ReductiveReps/Weights/Subquotients.lean) | Subquotients of a rational representation |
 | [`Symplectic`](../ReductiveReps/Weights/Symplectic.lean) | Modules with alternating forms for groups of type `B_r` and `G_2` |
-| [`TensorSquare`](../ReductiveReps/Weights/TensorSquare.lean) | A module of dimension four and its tensor square |
 | [`TopWeight`](../ReductiveReps/Weights/TopWeight.lean) | Highest weights |
 | [`TypeB`](../ReductiveReps/Weights/TypeB.lean) | Coordinates for root data of type `B_r` |
-| [`TypeB2`](../ReductiveReps/Weights/TypeB2.lean) | Alternating forms for groups of type `B_2` in characteristic `5` |
 | [`TypeB3`](../ReductiveReps/Weights/TypeB3.lean) | The element `-1` for groups of type `B_3` |
 | [`TypeBGroup`](../ReductiveReps/Weights/TypeBGroup.lean) | The element `-1` for groups of type `B_r` and `G_2` |
 
@@ -500,10 +563,11 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | Module | Contents |
 |---|---|
 | [`AdjoinCentralisingTorus`](../CompleteReducibility/AdjoinCentralisingTorus.lean) | Adjoining a centralising torus to a `G`-completely reducible subgroup |
+| [`AffineClosedSubgroupCR`](../CompleteReducibility/AffineClosedSubgroupCR.lean) | Complete reducibility of closed subgroups |
 | [`BialgEquivTransportCR`](../CompleteReducibility/BialgEquivTransportCR.lean) | Transport of complete reducibility along a bialgebra isomorphism |
-| [`BlockReductivePair`](../CompleteReducibility/BlockReductivePair.lean) | `(Sp_{2(a+b)}°, (Sp_{2a} × Sp_{2b})°)` is a reductive pair (given the cited Lemma 3.9) |
-| [`BlockReductivePairB`](../CompleteReducibility/BlockReductivePairB.lean) | `(SO_{2(a+b)+1}, (SO_{2a} × SO_{2b+1})°)` is a reductive pair (given the cited Lemma 3.9) |
-| [`BlockReductivePairSO`](../CompleteReducibility/BlockReductivePairSO.lean) | `(SO_{2(a+b)}, (SO_{2a} × SO_{2b})°)` is a reductive pair (given the cited Lemma 3.9) |
+| [`BlockReductivePair`](../CompleteReducibility/BlockReductivePair.lean) | `(Sp_{2(a+b)}°, (Sp_{2a} × Sp_{2b})°)` is a reductive pair |
+| [`BlockReductivePairB`](../CompleteReducibility/BlockReductivePairB.lean) | `(SO_{2(a+b)+1}, (SO_{2a} × SO_{2b+1})°)` is a reductive pair |
+| [`BlockReductivePairSO`](../CompleteReducibility/BlockReductivePairSO.lean) | `(SO_{2(a+b)}, (SO_{2a} × SO_{2b})°)` is a reductive pair |
 | [`BorelTits`](../CompleteReducibility/BorelTits.lean) | The Borel–Tits theorem |
 | [`CharZeroCR`](../CompleteReducibility/CharZeroCR.lean) | Complete reducibility in characteristic `0` |
 | [`CharZeroSemisimple`](../CompleteReducibility/CharZeroSemisimple.lean) | Rational modules of connected reductive groups in characteristic `0` are semisimple |
@@ -513,16 +577,17 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`CitedExistence`](../CompleteReducibility/CitedExistence.lean) | Existence of simply connected groups, and `F₄` by folding `E₆` (cited) |
 | [`CitedIrreducible`](../CompleteReducibility/CitedIrreducible.lean) | `G`-complete reducibility and irreducibility in `C_G(S)` |
 | [`CitedIsogenyCR`](../CompleteReducibility/CitedIsogenyCR.lean) | `G`-complete reducibility under a central isogeny |
-| [`CitedLinearlyReductive`](../CompleteReducibility/CitedLinearlyReductive.lean) | Centralisers of linearly reductive groups and hereditary subgroups |
+| [`CitedLinearlyReductive`](../CompleteReducibility/CitedLinearlyReductive.lean) | Centralisers of linearly reductive groups: named propositions |
 | [`CitedProducts`](../CompleteReducibility/CitedProducts.lean) | Complete reducibility and the simple factors (cited) |
 | [`CitedResults`](../CompleteReducibility/CitedResults.lean) | Results on `G`-complete reducibility, as named propositions |
 | [`CitedSeparability`](../CompleteReducibility/CitedSeparability.lean) | Separability and reductive pairs: named propositions |
 | [`CitedSubgroupStructure`](../CompleteReducibility/CitedSubgroupStructure.lean) | Subgroup structure and complete reducibility (cited) |
 | [`ClassicalFormsCR`](../CompleteReducibility/ClassicalFormsCR.lean) | Complete reducibility in `Sp(V)` and `SO(V)` |
 | [`ClassicalGCR`](../CompleteReducibility/ClassicalGCR.lean) | `G`-complete reducibility in the classical groups, in terms of `V = k^n` |
-| [`ClosedSubgroupCR`](../CompleteReducibility/ClosedSubgroupCR.lean) | Complete reducibility of closed subgroups |
 | [`CommutingProducts`](../CompleteReducibility/CommutingProducts.lean) | Products of commuting `G`-completely reducible subgroups |
 | [`CommutingReductive`](../CompleteReducibility/CommutingReductive.lean) | Products of commuting connected reductive subgroups |
+| [`CommutingSubgroups`](../CompleteReducibility/CommutingSubgroups.lean) | Commuting closed subgroups |
+| [`ComponentIndex`](../CompleteReducibility/ComponentIndex.lean) | Semisimple elements and the index of the identity component |
 | [`CoxeterS3G2`](../CompleteReducibility/CoxeterS3G2.lean) | A completely reducible subgroup of `G₂` generated by a torus element and a Weyl element |
 | [`DescentLevi`](../CompleteReducibility/DescentLevi.lean) | Descent of conjugacy into a Levi subgroup |
 | [`DisconnectedKempf`](../CompleteReducibility/DisconnectedKempf.lean) | Normal subgroups, centralisers and identity components of completely reducible subgroups, for disconnected `G` |
@@ -538,9 +603,10 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`FlagVarietySmooth`](../CompleteReducibility/FlagVarietySmooth.lean) | Smoothness of `(G/P_λ)^J` |
 | [`GCR`](../CompleteReducibility/GCR.lean) | `G`-complete reducibility via R-parabolic subgroups, and the case of `GL_n` |
 | [`Hereditary`](../CompleteReducibility/Hereditary.lean) | `G`-hereditary subgroups |
+| [`HereditaryExamples`](../CompleteReducibility/HereditaryExamples.lean) | Identity components, derived subgroups, central tori and hereditary subgroups |
 | [`IrreducibleCentraliser`](../CompleteReducibility/IrreducibleCentraliser.lean) | Completely reducible subgroups are irreducible in a Levi subgroup |
 | [`IrreducibleCocharForm`](../CompleteReducibility/IrreducibleCocharForm.lean) | Irreducibility in a closed subgroup, in cocharacter form |
-| [`KempfConsequences`](../CompleteReducibility/KempfConsequences.lean) | Consequences of Kempf's theorem for complete reducibility |
+| [`KempfConsequences`](../CompleteReducibility/KempfConsequences.lean) | Kempf's theorem for connected reductive groups: consequences used for complete reducibility |
 | [`LeviCR`](../CompleteReducibility/LeviCR.lean) | Complete reducibility in a Levi subgroup |
 | [`LeviConjugacyCR`](../CompleteReducibility/LeviConjugacyCR.lean) | Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle |
 | [`LeviConjugate`](../CompleteReducibility/LeviConjugate.lean) | Conjugating a completely reducible subgroup into a given Levi subgroup |
@@ -548,7 +614,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`LinearlyReductiveSubgroupCR`](../CompleteReducibility/LinearlyReductiveSubgroupCR.lean) | Images of linearly reductive groups are completely reducible |
 | [`MathlibBridge`](../CompleteReducibility/MathlibBridge.lean) | Bridges from library-local notions to Mathlib |
 | [`NonDescendingWitness`](../CompleteReducibility/NonDescendingWitness.lean) | Witnesses that a subgroup is not `G`-descending hereditary |
-| [`NormalCentralizerCR`](../CompleteReducibility/NormalCentralizerCR.lean) | Centralisers of linearly reductive groups in a normal subgroup |
+| [`NormalCentraliserCR`](../CompleteReducibility/NormalCentraliserCR.lean) | Centralisers of linearly reductive groups in a normal subgroup |
 | [`NormalSubgroupCR`](../CompleteReducibility/NormalSubgroupCR.lean) | Complete reducibility, Zariski closures and normal subgroups |
 | [`NormalSubgroupRelative`](../CompleteReducibility/NormalSubgroupRelative.lean) | Complete reducibility relative to a normal subgroup |
 | [`NormaliserProduct`](../CompleteReducibility/NormaliserProduct.lean) | Complete reducibility of `XY` for `Y` in a subgroup between `C_G(X)°` and `N_G(X)` |
@@ -558,7 +624,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`PPowFixed`](../CompleteReducibility/PPowFixed.lean) | The `p`-map on weight vectors fixed by a `G`-completely reducible subgroup |
 | [`ParabolicOverSubfield`](../CompleteReducibility/ParabolicOverSubfield.lean) | Parabolic subgroups defined over a subfield |
 | [`ProductIdentityComponentCR`](../CompleteReducibility/ProductIdentityComponentCR.lean) | Products of commuting completely reducible subgroups and identity components |
-| [`ReductiveCentralizer`](../CompleteReducibility/ReductiveCentralizer.lean) | Reductivity of the centraliser of a `G`-completely reducible subgroup |
+| [`ReductiveCentraliser`](../CompleteReducibility/ReductiveCentraliser.lean) | Reductivity of the centraliser of a `G`-completely reducible subgroup |
 | [`ReductivePair`](../CompleteReducibility/ReductivePair.lean) | Reductive pairs: conjugacy into the limit image, and `G`-cr implies `H`-cr |
 | [`ReductivePairClosedSubsystem`](../CompleteReducibility/ReductivePairClosedSubsystem.lean) | Reductive pairs from closed root subsystems |
 | [`RelativeCR`](../CompleteReducibility/RelativeCR.lean) | Relative complete reducibility (Definition 2.1 of Attenborough–Bate–Gruchot–Litterick–Röhrle) |
@@ -573,6 +639,6 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`SurjectiveCR`](../CompleteReducibility/SurjectiveCR.lean) | Complete reducibility and surjective homomorphisms |
 | [`TorusWeylCR`](../CompleteReducibility/TorusWeylCR.lean) | Complete reducibility of `⟨t, w⟩` for `t` in a maximal torus and `w` in its normaliser |
 | [`Tuples`](../CompleteReducibility/Tuples.lean) | Tuples with closed orbits in a reductive pair |
-| [`UnipotentCentraliser`](../CompleteReducibility/UnipotentCentraliser.lean) | Unipotent elements and the component group of `C_G(H)` |
+| [`UnipotentCentraliser`](../CompleteReducibility/UnipotentCentraliser.lean) | Unipotent elements of the centraliser of a `G`-completely reducible subgroup |
 | [`UnipotentConjugacy`](../CompleteReducibility/UnipotentConjugacy.lean) | Complete reducibility from unipotent conjugacy into the limit image |
 | [`UnipotentRadicalCR`](../CompleteReducibility/UnipotentRadicalCR.lean) | Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle with `R_u(P_c(K))` |

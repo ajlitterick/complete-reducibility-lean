@@ -1,8 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.RankOneDigits
-import ReductiveReps.Weights.Forms
-import ReductiveReps.Weights.TopWeight
-import ReductiveReps.Weights.Symplectic
-import ReductiveReps.Weights.TypeB2
+import ReductiveReps.Weights.Splitting
 import ReductiveReps.CommutingOperators
 
 /-!
@@ -28,7 +30,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
 
 variable (hred hT) in
 /-- The roots are `±α`, and a character of `T` orthogonal to `α^∨` is zero. -/

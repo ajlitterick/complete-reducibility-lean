@@ -1,6 +1,9 @@
-import AlgGroups.Structure.CocharImage
-import AlgGroups.Structure.Regular
-import AlgGroups.Structure.Reflections
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Tori.CocharImage
 import AlgGroups.Structure.RootSubgroups.ProductIso
 import AlgGroups.Structure.Lie.Cochar
 
@@ -95,7 +98,7 @@ lemma finrank_map_subgroupLieMap (V : Submodule k (PointDerivation k (A ⧸ J)))
 /-- **`Lie U_K(λ) = Lie K ∩ Lie U_G(λ)`** inside `Lie G`, for a cocharacter `λ` of `G` factoring
 through `K = Spec (A ⧸ J)`. -/
 theorem map_subgroupLieMap_dynamicUnipotentIdeal
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough J c) :
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough J c) :
     (pointDerivationKill (k := k)
         (dynamicUnipotentIdeal k (A ⧸ J) (cocharRestrict J c hc))).map (subgroupLieMap k J) =
       pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) ⊓
@@ -116,7 +119,6 @@ lemma mk_conjAlgEquiv_pointsPullHom (g : WithConv ((A ⧸ J) →ₐ[k] k)) (a : 
     Ideal.Quotient.mk J
         (conjAlgEquiv (pointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k) J) k g) a) =
       conjAlgEquiv g (Ideal.Quotient.mk J a) := by
-  have _ : Algebra.FiniteType k (A ⧸ J) := finiteType_quotient J
   apply sub_eq_zero.mp
   refine (isNilpotent_of_forall_algHom_eq_zero (k := k) fun ψ => ?_).eq_zero
   let π := pointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k) J) k
@@ -149,21 +151,19 @@ variable [IsAlgClosed k] [Algebra.FiniteType k A] (J : Ideal A) [J.IsHopfIdeal k
 of `K = Spec (A ⧸ J)` and a cocharacter `λ` of `K` through `T_K`, the image of `Lie U_K(λ)` in
 `Lie G` is the sum of the images of the weight spaces of `T_K` on `Lie K` with `⟨β, λ⟩ > 0`. -/
 theorem map_subgroupLieMap_dynamicUnipotentIdeal_eq_iSup (I : Ideal (A ⧸ J)) [I.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧((A ⧸ J) ⧸ I)).asOver (Spec ↧k)))
-    (c : Cocharacter k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c) :
+    (hT : IsTorus k (Spec[k] ((A ⧸ J) ⧸ I)))
+    (c : Cocharacter k (Spec[k] (A ⧸ J))) (hc : CocharFactorsThrough I c) :
     (pointDerivationKill (k := k) (dynamicUnipotentIdeal k (A ⧸ J) c)).map (subgroupLieMap k J) =
       ⨆ β, ⨆ (_ : 0 < cocharLatticeOf I c hc β),
         (pdWeightSpace I hT β).map (subgroupLieMap k J) := by
-  have _ : Algebra.FiniteType k (A ⧸ J) := finiteType_quotient J
   rw [pointDerivationKill_dynamicUnipotentIdeal_eq_iSup I hT c hc, Submodule.map_iSup]
   simp_rw [Submodule.map_iSup]
 
 /-- **The root spaces of a connected reductive `K` are one-dimensional**, also inside `Lie G`. -/
 theorem finrank_map_subgroupLieMap_pdWeightSpace [IsDomain (A ⧸ J)] (I : Ideal (A ⧸ J))
-    [I.IsHopfIdeal k] (hred : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)))
+    [I.IsHopfIdeal k] (hred : IsReductive k (Spec[k] (A ⧸ J)))
     (hT : IsMaxTorusIdeal k (A ⧸ J) I) {β : CharLattice k I} (hβ : β ∈ rootSet I hT.isTorus) :
     Module.finrank k ((pdWeightSpace I hT.isTorus β).map (subgroupLieMap k J)) = 1 := by
-  have _ : Algebra.FiniteType k (A ⧸ J) := finiteType_quotient J
   rw [finrank_map_subgroupLieMap, ← pointDerivationKill_rootSubgroupIdeal I hred hT hβ,
     finrank_pointDerivationKill_rootSubgroupIdeal I hred hT hβ]
 
@@ -174,7 +174,7 @@ variable (k A) in
 of `G = Spec A`: the nonzero characters `α ∈ X(T)` such that the `α`-weight space of `Lie G`
 meets `Lie H` nontrivially. -/
 def subgroupRootSet [IsAlgClosed k] (I : Ideal A) [I.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) (I_H : Ideal A) :
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) (I_H : Ideal A) :
     Set (CharLattice k I) :=
   {α | α ≠ 0 ∧ pdWeightSpace I hT α ⊓ pointDerivationKill (k := k) I_H ≠ ⊥}
 

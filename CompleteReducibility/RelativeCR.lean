@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.GCR
 import AlgGroups.Foundations.ReductiveGroup
 
@@ -41,7 +46,7 @@ and `P_λ`, `L_λ` are always the R-parabolic and R-Levi subgroups *of `G`*.
 * `LeviConjugacy`, `isRelativelyGCompletelyReducible_iff_unipotentConjCondition`: Lemma 2.6(ii)
   is proved assuming conjugacy of R-Levi subgroups (BMR Corollary 6.7 and BMRT Lemma 3.3(i)),
   which is a hypothesis in this file. It is proved for `G` reductive over an algebraically closed
-  field in `AlgGroups.Structure.LeviConjugacy` (`leviConjugacy_of_isReductive`).
+  field in `AlgGroups.Structure.Levi.LeviConjugacy` (`leviConjugacy_of_isReductive`).
 * In `CompleteReducibility.MathlibBridge`:
   `GL.isRelativelyGCompletelyReducible_top_iff_isSemisimpleRepresentation`: for `K = G = GL_n`
   the notion is semisimplicity of `K^n` as an `H`-representation, in Mathlib's sense.
@@ -80,8 +85,8 @@ and R-Levi subgroups are those of `G`.
 The paper assumes in addition that `R = k` is an algebraically closed field and that `G` and `K`
 are reductive; see `RelativeCRSetting`. -/
 def IsRelativelyGCompletelyReducible
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)))
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=
+    (K : ClosedSubgroupScheme (Spec[R] A))
+    (H : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
   ∀ c : Cocharacter R K.carrier, H ≤ dynamicParabolic R A (K.cocharacter R c) →
     ∃ ν : Cocharacter R K.carrier,
       dynamicParabolic R A (K.cocharacter R c) = dynamicParabolic R A (K.cocharacter R ν) ∧
@@ -92,25 +97,25 @@ confirmed by an author):
 `H` is contained in no *proper* subgroup `P_λ` with `λ ∈ Y(K)`. See the module docstring for why
 the literal wording cannot be used. -/
 def IsRelativelyGIrreducible
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)))
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=
+    (K : ClosedSubgroupScheme (Spec[R] A))
+    (H : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
   ∀ c : Cocharacter R K.carrier, H ≤ dynamicParabolic R A (K.cocharacter R c) →
     dynamicParabolic R A (K.cocharacter R c) = ⊤
 
 /-- The standing hypotheses of the paper (Sections 1–4): `k` is algebraically closed, and
 `K ≤ G` are reductive groups (not necessarily connected). -/
 class RelativeCRSetting (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A]
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) : Prop where
+    (K : ClosedSubgroupScheme (Spec[k] A)) : Prop where
   /-- The ground field is algebraically closed. -/
   isAlgClosed : IsAlgClosed k
   /-- `G` is reductive. -/
-  reductive : IsReductive k ((Spec ↧A).asOver (Spec ↧k))
+  reductive : IsReductive k (Spec[k] A)
   /-- `K` is reductive. -/
   reductive_subgroup : K.IsReductive k
 
 variable {R A}
-variable {K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))}
-  {H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))}
+variable {K : ClosedSubgroupScheme (Spec[R] A)}
+  {H : Subgroup (Points (Spec[R] A) (baseSpec R))}
 
 /-- The literal wording of relative irreducibility in Definition 2.1 ("`H` is not contained in
 any subgroup `P_λ` with `λ ∈ Y(K)`") is never satisfied, because `λ = 0` gives `P_λ = G`. -/
@@ -134,7 +139,7 @@ theorem IsRelativelyGIrreducible.isRelativelyGCompletelyReducible
 is formal is antitonicity in the parabolics: if `H' ≤ H` lie in the same subgroups `P_λ`,
 `λ ∈ Y(K)`, and `H` is relatively `G`-cr with respect to `K`, then so is `H'`. -/
 theorem IsRelativelyGCompletelyReducible.of_le
-    {H' : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))}
+    {H' : Subgroup (Points (Spec[R] A) (baseSpec R))}
     (h : IsRelativelyGCompletelyReducible R A K H) (hle : H' ≤ H)
     (hP : ∀ c : Cocharacter R K.carrier, H' ≤ dynamicParabolic R A (K.cocharacter R c) →
       H ≤ dynamicParabolic R A (K.cocharacter R c)) :
@@ -145,12 +150,12 @@ theorem IsRelativelyGCompletelyReducible.of_le
 
 /-! ### The case `K = G` -/
 
-private lemma dynamicParabolic_top_cocharacter (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+private lemma dynamicParabolic_top_cocharacter (c : Cocharacter R (Spec[R] A)) :
     dynamicParabolic R A ((ClosedSubgroupScheme.top _).cocharacter R c) =
       dynamicParabolic R A c :=
   congrArg (dynamicParabolic R A) (Cocharacter.ext R (Category.comp_id c.hom))
 
-private lemma dynamicLevi_top_cocharacter (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+private lemma dynamicLevi_top_cocharacter (c : Cocharacter R (Spec[R] A)) :
     dynamicLevi R A ((ClosedSubgroupScheme.top _).cocharacter R c) = dynamicLevi R A c :=
   congrArg (dynamicLevi R A) (Cocharacter.ext R (Category.comp_id c.hom))
 
@@ -187,7 +192,7 @@ theorem isRelativelyGIrreducible_top_iff :
 
 /-- Conjugating `λ ∈ Y(K)` by a point `x ∈ K(R)` and then mapping to `Y(G)` is conjugating the
 image of `λ` by the image of `x`, in the form used by `dynamicParabolic` and `dynamicLevi`. -/
-lemma cocharacter_conj_point (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)))
+lemma cocharacter_conj_point (K : ClosedSubgroupScheme (Spec[R] A))
     (x : Points K.carrier (baseSpec R)) (c : Cocharacter R K.carrier) :
     K.cocharacter R (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ x) c) =
       Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ (x ≫ K.incl)) (K.cocharacter R c) := by
@@ -219,13 +224,13 @@ every `λ ∈ Y(K)` with `H ≤ P_λ` there is `u ∈ R_u(P_λ(K))` with `H ≤ 
 
 `R_u(P_λ(K))` is rendered as `U_λ ∩ K(k)`, the points of `K` in the dynamic unipotent subgroup of
 `G`. For reductive `K` the two are equal (`dynamicUnipotent_inf_pointsSubgroup_eq_unipotentRadicalOfPoints`
-in `AlgGroups.Structure.UnipotentRadicalRelative`), and the statement with `R_u(P_λ(K))` is
+in `AlgGroups.Structure.Radical.UnipotentRadicalRelative`), and the statement with `R_u(P_λ(K))` is
 `isRelativelyGCompletelyReducible_iff_exists_mem_unipotentRadical` in `CompleteReducibility.UnipotentRadicalCR`. The "if" direction is `isRelativelyGCompletelyReducible_of_unipotent_conj` and needs no
 hypotheses. -/
 def LeviConjugacyImpliesUnipotentConjCondition (k : Type u) [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A]
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) : Prop :=
+    (K : ClosedSubgroupScheme (Spec[k] A)) : Prop :=
   RelativeCRSetting k A K →
-    ∀ H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k)),
+    ∀ H : Subgroup (Points (Spec[k] A) (baseSpec k)),
       IsRelativelyGCompletelyReducible k A K H ↔
         UnipotentConjCondition k A (Set.range (K.cocharacter k))
           (K.pointsSubgroup (baseSpec k)) H
@@ -252,16 +257,16 @@ theorem isRelativelyGCompletelyReducible_iff_unipotentConjCondition (hK : LeviCo
 
 /-- `LeviConjugacyImpliesUnipotentConjCondition` follows from `LeviConjugacy`. -/
 theorem leviConjugacyImpliesUnipotentConjCondition_of_leviConjugacy {k : Type u} [Field k] {A : Type u} [CommRing A]
-    [HopfAlgebra k A] {K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))}
+    [HopfAlgebra k A] {K : ClosedSubgroupScheme (Spec[k] A)}
     (hK : LeviConjugacy k A K) : LeviConjugacyImpliesUnipotentConjCondition k A K :=
   fun _ _ => isRelativelyGCompletelyReducible_iff_unipotentConjCondition hK
 
 /-! ### Conjugation by points of `K` -/
 
 private lemma isRelativelyGCompletelyReducible_conj_aux
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)))
+    (K : ClosedSubgroupScheme (Spec[R] A))
     (x : Points K.carrier (baseSpec R))
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)))
+    (H : Subgroup (Points (Spec[R] A) (baseSpec R)))
     (h : IsRelativelyGCompletelyReducible R A K H) :
     IsRelativelyGCompletelyReducible R A K (conjSubgroup (x ≫ K.incl) H) := by
   intro c hc
@@ -285,9 +290,9 @@ private lemma isRelativelyGCompletelyReducible_conj_aux
 /-- Relative complete reducibility with respect to `K` is invariant under conjugation by points
 of `K`. The conjugate is Mathlib's pointwise action `MulAut.conj g • H`. -/
 theorem isRelativelyGCompletelyReducible_conj_iff
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)))
+    (K : ClosedSubgroupScheme (Spec[R] A))
     (x : Points K.carrier (baseSpec R))
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) :
+    (H : Subgroup (Points (Spec[R] A) (baseSpec R))) :
     IsRelativelyGCompletelyReducible R A K (MulAut.conj (x ≫ K.incl) • H) ↔
       IsRelativelyGCompletelyReducible R A K H := by
   rw [← conjSubgroup_eq_smul]

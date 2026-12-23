@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.KempfConsequences
-import CompleteReducibility.UnipotentCentraliser
 
 /-!
 # Extensions of `G`-completely reducible subgroups by linearly reductive groups
@@ -34,8 +38,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 namespace LinearlyReductiveExtension
 
@@ -123,7 +125,7 @@ theorem exists_cocycle_eq {Γ : Type*} [Group Γ] (K : Subgroup Γ) (hK : K.inde
     let φZ : Γ → Z →* Z := fun a => ((φ a).toMonoidHom.comp Z.subtype).codRestrict Z fun z => hφZ a z z.2
     have hg : ∀ a b, v * f (a * b) * (φ (a * b) v)⁻¹ = (v * f a * (φ a v)⁻¹) * φ a (v * f b * (φ b v)⁻¹) := fun a b => by
       rw [hf, map_mul φ, MulAut.mul_apply, map_mul, map_mul, map_inv]; group
-    obtain ⟨w, hw⟩ := cocycle_comm K hK (pow_bijective_center hbij) φZ (fun a => ⟨_, hz a⟩) (fun a b => Subtype.ext (hg a b)) (fun a b hb => Subtype.ext (by
+    obtain ⟨w, hw⟩ := cocycle_comm K hK (pow_bijective_centre hbij) φZ (fun a => ⟨_, hz a⟩) (fun a b => Subtype.ext (hg a b)) (fun a b hb => Subtype.ext (by
       change v * f (a * b) * (φ (a * b) v)⁻¹ = v * f a * (φ a v)⁻¹
       rw [hg, hfK b hb, hφK b hb]; simp))
     refine ⟨w * v, fun a => ?_⟩
@@ -139,7 +141,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 /-! ### Finite quotients -/
 
 section Levi
-variable (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable (c : Cocharacter k (Spec[k] A))
 
 omit [IsAlgClosed k] in
 lemma limitMapPoints_eq_self {x : WithConv (A →ₐ[k] k)} (hx : x ∈ leviSubgroup k k c) (hxP : x ∈ parSubgroup k k c) : limitMapPoints c ⟨x, hxP⟩ = x := by
@@ -264,7 +266,7 @@ end Levi
 /-! ### Elements of finite order in a torus -/
 
 section Torsion
-variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
 
 variable (k) in
 /-- A unit of finite order not divisible by the characteristic with `ζ ^ d ≠ 1`. -/
@@ -464,26 +466,6 @@ end Structure
 
 section Main
 
-omit [IsAlgClosed k] in
-lemma exists_eval_mul_mul (u p : WithConv (A →ₐ[k] k)) (f : A) :
-    ∃ a : A, ∀ y : WithConv (A →ₐ[k] k), (u * y * p).ofConv f = y.ofConv a := by
-  refine ⟨leftTransAlgHom u (rightTransAlgHom p f), fun y => ?_⟩
-  have h1 : ∀ (x z : WithConv (A →ₐ[k] k)) (b : A), (x * z).ofConv b = z.ofConv (leftTransAlgHom x b) := fun x z b => by
-    let 𝓡 := Coalgebra.Repr.arbitrary k b
-    change _ = z.ofConv ((leftTransAlgHom x).toLinearMap b)
-    rw [leftTransAlgHom_toLinearMap, AlgHom.convMul_apply]
-    simp only [LinearMap.comp_apply]
-    rw [← 𝓡.eq]
-    simp
-  have h2 : ∀ (x z : WithConv (A →ₐ[k] k)) (b : A), (x * z).ofConv b = x.ofConv (rightTransAlgHom z b) := fun x z b => by
-    let 𝓡 := Coalgebra.Repr.arbitrary k b
-    change _ = x.ofConv ((rightTransAlgHom z).toLinearMap b)
-    rw [rightTransAlgHom_toLinearMap, AlgHom.convMul_apply]
-    simp only [LinearMap.comp_apply]
-    rw [← 𝓡.eq]
-    simp [mul_comm]
-  rw [h2, h1]
-
 variable [Algebra.FiniteType k A]
 
 omit [IsAlgClosed k] in
@@ -506,7 +488,7 @@ theorem exists_forall_mem_of_directed {Idx : Type*} [Nonempty Idx] (F : Idx → 
     exact hi _ ⟨l, rfl⟩ (lt_of_le_of_ne h3 (Ne.symm hne))
   exact h2 (hcl l x fun a ha => (show a ∈ J i from h4 ▸ ha) x hx)
 
-variable (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable (c : Cocharacter k (Spec[k] A))
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 lemma mem_levi_conj (h x : WithConv (A →ₐ[k] k)) : x ∈ leviSubgroup k k (cocharConj h c) ↔ h⁻¹ * x * h ∈ leviSubgroup k k c := by
@@ -567,7 +549,7 @@ variable [_root_.IsReduced A]
 /-- **Tori.** Let `N ≤ L_c(k)` and let `σ : T(k) → P_c(k)` be the map of a torus `T = Spec (E ⧸ I)`, `Spec E → Spec A`, whose image normalises `N`. Then some
 `v ∈ U_c(k)` which centralises `N` conjugates the image of `T(k)` into `L_c(k)`. -/
 theorem exists_conj_le_levi_of_torus {E : Type u} [CommRing E] [HopfAlgebra k E] [Algebra.FiniteType k E] (I : Ideal E) [I.IsHopfIdeal k] [IsDomain (E ⧸ I)]
-    (hT : IsTorus k ((Spec ↧(E ⧸ I)).asOver (Spec ↧k))) (f : A →ₐc[k] E) {N : Subgroup (WithConv (A →ₐ[k] k))} (hN : N ≤ leviSubgroup k k c)
+    (hT : IsTorus k (Spec[k] (E ⧸ I))) (f : A →ₐc[k] E) {N : Subgroup (WithConv (A →ₐ[k] k))} (hN : N ≤ leviSubgroup k k c)
     (hP : ∀ t ∈ killSubgroup (k := k) I, kPointsPullHom (k := k) f t ∈ parSubgroup k k c)
     (hTN : ∀ t ∈ killSubgroup (k := k) I, ∀ n ∈ N, kPointsPullHom (k := k) f t * n * (kPointsPullHom (k := k) f t)⁻¹ ∈ N) :
     ∃ v ∈ uniSubgroup k k c, (∀ n ∈ N, v * n = n * v) ∧ ∀ t ∈ killSubgroup (k := k) I, v * kPointsPullHom (k := k) f t * v⁻¹ ∈ leviSubgroup k k c := by
@@ -608,8 +590,8 @@ theorem exists_conj_le_levi_of_torus {E : Type u} [CommRing E] [HopfAlgebra k E]
     have hxU : x ∈ uniSubgroup k k c := (killsIdeal_unipotent_iff k x).1 fun a ha => hx a fun y hy => (killsIdeal_unipotent_iff k y).2 hy.1 a ha
     have hlin : ∀ p q : WithConv (A →ₐ[k] k), (∀ y ∈ F m, y * p = q * y) → x * p = q * x := fun p q hpq => by
       apply WithConv.ofConv_injective; apply AlgHom.ext; intro b
-      obtain ⟨a₁, h1⟩ := exists_eval_mul_mul 1 p b
-      obtain ⟨a₂, h2⟩ := exists_eval_mul_mul q 1 b
+      obtain ⟨a₁, h1⟩ := exists_ofConv_mul_mul 1 p b
+      obtain ⟨a₂, h2⟩ := exists_ofConv_mul_mul q 1 b
       simp only [one_mul, mul_one] at h1 h2
       have h3 := hx (a₁ - a₂) fun y hy => by rw [map_sub, ← h1, ← h2, hpq y hy, sub_self]
       rw [map_sub, sub_eq_zero] at h3
@@ -619,7 +601,7 @@ theorem exists_conj_le_levi_of_torus {E : Type u} [CommRing E] [HopfAlgebra k E]
   refine ⟨v, (hv ⟨1, by simp⟩).1, (hv ⟨1, by simp⟩).2.1, fun t ht => ?_⟩
   rw [← killsIdeal_levi_iff]
   intro b hb
-  obtain ⟨a, ha⟩ := exists_eval_mul_mul v v⁻¹ b
+  obtain ⟨a, ha⟩ := exists_ofConv_mul_mul v v⁻¹ b
   rw [ha]
   have h1 : f a ∈ I := mem_of_forall_torsion I hT fun s hs m hm hsm => by
     have h2 := (killsIdeal_levi_iff k _).2 ((hv ⟨m, hm⟩).2.2 s hs hsm) b hb
@@ -698,7 +680,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 
 /-- **Extensions by linearly reductive groups.** Let `G = Spec A` be reductive, possibly disconnected, `X` a closed subgroup of `G(k)` and `N` a normal subgroup of `X`
 which contains all unipotent elements of `X`. If `N` is `G`-completely reducible then so is `X`. -/
-theorem isGCompletelyReducible_of_unipotent_le_normal (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {X N : Subgroup (WithConv (A →ₐ[k] k))}
+theorem isGCompletelyReducible_of_unipotent_le_normal (hred : IsReductive k (Spec[k] A)) {X N : Subgroup (WithConv (A →ₐ[k] k))}
     (hXcl : IsZariskiClosedPoints X) (hNX : N ≤ X) (hXN : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hu : ∀ x ∈ X, IsUnipotentPoint x → x ∈ N)
     (hN : IsGCompletelyReducible k A (N.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
     IsGCompletelyReducible k A (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
@@ -711,7 +693,7 @@ theorem isGCompletelyReducible_of_unipotent_le_normal (hred : IsReductive k ((Sp
 
 /-- **Extensions by finite groups of order prime to the characteristic.** Let `G = Spec A` be reductive, possibly disconnected, `X` a subgroup of `G(k)`, not
 necessarily closed, and `N` a normal subgroup of `X` of finite index not divisible by the characteristic. If `N` is `G`-completely reducible then so is `X`. -/
-theorem isGCompletelyReducible_of_relIndex_ne_zero (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {X N : Subgroup (WithConv (A →ₐ[k] k))}
+theorem isGCompletelyReducible_of_relIndex_ne_zero (hred : IsReductive k (Spec[k] A)) {X N : Subgroup (WithConv (A →ₐ[k] k))}
     (hNX : N ≤ X) (hXN : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hidx : ((N.relIndex X : ℕ) : k) ≠ 0)
     (hN : IsGCompletelyReducible k A (N.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
     IsGCompletelyReducible k A (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by

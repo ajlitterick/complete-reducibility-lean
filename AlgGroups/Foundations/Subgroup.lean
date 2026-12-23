@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.BaseChange
 import Mathlib.CategoryTheory.Monoidal.Cartesian.GrpLimits
 import Mathlib.RingTheory.HopfAlgebra.Quotient
@@ -12,7 +17,7 @@ base scheme `S`, including:
 * `ClosedSubgroupScheme.ker`: the kernel of a group scheme homomorphism (with universal property
   on `T`-points),
 * `ClosedSubgroupScheme.inter`: scheme-theoretic intersection of closed subgroup schemes,
-* `ClosedSubgroupScheme.centralizerPt` and `ClosedSubgroupScheme.centralizerTuple`: scheme-theoretic
+* `ClosedSubgroupScheme.centraliserPt` and `ClosedSubgroupScheme.centraliserTuple`: scheme-theoretic
   centralisers of rational points and finite tuples of rational points,
 * `ClosedSubgroupScheme.IsNormal`: normal closed subgroup schemes, stability under base change,
   and normality of kernels.
@@ -121,8 +126,8 @@ variable (R A : Type u) [CommRing R] [CommRing A] [HopfAlgebra R A]
 /-- Every Hopf ideal `I` of a commutative `R`-Hopf algebra `A` defines a closed subgroup scheme
 `Spec (A ⧸ I) ⟶ Spec A` over `Spec R`. -/
 noncomputable def ClosedSubgroupScheme.ofHopfIdeal (I : Ideal A) [I.IsHopfIdeal R] :
-    ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)) where
-  carrier := (Spec ↧(A ⧸ I)).asOver (Spec ↧R)
+    ClosedSubgroupScheme (Spec[R] A) where
+  carrier := Spec[R] (A ⧸ I)
   incl := (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mkₐ R I).toRingHom)).asOver (Spec ↧R)
   isMonHom := by
     let φ : CommHopfAlgCat.of R A ⟶ CommHopfAlgCat.of R (A ⧸ I) :=
@@ -300,9 +305,9 @@ instance isMonHom_conjBy {G : Over S} [GrpObj G] (x : kPoints G) : IsMonHom (con
     rw [hμ]
     group
 
-/-- Helper: the equalizer of two morphisms `f g : X ⟶ Y` in `Over S` is a closed immersion when
+/-- Helper: the equaliser of two morphisms `f g : X ⟶ Y` in `Over S` is a closed immersion when
 `Y` is separated over `S`. -/
-lemma isClosedImmersion_equalizer_ι_over {X Y : Over S} (f g : X ⟶ Y) [IsSeparated Y.hom] :
+lemma isClosedImmersion_equaliser_ι_over {X Y : Over S} (f g : X ⟶ Y) [IsSeparated Y.hom] :
     IsClosedImmersion (Limits.equalizer.ι f g).left := by
   have hw : (Limits.equalizer.ι f g).left ≫ (lift f g).left =
       ((Limits.equalizer.ι f g).left ≫ f.left) ≫ pullback.diagonal Y.hom := by
@@ -368,8 +373,8 @@ lemma isClosedImmersion_equalizer_ι_over {X Y : Over S} (f g : X ⟶ Y) [IsSepa
   exact MorphismProperty.of_isPullback hpb.flip (IsSeparated.isClosedImmersion_diagonal (f := Y.hom))
 
 /-- The scheme-theoretic centraliser `C_G(x)` of a rational point `x : kPoints G` in a separated
-group scheme `G` over `S`, constructed as the equalizer of `conjBy x` and `𝟙 G` in `Grp (Over S)`. -/
-noncomputable def ClosedSubgroupScheme.centralizerPt {G : Over S} [GrpObj G] [IsSeparated G.hom]
+group scheme `G` over `S`, constructed as the equaliser of `conjBy x` and `𝟙 G` in `Grp (Over S)`. -/
+noncomputable def ClosedSubgroupScheme.centraliserPt {G : Over S} [GrpObj G] [IsSeparated G.hom]
     (x : kPoints G) : ClosedSubgroupScheme G :=
   let f₁ : Grp.mk G ⟶ Grp.mk G := Grp.homMk (conjBy x)
   let f₂ : Grp.mk G ⟶ Grp.mk G := Grp.homMk (𝟙 G)
@@ -387,62 +392,62 @@ noncomputable def ClosedSubgroupScheme.centralizerPt {G : Over S} [GrpObj G] [Is
     isClosedImmersion := by
       rw [hι, Over.comp_left]
       have : IsClosedImmersion (Limits.equalizer.ι (conjBy x) (𝟙 G)).left :=
-        isClosedImmersion_equalizer_ι_over (conjBy x) (𝟙 G)
+        isClosedImmersion_equaliser_ι_over (conjBy x) (𝟙 G)
       have : IsIso iso.hom.left := (Over.forget S).map_isIso iso.hom
       infer_instance }
 
-/-- Functor-of-points characterization of `C_G(x)`: a `T`-point `g ∈ G(T)` lies in `C_G(x)(T)`
+/-- Functor-of-points characterisation of `C_G(x)`: a `T`-point `g ∈ G(T)` lies in `C_G(x)(T)`
 if and only if `g` commutes with `x` (pulled back to `T`). -/
-lemma ClosedSubgroupScheme.mem_centralizerPt_pointsSubgroup_iff {G : Over S} [GrpObj G]
+lemma ClosedSubgroupScheme.mem_centraliserPt_pointsSubgroup_iff {G : Over S} [GrpObj G]
     [IsSeparated G.hom] (x : kPoints G) (T : Over S) (g : Points G T) :
-    g ∈ (ClosedSubgroupScheme.centralizerPt x).pointsSubgroup T ↔
+    g ∈ (ClosedSubgroupScheme.centraliserPt x).pointsSubgroup T ↔
       (toUnit T ≫ x) * g = g * (toUnit T ≫ x) := by
   let f₁ : Grp.mk G ⟶ Grp.mk G := Grp.homMk (conjBy x)
   let f₂ : Grp.mk G ⟶ Grp.mk G := Grp.homMk (𝟙 G)
-  let iso : (ClosedSubgroupScheme.centralizerPt x).carrier ≅ Limits.equalizer (conjBy x) (𝟙 G) :=
+  let iso : (ClosedSubgroupScheme.centraliserPt x).carrier ≅ Limits.equalizer (conjBy x) (𝟙 G) :=
     Limits.PreservesEqualizer.iso (Grp.forget (Over S)) f₁ f₂
-  have hι : (ClosedSubgroupScheme.centralizerPt x).incl =
+  have hι : (ClosedSubgroupScheme.centraliserPt x).incl =
       iso.hom ≫ Limits.equalizer.ι (conjBy x) (𝟙 G) := by
     rw [Limits.PreservesEqualizer.iso_hom]
     exact (Limits.equalizerComparison_comp_π f₁ f₂ (Grp.forget (Over S))).symm
   constructor
   · rintro ⟨h, rfl⟩
-    have hcond : h ≫ (ClosedSubgroupScheme.centralizerPt x).incl ≫ conjBy x =
-        h ≫ (ClosedSubgroupScheme.centralizerPt x).incl ≫ 𝟙 G := by
+    have hcond : h ≫ (ClosedSubgroupScheme.centraliserPt x).incl ≫ conjBy x =
+        h ≫ (ClosedSubgroupScheme.centraliserPt x).incl ≫ 𝟙 G := by
       rw [hι, Category.assoc, Category.assoc, Limits.equalizer.condition]
-    change (h ≫ (ClosedSubgroupScheme.centralizerPt x).incl) ≫ conjBy x =
-      (h ≫ (ClosedSubgroupScheme.centralizerPt x).incl) ≫ 𝟙 G at hcond
+    change (h ≫ (ClosedSubgroupScheme.centraliserPt x).incl) ≫ conjBy x =
+      (h ≫ (ClosedSubgroupScheme.centraliserPt x).incl) ≫ 𝟙 G at hcond
     rw [comp_conjBy, Category.comp_id] at hcond
     exact eq_mul_of_mul_inv_eq hcond
   · intro hcomm
     have hcond : g ≫ conjBy x = g ≫ 𝟙 G := by
       rw [comp_conjBy, Category.comp_id, hcomm, mul_inv_cancel_right]
     refine ⟨Limits.equalizer.lift g hcond ≫ iso.inv, ?_⟩
-    change (Limits.equalizer.lift g hcond ≫ iso.inv) ≫ (ClosedSubgroupScheme.centralizerPt x).incl = g
+    change (Limits.equalizer.lift g hcond ≫ iso.inv) ≫ (ClosedSubgroupScheme.centraliserPt x).incl = g
     rw [hι, Category.assoc, Iso.inv_hom_id_assoc, Limits.equalizer.lift_ι]
 
 /-- The scheme-theoretic centraliser `C_G(x₁, ..., x_n)` of a finite tuple of rational points
 `xs : Fin n → kPoints G` in a separated group scheme `G` over `S`. -/
-noncomputable def ClosedSubgroupScheme.centralizerTuple {G : Over S} [GrpObj G] [IsSeparated G.hom] :
+noncomputable def ClosedSubgroupScheme.centraliserTuple {G : Over S} [GrpObj G] [IsSeparated G.hom] :
     ∀ {n : ℕ}, (Fin n → kPoints G) → ClosedSubgroupScheme G
   | 0, _ => ClosedSubgroupScheme.top G
   | _ + 1, xs =>
-    (ClosedSubgroupScheme.centralizerPt (xs 0)).inter
-      (ClosedSubgroupScheme.centralizerTuple (fun i => xs i.succ))
+    (ClosedSubgroupScheme.centraliserPt (xs 0)).inter
+      (ClosedSubgroupScheme.centraliserTuple (fun i => xs i.succ))
 
-/-- Functor-of-points characterization of `C_G(x₁, ..., x_n)`: a `T`-point `g ∈ G(T)` lies in
+/-- Functor-of-points characterisation of `C_G(x₁, ..., x_n)`: a `T`-point `g ∈ G(T)` lies in
 `C_G(x₁, ..., x_n)(T)` if and only if `g` commutes with every `x_i`. -/
-lemma ClosedSubgroupScheme.mem_centralizerTuple_pointsSubgroup_iff {G : Over S} [GrpObj G]
+lemma ClosedSubgroupScheme.mem_centraliserTuple_pointsSubgroup_iff {G : Over S} [GrpObj G]
     [IsSeparated G.hom] :
     ∀ {n : ℕ} (xs : Fin n → kPoints G) (T : Over S) (g : Points G T),
-      g ∈ (ClosedSubgroupScheme.centralizerTuple xs).pointsSubgroup T ↔
+      g ∈ (ClosedSubgroupScheme.centraliserTuple xs).pointsSubgroup T ↔
         ∀ i : Fin n, (toUnit T ≫ xs i) * g = g * (toUnit T ≫ xs i)
   | 0, _, T, g => by
-    simp [centralizerTuple]
+    simp [centraliserTuple]
   | n + 1, xs, T, g => by
-    simp only [centralizerTuple, inter_pointsSubgroup, Subgroup.mem_inf,
-      mem_centralizerPt_pointsSubgroup_iff,
-      mem_centralizerTuple_pointsSubgroup_iff, Fin.forall_fin_succ]
+    simp only [centraliserTuple, inter_pointsSubgroup, Subgroup.mem_inf,
+      mem_centraliserPt_pointsSubgroup_iff,
+      mem_centraliserTuple_pointsSubgroup_iff, Fin.forall_fin_succ]
 
 end Centralizers
 

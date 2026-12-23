@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.OrthogonalReductive
 
 /-!
@@ -7,6 +12,8 @@ In characteristic 2 the natural module `k^{2n+1}` of `SO_{2n+1}` is **not** semi
 radical `R = k e_0` is a stable line (with `q e_0 = 1`) and `V / R` is irreducible.  So
 `isReductive_of_semisimple_natural` does not apply, and we argue with a two-layer variant:
 
+* `unipotentRadicalPoints_trivial_mod`: if `U ≠ V` is stable and every stable `W ⊇ U` with
+  `W ≠ U` is `V`, then `R_u(G)(k)` acts trivially on `V / U` (Kolchin on `V / U`).
 * `unipotentRadicalPoints_eq_bot_of_two_layer`: if `V` is faithful, `R = k e` is stable, every stable
   subspace not contained in `R` is `V`, and an element `g` with `(g - 1) V ≤ R` is trivial, then
   `R_u(G)(k) = 1`.  (Kolchin on `V / R` gives a stable subspace `⊄ R` on which `R_u` acts trivially
@@ -31,26 +38,20 @@ section Generic
 variable {k : Type u} [Field k] [IsAlgClosed k]
   {B : Type u} [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B] [_root_.IsReduced B]
 
-/-- **Two-layer criterion for `R_u(G) = 1`.**  Let `ρ` be a faithful comodule `V` with a stable line
-`k e`.  If every stable subspace not contained in `k e` is `V`, and every `g` with `(g - 1) V ≤ k e`
-acts trivially, then `R_u(G)(k) = 1`, in every characteristic. -/
-theorem unipotentRadicalPoints_eq_bot_of_two_layer
+/-- **Kolchin on a quotient layer.** Let `ρ` be a comodule `V`, `R ≠ V` a stable subspace such that
+every stable `W ⊇ R` with `W ≠ R` is `V`. Then every unipotent-radical point acts trivially on
+`V / R`. -/
+theorem unipotentRadicalPoints_trivial_mod
     {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
-    (ρ : Comodule k B V) (hfaith : Function.Injective ρ.toAutHom) (e : V)
-    (hstab : ∀ g, ρ.toAutHom g e ∈ Submodule.span k {e})
-    (htop : ∀ W : Submodule k V, (∀ g, ∀ w ∈ W, ρ.toAutHom g w ∈ W) →
-      (∃ v ∈ W, v ∉ Submodule.span k {e}) → W = ⊤)
-    (hq : ∀ g, (∀ v, ρ.toAutHom g v - v ∈ Submodule.span k {e}) → ∀ v, ρ.toAutHom g v = v) :
-    unipotentRadicalPoints k B = ⊥ := by
+    (ρ : Comodule k B V) (hfaith : Function.Injective ρ.toAutHom) (R : Submodule k V)
+    (hRne : R ≠ ⊤) (hRst : ∀ g, ∀ w ∈ R, ρ.toAutHom g w ∈ R)
+    (htop : ∀ W : Submodule k V, (∀ g, ∀ w ∈ W, ρ.toAutHom g w ∈ W) → R ≤ W →
+      (∃ v ∈ W, v ∉ R) → W = ⊤) :
+    ∀ g ∈ unipotentRadicalPoints k B, ∀ v, ρ.toAutHom g v - v ∈ R := by
   classical
   obtain ⟨hNnorm, hNunip⟩ := unipotentRadicalPoints_normal_and_unipotent (k := k) (B := B)
   set N := unipotentRadicalPoints k B with hN
   let r := ρ.toAutHom
-  let R : Submodule k V := Submodule.span k {e}
-  have hRst : ∀ g, ∀ w ∈ R, r g w ∈ R := by
-    intro g w hw
-    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
-    rw [map_smul]; exact R.smul_mem c (hstab g)
   have hmulr : ∀ g h x, r (g * h) x = r g (r h x) := fun g h x => by rw [map_mul]; rfl
   have hinv : ∀ g x, r g (r g⁻¹ x) = x := fun g x => by
     rw [← hmulr, mul_inv_cancel, map_one]; rfl
@@ -72,14 +73,12 @@ theorem unipotentRadicalPoints_eq_bot_of_two_layer
     have e1 : r h (r (h⁻¹ * g * h) v) = r g (r h v) := by
       rw [← hmulr, show h * (h⁻¹ * g * h) = g * h by group, hmulr]
     rwa [map_sub, e1] at h2
+  have hRV1 : R ≤ V1 := fun v hv g _ => R.sub_mem (hRst g v hv) hv
   have hV1top : V1 = ⊤ := by
     by_cases hex : ∃ v ∈ V1, v ∉ R
-    · exact htop V1 hV1st hex
+    · exact htop V1 hV1st hRV1 hex
     · push Not at hex
-      by_cases hRtop : R = ⊤
-      · rw [eq_top_iff]
-        intro v _ g _
-        rw [hRtop]; trivial
+      have hRtop := hRne
       · exfalso
         have hlt : R < ⊤ := lt_top_iff_ne_top.2 hRtop
         have : Nontrivial (V ⧸ R) := Submodule.Quotient.nontrivial_iff.mpr hRtop
@@ -131,13 +130,31 @@ theorem unipotentRadicalPoints_eq_bot_of_two_layer
         have h1 := hvfix (rQ g) ⟨⟨g, hg⟩, rfl⟩
         rw [hrQ] at h1
         exact (Submodule.Quotient.eq R).1 h1
+  intro g hg v
+  exact (show v ∈ V1 from by rw [hV1top]; trivial) g hg
+
+/-- **Two-layer criterion for `R_u(G) = 1`.**  Let `ρ` be a faithful comodule `V` with a stable line
+`k e`.  If every stable subspace not contained in `k e` is `V`, and every `g` with `(g - 1) V ≤ k e`
+acts trivially, then `R_u(G)(k) = 1`, in every characteristic. -/
+theorem unipotentRadicalPoints_eq_bot_of_two_layer
+    {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
+    (ρ : Comodule k B V) (hfaith : Function.Injective ρ.toAutHom) (e : V)
+    (hstab : ∀ g, ρ.toAutHom g e ∈ Submodule.span k {e})
+    (htop : ∀ W : Submodule k V, (∀ g, ∀ w ∈ W, ρ.toAutHom g w ∈ W) →
+      (∃ v ∈ W, v ∉ Submodule.span k {e}) → W = ⊤)
+    (hq : ∀ g, (∀ v, ρ.toAutHom g v - v ∈ Submodule.span k {e}) → ∀ v, ρ.toAutHom g v = v) :
+    unipotentRadicalPoints k B = ⊥ := by
   refine le_antisymm (fun g hg => ?_) bot_le
   rw [Subgroup.mem_bot]
   apply hfaith
   rw [map_one]
-  ext v
-  have hv : v ∈ V1 := by rw [hV1top]; trivial
-  exact hq g (fun w => (show w ∈ V1 from by rw [hV1top]; trivial) g hg) v
+  refine LinearEquiv.ext fun v => hq g ?_ v
+  by_cases hR : Submodule.span k {e} = ⊤
+  · exact fun w => hR ▸ Submodule.mem_top
+  refine unipotentRadicalPoints_trivial_mod ρ hfaith _ hR (fun g w hw => ?_) (fun W hW _ => htop W hW) g hg
+  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
+  rw [map_smul]
+  exact Submodule.smul_mem _ c (hstab g)
 
 end Generic
 
@@ -334,7 +351,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 /-- **`SO_{2n+1}` is reductive in characteristic 2.**  The natural module is not semisimple, but
 `R_u(SO_{2n+1}) = 1`: see `unipotentRadicalPoints_eq_bot_of_two_layer`. -/
 theorem isReductive_soB_char2 (n : ℕ) (h2 : (2 : k) = 0) :
-    IsReductive k ((Spec ↧(GLHopf k (Option (Fin n ⊕ Fin n)) ⧸ soB.{u} k n)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k (Option (Fin n ⊕ Fin n)) ⧸ soB.{u} k n)) := by
   classical
   let I : Ideal (GLHopf k (Option (Fin n ⊕ Fin n))) := soB.{u} k n
   let f : GLHopf k (Option (Fin n ⊕ Fin n)) →ₐc[k] (GLHopf k (Option (Fin n ⊕ Fin n)) ⧸ I) :=
@@ -389,7 +406,7 @@ theorem isReductive_soB_char2 (n : ℕ) (h2 : (2 : k) = 0) :
 
 /-- **`SO_{2n+1}` is reductive in every characteristic.** -/
 theorem isReductive_soB_all (n : ℕ) :
-    IsReductive k ((Spec ↧(GLHopf k (Option (Fin n ⊕ Fin n)) ⧸ soB.{u} k n)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k (Option (Fin n ⊕ Fin n)) ⧸ soB.{u} k n)) := by
   by_cases h2 : (2 : k) = 0
   · exact isReductive_soB_char2 n h2
   · exact isReductive_soB' n h2

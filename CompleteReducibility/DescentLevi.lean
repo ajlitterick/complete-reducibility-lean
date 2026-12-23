@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Isogeny.Cocharacters
 import AlgGroups.Structure.Dynamic.ScalarExtension
 import AlgGroups.Structure.Transporter.Cell
 import AlgGroups.Structure.Transporter.LeadingTerm
-import AlgGroups.Structure.CocharImage
 
 /-!
 # Descent of conjugacy into a Levi subgroup
@@ -38,7 +43,7 @@ namespace DescentLevi
 section Generic
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+  {c : Cocharacter k (Spec[k] A)}
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -172,26 +177,6 @@ private lemma apply_dynCoeff_zero {z g : WithConv (A →ₐ[k] k)} (hz : z ∈ u
     (fun n _ hn => (mem_leviSubgroup_iff k k c g).mp hg a n hn)
     (fun h => by rw [dynCoeff_eq_zero_of_notMem h, map_zero])]
 
-private lemma mem_leviSubgroup_cocharConj_iff (g x : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    x ∈ leviSubgroup k k (cocharConj g c) ↔ g⁻¹ * x * g ∈ leviSubgroup k k c := by
-  have hconj : ∀ y b, y.ofConv (conjAlgEquiv g b) = (g * y * g⁻¹).ofConv b := fun y b =>
-    congrArg (fun f : A →ₐ[k] k => f b) (comp_conjAlgEquiv y g)
-  rw [← killsIdeal_levi_iff, ← killsIdeal_levi_iff, dynamicLeviIdeal_cocharConj']
-  constructor
-  · intro h b hb
-    have h' := h (conjAlgEquiv g⁻¹ b) (by
-      change conjAlgEquiv g (conjAlgEquiv g⁻¹ b) ∈ dynamicLeviIdeal k A c
-      rwa [conjAlgEquiv_conjAlgEquiv_inv])
-    have h2 : x.ofConv (conjAlgEquiv g⁻¹ b) = (g⁻¹ * x * g⁻¹⁻¹).ofConv b :=
-      congrArg (fun f : A →ₐ[k] k => f b) (comp_conjAlgEquiv x g⁻¹)
-    rwa [h2, inv_inv] at h'
-  · intro h a ha
-    have h' : (g⁻¹ * x * g).ofConv (conjAlgEquiv g a) = 0 := h _ ha
-    rw [hconj] at h'
-    have he : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-    rwa [he] at h'
-
 end Generic
 
 section Descent
@@ -264,7 +249,7 @@ private lemma twist_apply_eq_zero (σ : k →ₗ[F] k) {I₀ : Ideal A₀}
   generalize twist k σ h.ofConv.toLinearMap = θ at h0 ⊢
   exact map_eq_zero_of_mem_map k θ.toAddMonoidHom h0 hx
 
-variable (c₀ : Cocharacter F ((Spec ↧A₀).asOver (Spec ↧F)))
+variable (c₀ : Cocharacter F (Spec[F] A₀))
 
 local notation "A_k" => k ⊗[F] A₀
 local notation "c_k" => cocharExt k c₀
@@ -340,7 +325,7 @@ private lemma step [IsAlgClosed k] [Algebra.FiniteType F A₀]
     (hz₀ : z₀ ∈ uniSubgroup (A := k ⊗[F] A₀) k k (cocharExt k c₀))
     (hJ : ∀ g, g ∈ J ↔ z₀ * g * z₀⁻¹ ∈ H)
     (hJL : J ≤ leviSubgroup (A := k ⊗[F] A₀) k k (cocharExt k c₀))
-    (hdim : algDim (A_k ⧸ (I_Q ⊔ centralizerPtsIdeal J)) =
+    (hdim : algDim (A_k ⧸ (I_Q ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) I_Q :
         Submodule k (PointDerivation k A_k)))
     {n : ℕ} (hn : 0 < n) {z : WithConv (A_k →ₐ[k] k)}
@@ -502,7 +487,7 @@ theorem exists_uniSubgroup_conj_mem_leviSubgroup [IsAlgClosed k] [Algebra.Finite
     (hJ : ∀ g, g ∈ J ↔ z₀ * g * z₀⁻¹ ∈ H)
     (hJL : J ≤ leviSubgroup (A := k ⊗[F] A₀) k k (cocharExt k c₀))
     (hdim : algDim (k ⊗[F] A₀ ⧸ (dynamicUnipotentIdeal k (k ⊗[F] A₀) (cocharExt k c₀) ⊔
-        centralizerPtsIdeal J)) =
+        centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
         (dynamicUnipotentIdeal k (k ⊗[F] A₀) (cocharExt k c₀)) :
         Submodule k (PointDerivation k (k ⊗[F] A₀)))) :
@@ -553,7 +538,7 @@ theorem exists_le_leviSubgroup_cocharExt_conj [IsAlgClosed k] [Algebra.FiniteTyp
     (hJ : ∀ g, g ∈ J ↔ z₀ * g * z₀⁻¹ ∈ H)
     (hJL : J ≤ leviSubgroup (A := k ⊗[F] A₀) k k (cocharExt k c₀))
     (hdim : algDim (k ⊗[F] A₀ ⧸ (dynamicUnipotentIdeal k (k ⊗[F] A₀) (cocharExt k c₀) ⊔
-        centralizerPtsIdeal J)) =
+        centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
         (dynamicUnipotentIdeal k (k ⊗[F] A₀) (cocharExt k c₀)) :
         Submodule k (PointDerivation k (k ⊗[F] A₀)))) :
@@ -563,7 +548,7 @@ theorem exists_le_leviSubgroup_cocharExt_conj [IsAlgClosed k] [Algebra.FiniteTyp
     exists_uniSubgroup_conj_mem_leviSubgroup k c₀ hH hred hz₀ hJ hJL hdim
   refine ⟨u, hu, fun h hh => ?_⟩
   rw [cocharExt_conj]
-  exact (mem_leviSubgroup_cocharConj_iff (pointExt k u) h _).2 (huH h hh)
+  exact (mem_leviSubgroup_conj_iff (pointExt k u) h _).2 (huH h hh)
 
 end Descent
 

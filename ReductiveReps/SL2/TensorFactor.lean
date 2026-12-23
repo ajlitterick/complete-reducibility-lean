@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.ComoduleTensor
 import ReductiveReps.SL2.FrobeniusModule
 
@@ -50,11 +55,13 @@ theorem c0_mul {n : ℕ} (hn : n < p ^ s) (x y : T0 k p s) :
     rw [Finset.mem_product, Finset.mem_range, Finset.mem_range]; omega
   · rw [Finset.mem_antidiagonal] at hz; exact ite_eq_right fun h => hz h.symm
 
+omit [CharP k p] in
 theorem xf_mul {n : ℕ} (hn : n < p ^ s) (x y : FrobHopf k p s) :
     xf k p s n (x * y) = ∑ z ∈ Finset.antidiagonal n, xf k p s z.1 x * xf k p s z.2 y := by
   change c0 k p s n ((xp k _ (root0 k p s)).ofConv (x * y)) = _
   rw [map_mul, c0_mul hn]; rfl
 
+omit [CharP k p] in
 theorem yf_mul {n : ℕ} (hn : n < p ^ s) (x y : FrobHopf k p s) :
     yf k p s n (x * y) = ∑ z ∈ Finset.antidiagonal n, yf k p s z.1 x * yf k p s z.2 y := by
   change c0 k p s n ((yp k _ (root0 k p s)).ofConv (x * y)) = _

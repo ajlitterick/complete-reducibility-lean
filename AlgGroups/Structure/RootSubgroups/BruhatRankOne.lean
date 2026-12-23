@@ -1,5 +1,9 @@
-import AlgGroups.Structure.RankOne
-import AlgGroups.Structure.UnipotentRadicalParabolic
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
 import AlgGroups.Structure.RootSubgroups.BruhatChart
 
 /-!
@@ -13,7 +17,7 @@ codimension one (`algDim_eq_algDim_dynamicParabolicIdeal_add_one`).
 We show: if `γ : 𝔸¹ → G` is a curve (given by `Γ : A →ₐ[k] k[X]`) avoiding `B` and not contained in
 a single coset `γ(b) B`, then every `g ∈ G(k) \ B(k)` lies in `γ(a) B(k)` for some `a ∈ k`.
 
-Proof. Take a representation `ρ` of `G` and `u₀` whose line has stabilizer exactly `B`, with closed
+Proof. Take a representation `ρ` of `G` and `u₀` whose line has stabiliser exactly `B`, with closed
 orbit cone, and a linear form `ℓ` with `ℓ(u₀) = 0` and `ℓ(g u₀) = 0 ⇒ g ∈ B` (the data behind
 `exists_vanishing_in_dynamicParabolic`). Change coordinates so that `ℓ` is a coordinate `i₀`; the
 orbit chart for `i₀` has dimension `dim G - dim B = 1` (`algDim_orbitChart_add_stabLine`). The curve
@@ -22,7 +26,7 @@ lies in this chart, and `exists_aeval_curve_of_chart` gives `a` with `[g u₀] =
 ## Main results
 
 * `Comodule.conjEquiv`: a comodule transported along a linear automorphism.
-* `exists_rep_linear_separating_dynamicParabolic`: `B` is the stabilizer of a line `[u₀]` and a
+* `exists_rep_linear_separating_dynamicParabolic`: `B` is the stabiliser of a line `[u₀]` and a
   linear form vanishes on the orbit of `u₀` exactly along `B`.
 * `exists_curve_inv_mul_killsIdeal`: the curve statement above.
 -/
@@ -150,7 +154,7 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] {m : ℕ}
 
 omit [IsAlgClosed k] in
 /-- If `ρ(x) v` and `ρ(y) v` have proportional coordinates (with nonzero coordinate `i₀`), then
-`y⁻¹ x` stabilizes the line of `v`. -/
+`y⁻¹ x` stabilises the line of `v`. -/
 lemma inv_mul_mem_stabLineSubgroup (ρ : Comodule k A (Fin m → k)) (v : Fin m → k)
     (x y : WithConv (A →ₐ[k] k)) (i₀ : Fin m) (hx : ρ.toAutHom x v i₀ ≠ 0)
     (hy : ρ.toAutHom y v i₀ ≠ 0)
@@ -172,128 +176,6 @@ lemma inv_mul_mem_stabLineSubgroup (ρ : Comodule k A (Fin m → k)) (v : Fin m 
 
 end StabLine
 
-section RankOneRep
-
-variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
-
-/-- Let `G` be connected reductive with maximal torus `T` such that `N_G(T)(k) = T(k) ∪ n₀ T(k)`
-with `n₀ ∉ T(k)`, and `c` a cocharacter with `L_G(c) = T`. Then `B = P_G(c)` is the stabilizer of
-the line of some `u₀` in a representation `ρ`, and some linear form `ℓ` vanishes at `u₀` and, on
-the orbit of `u₀`, only on the line of `u₀`. (The data behind
-`exists_vanishing_in_dynamicParabolic`; the proof is the same.) -/
-theorem exists_rep_linear_separating_dynamicParabolic
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    {I : Ideal A} (hT : IsMaxTorusIdeal k A I)
-    {n₀ : WithConv (A →ₐ[k] k)} (hn₀ : n₀ ∈ normalizerPoints k I)
-    (hn₀T : ¬ KillsIdeal k A I n₀)
-    (hW : ∀ n ∈ normalizerPoints k I, KillsIdeal k A I n ∨ KillsIdeal k A I (n₀⁻¹ * n))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hL : dynamicLeviIdeal k A c = I)
-    (hB : IsBorelIdeal k A (dynamicParabolicIdeal k A c)) :
-    ∃ (m : ℕ) (ρ : Comodule k A (Fin m → k)) (u₀ : Fin m → k) (ℓ : (Fin m → k) →ₗ[k] k),
-      u₀ ≠ 0 ∧
-      (∀ g : WithConv (A →ₐ[k] k),
-        KillsIdeal k A (dynamicParabolicIdeal k A c) g ↔ g ∈ stabLineSubgroup ρ u₀) ∧
-      ℓ u₀ = 0 ∧
-      ∀ g : WithConv (A →ₐ[k] k), ℓ (ρ.toAutHom g u₀) = 0 →
-        KillsIdeal k A (dynamicParabolicIdeal k A c) g := by
-  classical
-  have _ := hT.isHopfIdeal
-  have _ := hT.isDomain
-  have hBT : dynamicParabolicIdeal k A c ≤ I :=
-    hL ▸ dynamicParabolicIdeal_le_dynamicLeviIdeal k A c
-  generalize dynamicParabolicIdeal k A c = I_B at hB hBT ⊢
-  obtain ⟨hB_hopf, hB_dom, hB_solv, _⟩ := id hB
-  have hn₀B : ¬ KillsIdeal k A I_B n₀ := fun h =>
-    hn₀T (killsIdeal_of_mem_normalizerPoints_of_killsIdeal_borel hred hT hB hBT hn₀ h)
-  obtain ⟨m, ρ, u₀, hstab, hOcl⟩ := exists_rep_stabLine_eq_borel hB
-  obtain ⟨S, hLA⟩ := exists_laurentAction_cocharEval ρ c
-  have hgO : ∀ t : kˣ, ∀ v ∈ { u | ∃ (a : k) (g : WithConv (A →ₐ[k] k)),
-      a ≠ 0 ∧ u = a • ρ.toAutHom g u₀ },
-      (ρ.toAutHom (cocharEval (k := k) c t)).toLinearMap v ∈ { u | ∃ (a : k)
-        (g : WithConv (A →ₐ[k] k)), a ≠ 0 ∧ u = a • ρ.toAutHom g u₀ } := by
-    rintro t _ ⟨a, g, ha, rfl⟩
-    refine ⟨a, cocharEval (k := k) c t * g, ha, ?_⟩
-    rw [map_mul]
-    change ρ.toAutHom _ (a • _) = a • ρ.toAutHom _ (ρ.toAutHom g u₀)
-    rw [map_smul]
-  have hu₀O : u₀ ∈ { u | ∃ (a : k) (g : WithConv (A →ₐ[k] k)),
-      a ≠ 0 ∧ u = a • ρ.toAutHom g u₀ } :=
-    ⟨1, 1, one_ne_zero, by rw [map_one, one_smul]; rfl⟩
-  have hu₀ : u₀ ≠ 0 := hOcl.ne_zero _ hu₀O
-  have hcT : ∀ t : kˣ, KillsIdeal k A I (cocharEval (k := k) c t) :=
-    (cocharFactorsThrough_iff_forall_cocharEval I c).mp
-      (cocharFactorsThrough_of_dynamicLeviIdeal_le c hT hL.le)
-  have hstabB : ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A I_B g →
-      ∃ a : k, a ≠ 0 ∧ ρ.toAutHom g u₀ = a • u₀ := fun g hg => (hstab g).mp hg
-  have hu₁ : ρ.toAutHom n₀ u₀ ≠ 0 := (ρ.toAutHom n₀).map_ne_zero_iff.mpr hu₀
-  obtain ⟨a, ha, h0⟩ := hLA.exists_apply_eq_self hu₀ (fun t => by
-    obtain ⟨χ, _, h⟩ := hstabB _ (fun x hx => hcT t x (hBT hx))
-    exact ⟨χ, h⟩)
-  obtain ⟨a', ha', h1⟩ := hLA.exists_apply_eq_self hu₁ (fun t => by
-    have hconj : KillsIdeal k A I (n₀⁻¹ * cocharEval (k := k) c t * n₀) :=
-      ((mem_normalizerPoints_iff I n₀).mp hn₀ _ (hcT t)).2
-    obtain ⟨χ, _, h⟩ := hstabB _ (fun x hx => hconj x (hBT hx))
-    refine ⟨χ, ?_⟩
-    change ρ.toAutHom (cocharEval (k := k) c t) (ρ.toAutHom n₀ u₀) = χ • ρ.toAutHom n₀ u₀
-    rw [← map_smul, ← h]
-    have e : cocharEval (k := k) c t * n₀ = n₀ * (n₀⁻¹ * cocharEval (k := k) c t * n₀) := by
-      group
-    change (ρ.toAutHom (cocharEval (k := k) c t) * ρ.toAutHom n₀) u₀ =
-      (ρ.toAutHom n₀ * ρ.toAutHom (n₀⁻¹ * cocharEval (k := k) c t * n₀)) u₀
-    rw [← map_mul, ← map_mul, ← e])
-  have hindep : ∀ b : k, ρ.toAutHom n₀ u₀ ≠ b • u₀ := fun b hEq =>
-    hn₀B ((hstab n₀).mpr ⟨b, fun h0' => hu₁ (by rw [hEq, h0', zero_smul]), hEq⟩)
-  have hfix : ∀ w ∈ { u | ∃ (a : k) (g : WithConv (A →ₐ[k] k)),
-      a ≠ 0 ∧ u = a • ρ.toAutHom g u₀ }, ∀ n ∈ S, cocharWeightComp ρ c n w = w →
-      (∃ b : k, w = b • u₀) ∨ ∃ b : k, w = b • ρ.toAutHom n₀ u₀ := by
-    rintro w ⟨a₁, g, ha₁, rfl⟩ n hn hnw
-    have hw : ∀ t : kˣ, ρ.toAutHom (cocharEval (k := k) c t) (ρ.toAutHom g u₀) =
-        (t : k) ^ n • ρ.toAutHom g u₀ := by
-      intro t
-      have h2 := hLA.apply_weight t hn (a₁ • ρ.toAutHom g u₀)
-      rw [hnw] at h2
-      have h3 : a₁ • ρ.toAutHom (cocharEval (k := k) c t) (ρ.toAutHom g u₀) =
-          a₁ • ((t : k) ^ n • ρ.toAutHom g u₀) := by
-        rw [smul_comm a₁, ← h2]
-        exact (map_smul (ρ.toAutHom (cocharEval (k := k) c t)) a₁ _).symm
-      exact smul_right_injective _ ha₁ h3
-    have hcB : ∀ t : kˣ, KillsIdeal k A I_B (g⁻¹ * cocharEval (k := k) c t * g) := fun t =>
-      (hstab _).mpr ⟨(t : k) ^ n, zpow_ne_zero _ t.ne_zero, by
-        rw [map_mul, map_mul]
-        change ρ.toAutHom g⁻¹ (ρ.toAutHom (cocharEval (k := k) c t) (ρ.toAutHom g u₀)) = _
-        rw [hw t, map_smul]
-        congr 1
-        change (ρ.toAutHom g⁻¹ * ρ.toAutHom g) u₀ = u₀
-        rw [← map_mul, inv_mul_cancel, map_one]
-        rfl⟩
-    have hB' := isBorelIdeal_conj hB g
-    obtain ⟨_, _, _, hk', _, _⟩ := conj_hopfIdeal_properties g I_B
-    have hB'T : Ideal.comap (conjAlgEquiv g).toRingHom I_B ≤ I :=
-      borel_le_of_forall_killsIdeal_cocharEval hT c hL hB' (fun t => (hk' _).mpr (hcB t))
-    obtain ⟨b, hb, hnb⟩ := exists_killsIdeal_borel_mul_inv_mem_normalizerPoints hT hB hBT g hB'T
-    obtain ⟨β, hβ, hbu⟩ := hstabB b hb
-    have hg : g = (g * b⁻¹) * b := by group
-    have hgu : ρ.toAutHom g u₀ = β • ρ.toAutHom (g * b⁻¹) u₀ := by
-      conv_lhs => rw [hg, map_mul]
-      change ρ.toAutHom (g * b⁻¹) (ρ.toAutHom b u₀) = _
-      rw [hbu, map_smul]
-    rcases hW _ hnb with h | h
-    · obtain ⟨γ, _, hγ⟩ := hstabB _ (fun x hx => h x (hBT hx))
-      exact Or.inl ⟨a₁ * β * γ, by rw [hgu, hγ, smul_smul, smul_smul]⟩
-    · obtain ⟨γ, _, hγ⟩ := hstabB _ (fun x hx => h x (hBT hx))
-      refine Or.inr ⟨a₁ * β * γ, ?_⟩
-      have e : g * b⁻¹ = n₀ * (n₀⁻¹ * (g * b⁻¹)) := by group
-      rw [hgu, e, map_mul]
-      change a₁ • β • ρ.toAutHom n₀ (ρ.toAutHom (n₀⁻¹ * (g * b⁻¹)) u₀) = _
-      rw [hγ, map_smul, smul_smul, smul_smul]
-  obtain ⟨ℓ, hℓ0, hℓ⟩ := hLA.exists_linear_separating hOcl hgO hfix ha ha' h0 h1 hindep
-  refine ⟨m, ρ, u₀, ℓ, hu₀, hstab, hℓ0, fun g hg => ?_⟩
-  obtain ⟨a₂, ha₂⟩ := hℓ _ ⟨1, g, one_ne_zero, (one_smul _ _).symm⟩ hg
-  exact (hstab g).mpr ⟨a₂, fun h0' =>
-    (ρ.toAutHom g).map_ne_zero_iff.mpr hu₀ (by rw [ha₂, h0', zero_smul]), ha₂⟩
-
-end RankOneRep
-
 section CurveBruhat
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
@@ -304,12 +186,12 @@ with `L_G(c) = T`; put `B = P_G(c)`. Let `γ(a) = (aeval a) ∘ Γ` be a curve `
 `γ(a) ∉ B(k)` for all `a` and `γ(b)⁻¹ γ(a) ∉ B(k)` for some `a, b`. Then every `g ∈ G(k) \ B(k)`
 satisfies `γ(a)⁻¹ g ∈ B(k)` for some `a ∈ k`. -/
 theorem exists_curve_inv_mul_killsIdeal
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     {I : Ideal A} (hT : IsMaxTorusIdeal k A I)
-    {n₀ : WithConv (A →ₐ[k] k)} (hn₀ : n₀ ∈ normalizerPoints k I)
+    {n₀ : WithConv (A →ₐ[k] k)} (hn₀ : n₀ ∈ normaliserPoints k I)
     (hn₀T : ¬ KillsIdeal k A I n₀)
-    (hW : ∀ n ∈ normalizerPoints k I, KillsIdeal k A I n ∨ KillsIdeal k A I (n₀⁻¹ * n))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hL : dynamicLeviIdeal k A c = I)
+    (hW : ∀ n ∈ normaliserPoints k I, KillsIdeal k A I n ∨ KillsIdeal k A I (n₀⁻¹ * n))
+    (c : Cocharacter k (Spec[k] A)) (hL : dynamicLeviIdeal k A c = I)
     (Γ : A →ₐ[k] Polynomial k)
     (hΓB : ∀ a : k, ¬ KillsIdeal k A (dynamicParabolicIdeal k A c)
       (WithConv.toConv ((Polynomial.aeval a).comp Γ)))
@@ -323,8 +205,8 @@ theorem exists_curve_inv_mul_killsIdeal
   have _ := hT.isHopfIdeal
   have _ := hT.isDomain
   -- `B` is a Borel subgroup of codimension one
-  have hW' : ∀ n n' : WithConv (A →ₐ[k] k), n ∈ normalizerPoints k I →
-      n' ∈ normalizerPoints k I →
+  have hW' : ∀ n n' : WithConv (A →ₐ[k] k), n ∈ normaliserPoints k I →
+      n' ∈ normaliserPoints k I →
       KillsIdeal k A I n ∨ KillsIdeal k A I n' ∨ KillsIdeal k A I (n⁻¹ * n') := by
     intro n n' hn hn'
     rcases hW n hn with h | h

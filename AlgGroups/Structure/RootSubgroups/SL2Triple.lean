@@ -1,9 +1,14 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Steinberg
 import AlgGroups.Structure.RootSubgroups.ProductIso
 import AlgGroups.Structure.Lie.Cochar
 
 /-!
-# The `𝔰𝔩₂`-triple of a root (P5′, P6′)
+# The `𝔰𝔩₂`-triple of a root
 
 Setting: `k = k̄`, `G = Spec A` connected reductive, `T = Spec (A ⧸ I)` a maximal torus, `α` a root,
 `γ` a cocharacter through `T` realising the coroot `α^∨` of `rootDatum`, `h = dγ(1) = cocharDer k γ`.
@@ -14,14 +19,14 @@ With the Steinberg normalisation `y(b) = x_{-α}(c b)` of `Steinberg.lean` put `
 
 * `steinY_inv_mul_rootPt_mul_steinY`: on `k`-points, for `b ≠ 0` and `λ ∈ kˣ`,
   `y(b)⁻¹ x_α((λ-1)/b) y(b) = y(b(λ⁻¹-1)) α^∨(λ) x_α((1-λ⁻¹)/b)` (relation R with `1 + ab = λ`).
-* `steinberg_relation_laurent` (**P5′, relation R scheme-level**): the same identity of `R`-points
+* `steinberg_relation_laurent` (): the same identity of `R`-points
   over `R = k[λ, λ⁻¹]`, with `λ` the generic unit; it is proved from the `k`-points, since a Laurent
   polynomial vanishing on `kˣ` is zero.
 * `rootDer_mul_steinY`: differentiating at `λ = 1`: in the convolution algebra `A*`,
   `e ⋆ y(b) = y(b) ⋆ (e + b h - b² f)`, i.e. `Ad(y(b)⁻¹) e = e + b h - b² f`.
 * `lie_rootDer_steinDer` (**`⁅e, f⁆ = h`**): differentiating the previous identity (an identity of
   `k[X]`-valued functionals, checked at all `b ∈ k`) at `b = 0`.
-* `exists_sl2Triple` (**W**, with **P6′** `⁅h, e⁆ = 2 e`, `⁅h, f⁆ = -2 f`): there are nonzero
+* `exists_sl2Triple` (**W**, with `⁅h, e⁆ = 2 e`, `⁅h, f⁆ = -2 f`): there are nonzero
   `e ∈ 𝔤_α`, `f ∈ 𝔤_{-α}` with `⁅e, f⁆ = dγ(1)`, `⁅dγ(1), e⁆ = 2 e`, `⁅dγ(1), f⁆ = -2 f`.
 
 ## Method
@@ -139,7 +144,7 @@ section Triple
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
 
 omit [IsDomain (A ⧸ I)] in
@@ -185,7 +190,7 @@ lemma gmDer_T (n : ℤ) :
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 /-- The generic point `γ(λ) ∈ G(k[λ, λ⁻¹])` of a cocharacter is `1` at `λ = 1`. -/
-lemma derPt_counit_cocharAlg (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+lemma derPt_counit_cocharAlg (γ : Cocharacter k (Spec[k] A)) :
     derPt (Bialgebra.counitAlgHom k (GmHopf k)).toLinearMap
       (toConv (cocharAlg k γ) : WithConv (A →ₐ[k] GmHopf k)) = 1 := by
   apply WithConv.ofConv_injective
@@ -196,7 +201,7 @@ lemma derPt_counit_cocharAlg (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 /-- The derivative at `λ = 1` of the generic point `γ(λ)` is `dγ(1)`. -/
-lemma derPt_gmDer_cocharAlg (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+lemma derPt_gmDer_cocharAlg (γ : Cocharacter k (Spec[k] A)) :
     derPt ((PointDerivation.gmEquiv k).symm (1 : k) : PointDerivation k (GmHopf k)).toLinearMap
       (toConv (cocharAlg k γ) : WithConv (A →ₐ[k] GmHopf k)) = PointDerivation.toConvDual (cocharDer k γ) := by
   apply WithConv.ofConv_injective
@@ -204,11 +209,11 @@ lemma derPt_gmDer_cocharAlg (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))
   rw [PointDerivation.toConvDual_ofConv_apply, cocharDer_apply]
   rfl
 
-variable (c : k) (hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I)
-  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-    (rootDatum I hred hT (hasReflections I hred hT)).s α)
-  {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
-  (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+variable (c : k) (hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I)
+  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+    (weylRootDatum I hred hT).s α)
+  {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
+  (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α)
 
 include hms hγα in
 /-- Relation R on `k`-points with `1 + ab = λ`: for `b ≠ 0` and `λ ∈ kˣ`,
@@ -232,7 +237,7 @@ lemma steinY_inv_mul_rootPt_mul_steinY {b : k} (hb : b ≠ 0) (l : kˣ) :
   simp only [mul_assoc]
 
 include hms hγα in
-/-- **P5′: relation R, scheme-level.** Over `k[λ, λ⁻¹]` with `λ` the generic unit and `b ≠ 0`,
+/-- **Relation R, scheme-level.** Over `k[λ, λ⁻¹]` with `λ` the generic unit and `b ≠ 0`,
 `y(b)⁻¹ x_α((λ-1)/b) y(b) = y(b(λ⁻¹-1)) α^∨(λ) x_α((1-λ⁻¹)/b)` as `k[λ, λ⁻¹]`-points of `G`
 (`1 + ab = λ`; `α^∨(λ)` is the comorphism of `γ`). -/
 theorem steinberg_relation_laurent {b : k} (hb : b ≠ 0) :
@@ -339,7 +344,6 @@ checked at every `b ∈ k`) at `b = 0`. -/
 theorem lie_rootDer_steinDer :
     ⁅rootDer I hred hT hα, c • rootDer I hred hT (neg_mem_rootSet I hred hT hα)⁆ =
       cocharDer k γ := by
-  have _ : Infinite k := infinite_of_isAlgClosed (k := k)
   have hα' := neg_mem_rootSet I hred hT hα
   have hco : ∀ (D : PointDerivation k A) (a : A), D.toLinearMap a = D a := fun _ _ => rfl
   let ι : k →ₗ[k] Polynomial k := Algebra.linearMap k (Polynomial k)
@@ -420,19 +424,19 @@ section Main
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
 
 include hα in
-/-- **P6′.** For `γ` realising `α^∨`: `⁅dγ(1), D⁆ = 2 D` on `𝔤_α` and `⁅dγ(1), D⁆ = -2 D` on
+/-- For `γ` realising `α^∨`: `⁅dγ(1), D⁆ = 2 D` on `𝔤_α` and `⁅dγ(1), D⁆ = -2 D` on
 `𝔤_{-α}` (as `⟨α, α^∨⟩ = 2`). -/
-theorem lie_cocharDer_of_mem_pdWeightSpace_root {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem lie_cocharDer_of_mem_pdWeightSpace_root {γ : Cocharacter k (Spec[k] A)}
     (hγ : CocharFactorsThrough I γ)
-    (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α) :
+    (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α) :
     (∀ D ∈ pdWeightSpace I hT.isTorus α, ⁅cocharDer k γ, D⁆ = (2 : k) • D) ∧
       ∀ D ∈ pdWeightSpace I hT.isTorus (-α), ⁅cocharDer k γ, D⁆ = (-2 : k) • D := by
   have h2 : cocharLatticeOf I γ hγ α = 2 := by
-    rw [hγα, (rootDatum I hred hT (hasReflections I hred hT)).coroot_self hα]
+    rw [hγα, (weylRootDatum I hred hT).coroot_self hα]
   refine ⟨fun D hD => ?_, fun D hD => ?_⟩
   · rw [lie_cocharDer_of_mem_pdWeightSpace I hT.isTorus hγ hD, h2]
     norm_num
@@ -444,13 +448,13 @@ include hα in
 `α^∨` of `rootDatum`. Then there are `e ∈ 𝔤_α`, `f ∈ 𝔤_{-α}`, both nonzero, with
 `⁅e, f⁆ = dγ(1)`, `⁅dγ(1), e⁆ = 2 e` and `⁅dγ(1), f⁆ = -2 f`. One may take `e = dx_α(0)`
 (`rootDer`) and `f = c • dx_{-α}(0)` with `c` the Steinberg normalisation. -/
-theorem exists_sl2Triple {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem exists_sl2Triple {γ : Cocharacter k (Spec[k] A)}
     (hγ : CocharFactorsThrough I γ)
-    (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α) :
+    (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α) :
     ∃ e ∈ pdWeightSpace I hT.isTorus α, ∃ f ∈ pdWeightSpace I hT.isTorus (-α),
       e ≠ 0 ∧ f ≠ 0 ∧ ⁅e, f⁆ = cocharDer k γ ∧
         ⁅cocharDer k γ, e⁆ = (2 : k) • e ∧ ⁅cocharDer k γ, f⁆ = (-2 : k) • f := by
-  obtain ⟨c, hc, hm, -, hms⟩ := exists_steinM_mem_normalizerPoints I hred hT hα
+  obtain ⟨c, hc, hm, -, hms⟩ := exists_steinM_mem_normaliserPoints I hred hT hα
   have hα' := neg_mem_rootSet I hred hT hα
   have he := rootDer_mem_pdWeightSpace I hred hT hα
   have hf : c • rootDer I hred hT hα' ∈ pdWeightSpace I hT.isTorus (-α) :=

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.MatrixGroup.DynamicBlocks
 import AlgGroups.Structure.Classical.SymplecticReductive
 import AlgGroups.Structure.Classical.OrthogonalMaxTorus
@@ -442,21 +447,21 @@ variable (k : Type u) [Field k] [IsAlgClosed k] (n m : ℕ)
 
 /-- The cocharacter `λ_m = (1^m, 0^{n-m}, 0^{n-m}, (-1)^m)` of `Sp_{2n}°`. -/
 noncomputable def spFlagCochar :
-    Cocharacter k ((Spec ↧(GLHopf k (Fin n ⊕ Fin n) ⧸ spConnIdeal (Fin n) k)).asOver (Spec ↧k)) :=
+    Cocharacter k (Spec[k] (GLHopf k (Fin n ⊕ Fin n) ⧸ spConnIdeal (Fin n) k)) :=
   cocharOfWeightsWt (w := spWeights n) (flagWt n m) (flagNuD n m)
     (flagNuD_eq_sum n m _ (spWeights_inl n) (spWeights_inr n)) (spConnIdeal (Fin n) k)
     (spConnIdeal_le_spTorusIdeal.{u} k n)
 
 /-- The cocharacter `λ_m` of `SO_{2n}`. -/
 noncomputable def soDFlagCochar :
-    Cocharacter k ((Spec ↧(GLHopf k (Fin n ⊕ Fin n) ⧸ soIdeal k (Fin n ⊕ Fin n) (qD (Fin n) k))).asOver (Spec ↧k)) :=
+    Cocharacter k (Spec[k] (GLHopf k (Fin n ⊕ Fin n) ⧸ soIdeal k (Fin n ⊕ Fin n) (qD (Fin n) k))) :=
   cocharOfWeightsWt (w := Orth.orthWeightsD n) (flagWt n m) (flagNuD n m)
     (flagNuD_eq_sum n m _ (Orth.orthWeightsD_inl n) (Orth.orthWeightsD_inr n)) (soIdeal k (Fin n ⊕ Fin n) (qD (Fin n) k))
     (Orth.soIdeal_qD_le_wtTorusIdeal.{u} k n)
 
 /-- The cocharacter `λ_m` of `SO_{2n+1}`. -/
 noncomputable def soBFlagCochar :
-    Cocharacter k ((Spec ↧(GLHopf k (Option (Fin n ⊕ Fin n)) ⧸ soIdeal k (Option (Fin n ⊕ Fin n)) (qB (Fin n) k))).asOver (Spec ↧k)) :=
+    Cocharacter k (Spec[k] (GLHopf k (Option (Fin n ⊕ Fin n)) ⧸ soIdeal k (Option (Fin n ⊕ Fin n)) (qB (Fin n) k))) :=
   cocharOfWeightsWt (w := Orth.orthWeightsB n) (flagWt n m) (flagNuB n m)
     (flagNuB_eq_sum n m _ (Orth.orthWeightsB_none n) (fun _ => Orth.orthWeightsB_some n _)
       (fun _ => Orth.orthWeightsB_some n _)) (soIdeal k (Option (Fin n ⊕ Fin n)) (qB (Fin n) k))

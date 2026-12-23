@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Dynamic.WeightFiltration
 import AlgGroups.Structure.Lie.Curve
-import AlgGroups.Structure.SolvableTori
 import AlgGroups.Structure.RootSubgroups.Graded
 
 /-!
@@ -16,7 +21,7 @@ by `J`, so `ψ` is `J`-invariant and the curve lemma puts `v` in `Lie(C_G(J)_red
 * `invDeriv`, `invDeriv_mul`: `D_v` is a derivation.
 * `invDeriv_pow_mul`: the Leibniz rule for `D_vⁿ`.
 * `expAlgHom`: the exponential curve.
-* `mem_lieCentralizerRed_of_isLocNil` (characteristic `0`: a fixed vector with locally nilpotent invariant derivation lies in `Lie(C_G(J)_red)`).
+* `mem_lieCentraliserRed_of_isLocNil` (characteristic `0`: a fixed vector with locally nilpotent invariant derivation lies in `Lie(C_G(J)_red)`).
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv Polynomial TensorProduct
@@ -31,15 +36,11 @@ variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
 /-- The invariant derivation `D_v = (id ⊗ v) ∘ Δ` attached to a tangent vector `v`. -/
 noncomputable def invDeriv (v : PointDerivation k A) : A →ₗ[k] A :=
-  (toConv (LinearMap.id : A →ₗ[k] A) * toConv (Algebra.linearMap k A ∘ₗ v.toLinearMap)).ofConv
+  WeightFiltration.rightConv v.toLinearMap
 
 lemma invDeriv_repr (v : PointDerivation k A) {a : A} {ι : Type*}
-    (𝓡 : Coalgebra.Repr k a ι) : invDeriv v a = ∑ i ∈ 𝓡.index, v (𝓡.right i) • 𝓡.left i := by
-  have := 𝓡.convMul_apply (toConv (LinearMap.id : A →ₗ[k] A))
-    (toConv (Algebra.linearMap k A ∘ₗ v.toLinearMap))
-  refine this.trans (Finset.sum_congr rfl fun i _ => ?_)
-  change 𝓡.left i * algebraMap k A (v (𝓡.right i)) = _
-  rw [Algebra.smul_def, mul_comm]
+    (𝓡 : Coalgebra.Repr k a ι) : invDeriv v a = ∑ i ∈ 𝓡.index, v (𝓡.right i) • 𝓡.left i :=
+  WeightFiltration.rightConv_repr v.toLinearMap 𝓡
 
 lemma sum_counit_right_smul {a : A} {ι : Type*} (𝓡 : Coalgebra.Repr k a ι) :
     ∑ i ∈ 𝓡.index, Coalgebra.counit (R := k) (𝓡.right i) • 𝓡.left i = a := by
@@ -66,12 +67,8 @@ lemma invDeriv_mul (v : PointDerivation k A) (a b : A) :
     _ = _ := by rw [e1, e2]
 
 lemma counit_invDeriv (v : PointDerivation k A) (a : A) :
-    Coalgebra.counit (R := k) (invDeriv v a) = v a := by
-  classical
-  let 𝓡 := Coalgebra.Repr.arbitrary k a
-  rw [invDeriv_repr v 𝓡]
-  conv_rhs => rw [← Coalgebra.sum_counit_smul 𝓡]
-  simp only [map_sum, map_smul, smul_eq_mul, mul_comm]
+    Coalgebra.counit (R := k) (invDeriv v a) = v a :=
+  WeightFiltration.counit_rightConv v.toLinearMap a
 
 lemma invDeriv_one (v : PointDerivation k A) : invDeriv v 1 = 0 := by
   have h := invDeriv_mul v 1 1
@@ -201,7 +198,7 @@ section LocNil
 open CommutingCocharacters
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 lemma invDeriv_eq_rid (v : PointDerivation k A) (a : A) :
     invDeriv v a =
@@ -305,14 +302,14 @@ lemma counit_invDeriv_pow_conj {v : PointDerivation k A} {g : WithConv (A →ₐ
 
 /-- **Characteristic `0`.** A `J`-fixed tangent vector `v` whose invariant derivation is
 locally nilpotent at `1` lies in `Lie(C_G(J)_red)`. -/
-theorem mem_lieCentralizerRed_of_isLocNil [CharZero k] {J : Subgroup (WithConv (A →ₐ[k] k))}
+theorem mem_lieCentraliserRed_of_isLocNil [CharZero k] {J : Subgroup (WithConv (A →ₐ[k] k))}
     {v : PointDerivation k A} (hv : v ∈ lieFixed J) (h : IsLocNil v) :
-    v ∈ lieCentralizerRed J := by
+    v ∈ lieCentraliserRed J := by
   have hJ : ∀ g ∈ J, ∀ a, expAlgHom v h (conjAlgEquiv g a) = expAlgHom v h a := by
     intro g hg a
     ext n
     rw [coeff_expAlgHom, coeff_expAlgHom, expCoeff, expCoeff, counit_invDeriv_pow_conj (hv g hg)]
-  have hmem := curveTangent_mem_lieCentralizerRed J (expAlgHom v h)
+  have hmem := curveTangent_mem_lieCentraliserRed J (expAlgHom v h)
     (coeff_zero_expAlgHom v h) hJ
   convert hmem using 1
   ext a
@@ -321,22 +318,22 @@ theorem mem_lieCentralizerRed_of_isLocNil [CharZero k] {J : Subgroup (WithConv (
 
 /-- **Characteristic `0`.** A `J`-fixed tangent vector of `Q_λ` lies in
 `Lie(C_G(J)_red)`. -/
-theorem mem_lieCentralizerRed_of_mem_unipotent [CharZero k]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {J : Subgroup (WithConv (A →ₐ[k] k))}
+theorem mem_lieCentraliserRed_of_mem_unipotent [CharZero k]
+    (c : Cocharacter k (Spec[k] A)) {J : Subgroup (WithConv (A →ₐ[k] k))}
     {v : PointDerivation k A} (hv : v ∈ lieFixed J)
     (hQ : v ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c)) :
-    v ∈ lieCentralizerRed J :=
-  mem_lieCentralizerRed_of_isLocNil hv (isLocNil_of_mem_pointDerivationKill c hQ)
+    v ∈ lieCentraliserRed J :=
+  mem_lieCentraliserRed_of_isLocNil hv (isLocNil_of_mem_pointDerivationKill c hQ)
 
 /-- The same, with the characteristic hypothesis phrased as `ringChar k = 0`. -/
-theorem mem_lieCentralizerRed_of_mem_unipotent_of_ringChar_eq_zero (hk : ringChar k = 0)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {J : Subgroup (WithConv (A →ₐ[k] k))}
+theorem mem_lieCentraliserRed_of_mem_unipotent_of_ringChar_eq_zero (hk : ringChar k = 0)
+    (c : Cocharacter k (Spec[k] A)) {J : Subgroup (WithConv (A →ₐ[k] k))}
     {v : PointDerivation k A} (hv : v ∈ lieFixed J)
     (hQ : v ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c)) :
-    v ∈ lieCentralizerRed J := by
+    v ∈ lieCentraliserRed J := by
   have : CharP k 0 := ringChar.eq_iff.mp hk
-  haveI : CharZero k := CharP.charP_to_charZero k
-  exact mem_lieCentralizerRed_of_mem_unipotent c hv hQ
+  have : CharZero k := CharP.charP_to_charZero k
+  exact mem_lieCentraliserRed_of_mem_unipotent c hv hQ
 
 end Conj
 

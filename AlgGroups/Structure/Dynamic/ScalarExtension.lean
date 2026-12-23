@@ -1,4 +1,8 @@
-import AlgGroups.Structure.Dynamic.DynamicSmooth
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Graded
 
 /-!
@@ -122,8 +126,8 @@ lemma pointExt_apply_tmul (u : WithConv (A₀ →ₐ[F] F)) (r : k) (a : A₀) :
 
 /-- The base change to `k` of a cocharacter `c₀` of `Spec A₀`: the cocharacter of
 `Spec (k ⊗[F] A₀)` with comorphism `k ⊗[F] A₀ → k ⊗[F] F[t, t⁻¹] = k[t, t⁻¹]`. -/
-noncomputable def cocharExt (c₀ : Cocharacter F ((Spec ↧A₀).asOver (Spec ↧F))) :
-    Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k)) :=
+noncomputable def cocharExt (c₀ : Cocharacter F (Spec[F] A₀)) :
+    Cocharacter k (Spec[k] (k ⊗[F] A₀)) :=
   ⟨hopfSpecHom k (CommHopfAlgCat.ofHom ((GmHopf.baseChangeToBialgHom F k).comp
     (Bialgebra.TensorProduct.map (BialgHom.id k k) (cocharBialgHom c₀))))⟩
 
@@ -142,7 +146,7 @@ private lemma baseChangeToBialgHom_one_tmul (x : GmHopf F) :
     rfl
   exact AlgHom.congr_fun h x
 
-variable (c₀ : Cocharacter F ((Spec ↧A₀).asOver (Spec ↧F)))
+variable (c₀ : Cocharacter F (Spec[F] A₀))
 
 /-- The comorphism of `cocharExt k c₀` on `1 ⊗ a` is that of `c₀` on `a`, with coefficients
 mapped to `k`. -/
@@ -159,7 +163,7 @@ lemma cocharAlg_cocharExt_one_tmul (a : A₀) :
   rfl
 
 /-- A cocharacter of `Spec (k ⊗[F] A₀)` is determined by its comorphism on the elements `1 ⊗ a`. -/
-lemma cocharExt_unique {c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))}
+lemma cocharExt_unique {c : Cocharacter k (Spec[k] (k ⊗[F] A₀))}
     (h : ∀ a : A₀, cocharAlg (A := k ⊗[F] A₀) k c (1 ⊗ₜ[F] a) =
       laurentMap F (Algebra.ofId F k) (cocharAlg F c₀ a)) : c = cocharExt k c₀ := by
   have h1 : cocharAlg (A := k ⊗[F] A₀) k c = cocharAlg (A := k ⊗[F] A₀) k (cocharExt k c₀) := by
@@ -224,7 +228,7 @@ section Ideals
 section Generators
 
 variable {R A : Type u} [CommRing R] [CommRing A] [HopfAlgebra R A]
-  (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+  (c : Cocharacter R (Spec[R] A))
 
 private lemma dynCoeff_mem_parIdeal {n : ℤ} (hn : n < 0) (a : A) :
     dynCoeff R c n a ∈ dynamicParabolicIdeal R A c := Ideal.subset_span ⟨a, n, hn, rfl⟩
@@ -427,7 +431,7 @@ section Conj
 /-- The comorphism of the conjugate `g · c : t ↦ g c(t) g⁻¹`, as a product in the convolution group
 `G(R[t, t⁻¹])`. -/
 lemma toConv_cocharAlg_conj {R A : Type u} [CommRing R] [CommRing A] [HopfAlgebra R A]
-    (g : WithConv (A →ₐ[R] R)) (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+    (g : WithConv (A →ₐ[R] R)) (c : Cocharacter R (Spec[R] A)) :
     WithConv.toConv (cocharAlg R
         (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ Spec.mapMulEquiv g) c)) =
       convPost R A (laurentConst R R) g * WithConv.toConv (cocharAlg R c) *

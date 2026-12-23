@@ -1,4 +1,9 @@
-import AlgGroups.Structure.Roots
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.RootDatum.Roots
 
 /-!
 # Diagonal tori of matrix groups from a weight map
@@ -158,7 +163,7 @@ lemma GLHopf.latticeBialgHom_surjective (w : n → M)
     induction hv using AddSubgroup.closure_induction with
     | mem x hx =>
         obtain ⟨i, rfl⟩ := hx
-        exact ⟨⟨glX R n i i, by rw [GLHopf.latticeBialgHom_glX, if_pos rfl]⟩, ⟨glInvMatrix R n i i, hinv i⟩⟩
+        exact ⟨⟨glX R n i i, by rw [GLHopf.latticeBialgHom_glX, ite_eq_left rfl]⟩, ⟨glInvMatrix R n i i, hinv i⟩⟩
     | zero => exact ⟨⟨1, by rw [map_one, AddMonoidAlgebra.one_def]⟩,
         ⟨1, by rw [map_one, neg_zero, AddMonoidAlgebra.one_def]⟩⟩
     | add a b _ _ ha hb =>
@@ -202,10 +207,12 @@ instance isHopfIdeal_wtTorusIdeal (w : n → (Fin r → ℤ)) :
     (wtTorusIdeal.{u} k w).IsHopfIdeal k :=
   isHopfIdeal_ker_bialgHom _
 
+omit [IsAlgClosed k] in
 lemma mem_wtTorusIdeal (w : n → (Fin r → ℤ)) (a : GLHopf k n) :
     a ∈ wtTorusIdeal.{u} k w ↔ wtBialgHom.{u} k w a = 0 :=
   RingHom.mem_ker
 
+omit [Fintype n] [DecidableEq n] in
 lemma closure_range_wtVec {w : n → (Fin r → ℤ)} (hw : AddSubgroup.closure (Set.range w) = ⊤) :
     AddSubgroup.closure (Set.range (wtVec.{u} w)) = ⊤ := by
   let f : (Fin r → ℤ) →+ DiagM.{u} r := (AddEquiv.ulift : DiagM.{u} r ≃+ (Fin r → ℤ)).symm.toAddMonoidHom
@@ -217,6 +224,7 @@ lemma closure_range_wtVec {w : n → (Fin r → ℤ)} (hw : AddSubgroup.closure 
   exact AddSubgroup.map_top_of_surjective f
     (AddEquiv.ulift : DiagM.{u} r ≃+ (Fin r → ℤ)).symm.surjective
 
+omit [IsAlgClosed k] in
 lemma wtBialgHom_surjective {w : n → (Fin r → ℤ)} (hw : AddSubgroup.closure (Set.range w) = ⊤) :
     Function.Surjective (wtBialgHom.{u} k w) :=
   GLHopf.latticeBialgHom_surjective k _ (closure_range_wtVec hw)
@@ -263,7 +271,7 @@ theorem torusChar_wtTorusIdeal_glX {w : n → (Fin r → ℤ)}
   rw [torusChar_apply]
   by_cases hij : i = j
   · subst hij
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     let x : GroupLike k (GLHopf k n ⧸ wtTorusIdeal.{u} k w) :=
       (groupLikeMulEquiv (wtTorusEquiv k hw)).symm
         ((groupLikeAddMonoidAlgebraEquiv k (DiagM.{u} r)).symm
@@ -273,15 +281,15 @@ theorem torusChar_wtTorusIdeal_glX {w : n → (Fin r → ℤ)}
           AddMonoidAlgebra.single (wtVec.{u} w i) (1 : k) := by
         rw [wtTorusEquiv_mk]
         change GLHopf.latticeBialgHom k (wtVec.{u} w) (glX k n i i) = _
-        rw [GLHopf.latticeBialgHom_glX, if_pos rfl]
+        rw [GLHopf.latticeBialgHom_glX, ite_eq_left rfl]
       exact (wtTorusEquiv k hw).symm_apply_eq.2 h.symm
     rw [← hx, torusCharEquiv_groupLike]
     rfl
-  · rw [if_neg hij]
+  · rw [ite_eq_right hij]
     have : Ideal.Quotient.mk (wtTorusIdeal.{u} k w) (glX k n i j) = 0 := by
       rw [Ideal.Quotient.eq_zero_iff_mem, mem_wtTorusIdeal]
       change GLHopf.latticeBialgHom k (wtVec.{u} w) (glX k n i j) = 0
-      rw [GLHopf.latticeBialgHom_glX, if_neg hij]
+      rw [GLHopf.latticeBialgHom_glX, ite_eq_right hij]
     rw [this, map_zero]
 
 /-- Acceptance test (`Sp_2 = SL_2`): the weights `(e₁, -e₁)` of `Fin 2` in `ℤ^1` span, so the

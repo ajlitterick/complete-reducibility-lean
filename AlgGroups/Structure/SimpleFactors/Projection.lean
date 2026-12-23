@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.Isogeny
-import AlgGroups.Structure.CentralizerE
 
 /-!
 # Connected projections `π_C(K)` to the simple factors
@@ -44,8 +48,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 /-! ### Group lemmas -/
 
@@ -124,13 +126,13 @@ lemma closureIdentityIdeal_anti {Γ Δ : Subgroup (WithConv (A →ₐ[k] k))} (h
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- Centralisers are closed: a point in the closure of `Γ ≤ C(S)` lies in `C(S)`. -/
-lemma mem_centralizer_of_killsIdeal_vanishingIdeal {Γ : Subgroup (WithConv (A →ₐ[k] k))}
+lemma mem_centraliser_of_killsIdeal_vanishingIdeal {Γ : Subgroup (WithConv (A →ₐ[k] k))}
     {S : Set (WithConv (A →ₐ[k] k))} (hΓ : Γ ≤ Subgroup.centralizer S)
     {g : WithConv (A →ₐ[k] k)} (hg : KillsIdeal k A (vanishingIdeal k A Γ) g) :
     g ∈ Subgroup.centralizer S := by
-  refine (killsIdeal_centralizerSetIdeal_kPoints_iff k A S g).mp fun a ha => hg a ?_
+  refine (killsIdeal_centraliserSetIdeal_kPoints_iff k A S g).mp fun a ha => hg a ?_
   exact (mem_vanishingIdeal_iff k A Γ a).mpr fun d hd =>
-    (killsIdeal_centralizerSetIdeal_kPoints_iff k A S d).mpr (hΓ hd) a ha
+    (killsIdeal_centraliserSetIdeal_kPoints_iff k A S d).mpr (hΓ hd) a ha
 
 /-- **A subgroup of finite index has the same `(closure)°`.** If `Δ ≤ Γ` and finitely many left
 cosets `sΔ` cover `Γ`, then `closureIdentityIdeal Γ = closureIdentityIdeal Δ`. The prime
@@ -240,7 +242,7 @@ theorem commute_of_mem_killSubgroup_closureIdentityIdeal {Γ Δ : Subgroup (With
     exact (commute_inv_mul_of_commutator_eq hs.symm).eq
   rw [mem_killSubgroup_iff,
     closureIdentityIdeal_eq_of_finset_cover inf_le_left _ hcover] at hb
-  have hbc := mem_centralizer_of_killsIdeal_vanishingIdeal (inf_le_right :
+  have hbc := mem_centraliser_of_killsIdeal_vanishingIdeal (inf_le_right :
       Δ ⊓ Subgroup.centralizer {a} ≤ _)
     (killsIdeal_vanishingIdeal_of_mem_killSubgroup ((mem_killSubgroup_iff _ _).mpr hb))
   exact Subgroup.mem_centralizer_iff.mp hbc a rfl
@@ -257,7 +259,7 @@ theorem commute_of_mem_killSubgroup_closureIdentityIdeal₂
     rw [Subgroup.mem_centralizer_iff]
     rintro _ rfl
     exact (commute_of_mem_killSubgroup_closureIdentityIdeal hF h ha' hb).eq.symm
-  have := mem_centralizer_of_killsIdeal_vanishingIdeal hΓ
+  have := mem_centraliser_of_killsIdeal_vanishingIdeal hΓ
     (killsIdeal_vanishingIdeal_of_mem_killSubgroup ha)
   exact (Subgroup.mem_centralizer_iff.mp this b rfl).symm
 
@@ -333,7 +335,7 @@ section Projection
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- The `k`-points of the reduced preimage `φ⁻¹(K)` under the multiplication isogeny
 `φ : H~ = Z° × ∏_C H_C → H`. -/
@@ -647,7 +649,7 @@ theorem killSubgroup_connectedProjection_sup (C : GroupRootComponent I hred hT)
     have e : t * n * t⁻¹ = (t * n * t⁻¹ * n⁻¹) * n := by group
     rw [e]
     exact mul_mem hc hn
-  exact mem_normalizer_of_conj (hconj a ha) (hconj a⁻¹ (inv_mem ha))
+  exact mem_normaliser_of_conj (hconj a ha) (hconj a⁻¹ (inv_mem ha))
 
 /-! #### `π_C(K)` as a subgroup of `H_C(k)` -/
 

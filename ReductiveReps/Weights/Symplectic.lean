@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.Orbits
 import ReductiveReps.Weights.SignedPerm
 import ReductiveReps.Weights.Forms
@@ -27,7 +32,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V : Type v} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
 
 /-- Every finite-dimensional rational module of dimension less than `b` is semisimple. -/
@@ -73,6 +78,7 @@ variable {f : LinearMap.BilinForm k V} (hinv : ∀ g v w, f (ρ g v) (ρ g w) = 
   (hz : ∀ g, g * z = z * g) (hzz : ∀ v, ρ z (ρ z v) = v)
 
 include h2 hzz in
+omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 theorem eigen_decomp (v : V) : ∃ a ∈ (eigenSub ρ z hz 1).toSubmodule, ∃ b ∈ (eigenSub ρ z hz (-1)).toSubmodule, a + b = v := by
   refine ⟨(2 : k)⁻¹ • (v + ρ z v), ?_, (2 : k)⁻¹ • (v - ρ z v), ?_, ?_⟩
   · rw [mem_eigenSub, map_smul, map_add, hzz, one_smul, add_comm]
@@ -80,6 +86,7 @@ theorem eigen_decomp (v : V) : ∃ a ∈ (eigenSub ρ z hz 1).toSubmodule, ∃ b
   · rw [← smul_add, add_add_sub_cancel, ← two_smul k, smul_smul, inv_mul_cancel₀ h2, one_smul]
 
 include hinv h2 in
+omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 theorem eigen_orth {c d : k} (hcd : c * d = -1) {v w : V} (hv : v ∈ (eigenSub ρ z hz c).toSubmodule) (hw : w ∈ (eigenSub ρ z hz d).toSubmodule) : f v w = 0 := by
   have h1 := hinv z v w
   rw [mem_eigenSub.1 hv, mem_eigenSub.1 hw, map_smul, map_smul, LinearMap.smul_apply, smul_smul, mul_comm d, hcd, neg_one_smul] at h1
@@ -131,7 +138,7 @@ end Eigen
 section Alternating
 
 variable [FiniteDimensional k V] {f : LinearMap.BilinForm k V} (hinv : ∀ g v w, f (ρ g v) (ρ g w) = f v w) (h2 : (2 : k) ≠ 0) (halt : f.IsAlt)
-  (hnd : f.Nondegenerate) (hρ : IsRational ρ) {n : normalizerPoints k I} (hn : ActsAsNeg n) {b : ℕ} (hb : AllSS.{u, v} k A b)
+  (hnd : f.Nondegenerate) (hρ : IsRational ρ) {n : normaliserPoints k I} (hn : ActsAsNeg n) {b : ℕ} (hb : AllSS.{u, v} k A b)
 include hred hT hinv h2 halt hnd hρ hb
 
 theorem two_mul_le_of_trivial (hz : ∀ μ : CharLattice k I, torusVal μ ⟨_, sq_mem_of_neg hred hT hn⟩ = 1) (hss : ¬ ρ.IsSemisimpleRepresentation) :
@@ -179,7 +186,7 @@ variable {n : ℕ} {c : (reductiveRootDatum I hred hT).Base} {α : Fin (n + 1) �
 include h
 
 /-- The weights of a module on which `z` acts as `-1` have odd coordinates. -/
-theorem odd_of_minus [FiniteDimensional k V] {m : normalizerPoints k I} (hm : ActsAsNeg m) (h2 : (2 : k) ≠ 0) (hz : ∀ v, ρ (m.1 * m.1) v = -v)
+theorem odd_of_minus [FiniteDimensional k V] {m : normaliserPoints k I} (hm : ActsAsNeg m) (h2 : (2 : k) ≠ 0) (hz : ∀ v, ρ (m.1 * m.1) v = -v)
     {μ : CharLattice k I} (hμ : wt I ρ μ ≠ ⊥) (i : Fin (n + 1)) : ¬ (2 : ℤ) ∣ coord (reductiveRootDatum I hred hT) α μ i := fun hi => by
   let := isReduced_reductiveRootDatum I hred hT
   let := finite_rootSet_subtype I hT

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.BlockSubgroupsSOReductive
 import AlgGroups.Structure.Classical.BlockSubgroupsB
 import AlgGroups.Structure.Classical.OrthogonalReductiveChar2
@@ -10,8 +15,6 @@ The `B`-type analogue of `BlockSubgroupsSOReductive.lean`. Here `V = V_1 ⊥ V_2
 `p = 2` the module `V_2` is not semisimple (the polar radical `k e_none` is a stable line), so we
 argue with composition layers, as for `SO_{2n+1}` in `OrthogonalReductiveChar2.lean`:
 
-* `unipotentRadicalPoints_trivial_mod`: if `U ≠ V` is stable and every stable `W ⊇ U` with
-  `W ≠ U` is `V`, then `R_u(G)(k)` acts trivially on `V / U` (Kolchin on `V / U`).
 * `isReductive_of_two_stable_layers`: if two such `U₁, U₂` have the property that an isometry
   trivial modulo `U₁ ∩ U₂` is trivial, then `G` is reductive.
 * `isReductive_blockIdealB`: `U₁ = V_2`; `U₂ = V_1` for `p ≠ 2` and `U₂ = V_1 + k e_none` for
@@ -27,108 +30,6 @@ namespace AlgebraicGeometry.GroupScheme
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open scoped TensorProduct MonoidalCategory MonObj
-
-section Generic
-
-variable {k : Type u} [Field k] [IsAlgClosed k]
-  {B : Type u} [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B] [_root_.IsReduced B]
-
-/-- **Kolchin on a quotient layer.** Let `ρ` be a comodule `V`, `R ≠ V` a stable subspace such that
-every stable `W ⊇ R` with `W ≠ R` is `V`. Then every unipotent-radical point acts trivially on
-`V / R`. -/
-theorem unipotentRadicalPoints_trivial_mod
-    {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
-    (ρ : Comodule k B V) (hfaith : Function.Injective ρ.toAutHom) (R : Submodule k V)
-    (hRne : R ≠ ⊤) (hRst : ∀ g, ∀ w ∈ R, ρ.toAutHom g w ∈ R)
-    (htop : ∀ W : Submodule k V, (∀ g, ∀ w ∈ W, ρ.toAutHom g w ∈ W) → R ≤ W →
-      (∃ v ∈ W, v ∉ R) → W = ⊤) :
-    ∀ g ∈ unipotentRadicalPoints k B, ∀ v, ρ.toAutHom g v - v ∈ R := by
-  classical
-  obtain ⟨hNnorm, hNunip⟩ := unipotentRadicalPoints_normal_and_unipotent (k := k) (B := B)
-  set N := unipotentRadicalPoints k B with hN
-  let r := ρ.toAutHom
-  have hmulr : ∀ g h x, r (g * h) x = r g (r h x) := fun g h x => by rw [map_mul]; rfl
-  have hinv : ∀ g x, r g (r g⁻¹ x) = x := fun g x => by
-    rw [← hmulr, mul_inv_cancel, map_one]; rfl
-  let V1 : Submodule k V :=
-    { carrier := {v | ∀ g ∈ N, r g v - v ∈ R}
-      add_mem' := fun {a b} ha hb g hg => by
-        have := R.add_mem (ha g hg) (hb g hg)
-        rwa [map_add, show r g a + r g b - (a + b) = (r g a - a) + (r g b - b) by abel]
-      zero_mem' := fun g _ => by simp
-      smul_mem' := fun c v hv g hg => by
-        have := R.smul_mem c (hv g hg)
-        rwa [map_smul, ← smul_sub] }
-  have hV1st : ∀ h, ∀ w ∈ V1, r h w ∈ V1 := by
-    intro h v hv g hg
-    have hconj : h⁻¹ * g * h⁻¹⁻¹ ∈ N := hNnorm.conj_mem g hg h⁻¹
-    have h1 := hv _ hconj
-    rw [inv_inv] at h1
-    have h2 := hRst h _ h1
-    have e1 : r h (r (h⁻¹ * g * h) v) = r g (r h v) := by
-      rw [← hmulr, show h * (h⁻¹ * g * h) = g * h by group, hmulr]
-    rwa [map_sub, e1] at h2
-  have hRV1 : R ≤ V1 := fun v hv g _ => R.sub_mem (hRst g v hv) hv
-  have hV1top : V1 = ⊤ := by
-    by_cases hex : ∃ v ∈ V1, v ∉ R
-    · exact htop V1 hV1st hRV1 hex
-    · push Not at hex
-      have hRtop := hRne
-      · exfalso
-        have hlt : R < ⊤ := lt_top_iff_ne_top.2 hRtop
-        have : Nontrivial (V ⧸ R) := Submodule.Quotient.nontrivial_iff.mpr hRtop
-        have hmap : ∀ g, R.map (r g).toLinearMap = R := by
-          intro g
-          apply le_antisymm
-          · rintro _ ⟨w, hw, rfl⟩
-            exact hRst g w hw
-          · intro w hw
-            exact ⟨r g⁻¹ w, hRst g⁻¹ w hw, hinv g w⟩
-        let rQ : WithConv (B →ₐ[k] k) → ((V ⧸ R) ≃ₗ[k] (V ⧸ R)) := fun g =>
-          Submodule.Quotient.equiv R R (r g) (hmap g)
-        have hrQ : ∀ g (x : V), rQ g (Submodule.Quotient.mk x) = Submodule.Quotient.mk (r g x) :=
-          fun g x => rfl
-        obtain ⟨v, hv0, hvfix⟩ := kolchin_exists_common_fixed_vec (Set.range fun g : N => rQ g)
-          (by
-            rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩
-            refine ⟨g * h, ?_⟩
-            ext c
-            obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective R c
-            change rQ ((g * h : N) : WithConv (B →ₐ[k] k)) (Submodule.Quotient.mk x) =
-              rQ g (rQ h (Submodule.Quotient.mk x))
-            rw [hrQ, hrQ, hrQ, Subgroup.coe_mul, hmulr])
-          (by
-            rintro _ ⟨g, rfl⟩
-            obtain ⟨m, hm⟩ := (isUnipotentPoint_iff_of_faithful ρ hfaith g).mp (hNunip g g.2)
-            refine ⟨m, ?_⟩
-            have key : ∀ j : ℕ, ∀ x : V,
-                (((rQ g).toLinearMap - 1) ^ j) (Submodule.Quotient.mk x) =
-                  Submodule.Quotient.mk ((((r g).toLinearMap - 1) ^ j) x) := by
-              intro j
-              induction j with
-              | zero => intro x; rfl
-              | succ j ih =>
-                intro x
-                rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]
-                rfl
-            have hpow : ((r g).toLinearMap - 1) ^ m = 0 := hm
-            apply LinearMap.ext
-            intro c
-            obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective R c
-            rw [key m x, hpow]
-            rfl)
-        obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective R v
-        have hxR : x ∉ R := fun hx => hv0 ((Submodule.Quotient.mk_eq_zero R).2 hx)
-        apply hxR
-        apply hex x
-        intro g hg
-        have h1 := hvfix (rQ g) ⟨⟨g, hg⟩, rfl⟩
-        rw [hrQ] at h1
-        exact (Submodule.Quotient.eq R).1 h1
-  intro g hg v
-  exact (show v ∈ V1 from by rw [hV1top]; trivial) g hg
-
-end Generic
 
 section Natural
 
@@ -167,7 +68,7 @@ theorem isReductive_of_two_stable_layers (I : Ideal (GLHopf k n)) [I.IsHopfIdeal
     (htop₂ : ∀ W : Submodule k (n → k), PtStable I W → U₂ ≤ W → (∃ v ∈ W, v ∉ U₂) → W = ⊤)
     (hq : ∀ g : WithConv (GLHopf k n →ₐ[k] k), KillsIdeal k (GLHopf k n) I g →
       (∀ v, (pointMatrix g).mulVec v - v ∈ U₁ ⊓ U₂) → ∀ v, (pointMatrix g).mulVec v = v) :
-    IsReductive k ((Spec ↧(GLHopf k n ⧸ I)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k n ⧸ I)) := by
   classical
   let f : GLHopf k n →ₐc[k] (GLHopf k n ⧸ I) := Bialgebra.Quotient.mkBialgHom (R := k) I
   have hf : Function.Surjective f := Ideal.Quotient.mk_surjective
@@ -351,17 +252,17 @@ lemma ptStable_reach (ha : 2 ≤ a) (hb : 2 ≤ b) {W : Submodule k (IxB → k)}
       rw [hxs, spIdx_swap]; exact fun e => hzi e.symm
     have hxz := ne_swap_of_spIdx_ne a b hxi
     have hxz' : SameBlk a b x z := by
-      unfold SameBlk InBlk1 at hs hz ⊢
+      unfold SameBlk InFirstBlock at hs hz ⊢
       exact hs.trans hz.symm
     exact hsat x z hxz' hxz.2 hzS
   · exact hsat x y hs hxs hy
 
 /-- Short root moves in `V_2`: `e_c ∈ W` (`c ∈ V_2`) gives `e_none` and `e_{c'}`. -/
 lemma ptStable_short {W : Submodule k (IxB → k)} (hW : PtStable (blockIdealB a b k) W)
-    {c : Fin (a + b) ⊕ Fin (a + b)} (hc : ¬ InBlk1 a b c) (hec : (𝐞 (some c)) ∈ W) :
+    {c : Fin (a + b) ⊕ Fin (a + b)} (hc : ¬ InFirstBlock a b c) (hec : (𝐞 (some c)) ∈ W) :
     (𝐞 none) ∈ W ∧ (𝐞 (some c.swap)) ∈ W := by
-  have hc' : ¬ InBlk1 a b c.swap := by
-    unfold InBlk1 at hc ⊢; rw [spIdx_swap]; exact hc
+  have hc' : ¬ InFirstBlock a b c.swap := by
+    unfold InFirstBlock at hc ⊢; rw [spIdx_swap]; exact hc
   have hcurve : ∀ t : k, (Pi.single (some c) 1 + Pi.single none t +
       Pi.single (some c.swap) (-(t ^ 2)) : IxB → k) ∈ W := by
     intro t
@@ -399,7 +300,7 @@ lemma ptStable_short {W : Submodule k (IxB → k)} (hW : PtStable (blockIdealB a
 
 /-- For `p ≠ 2`, `e_none ∈ W` gives `e_c ∈ W` for every `c ∈ V_2`. -/
 lemma ptStable_none_to_some (h2 : (2 : k) ≠ 0) {W : Submodule k (IxB → k)}
-    (hW : PtStable (blockIdealB a b k) W) {c : Fin (a + b) ⊕ Fin (a + b)} (hc : ¬ InBlk1 a b c)
+    (hW : PtStable (blockIdealB a b k) W) {c : Fin (a + b) ⊕ Fin (a + b)} (hc : ¬ InFirstBlock a b c)
     (h0 : (𝐞 none) ∈ W) : (𝐞 (some c)) ∈ W := by
   have := ptStable_curve hW (isCurveIn_blockB_rootBs (k := k) a b hc) 1 h0
   rw [mulVec_rootBs_curve] at this
@@ -486,6 +387,7 @@ lemma ptStable_span_none (h2 : (2 : k) = 0) :
   rw [← hφ, map_smul]
   exact Submodule.smul_mem _ _ h1
 
+omit [IsAlgClosed k] in
 lemma ptStable_sup {I : Ideal (GLHopf k IxB)} {U V : Submodule k (IxB → k)}
     (hU : PtStable I U) (hV : PtStable I V) : PtStable I (U ⊔ V) := by
   intro g hg w hw
@@ -496,25 +398,25 @@ lemma ptStable_sup {I : Ideal (GLHopf k IxB)} {U V : Submodule k (IxB → k)}
 
 lemma top_of_block2 (ha : 2 ≤ a) (hb : 2 ≤ b) {W : Submodule k (IxB → k)}
     (hW : PtStable (blockIdealB a b k) W) (h1 : ∀ c, InBlk1B a b c → (𝐞 c) ∈ W)
-    {d : Fin (a + b) ⊕ Fin (a + b)} (hd : ¬ InBlk1 a b d) (hed : (𝐞 (some d)) ∈ W) : W = ⊤ := by
+    {d : Fin (a + b) ⊕ Fin (a + b)} (hd : ¬ InFirstBlock a b d) (hed : (𝐞 (some d)) ∈ W) : W = ⊤ := by
   have he0 := (ptStable_short hW hd hed).1
   apply top_of_all_single
   intro c
   rcases c with _ | c
   · exact he0
-  · by_cases hc : InBlk1 a b c
+  · by_cases hc : InFirstBlock a b c
     · exact h1 (some c) hc
     · exact ptStable_reach ha hb hW (x := c) (y := d)
         ⟨fun h => absurd h hc, fun h => absurd h hd⟩ hed
 
 lemma top_of_block1 (ha : 2 ≤ a) (hb : 2 ≤ b) {W : Submodule k (IxB → k)}
     (hW : PtStable (blockIdealB a b k) W) (h2 : ∀ c, ¬ InBlk1B a b c → (𝐞 c) ∈ W)
-    {x : Fin (a + b) ⊕ Fin (a + b)} (hx : InBlk1 a b x) (hex : (𝐞 (some x)) ∈ W) : W = ⊤ := by
+    {x : Fin (a + b) ⊕ Fin (a + b)} (hx : InFirstBlock a b x) (hex : (𝐞 (some x)) ∈ W) : W = ⊤ := by
   apply top_of_all_single
   intro c
   rcases c with _ | c
   · exact h2 none (InBlk1B_none a b)
-  · by_cases hc : InBlk1 a b c
+  · by_cases hc : InFirstBlock a b c
     · exact ptStable_reach ha hb hW (x := c) (y := x) ⟨fun _ => hx, fun _ => hc⟩ hex
     · exact h2 (some c) hc
 
@@ -537,8 +439,8 @@ lemma htop_blk2 (ha : 2 ≤ a) (hb : 2 ≤ b) {W : Submodule k (IxB → k)}
   · exact absurd hc' (InBlk1B_none a b)
   · exact top_of_block1 ha hb hW h2 hc' hcW
 
-lemma exists_blk2 (hb : 1 ≤ b) : ∃ d : Fin (a + b) ⊕ Fin (a + b), ¬ InBlk1 a b d :=
-  ⟨Sum.inl ⟨a, by omega⟩, by simp [InBlk1, spIdx]⟩
+lemma exists_blk2 (hb : 1 ≤ b) : ∃ d : Fin (a + b) ⊕ Fin (a + b), ¬ InFirstBlock a b d :=
+  ⟨Sum.inl ⟨a, by omega⟩, by simp [InFirstBlock, spIdx]⟩
 
 lemma htop_blk1 (ha : 2 ≤ a) (hb : 2 ≤ b) (h2 : (2 : k) ≠ 0) {W : Submodule k (IxB → k)}
     (hW : PtStable (blockIdealB a b k) W) (hle : suppB (k := k) (blk1B a b) ≤ W)
@@ -634,13 +536,13 @@ variable (k)
 (`a, b ≥ 2`).  For `p = 2` the layers are `V_2` and `V_1 + k e_none`, meeting in the polar
 radical `k e_none`; for `p ≠ 2` they are `V_2` and `V_1`. -/
 theorem isReductive_blockIdealB (ha : 2 ≤ a) (hb : 2 ≤ b) :
-    IsReductive k ((Spec ↧(GLHopf k (Option (Fin (a + b) ⊕ Fin (a + b))) ⧸
-      blockIdealB a b k)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k (Option (Fin (a + b) ⊕ Fin (a + b))) ⧸
+      blockIdealB a b k)) := by
   classical
   obtain ⟨d0, hd0⟩ := exists_blk2 (a := a) (by omega : 1 ≤ b)
   have hne₁ : suppB (k := k) (blk2B a b) ≠ ⊤ :=
     suppB_ne_top (c := some (Sum.inl ⟨0, by omega⟩)) (fun h => h (by
-      simp only [InBlk1B_some, InBlk1, spIdx, Sum.elim_inl, id]; omega))
+      simp only [InBlk1B_some, InFirstBlock, spIdx, Sum.elim_inl, id]; omega))
   by_cases h2 : (2 : k) = 0
   · have hle : suppB (k := k) (blk1B a b) ⊔ Submodule.span k {(Pi.single none 1 : IxB → k)} ≤
         suppB (k := k) (blk1B a b ∪ {none}) :=
@@ -706,14 +608,14 @@ noncomputable def blockQuotEquivB :
 /-- **`H = (SO(V_1) × SO(V_2))°`, as a subgroup of `SO_{2(a+b)+1}`, is reductive**
 (`a, b ≥ 2`, every characteristic). -/
 theorem isReductive_blockIdealBA (ha : 2 ≤ a) (hb : 2 ≤ b) :
-    IsReductive k ((Spec ↧((GLHopf k (Option (Fin (a + b) ⊕ Fin (a + b))) ⧸
-      soB k (a + b)) ⧸ blockIdealBA a b k)).asOver (Spec ↧k)) := by
-  haveI : _root_.IsReduced ((GLHopf k (Option (Fin (a + b) ⊕ Fin (a + b))) ⧸
+    IsReductive k (Spec[k] ((GLHopf k (Option (Fin (a + b) ⊕ Fin (a + b))) ⧸
+      soB k (a + b)) ⧸ blockIdealBA a b k)) := by
+  have : _root_.IsReduced ((GLHopf k (Option (Fin (a + b) ⊕ Fin (a + b))) ⧸
       soB k (a + b)) ⧸ blockIdealBA a b k) :=
     isReduced_of_injective (blockQuotEquivB a b k).symm.toAlgEquiv
       (blockQuotEquivB a b k).symm.toAlgEquiv.injective
-  have hC : IsReductive k ((Spec ↧(GLHopf k (Option (Fin (a + b) ⊕ Fin (a + b))) ⧸
-      blockIdealB a b k)).asOver (Spec ↧k)) := isReductive_blockIdealB a b k ha hb
+  have hC : IsReductive k (Spec[k] (GLHopf k (Option (Fin (a + b) ⊕ Fin (a + b))) ⧸
+      blockIdealB a b k)) := isReductive_blockIdealB a b k ha hb
   exact isReductive_of_bialgEquiv (blockQuotEquivB a b k).symm hC
 
 end InA

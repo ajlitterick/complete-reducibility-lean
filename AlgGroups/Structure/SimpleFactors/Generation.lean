@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.Components
-import AlgGroups.Structure.ReductiveDecomposition
-import AlgGroups.Structure.SteinbergTorsion
+import AlgGroups.Structure.Radical.ReductiveDecomposition
 
 /-!
 # Generation of a connected reductive group by a maximal torus and the root subgroups
@@ -33,7 +37,7 @@ namespace GroupScheme
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 omit [IsDomain (A ⧸ I)] in
 /-- The set of all root elements `x_α(a)`, `α ∈ Φ(G, T)`, `a ∈ k`. -/
@@ -52,7 +56,7 @@ lemma rootPt_mem_rootElements {α : CharLattice k I} (hα : α ∈ rootSet I hT.
 
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- The `k`-points of a torus commute. -/
-lemma mul_comm_of_mem_killSubgroup_torus (hT' : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+lemma mul_comm_of_mem_killSubgroup_torus (hT' : IsTorus k (Spec[k] (A ⧸ I)))
     {s t : WithConv (A →ₐ[k] k)} (hs : s ∈ killSubgroup (k := k) I)
     (ht : t ∈ killSubgroup (k := k) I) : s * t = t * s := by
   have h := (torusPointsEquiv I hT').injective

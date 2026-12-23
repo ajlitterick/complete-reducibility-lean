@@ -1,7 +1,10 @@
-import CompleteReducibility.CitedLinearlyReductive
-import CompleteReducibility.NormalCentralizerCR
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import CompleteReducibility.NormalCentraliserCR
 import CompleteReducibility.SemidirectHopf
-import CompleteReducibility.BialgEquivTransportCR
 
 /-!
 # Fixed points of linearly reductive groups and complete reducibility
@@ -9,13 +12,13 @@ import CompleteReducibility.BialgEquivTransportCR
 Let `G = Spec A` be a reductive group over `k = k̄`, possibly disconnected, and `S = Spec B` an affine algebraic group which acts on `G` by automorphisms. Suppose
 the rational modules of `S` are completely reducible. Let `H = C_G(S)°`.
 
-* `isReductive_and_isGCompletelyReducible_iff_centralizerAction`: `H` is reductive, and a subgroup of `H` is `H`-completely reducible iff it is
+* `isReductive_and_isGCompletelyReducible_iff_centraliserAction`: `H` is reductive, and a subgroup of `H` is `H`-completely reducible iff it is
   `G`-completely reducible.
-* `centralizerLinearlyReductiveCR`: the named proposition `CentralizerLinearlyReductiveCR k A` holds (M. Bate, B. Martin, G. Röhrle, *A geometric approach to
+* `centraliserLinearlyReductiveCR`: the named proposition `CentraliserLinearlyReductiveCR k A` holds (M. Bate, B. Martin, G. Röhrle, *A geometric approach to
   complete reducibility*, Invent. Math. 161 (2005), Corollary 3.21, and the remark after it).
 * `closureIdentityIdeal_map_kPointsPullHom`, `isGCompletelyReducible_map_iff_of_surjective_normal`: transport along a closed embedding.
 
-The proof applies `isGCompletelyReducible_normalCentralizer_iff` to the normal subgroup `G` of the semidirect product `G ⋊ S`.
+The proof applies `isGCompletelyReducible_normalCentraliser_iff` to the normal subgroup `G` of the semidirect product `G ⋊ S`.
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -25,8 +28,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
@@ -75,8 +76,9 @@ theorem closureIdentityIdeal_map_kPointsPullHom (Γ : Subgroup (WithConv (A →�
     rwa [sub_add_cancel] at h3
 
 include hφ in
+omit [Algebra.FiniteType k A] in
 /-- Complete reducibility relative to a closed normal subgroup which is given by a surjection of Hopf algebras. -/
-theorem isGCompletelyReducible_map_iff_of_surjective_normal [_root_.IsReduced A] (hred : IsReductive k ((Spec ↧D).asOver (Spec ↧k)))
+theorem isGCompletelyReducible_map_iff_of_surjective_normal [_root_.IsReduced A] (hred : IsReductive k (Spec[k] D))
     (hn : ∀ (g : WithConv (D →ₐ[k] k)) (y : WithConv (A →ₐ[k] k)), ∃ z, g * kPointsPullHom (k := k) φ y * g⁻¹ = kPointsPullHom (k := k) φ z)
     (Y : Subgroup (WithConv (A →ₐ[k] k))) :
     IsGCompletelyReducible k D ((Y.map (kPointsPullHom (k := k) φ)).map (Spec.mapMulEquiv (R := k) (S := D) (T := k)).toMonoidHom) ↔
@@ -93,7 +95,7 @@ theorem isGCompletelyReducible_map_iff_of_surjective_normal [_root_.IsReduced A]
     intro a ha
     change z.ofConv (φ a) = 0
     rw [show φ a = 0 from ha, map_zero]
-  have h1 := isGCompletelyReducible_map_pull_iff_of_isReductive_of_normal K hred hK (Y.map (kPointsPullHom (k := k) e.toBialgHom))
+  have h1 := isGCompletelyReducible_map_pull_iff_of_normal K hred hK (Y.map (kPointsPullHom (k := k) e.toBialgHom))
   have h2 : (Y.map (kPointsPullHom (k := k) e.toBialgHom)).map (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) K)) =
       Y.map (kPointsPullHom (k := k) φ) := by
     rw [Subgroup.map_map]
@@ -133,16 +135,16 @@ private lemma semi_conj [_root_.IsReduced A] (g : WithConv (SemidirectRing hα �
   exact ⟨z, by rw [h, ← h1]⟩
 
 /-- `C_G(S)` in the semidirect product. -/
-private lemma normalCentralizer_semi [_root_.IsReduced A] :
+private lemma normalCentraliser_semi [_root_.IsReduced A] :
     haveI := ker_semiInl_isHopfIdeal hα
-    normalCentralizer (RingHom.ker (semiInl hα).toAlgHom.toRingHom) (semiInr hα) = (fixedPtsAction hα).map (kPointsPullHom (k := k) (semiInl hα)) := by
+    normalCentraliser (RingHom.ker (semiInl hα).toAlgHom.toRingHom) (semiInr hα) = (fixedPtsAction hα).map (kPointsPullHom (k := k) (semiInl hα)) := by
   have := ker_semiInl_isHopfIdeal hα
   ext x
   obtain ⟨g, s, rfl⟩ := exists_semiPt hα x
   have key : ∀ t, semiPt hα 1 t * semiPt hα g 1 = semiPt hα g 1 * semiPt hα 1 t ↔ actPt α t g = g := fun t => by
     rw [semiPt_mul, semiPt_mul, hα.one_act, one_mul, mul_one, mul_one, one_mul]
     exact ⟨fun h => (semiPt_injective hα h).1, fun h => by rw [h]⟩
-  rw [normalCentralizer, Subgroup.mem_inf, mem_ker_semiInl_iff, Subgroup.mem_centralizer_iff]
+  rw [normalCentraliser, Subgroup.mem_inf, mem_ker_semiInl_iff, Subgroup.mem_centralizer_iff]
   constructor
   · rintro ⟨rfl, h⟩
     exact ⟨g, (mem_fixedPtsAction_iff hα g).2 fun t => (key t).1 (h _ ⟨t, kPointsPullHom_semiInr hα t⟩), kPointsPullHom_semiInl hα g⟩
@@ -157,12 +159,12 @@ private lemma normalCentralizer_semi [_root_.IsReduced A] :
 /-- **Centralisers of linearly reductive groups.** Let `S = Spec B` act by automorphisms on the reductive group `G = Spec A`, possibly disconnected, and suppose
 that the rational modules of `S` are completely reducible. Let `H = C_G(S)°`. Then `H` is reductive, and a subgroup of `H` is `H`-completely reducible iff it is
 `G`-completely reducible. -/
-theorem isReductive_and_isGCompletelyReducible_iff_centralizerAction (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hB : HasComplements (k := k) B) :
-    IsReductive k ((Spec ↧(A ⧸ centralizerActionIdentityIdeal hα)).asOver (Spec ↧k)) ∧
-      ∀ X : Subgroup (WithConv ((A ⧸ centralizerActionIdentityIdeal hα) →ₐ[k] k)),
-        IsGCompletelyReducible k (A ⧸ centralizerActionIdentityIdeal hα)
-            (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ centralizerActionIdentityIdeal hα) (T := k)).toMonoidHom) ↔
-          IsGCompletelyReducible k A ((X.map (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (centralizerActionIdentityIdeal hα)))).map
+theorem isReductive_and_isGCompletelyReducible_iff_centraliserAction (hred : IsReductive k (Spec[k] A)) (hB : HasComplements (k := k) B) :
+    IsReductive k (Spec[k] (A ⧸ centraliserActionIdentityIdeal hα)) ∧
+      ∀ X : Subgroup (WithConv ((A ⧸ centraliserActionIdentityIdeal hα) →ₐ[k] k)),
+        IsGCompletelyReducible k (A ⧸ centraliserActionIdentityIdeal hα)
+            (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ centraliserActionIdentityIdeal hα) (T := k)).toMonoidHom) ↔
+          IsGCompletelyReducible k A ((X.map (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (centraliserActionIdentityIdeal hα)))).map
             (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
   have _ := isReduced_of_isReductive hred
   have hD := isReductive_semidirect hα hred (isReductive_of_hasComplements hB)
@@ -175,16 +177,16 @@ theorem isReductive_and_isGCompletelyReducible_iff_centralizerAction (hred : IsR
     obtain ⟨z, hz⟩ := semi_conj hα g y
     rw [hz]
     exact (mem_ker_semiInl_iff hα z 1).2 rfl
-  let J := closureIdentityIdeal (normalCentralizer K (semiInr hα))
-  let I := centralizerActionIdentityIdeal hα
+  let J := closureIdentityIdeal (normalCentraliser K (semiInr hα))
+  let I := centraliserActionIdentityIdeal hα
   have hJI : ∀ a, a ∈ J ↔ semiInl hα a ∈ I := fun a => by
-    change a ∈ closureIdentityIdeal (normalCentralizer K (semiInr hα)) ↔ _
-    rw [normalCentralizer_semi hα]
+    change a ∈ closureIdentityIdeal (normalCentraliser K (semiInr hα)) ↔ _
+    rw [normalCentraliser_semi hα]
     exact closureIdentityIdeal_map_kPointsPullHom (semiInl hα) (semiInl_surjective hα) _ a
   let e : (SemidirectRing hα ⧸ J) ≃ₐc[k] (A ⧸ I) := quotBialgEquivOfSurjective J ((Bialgebra.Quotient.mkBialgHom (R := k) I).comp (semiInl hα))
     (Ideal.Quotient.mk_surjective.comp (semiInl_surjective hα)) fun a => Ideal.Quotient.eq_zero_iff_mem.trans (hJI a).symm
-  refine ⟨isReductive_of_bialgEquiv e.symm (isReductive_normalCentralizer hD K hK hB (semiInr hα)), fun X => ?_⟩
-  have h1 := isGCompletelyReducible_normalCentralizer_iff hD K hK hB (semiInr hα) (X.map (kPointsPullHom (k := k) e.toBialgHom))
+  refine ⟨isReductive_of_bialgEquiv e.symm (isReductive_normalCentraliser hD K hK hB (semiInr hα)), fun X => ?_⟩
+  have h1 := isGCompletelyReducible_normalCentraliser_iff hD K hK hB (semiInr hα) (X.map (kPointsPullHom (k := k) e.toBialgHom))
   have h2 := isGCompletelyReducible_map_kPointsPullHom_iff e X
   have h3 := isGCompletelyReducible_map_iff_of_surjective_normal (semiInl hα) (semiInl_surjective hα) hD (fun g y => by
     obtain ⟨z, hz⟩ := semi_conj hα g y
@@ -197,10 +199,10 @@ theorem isReductive_and_isGCompletelyReducible_iff_centralizerAction (hred : IsR
   exact h2.symm.trans (h1.trans h3)
 
 variable (k) in
-/-- The named proposition `CentralizerLinearlyReductiveCR k A` holds. -/
-theorem centralizerLinearlyReductiveCR (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A] :
-    CentralizerLinearlyReductiveCR k A := fun hred _ _ _ _ _ hB _ hα =>
-  have h := isReductive_and_isGCompletelyReducible_iff_centralizerAction hα hred hB.hasComplements
+/-- The named proposition `CentraliserLinearlyReductiveCR k A` holds. -/
+theorem centraliserLinearlyReductiveCR (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A] :
+    CentraliserLinearlyReductiveCR k A := fun hred _ _ _ _ _ hB _ hα =>
+  have h := isReductive_and_isGCompletelyReducible_iff_centraliserAction hα hred hB.hasComplements
   ⟨h.1, fun X _ => h.2 X⟩
 
 end Action

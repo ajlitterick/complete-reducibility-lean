@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.TupleHopf
-import AlgGroups.Structure.Radical
+import AlgGroups.Structure.Radical.Basic
 
 /-!
 # Products of commuting closed subgroups and the multiplication map
@@ -16,7 +21,7 @@ group schemes:
   projection `G~ → Γ_i ⊆ G`), both bialgebra maps;
 * `productPointsHom Γ : G~(k) →* (κ → G(k))`, injective, with image `∏_i Γ_i`
   (`productPointsHom_mem`, `exists_productPointsHom_eq`);
-* **L17** `productMul Γ hcomm hΓ : A →ₐc[k] ProductRing Γ`, the comorphism of the multiplication
+* `productMul Γ hcomm hΓ : A →ₐc[k] ProductRing Γ`, the comorphism of the multiplication
   map; it is a bialgebra map (checked on `k`-points, using that `k[G~] ⊗ k[G~]` is reduced), so
   `ofBialgHom (productMul …)` is a homomorphism of group schemes (`isMonHom_ofBialgHom`), and on
   points `kPointsPullHom_productMul`: `φ(g) = ∏_i g_i` (product in the order of
@@ -165,7 +170,7 @@ instance [Algebra.FiniteType k A] : Algebra.FiniteType k (ProductRing Γ) :=
 noncomputable def productMk : TupleRing k A κ →ₐc[k] ProductRing Γ :=
   Bialgebra.Quotient.mkBialgHom (R := k) (productIdeal Γ)
 
-/-- **L16**: the comorphism `p_i^* : A → k[G~]` of the `i`-th projection `G~ → G`, a bialgebra
+/-- The comorphism `p_i^* : A → k[G~]` of the `i`-th projection `G~ → G`, a bialgebra
 map. -/
 noncomputable def productProj (i : κ) : A →ₐc[k] ProductRing Γ :=
   (productMk Γ).comp (tupleSingleBialgHom i)
@@ -214,7 +219,7 @@ lemma exists_productPointsHom_eq {f : κ → WithConv (A →ₐ[k] k)} (hf : ∀
   rw [productPointsHom_apply_ofConv]
   exact tuplePointsMulEquiv_symm_single f i a
 
-/-! ### L17: the multiplication map `G~ → G` -/
+/-! ### The multiplication map `G~ → G` -/
 
 /-- The ordered product `∏_i g_i` of a `κ`-tuple (order of `Finset.univ.toList`). -/
 noncomputable def tupleProd {G : Type*} [Monoid G] (f : κ → G) : G :=
@@ -243,7 +248,7 @@ lemma tupleProd_mul_of_commute
   list_prod_map_mul_of_commute (Finset.nodup_toList _) a b
     fun i _ j _ hij => hcomm hij _ (ha i) _ (hb j)
 
-/-- **L17**: the multiplication map is a homomorphism: its comorphism is a bialgebra map. -/
+/-- The multiplication map is a homomorphism: its comorphism is a bialgebra map. -/
 noncomputable def productMul
     (hcomm : Pairwise fun i j => ∀ x ∈ Γ i, ∀ y ∈ Γ j, Commute x y)
     (hΓ : ∀ i g, KillsIdeal k A (vanishingIdeal k A (Γ i)) g → g ∈ Γ i) :
@@ -300,12 +305,12 @@ variable (hcomm : Pairwise fun i j => ∀ x ∈ Γ i, ∀ y ∈ Γ j, Commute x 
 lemma productMul_toAlgHom :
     (productMul Γ hcomm hΓ : A →ₐ[k] ProductRing Γ) = productMulAlgHom Γ := rfl
 
-/-- **L17**: on `k`-points the multiplication map is `(g_i)_i ↦ ∏_i g_i`. -/
+/-- On `k`-points the multiplication map is `(g_i)_i ↦ ∏_i g_i`. -/
 theorem kPointsPullHom_productMul (x : WithConv (ProductRing Γ →ₐ[k] k)) :
     kPointsPullHom (productMul Γ hcomm hΓ) x = tupleProd (productPointsHom Γ x) :=
   comp_productMulAlgHom Γ x
 
-/-- **L17**: the multiplication map `G~ → G` is a homomorphism of group schemes. -/
+/-- The multiplication map `G~ → G` is a homomorphism of group schemes. -/
 theorem isMonHom_productMul : CategoryTheory.IsMonHom (ofBialgHom (productMul Γ hcomm hΓ)) := inferInstance
 
 end Product

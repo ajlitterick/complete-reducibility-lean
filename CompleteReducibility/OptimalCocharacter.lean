@@ -1,10 +1,11 @@
-import AlgGroups.Structure.Kempf.Optimal
-import AlgGroups.Structure.Kempf.SelfNormalizing
-import AlgGroups.Structure.Kempf.CentralizerMaxTorus
-import AlgGroups.Structure.LeviConjugacy
-import AlgGroups.Structure.WeylLength
-import AlgGroups.Structure.Lie.SubtorusWeights
-import CompleteReducibility.GCR
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Kempf.KempfTheorem
+import AlgGroups.Structure.Kempf.SelfNormalising
+import AlgGroups.Structure.Kempf.CentraliserMaxTorus
 import CompleteReducibility.AdjoinCentralisingTorus
 
 /-!
@@ -47,10 +48,10 @@ Let `G = Spec A` be connected reductive, `N` a conjugation-invariant length, and
 `Lie G` with `m(v, μ) > 0` for some `μ`. Then the ratio `m(v, γ) / N γ` over nontrivial `γ` has a
 maximum `κ > 0`, and for every `G`-completely reducible `H ≤ G(k)` stabilising the line `k v`
 there is a nontrivial `γ` with ratio `κ` and `H ≤ L_γ`. -/
-theorem exists_optimal_cochar_levi_of_gcr_stabilises_line [IsDomain A] (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    {N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ} (hN : IsConjInvariantLength k A N)
+theorem exists_optimal_cochar_levi_of_gcr_stabilises_line [IsDomain A] (hred : IsReductive k (Spec[k] A))
+    {N : Cocharacter k (Spec[k] A) → ℝ} (hN : IsConjInvariantLength k A N)
     (hK : KempfOptimal k A N) {v : PointDerivation k A} (hv : v ≠ 0)
-    (hunst : ∃ ν₀ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), 0 < minWeight ν₀ v) :
+    (hunst : ∃ ν₀ : Cocharacter k (Spec[k] A), 0 < minWeight ν₀ v) :
     ∃ κ : ℝ, 0 < κ ∧
       (∃ γ₀, γ₀ ≠ trivialCocharacter k _ ∧ kempfRatio N v γ₀ = κ) ∧
       (∀ γ, γ ≠ trivialCocharacter k _ → kempfRatio N v γ ≤ κ) ∧
@@ -94,17 +95,17 @@ such that every cocharacter centralising `J` and `S` factors through `S` (true f
 of `C_G(J)°`). Let `c ∈ Y(S)`, `χ ∈ X(S)` with `⟨χ, c⟩ > 0`, and `v ≠ 0` in `Lie(G)^J ∩ Lie(G)_χ`.
 For a conjugation-invariant length `N` satisfying Kempf's theorem, `m(v, ·)/N` has a maximum
 `κ > 0` over nontrivial cocharacters, attained at a nontrivial `γ ∈ Y(S)`. -/
-theorem exists_optimal_cochar_factorsThrough_torus_of_gcr (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    {N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ} (hN : IsConjInvariantLength k A N)
+theorem exists_optimal_cochar_factorsThrough_torus_of_gcr (hred : IsReductive k (Spec[k] A))
+    {N : Cocharacter k (Spec[k] A) → ℝ} (hN : IsConjInvariantLength k A N)
     (hK : KempfOptimal k A N) (J : Subgroup (WithConv (A →ₐ[k] k)))
     (hJ : IsGCompletelyReducible k A (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
     (I_S : Ideal A) [I_S.IsHopfIdeal k] [IsDomain (A ⧸ I_S)]
-    (hTS : IsTorus k ((Spec ↧(A ⧸ I_S)).asOver (Spec ↧k)))
+    (hTS : IsTorus k (Spec[k] (A ⧸ I_S)))
     (hSJ : ∀ s, KillsIdeal k A I_S s → ∀ x ∈ J, Commute x s)
-    (hmax : ∀ γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (hmax : ∀ γ : Cocharacter k (Spec[k] A),
       (∀ lam : kˣ, ∀ x ∈ J, Commute x (cocharEval (k := k) γ lam)) →
       dynamicLeviIdeal k A γ ≤ I_S → CocharFactorsThrough I_S γ)
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I_S c)
+    {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I_S c)
     {χ : CharLattice k I_S} (hχ : 0 < cocharLatticeOf I_S c hc χ)
     {v : PointDerivation k A} (hv : v ≠ 0) (hvJ : v ∈ lieFixed J)
     (hvχ : v ∈ pdWeightSpace I_S hTS χ) :
@@ -112,13 +113,13 @@ theorem exists_optimal_cochar_factorsThrough_torus_of_gcr (hred : IsReductive k 
       (∀ γ, γ ≠ trivialCocharacter k _ → kempfRatio N v γ ≤ κ) ∧
       ∃ γ, CocharFactorsThrough I_S γ ∧ γ ≠ trivialCocharacter k _ ∧ kempfRatio N v γ = κ := by
   let e := Spec.mapMulEquiv (R := k) (S := A) (T := k)
-  have hunst : ∃ ν₀ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), 0 < minWeight ν₀ v :=
+  have hunst : ∃ ν₀ : Cocharacter k (Spec[k] A), 0 < minWeight ν₀ v :=
     ⟨c, by rw [minWeight_eq_of_mem_pdWeightSpace I_S hTS hv hvχ hc]; exact hχ⟩
   obtain ⟨κ, hκ, -, hle, hH⟩ := exists_optimal_cochar_levi_of_gcr_stabilises_line hred hN hK hv hunst
   let Sk : Set (WithConv (A →ₐ[k] k)) := {s | KillsIdeal k A I_S s}
   let H := Subgroup.closure ((J : Set (WithConv (A →ₐ[k] k))) ∪ Sk)
   have hHmap : H.map e.toMonoidHom = Subgroup.closure (((J.map e.toMonoidHom :
-      Subgroup (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k))) : Set _) ∪
+      Subgroup (Points (Spec[k] A) (baseSpec k))) : Set _) ∪
       {p | ∃ s : WithConv (A →ₐ[k] k), KillsIdeal k A I_S s ∧ e s = p}) := by
     rw [MonoidHom.map_closure, Set.image_union, Subgroup.coe_map]
     rfl
@@ -143,38 +144,38 @@ theorem exists_optimal_cochar_factorsThrough_torus_of_gcr (hred : IsReductive k 
       hkill s (Subgroup.subset_closure (Or.inr hs))
   exact ⟨κ, hκ, hle, γ, hmax γ hγJ hγS, hγ1, hγκ⟩
 
-/-- The previous result with `S` a maximal torus of `C_G(J)°` and `N` the Weyl length.** Here
+/-- **The previous result with `S` a maximal torus of `C_G(J)°` and `N` the Weyl length.** Here
 `I_S = I.comap (mk IC)` for `IC = C_G(J)°` and `IsMaxTorusIdeal k (A ⧸ IC) I` (as produced by
-`exists_maxTorus_centralizerIdentity_levi`), and `N = weylLength hT` for a maximal torus
+`exists_maxTorus_centraliserIdentity_levi`), and `N = weylLength hT` for a maximal torus
 `T = Spec (A ⧸ I_T)` of `G`. -/
-theorem exists_optimal_cochar_factorsThrough_torus_of_gcr_weylLength (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_optimal_cochar_factorsThrough_torus_of_gcr_weylLength (hred : IsReductive k (Spec[k] A))
     {I_T : Ideal A} [I_T.IsHopfIdeal k] [IsDomain (A ⧸ I_T)] (hT : IsMaxTorusIdeal k A I_T)
-    (hK : KempfOptimal k A (weylLength hT)) (J : Subgroup (WithConv (A →ₐ[k] k)))
+    (J : Subgroup (WithConv (A →ₐ[k] k)))
     (hJ : IsGCompletelyReducible k A (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
-    {I : Ideal (A ⧸ centralizerIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k))))}
-    (hS : IsMaxTorusIdeal k (A ⧸ centralizerIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) I)
-    [(I.comap (Ideal.Quotient.mk (centralizerIdentityIdeal k A
+    {I : Ideal (A ⧸ centraliserIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k))))}
+    (hS : IsMaxTorusIdeal k (A ⧸ centraliserIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) I)
+    [(I.comap (Ideal.Quotient.mk (centraliserIdentityIdeal k A
       (J : Set (WithConv (A →ₐ[k] k)))))).IsHopfIdeal k]
-    [IsDomain (A ⧸ I.comap (Ideal.Quotient.mk (centralizerIdentityIdeal k A
+    [IsDomain (A ⧸ I.comap (Ideal.Quotient.mk (centraliserIdentityIdeal k A
       (J : Set (WithConv (A →ₐ[k] k))))))]
-    (hTS : IsTorus k ((Spec ↧(A ⧸ I.comap (Ideal.Quotient.mk (centralizerIdentityIdeal k A
-      (J : Set (WithConv (A →ₐ[k] k))))))).asOver (Spec ↧k)))
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    (hc : CocharFactorsThrough (I.comap (Ideal.Quotient.mk (centralizerIdentityIdeal k A
+    (hTS : IsTorus k (Spec[k] (A ⧸ I.comap (Ideal.Quotient.mk (centraliserIdentityIdeal k A
+      (J : Set (WithConv (A →ₐ[k] k))))))))
+    {c : Cocharacter k (Spec[k] A)}
+    (hc : CocharFactorsThrough (I.comap (Ideal.Quotient.mk (centraliserIdentityIdeal k A
       (J : Set (WithConv (A →ₐ[k] k)))))) c)
-    {χ : CharLattice k (I.comap (Ideal.Quotient.mk (centralizerIdentityIdeal k A
+    {χ : CharLattice k (I.comap (Ideal.Quotient.mk (centraliserIdentityIdeal k A
       (J : Set (WithConv (A →ₐ[k] k))))))}
     (hχ : 0 < cocharLatticeOf _ c hc χ)
     {v : PointDerivation k A} (hv : v ≠ 0) (hvJ : v ∈ lieFixed J)
     (hvχ : v ∈ pdWeightSpace _ hTS χ) :
     ∃ κ : ℝ, 0 < κ ∧
       (∀ γ, γ ≠ trivialCocharacter k _ → kempfRatio (weylLength hT) v γ ≤ κ) ∧
-      ∃ γ, CocharFactorsThrough (I.comap (Ideal.Quotient.mk (centralizerIdentityIdeal k A
+      ∃ γ, CocharFactorsThrough (I.comap (Ideal.Quotient.mk (centraliserIdentityIdeal k A
         (J : Set (WithConv (A →ₐ[k] k)))))) γ ∧
         γ ≠ trivialCocharacter k _ ∧ kempfRatio (weylLength hT) v γ = κ :=
-  exists_optimal_cochar_factorsThrough_torus_of_gcr hred (isConjInvariantLength_weylLength hT) hK J hJ _ hTS
-    (fun _ hs _ hx => commute_of_killsIdeal_comap_centralizerIdentity J hs hx)
-    (fun γ hγJ hγS => cocharFactorsThrough_maxTorus_centralizerIdentity J hS γ hγJ hγS)
+  exists_optimal_cochar_factorsThrough_torus_of_gcr hred (isConjInvariantLength_weylLength hT) (kempfOptimal_weylLength hred hT) J hJ _ hTS
+    (fun _ hs _ hx => commute_of_killsIdeal_comap_centraliserIdentity J hs hx)
+    (fun γ hγJ hγS => cocharFactorsThrough_maxTorus_centraliserIdentity J hS γ hγJ hγS)
     hc hχ hv hvJ hvχ
 
 end Torus

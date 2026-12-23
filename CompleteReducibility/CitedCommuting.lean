@@ -1,15 +1,17 @@
-import CompleteReducibility.CommutingProducts
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.SimpleFactorCR
-import AlgGroups.Structure.SimpleFactors.Classification
 
 /-!
 # Commuting complete reducibility subgroups (cited)
 
 Results of Bate, Martin and Röhrle, *Complete reducibility and commuting subgroups*, J. reine angew.
 Math. 621 (2008), 213-235, on products of commuting subgroups, stated as propositions
-(`def … : Prop`). Theorems that use them take them as hypotheses. The third is proved in a later file.
+(`def … : Prop`). Theorems that use them take them as hypotheses. `GCRProductIffIdentityComponent` is proved in a later file.
 
-* `CommutingConnectedGCRProduct` (Theorem 1.3),
 * `ClassicalFactorCommutingGCR` (Theorem 4.6),
 * `GCRProductIffIdentityComponent` (Proposition 5.6, first assertion).
 
@@ -24,25 +26,8 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 variable (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
-
-/-- **Products of commuting `G`-cr subgroups (cited).** Let `G = Spec A` be a connected reductive
-group over `k = k̄` of characteristic `p ≥ 0`, with maximal torus `T = Spec (A ⧸ I)`. Suppose that
-`p` is good for `G` or `p > 3`. If `X` and `Y` are commuting connected closed `G`-completely
-reducible subgroups of `G`, then `XY` is `G`-completely reducible.
-
-Source: M. Bate, B. Martin, G. Röhrle, *Complete reducibility and commuting subgroups*, J. reine
-angew. Math. 621 (2008), 213–235, Theorem 1.3, p. 214: "Suppose that `G` is connected and that `p`
-is good for `G` or `p > 3`. Let `A` and `B` be commuting connected `G`-completely reducible
-subgroups of `G`. Then `AB` is `G`-completely reducible." Here `p = 0` counts as good
-(`IsGoodCharGroup` holds for `p` not a bad prime) and `ringChar k = p`. -/
-def CommutingConnectedGCRProduct [IsDomain A] : Prop :=
-  ∀ (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (I : Ideal A) [I.IsHopfIdeal k]
-    [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I),
-    (IsGoodCharGroup I hred hT (ringChar k) ∨ 3 < ringChar k) → CommutingConnectedProductGCR k A
 
 /-- A simple Dynkin type of classical type: `A_n`, `B_n`, `C_n` or `D_n`. -/
 def SimpleDynkinType.IsClassical : SimpleDynkinType → Prop
@@ -63,7 +48,7 @@ Lemma 4.3 there). Goodness of `p` for `H_C` is the table condition on its type
 (`SimpleDynkinType.IsGoodChar`), as in BMR §2.1. -/
 def ClassicalFactorCommutingGCR : Prop :=
   ∀ (B : Type u) [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B] [IsDomain B]
-    (hred : IsReductive k ((Spec ↧B).asOver (Spec ↧k))) (I : Ideal B) [I.IsHopfIdeal k]
+    (hred : IsReductive k (Spec[k] B)) (I : Ideal B) [I.IsHopfIdeal k]
     [IsDomain (B ⧸ I)] (hT : IsMaxTorusIdeal k B I) (b : (reductiveRootDatum I hred hT).Base)
     (C : GroupRootComponent I hred hT),
     (simpleFactorType I hred hT b C).IsClassical →
@@ -80,14 +65,14 @@ and only if `X°Y°` is.
 
 Source: M. Bate, B. Martin, G. Röhrle, *Complete reducibility and commuting subgroups*, J. reine
 angew. Math. 621 (2008), 213–235, Proposition 5.6, p. 233 (first assertion; "Let `A`, `B` be
-`G`-completely reducible subgroups of `G` such that `A` normalizes `B`, `A⁰` centralizes `B⁰` and
+`G`-completely reducible subgroups of `G` such that `A` normalises `B`, `A⁰` centralises `B⁰` and
 the index of `(AB)⁰` in `AB` is coprime to `p`. Then `AB` is `G`-completely reducible if and only if
 `(AB)⁰` is `G`-completely reducible"; the proof notes `(AB)⁰ = A⁰B⁰`). The final sentence of the
 proposition (`p` good for `G⁰'`) is not encoded.
 
 Proved: `gcrProductIffIdentityComponent` in `CompleteReducibility.ProductIdentityComponentCR`. -/
 def GCRProductIffIdentityComponent : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ (K₁ K₂ K₁' K₂' : Ideal A) [K₁.IsHopfIdeal k] [K₂.IsHopfIdeal k] [K₁'.IsHopfIdeal k]
       [K₂'.IsHopfIdeal k] [K₁'.IsPrime] [K₂'.IsPrime],
       killSubgroup (k := k) K₁' ≤ killSubgroup (k := k) K₁ →

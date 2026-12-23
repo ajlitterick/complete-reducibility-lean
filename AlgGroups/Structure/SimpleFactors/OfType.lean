@@ -1,6 +1,10 @@
-import AlgGroups.Structure.SimpleFactors.Classification
-import AlgGroups.Structure.SimplyConnected
-import AlgGroups.Structure.SubgroupRankBound
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.RootDatum.SimplyConnected
+import AlgGroups.Structure.Subgroups.SubgroupRankBound
 
 /-!
 # The simple factors of a group of Dynkin type `t`
@@ -62,7 +66,7 @@ section Group
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A] [IsDomain A] {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
 
 /-- **The simple factors of a group of Dynkin type `t`**: for a suitable base each has type `t`, and
 there is at least one. -/

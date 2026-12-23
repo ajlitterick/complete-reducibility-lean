@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.TensorProduct.Basis
@@ -24,7 +29,7 @@ variable {k : Type*} [Field k]
 /-! ### Divided powers -/
 
 /-- The relations which involve only the `Xₙ`, or only the `Yₙ`. -/
-structure Dv {V : Type*} [AddCommGroup V] [Module k V] (F : Fam k V) : Prop where
+structure DividedPowerRelations {V : Type*} [AddCommGroup V] [Module k V] (F : OperatorFamily k V) : Prop where
   X_zero : ∀ v, F.X 0 v = v
   Y_zero : ∀ v, F.Y 0 v = v
   X_mul : ∀ a b v, F.X a (F.X b v) = ((a + b).choose a : k) • F.X (a + b) v
@@ -33,23 +38,23 @@ structure Dv {V : Type*} [AddCommGroup V] [Module k V] (F : Fam k V) : Prop wher
 section defs
 variable {V W U : Type*} [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W] [AddCommGroup U] [Module k U]
 
-theorem Lev.dv {p q : ℕ} {F : Fam k V} (hF : Lev p q F) : Dv F := ⟨hF.X_zero, hF.Y_zero, hF.X_mul, hF.Y_mul⟩
+theorem Lev.dv {p q : ℕ} {F : OperatorFamily k V} (hF : Lev p q F) : DividedPowerRelations F := ⟨hF.X_zero, hF.Y_zero, hF.X_mul, hF.Y_mul⟩
 
 /-- The tensor product of two families. -/
-noncomputable def tens (F : Fam k V) (G : Fam k W) : Fam k (V ⊗[k] W) where
+noncomputable def tens (F : OperatorFamily k V) (G : OperatorFamily k W) : OperatorFamily k (V ⊗[k] W) where
   X n := ∑ z ∈ Finset.antidiagonal n, TensorProduct.map (F.X z.1) (G.X z.2)
   Y n := ∑ z ∈ Finset.antidiagonal n, TensorProduct.map (F.Y z.1) (G.Y z.2)
 
-theorem tens_X (F : Fam k V) (G : Fam k W) (n : ℕ) (v : V) (w : W) :
+theorem tens_X (F : OperatorFamily k V) (G : OperatorFamily k W) (n : ℕ) (v : V) (w : W) :
     (tens F G).X n (v ⊗ₜ w) = ∑ z ∈ Finset.antidiagonal n, F.X z.1 v ⊗ₜ[k] G.X z.2 w := by
   simp [tens, LinearMap.sum_apply]
 
-theorem tens_Y (F : Fam k V) (G : Fam k W) (n : ℕ) (v : V) (w : W) :
+theorem tens_Y (F : OperatorFamily k V) (G : OperatorFamily k W) (n : ℕ) (v : V) (w : W) :
     (tens F G).Y n (v ⊗ₜ w) = ∑ z ∈ Finset.antidiagonal n, F.Y z.1 v ⊗ₜ[k] G.Y z.2 w := by
   simp [tens, LinearMap.sum_apply]
 
 /-- It is enough to compare operators on pure tensors. -/
-theorem hom_of_tmul {F : Fam k (V ⊗[k] W)} {G : Fam k U} {φ : V ⊗[k] W →ₗ[k] U}
+theorem hom_of_tmul {F : OperatorFamily k (V ⊗[k] W)} {G : OperatorFamily k U} {φ : V ⊗[k] W →ₗ[k] U}
     {q : ℕ}
     (h : ∀ n < q, ∀ v w, φ (F.X n (v ⊗ₜ w)) = G.X n (φ (v ⊗ₜ w)) ∧ φ (F.Y n (v ⊗ₜ w)) = G.Y n (φ (v ⊗ₜ w))) : F.Hom q G φ := by
   intro n hn t
@@ -57,11 +62,11 @@ theorem hom_of_tmul {F : Fam k (V ⊗[k] W)} {G : Fam k U} {φ : V ⊗[k] W →�
   | tmul v w => exact h n hn v w
   | add x y hx hy => simp only [map_add, hx.1, hy.1, hx.2, hy.2, and_self]
 
-theorem Hom.comp {F : Fam k V} {G : Fam k W} {H : Fam k U} {q : ℕ} {φ : V →ₗ[k] W} {ψ : W →ₗ[k] U} (hψ : G.Hom q H ψ) (hφ : F.Hom q G φ) :
+theorem Hom.comp {F : OperatorFamily k V} {G : OperatorFamily k W} {H : OperatorFamily k U} {q : ℕ} {φ : V →ₗ[k] W} {ψ : W →ₗ[k] U} (hψ : G.Hom q H ψ) (hφ : F.Hom q G φ) :
     F.Hom q H (ψ ∘ₗ φ) := fun n hn v => by
   simp only [LinearMap.comp_apply, (hφ n hn v).1, (hφ n hn v).2, (hψ n hn _).1, (hψ n hn _).2, and_self]
 
-theorem Hom.rTensor {F : Fam k V} {F' : Fam k U} {q : ℕ} {φ : V →ₗ[k] U} (hφ : F.Hom q F' φ) (G : Fam k W) :
+theorem Hom.rTensor {F : OperatorFamily k V} {F' : OperatorFamily k U} {q : ℕ} {φ : V →ₗ[k] U} (hφ : F.Hom q F' φ) (G : OperatorFamily k W) :
     (tens F G).Hom q (tens F' G) (LinearMap.rTensor W φ) := hom_of_tmul fun n hn v w => by
   rw [tens_X, tens_Y, map_sum, map_sum, LinearMap.rTensor_tmul, tens_X, tens_Y]
   exact ⟨Finset.sum_congr rfl fun z hz => by
@@ -69,7 +74,7 @@ theorem Hom.rTensor {F : Fam k V} {F' : Fam k U} {q : ℕ} {φ : V →ₗ[k] U} 
     Finset.sum_congr rfl fun z hz => by
       rw [Finset.mem_antidiagonal] at hz; rw [LinearMap.rTensor_tmul, (hφ _ (by omega) _).2]⟩
 
-theorem Hom.lTensor {F : Fam k V} {F' : Fam k U} {q : ℕ} {φ : V →ₗ[k] U} (hφ : F.Hom q F' φ) (G : Fam k W) :
+theorem Hom.lTensor {F : OperatorFamily k V} {F' : OperatorFamily k U} {q : ℕ} {φ : V →ₗ[k] U} (hφ : F.Hom q F' φ) (G : OperatorFamily k W) :
     (tens G F).Hom q (tens G F') (LinearMap.lTensor W φ) := hom_of_tmul fun n hn v w => by
   rw [tens_X, tens_Y, map_sum, map_sum, LinearMap.lTensor_tmul, tens_X, tens_Y]
   exact ⟨Finset.sum_congr rfl fun z hz => by
@@ -97,7 +102,7 @@ theorem sum_assoc {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → ℕ → �
     obtain ⟨h1, rfl⟩ := h; rfl
   · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ _; rfl
 
-theorem hom_assoc (q : ℕ) (F : Fam k V) (G : Fam k W) (H : Fam k U) :
+theorem hom_assoc (q : ℕ) (F : OperatorFamily k V) (G : OperatorFamily k W) (H : OperatorFamily k U) :
     (tens (tens F G) H).Hom q (tens F (tens G H)) (TensorProduct.assoc k V W U).toLinearMap := hom_of_tmul fun n _ t u => by
   induction t with
   | add x y hx hy => simp only [add_tmul, map_add, hx.1, hy.1, hx.2, hy.2, and_self]
@@ -105,7 +110,7 @@ theorem hom_assoc (q : ℕ) (F : Fam k V) (G : Fam k W) (H : Fam k U) :
     simp only [tens_X, tens_Y, LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul, sum_tmul, tmul_sum, map_sum]
     exact ⟨sum_assoc n fun a b c => F.X a v ⊗ₜ[k] (G.X b w ⊗ₜ[k] H.X c u), sum_assoc n fun a b c => F.Y a v ⊗ₜ[k] (G.Y b w ⊗ₜ[k] H.Y c u)⟩
 
-theorem Hom.symm {F : Fam k V} {G : Fam k W} {q : ℕ} (e : V ≃ₗ[k] W) (h : F.Hom q G e.toLinearMap) :
+theorem Hom.symm {F : OperatorFamily k V} {G : OperatorFamily k W} {q : ℕ} (e : V ≃ₗ[k] W) (h : F.Hom q G e.toLinearMap) :
     G.Hom q F e.symm.toLinearMap := fun n hn w => by
   have := h n hn (e.symm w)
   simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at this ⊢
@@ -141,7 +146,7 @@ theorem sum_choose_mul {M : Type*} [AddCommGroup M] [Module k M] (a b : ℕ) (f 
       · rw [Nat.choose_eq_zero_of_lt (by omega : c < z.1)]; simp
       · rw [Nat.choose_eq_zero_of_lt (by omega : d < z.2)]; simp
 
-theorem Dv.tens {F : Fam k V} {G : Fam k W} (hF : Dv F) (hG : Dv G) : Dv (tens F G) where
+theorem DividedPowerRelations.tens {F : OperatorFamily k V} {G : OperatorFamily k W} (hF : DividedPowerRelations F) (hG : DividedPowerRelations G) : DividedPowerRelations (tens F G) where
   X_zero v := by
     suffices h : (SL2Family.tens F G).X 0 = LinearMap.id by rw [h]; rfl
     refine TensorProduct.ext' fun v w => ?_
@@ -166,7 +171,7 @@ theorem Dv.tens {F : Fam k V} {G : Fam k W} (hF : Dv F) (hG : Dv G) : Dv (tens F
     simp only [tens_Y, hF.Y_mul, hG.Y_mul, smul_tmul_smul]
 
 section one
-variable {F : Fam k V} {G : Fam k W} (hF : Dv F) (hG : Dv G)
+variable {F : OperatorFamily k V} {G : OperatorFamily k W} (hF : DividedPowerRelations F) (hG : DividedPowerRelations G)
 include hF hG
 
 theorem tens_X_one (v : V) (w : W) : (tens F G).X 1 (v ⊗ₜ w) = F.X 1 v ⊗ₜ w + v ⊗ₜ G.X 1 w := by
@@ -176,13 +181,13 @@ theorem tens_Y_one (v : V) (w : W) : (tens F G).Y 1 (v ⊗ₜ w) = F.Y 1 v ⊗�
   rw [tens_Y, Finset.Nat.sum_antidiagonal_succ]; simp [hF.Y_zero, hG.Y_zero, add_comm]
 
 theorem tens_h (v : V) (w : W) : (tens F G).h (v ⊗ₜ w) = F.h v ⊗ₜ w + v ⊗ₜ G.h w := by
-  rw [Fam.h_apply, tens_X_one hF hG, tens_Y_one hF hG, map_add, map_add, tens_X_one hF hG, tens_X_one hF hG, tens_Y_one hF hG,
-    tens_Y_one hF hG, Fam.h_apply, Fam.h_apply, sub_tmul, tmul_sub]
+  rw [OperatorFamily.h_apply, tens_X_one hF hG, tens_Y_one hF hG, map_add, map_add, tens_X_one hF hG, tens_X_one hF hG, tens_Y_one hF hG,
+    tens_Y_one hF hG, OperatorFamily.h_apply, OperatorFamily.h_apply, sub_tmul, tmul_sub]
   abel
 
 end one
 
-theorem Lev.tens {p q : ℕ} [CharP k p] (hp : p.Prime) {F : Fam k V} {G : Fam k W} (hF : Lev p q F) (hG : Lev p q G) :
+theorem Lev.tens {p q : ℕ} [CharP k p] (hp : p.Prime) {F : OperatorFamily k V} {G : OperatorFamily k W} (hF : Lev p q F) (hG : Lev p q G) :
     Lev p q (tens F G) := by
   have hD := hF.dv.tens hG.dv
   have hsm : ∀ (n : ℕ) (z : ℕ × ℕ), z ∈ Finset.antidiagonal n → (2 * n : k) = 2 * z.1 + 2 * z.2 := fun n z hz => by
@@ -281,16 +286,16 @@ theorem Lev.tens {p q : ℕ} [CharP k p] (hp : p.Prime) {F : Fam k V} {G : Fam k
 /-! ### Families on which the first Frobenius kernel is trivial -/
 
 /-- The family `X_{pn} = Gₙ`, and `X_m = 0` if `p ∤ m`. -/
-noncomputable def flat (p : ℕ) (G : Fam k W) : Fam k W where
+noncomputable def flat (p : ℕ) (G : OperatorFamily k W) : OperatorFamily k W where
   X n := if p ∣ n then G.X (n / p) else 0
   Y n := if p ∣ n then G.Y (n / p) else 0
 
-theorem flat_X_mul {p : ℕ} (hp : p.Prime) (G : Fam k W) (n : ℕ) : (flat p G).X (p * n) = G.X n := by
+theorem flat_X_mul {p : ℕ} (hp : p.Prime) (G : OperatorFamily k W) (n : ℕ) : (flat p G).X (p * n) = G.X n := by
   simp [flat, Nat.mul_div_cancel_left n hp.pos]
-theorem flat_Y_mul {p : ℕ} (hp : p.Prime) (G : Fam k W) (n : ℕ) : (flat p G).Y (p * n) = G.Y n := by
+theorem flat_Y_mul {p : ℕ} (hp : p.Prime) (G : OperatorFamily k W) (n : ℕ) : (flat p G).Y (p * n) = G.Y n := by
   simp [flat, Nat.mul_div_cancel_left n hp.pos]
-theorem flat_X_of_not_dvd {p n : ℕ} (G : Fam k W) (h : ¬ p ∣ n) : (flat p G).X n = 0 := ite_eq_right h
-theorem flat_Y_of_not_dvd {p n : ℕ} (G : Fam k W) (h : ¬ p ∣ n) : (flat p G).Y n = 0 := ite_eq_right h
+theorem flat_X_of_not_dvd {p n : ℕ} (G : OperatorFamily k W) (h : ¬ p ∣ n) : (flat p G).X n = 0 := ite_eq_right h
+theorem flat_Y_of_not_dvd {p n : ℕ} (G : OperatorFamily k W) (h : ¬ p ∣ n) : (flat p G).Y n = 0 := ite_eq_right h
 
 theorem choose_mul_mul (k : Type*) [Field k] (p : ℕ) [CharP k p] (hp : p.Prime) (n m : ℕ) :
     ((p * n).choose (p * m) : k) = (n.choose m : k) := by
@@ -307,11 +312,11 @@ theorem choose_eq_zero_of_not_dvd (k : Type*) [Field k] (p : ℕ) [CharP k p] (h
   rw [Nat.mul_mod_right, Nat.choose_eq_zero_of_lt (Nat.pos_of_ne_zero fun h' => h (Nat.dvd_of_mod_eq_zero h')), zero_mul] at h1
   simpa using CharP.natCast_eq_natCast' k p h1
 
-theorem lev_flat {p q : ℕ} [CharP k p] (hp : p.Prime) (hle : p ≤ q) {G : Fam k W} (hG : Dv G) : Lev p q (flat p G) := by
+theorem lev_flat {p q : ℕ} [CharP k p] (hp : p.Prime) (hle : p ≤ q) {G : OperatorFamily k W} (hG : DividedPowerRelations G) : Lev p q (flat p G) := by
   have h1 : ¬ p ∣ 1 := fun h => hp.one_lt.ne' (Nat.dvd_one.1 h)
   have hX1 := flat_X_of_not_dvd G h1
   have hY1 := flat_Y_of_not_dvd G h1
-  have hh : (flat p G).h = 0 := by rw [Fam.h, hX1, hY1]; simp
+  have hh : (flat p G).h = 0 := by rw [OperatorFamily.h, hX1, hY1]; simp
   have hn : ∀ n (T : W →ₗ[k] W), (¬ p ∣ n → T = 0) → ∀ v, (n : k) • T v = 0 := fun n T hT v => by
     by_cases h : p ∣ n
     · rw [(CharP.cast_eq_zero_iff k p n).2 h, zero_smul]
@@ -343,7 +348,7 @@ theorem lev_flat {p q : ℕ} [CharP k p] (hp : p.Prime) (hle : p ≤ q) {G : Fam
   · rw [hh, zero_pow hp.ne_zero]
 
 /-- If the relations hold for all `n` then `[h, Xₙ] = 2n Xₙ` and `[h, Yₙ] = -2n Yₙ` follow. -/
-theorem Dv.lev {p q : ℕ} (hle : p ≤ q) {F : Fam k V} (hF : Dv F)
+theorem DividedPowerRelations.lev {p q : ℕ} (hle : p ≤ q) {F : OperatorFamily k V} (hF : DividedPowerRelations F)
     (relX : ∀ n v, F.X (n + 1) (F.Y 1 v) = F.Y 1 (F.X (n + 1) v) + F.h (F.X n v) - (n : k) • F.X n v)
     (relY : ∀ n v, F.X 1 (F.Y (n + 1) v) = F.Y (n + 1) (F.X 1 v) + F.Y n (F.h v) - (n : k) • F.Y n v)
     (h_pow : ∀ v, (F.h ^ p) v = F.h v) : Lev p q F := by
@@ -356,7 +361,7 @@ theorem Dv.lev {p q : ℕ} (hle : p ≤ q) {F : Fam k V} (hF : Dv F)
     · simp [hF.X_zero]
     have e1 := X_one_X (n + 1) (F.Y 1 v)
     rw [relX (n + 1)] at e1
-    have e2 : F.X 1 (F.Y 1 v) = F.Y 1 (F.X 1 v) + F.h v := by rw [Fam.h_apply]; abel
+    have e2 : F.X 1 (F.Y 1 v) = F.Y 1 (F.X 1 v) + F.h v := by rw [OperatorFamily.h_apply]; abel
     rw [e2, map_add, relX, X_one_X, X_one_X, map_smul, map_smul] at e1
     push_cast at e1 ⊢
     rw [← sub_eq_zero] at e1 ⊢
@@ -364,7 +369,7 @@ theorem Dv.lev {p q : ℕ} (hle : p ≤ q) {F : Fam k V} (hF : Dv F)
     module
   · rcases n with _ | n
     · simp [hF.Y_zero]
-    rw [Fam.h_apply F (F.Y (n + 1) v), Y_one_Y, map_smul, relY, relY, map_sub, map_add, map_smul, Y_one_Y, Y_one_Y, Y_one_Y]
+    rw [OperatorFamily.h_apply F (F.Y (n + 1) v), Y_one_Y, map_smul, relY, relY, map_sub, map_add, map_smul, Y_one_Y, Y_one_Y, Y_one_Y]
     push_cast
     module
 

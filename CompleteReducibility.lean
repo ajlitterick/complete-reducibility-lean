@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups
 import CompleteReducibility.GCR
 import CompleteReducibility.OptimalCocharacter
@@ -13,14 +18,17 @@ import CompleteReducibility.UnipotentConjugacy
 import CompleteReducibility.AdjoinCentralisingTorus
 import CompleteReducibility.CitedResults
 import CompleteReducibility.NormalSubgroupCR
-import CompleteReducibility.ReductiveCentralizer
+import CompleteReducibility.ReductiveCentraliser
 import CompleteReducibility.NormaliserProduct
 import CompleteReducibility.Hereditary
+import CompleteReducibility.HereditaryExamples
 import CompleteReducibility.CitedLinearlyReductive
 import CompleteReducibility.DoubleCentraliser
 import CompleteReducibility.UnipotentCentraliser
-import CompleteReducibility.ClosedSubgroupCR
+import CompleteReducibility.AffineClosedSubgroupCR
 import CompleteReducibility.CommutingProducts
+import CompleteReducibility.CommutingSubgroups
+import CompleteReducibility.ComponentIndex
 import CompleteReducibility.CitedProducts
 import CompleteReducibility.CommutingReductive
 import CompleteReducibility.SimpleFactorCR
@@ -70,7 +78,7 @@ import CompleteReducibility.KempfConsequences
 import CompleteReducibility.LeviCR
 import CompleteReducibility.LinearlyReductiveExtension
 import CompleteReducibility.LinearlyReductiveSubgroupCR
-import CompleteReducibility.NormalCentralizerCR
+import CompleteReducibility.NormalCentraliserCR
 import CompleteReducibility.NormalSubgroupRelative
 import CompleteReducibility.ParabolicOverSubfield
 import CompleteReducibility.ProductIdentityComponentCR

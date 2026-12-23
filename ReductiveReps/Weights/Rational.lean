@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.ConnectedAction
-import AlgGroups.Structure.RootSubgroups.Weyl
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 
 /-!
@@ -120,6 +124,7 @@ noncomputable def torusVal (μ : CharLattice k I) : torusPts (k := k) I →* k w
     exact h1
   map_mul' s t := torusPtChar_mul I _ _ _ _
 
+omit [IsAlgClosed k] in
 theorem torusVal_apply (μ : CharLattice k I) (t : torusPts (k := k) I) :
     torusVal μ t = torusPtChar I t.1 (kills_torusPts t) (Multiplicative.ofAdd μ) := rfl
 
@@ -131,7 +136,7 @@ theorem torusVal_ne_zero (μ : CharLattice k I) (t : torusPts (k := k) I) : toru
   rw [h, zero_mul, add_neg_cancel, torusVal_apply, ofAdd_zero, map_one] at h1
   exact one_ne_zero h1
 
-theorem torusVal_injective (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] :
+theorem torusVal_injective (hT : IsTorus k (Spec[k] (A ⧸ I))) [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] :
     Function.Injective (torusVal : CharLattice k I → torusPts (k := k) I →* k) := fun μ ν h => by
   by_contra hne
   have := IsAlgClosed.instInfinite (K := k)
@@ -147,7 +152,7 @@ theorem torusVal_injective (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧
   exact hs1 h2
 
 /-- A regular function on `T` is a combination of characters. -/
-theorem ofConv_eq_sum_torusVal (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) (F : A) (t : torusPts (k := k) I) :
+theorem ofConv_eq_sum_torusVal (hT : IsTorus k (Spec[k] (A ⧸ I))) (F : A) (t : torusPts (k := k) I) :
     t.1.ofConv F = (torusChar I hT F).coeff.sum fun μ c => c * torusVal μ t := by
   conv_lhs => rw [← diagPoint_torusPtChar I hT t.1 (kills_torusPts t)]
   change AddMonoidAlgebra.lift k k (CharLattice k I) (torusPtChar I t.1 (kills_torusPts t)) (torusChar I hT F) = _
@@ -156,7 +161,7 @@ theorem ofConv_eq_sum_torusVal (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec
 
 section Decomposition
 
-variable [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+variable [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] (hT : IsTorus k (Spec[k] (A ⧸ I)))
   {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
 
 include hT

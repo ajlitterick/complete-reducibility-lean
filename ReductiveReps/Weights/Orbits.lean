@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.Subquotients
 
 /-!
@@ -20,7 +25,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
 
 theorem mult_smul [FiniteDimensional k V] (w : WeylGroup k I) (μ : CharLattice k I) (X : Subrepresentation ρ) : mult (w • μ) X = mult μ X := by
@@ -34,6 +39,7 @@ theorem mult_smul [FiniteDimensional k V] (w : WeylGroup k I) (μ : CharLattice 
   have := key w⁻¹ (w • μ)
   rwa [inv_smul_smul] at this
 
+omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 theorem wt_ne_bot_of_mult_lt [FiniteDimensional k V] {X Y : Subrepresentation ρ} {μ : CharLattice k I} (h : mult μ X < mult μ Y) : wt I ρ μ ≠ ⊥ := fun h0 => by
   have h1 : mult μ Y = 0 := by rw [mult, h0, inf_bot_eq, finrank_bot]
   omega

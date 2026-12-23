@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.FlagParabolics
-import AlgGroups.Structure.CocharImage
+import AlgGroups.Structure.Tori.CocharImage
 
 /-!
 # Cocharacters of matrix groups in diagonal form, and `GL_n(k) ⊆ Sp_{2n}°(k)`
@@ -31,7 +36,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {n : Type} [Fintype n] [Decidabl
 omit [IsAlgClosed k] in
 /-- A cocharacter is determined by its comorphism. -/
 lemma eq_of_cocharAlg_eq {A : Type u} [CommRing A] [HopfAlgebra k A]
-    {c c' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (h : cocharAlg k c = cocharAlg k c') :
+    {c c' : Cocharacter k (Spec[k] A)} (h : cocharAlg k c = cocharAlg k c') :
     c = c' := by
   apply Cocharacter.ext
   calc c.hom = Spec.mapMulEquiv (WithConv.toConv (cocharAlg k c)) := (mapMulEquiv_cocharAlg k _).symm
@@ -42,7 +47,7 @@ lemma eq_of_cocharAlg_eq {A : Type u} [CommRing A] [HopfAlgebra k A]
 `diag(t^{⟨y, w_i⟩})` for some `y ∈ ℤ^r`. -/
 theorem exists_eq_cocharOfWeightsWt {w : n → (Fin r → ℤ)}
     (hw : AddSubgroup.closure (Set.range w) = ⊤) (J : Ideal (GLHopf k n)) [J.IsHopfIdeal k]
-    (hJ : J ≤ wtTorusIdeal.{u} k w) (c : Cocharacter k ((Spec ↧(GLHopf k n ⧸ J)).asOver (Spec ↧k)))
+    (hJ : J ≤ wtTorusIdeal.{u} k w) (c : Cocharacter k (Spec[k] (GLHopf k n ⧸ J)))
     (hc : CocharFactorsThrough ((wtTorusIdeal.{u} k w).map (Ideal.Quotient.mk J)) c) :
     ∃ y : Fin r → ℤ,
       c = cocharOfWeightsWt y (fun i => ∑ l, y l * w i l) (fun _ => rfl) J hJ := by
@@ -119,16 +124,13 @@ lemma spNu_eq_sum (y : Fin n → ℤ) : ∀ a, spNu y a = ∑ l, y l * spWeights
 
 /-- The cocharacter `diag(t^y, t^{-y})` of `Sp_{2n}°`. -/
 noncomputable def spCochar (y : Fin n → ℤ) :
-    Cocharacter k ((Spec ↧(GLHopf k (Fin n ⊕ Fin n) ⧸ spConnIdeal (Fin n) k)).asOver (Spec ↧k)) :=
+    Cocharacter k (Spec[k] (GLHopf k (Fin n ⊕ Fin n) ⧸ spConnIdeal (Fin n) k)) :=
   cocharOfWeightsWt (w := spWeights n) y (spNu y) (spNu_eq_sum y) (spConnIdeal (Fin n) k)
     (spConnIdeal_le_spTorusIdeal.{u} k n)
 
-attribute [local instance] finiteType_quotient
-
 /-- Every cocharacter of `Sp_{2n}°` is conjugate to a diagonal one `diag(t^y, t^{-y})`. -/
 theorem exists_cocharConj_eq_spCochar
-    (c : Cocharacter k ((Spec ↧(GLHopf k (Fin n ⊕ Fin n) ⧸ spConnIdeal (Fin n) k)).asOver
-      (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] (GLHopf k (Fin n ⊕ Fin n) ⧸ spConnIdeal (Fin n) k))) :
     ∃ (g : WithConv ((GLHopf k (Fin n ⊕ Fin n) ⧸ spConnIdeal (Fin n) k) →ₐ[k] k))
       (y : Fin n → ℤ), cocharConj g c = spCochar y := by
   obtain ⟨g, hg⟩ := exists_cocharFactorsThrough_cocharConj c (isMaxTorusIdeal_map_spTorusIdeal (k := k) (n := n))
@@ -174,15 +176,15 @@ theorem exists_spPoint_fromBlocks (Q R : Matrix (Fin n) (Fin n) k) (hQR : Rᵀ *
   · intro D hD
     rw [Matrix.det_diagonal, Finset.prod_ne_zero_iff] at hD
     let u : Fin n → kˣ := fun i => Units.mk0 (D i) (hD i (Finset.mem_univ i))
-    obtain ⟨x, hx⟩ := exists_spPoint_of_kills (k := k) (tdiag u) (by
+    obtain ⟨x, hx⟩ := exists_spPoint_of_kills (k := k) (spTorusDiag u) (by
       intro f hf
-      exact kills_wtTorusIdeal_of_diagonal (tdiag u)
-        (fun a b hab => by rw [coe_tdiag, Matrix.diagonal_apply_ne _ hab])
+      exact kills_wtTorusIdeal_of_diagonal (spTorusDiag u)
+        (fun a b hab => by rw [coe_spTorusDiag, Matrix.diagonal_apply_ne _ hab])
         (fun i => by simp [spDiag]) f (spConnIdeal_le_spTorusIdeal.{u} k n hf))
     refine ⟨x, Matrix.diagonal fun i => (D i)⁻¹, ?_, ?_⟩
     · rw [Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
       congr 1; funext i; exact inv_mul_cancel₀ (hD i (Finset.mem_univ i))
-    · rw [hx, coe_tdiag, Matrix.fromBlocks_diagonal]
+    · rw [hx, coe_spTorusDiag, Matrix.fromBlocks_diagonal]
       rfl
   · intro t
     obtain ⟨i, j, hij, c⟩ := t

@@ -1,11 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Kempf.KempfTheorem
-import AlgGroups.Structure.LevelsIrreducible
-import AlgGroups.Structure.LeviNormalizer
 import AlgGroups.Structure.Lie.SubgroupRootHomogeneous
 import AlgGroups.Structure.Disconnected.RootDatum
-import AlgGroups.Structure.SimpleFactors.Generation
-import AlgGroups.Structure.SimpleFactors.Classification
-import AlgGroups.Structure.SimpleFactors.ProjectionFixed
 import CompleteReducibility.CitedSeparability
 
 /-!
@@ -31,15 +31,15 @@ open scoped MonoidalCategory MonObj
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient isHopfIdeal_comap_mk
+attribute [local instance] isHopfIdeal_comap_mk
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 omit [IsDomain (A ⧸ I)] in
 /-- The projection to a weight space of `T` commutes with `Ad(t)`, `t ∈ T(k)`, up to the scalar. -/
-lemma torusWeightProj_Ad_torus (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0)
+lemma torusWeightProj_Ad_torus (hT : IsTorus k (Spec[k] (A ⧸ I))) (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0)
     (χ : CharLattice k I) (D : PointDerivation k A) :
     torusWeightProj I hT χ (Ad t D) = torusPtChar I t ht (Multiplicative.ofAdd χ) • torusWeightProj I hT χ D := by
   classical
@@ -178,11 +178,11 @@ section Pair
 variable (I_H : Ideal A) [I_H.IsHopfIdeal k] (hHI : I_H ≤ I)
 
 /-- The sum of the root spaces `𝔤_α`, for the roots `α` of `G` which are not roots of `H`. -/
-noncomputable def rootComplement (hT' : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) : Submodule k (PointDerivation k A) :=
+noncomputable def rootComplement (hT' : IsTorus k (Spec[k] (A ⧸ I))) : Submodule k (PointDerivation k A) :=
   ⨆ α, ⨆ (_ : α ∈ rootSet I hT' ∧ α ∉ subgroupRootSet k A I hT' I_H), pdWeightSpace I hT' α
 
 omit [IsDomain (A ⧸ I)] [I_H.IsHopfIdeal k] in
-lemma subgroupRootSet_subset (hT' : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) : subgroupRootSet k A I hT' I_H ⊆ rootSet I hT' :=
+lemma subgroupRootSet_subset (hT' : IsTorus k (Spec[k] (A ⧸ I))) : subgroupRootSet k A I hT' I_H ⊆ rootSet I hT' :=
   fun _ hα => ⟨hα.1, fun h0 => hα.2 (by rw [h0, bot_inf_eq])⟩
 
 include hred in
@@ -232,7 +232,7 @@ theorem isCompl_rootComplement : IsCompl (rootComplement I I_H hT.isTorus) (poin
 
 omit [IsDomain (A ⧸ I)] [I_H.IsHopfIdeal k] in
 /-- A linear map preserves `rootComplement` if it maps each of its root spaces into it. -/
-lemma map_mem_rootComplement (hT' : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) (g : WithConv (A →ₐ[k] k))
+lemma map_mem_rootComplement (hT' : IsTorus k (Spec[k] (A ⧸ I))) (g : WithConv (A →ₐ[k] k))
     (h : ∀ α ∈ rootSet I hT', α ∉ subgroupRootSet k A I hT' I_H → ∀ D ∈ pdWeightSpace I hT' α, Ad g D ∈ rootComplement I I_H hT') :
     ∀ D ∈ rootComplement I I_H hT', Ad g D ∈ rootComplement I I_H hT' := by
   have : rootComplement I I_H hT' ≤ (rootComplement I I_H hT').comap (Ad g).toLinearMap :=
@@ -240,7 +240,7 @@ lemma map_mem_rootComplement (hT' : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec 
   exact this
 
 omit [IsDomain (A ⧸ I)] [I_H.IsHopfIdeal k] in
-lemma torus_mem_adStabiliser (hT' : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) :
+lemma torus_mem_adStabiliser (hT' : IsTorus k (Spec[k] (A ⧸ I))) :
     killSubgroup (k := k) I ≤ adStabiliser (rootComplement I I_H hT') := by
   have key : ∀ t ∈ killSubgroup (k := k) I, ∀ D ∈ rootComplement I I_H hT', Ad t D ∈ rootComplement I I_H hT' := fun t ht =>
     map_mem_rootComplement I I_H hT' t fun α h1 h2 D hD => by
@@ -284,13 +284,13 @@ lemma Ad_mem_pointDerivationKill_of_mem [_root_.IsReduced (A ⧸ I_H)] {h : With
 
 include hred in
 /-- `N_H(T)` stabilises the complement. -/
-theorem normalizerPoints_mem_adStabiliser [_root_.IsReduced (A ⧸ I_H)] {n : WithConv (A →ₐ[k] k)} (hn : n ∈ normalizerPoints k I) (hnH : n ∈ killSubgroup (k := k) I_H) :
+theorem normaliserPoints_mem_adStabiliser [_root_.IsReduced (A ⧸ I_H)] {n : WithConv (A →ₐ[k] k)} (hn : n ∈ normaliserPoints k I) (hnH : n ∈ killSubgroup (k := k) I_H) :
     n ∈ adStabiliser (rootComplement I I_H hT.isTorus) := by
-  have key : ∀ n ∈ normalizerPoints k I, n ∈ killSubgroup (k := k) I_H → ∀ D ∈ rootComplement I I_H hT.isTorus,
+  have key : ∀ n ∈ normaliserPoints k I, n ∈ killSubgroup (k := k) I_H → ∀ D ∈ rootComplement I I_H hT.isTorus,
       Ad n D ∈ rootComplement I I_H hT.isTorus := fun n hn hnH =>
     map_mem_rootComplement I I_H hT.isTorus _ fun α h1 h2 D hD => by
       have h3 := map_Ad_pdWeightSpace_smul I hred hT h1 ⟨n, hn⟩
-      have h4 := smul_mem_rootSet I hT.isTorus (QuotientGroup.mk (⟨n, hn⟩ : normalizerPoints k I) : WeylGroup k I) h1
+      have h4 := smul_mem_rootSet I hT.isTorus (QuotientGroup.mk (⟨n, hn⟩ : normaliserPoints k I) : WeylGroup k I) h1
       refine Submodule.mem_iSup_of_mem _ (Submodule.mem_iSup_of_mem ⟨h4, fun h5 => h2 ⟨h1.1, fun h0 => ?_⟩⟩ (h3 ▸ Submodule.mem_map_of_mem hD))
       obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h5.2
       obtain ⟨x, hx, rfl⟩ : y ∈ (pdWeightSpace I hT.isTorus α).map (Ad n).toLinearMap := h3 ▸ hy.1
@@ -341,7 +341,7 @@ theorem reductivePairOfClosedSubsystem : ReductivePairOfClosedSubsystem k A := b
   have hHJ : I_H ≤ J := fun a ha => by
     change Ideal.Quotient.mk I_H a ∈ K
     rw [Ideal.Quotient.eq_zero_iff_mem.2 ha]; exact K.zero_mem
-  have hJred : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)) :=
+  have hJred : IsReductive k (Spec[k] (A ⧸ J)) :=
     (isReductive_iff_of_bialgEquiv (quotComapBialgEquiv (k := k) I_H K)).2 (isReductive_quotient_identityComponentIdeal hH)
   have hM := hT.map_mk J hJI
   have _ := hM.isHopfIdeal
@@ -384,12 +384,12 @@ theorem reductivePairOfClosedSubsystem : ReductivePairOfClosedSubsystem k A := b
       exact hx a hb
     rw [← map_inv, ← map_mul, ← map_mul]
     exact fun a ha => killsIdeal_identityComponentIdeal_conj g' h1 _ ha
-  obtain ⟨b, hb, hbg⟩ := exists_killSubgroup_mul_mem_normalizerPoints I hT J hJI g ((mem_leviNormalizer_iff_points J g).2 fun x =>
+  obtain ⟨b, hb, hbg⟩ := exists_killSubgroup_mul_mem_normaliserPoints I hT J hJI g ((mem_leviNormaliser_iff_points J g).2 fun x =>
     ⟨fun hx => by simpa using hconj g⁻¹ (inv_mem hg) x hx, fun hx => by
       have := hconj g hg _ hx
       rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at this⟩)
   have hbH : b ∈ killSubgroup (k := k) I_H := (mem_killSubgroup_iff _ b).2 fun a ha => (mem_killSubgroup_iff _ b).1 hb a (hHJ ha)
-  have h1 := normalizerPoints_mem_adStabiliser I hred hT I_H hbg (mul_mem hbH hg)
+  have h1 := normaliserPoints_mem_adStabiliser I hred hT I_H hbg (mul_mem hbH hg)
   have h2 := mul_mem (inv_mem (hJS hb)) h1
   rwa [inv_mul_cancel_left] at h2
 

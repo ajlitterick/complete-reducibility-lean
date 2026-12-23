@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Transporter.Exp
 import AlgGroups.Structure.Transporter.Mult
 import AlgGroups.Structure.RootSubgroups.Coordinate
@@ -13,7 +18,7 @@ none with `j > p`, the weight `ps` has multiplicity at most `1`, and `J = Z · �
 commutative and `p`-divisible and `⁅J, J⁆` perfect (case `h = ps`; this holds for `J` connected
 reductive).
 
-The truncated exponential `a ↦ ∑_{j<p} ε(D_vʲ a)/j! Xʲ` is multiplicative modulo `X^p` only. In
+The truncated exponential `a ↦ ∑_{j<p} ε(D_vʲ a)/j. Xʲ` is multiplicative modulo `X^p` only. In
 graded coordinates `X₁, …, X_d` on `U_H(λ)` (of `λ`-weights `wᵢ`), the curve
 `ψ_a : Xᵢ ↦ aᵢ X^{wᵢ/s}` (with `aᵢ = 0` unless `s ∣ wᵢ`), where `aᵢ = ε(D_v^{jᵢ} zᵢ)/jᵢ!` whenever
 `wᵢ = jᵢ s` with `jᵢ < p`, agrees with the truncated exponential modulo `X^p`. Images of
@@ -25,8 +30,8 @@ acts on it by affine maps `t ↦ α_g t + β_g`, and a common fixed point
 
 ## Main results
 
-* `mem_lieCentralizerRed_of_weight_gap`.
-* `mem_lieCentralizerRed_of_top_weight`.
+* `mem_lieCentraliserRed_of_weight_gap`.
+* `mem_lieCentraliserRed_of_top_weight`.
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv TensorProduct
@@ -42,7 +47,7 @@ open CommutingCocharacters
 section DynHom
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 /-- `x` is `λ`-homogeneous of weight `n`. -/
 private def IsDynHom (n : ℤ) (x : A) : Prop := ∀ m, m ≠ n → dynCoeff k c m x = 0
@@ -276,7 +281,7 @@ end PolyGood
 section Chart
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {I : Ideal A}
+  {c : Cocharacter k (Spec[k] A)} {I : Ideal A}
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -395,7 +400,7 @@ end Chart
 section Curve
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {I : Ideal A}
+  {c : Cocharacter k (Spec[k] A)} {I : Ideal A}
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -671,7 +676,7 @@ section Lift
 
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A] [_root_.IsReduced A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -679,7 +684,7 @@ local notation "I_Q" => dynamicUnipotentIdeal k A c
 the truncated exponential of `v` on each coordinate of weight `< ps`, and suppose no coordinate
 has weight `ms` with `m > p`. If `ψ_a` is `J`-invariant on the coordinates of weight `ps`, then
 `v ∈ Lie(C_G(J)_red)`. -/
-private lemma UnipotentChart.mem_lieCentralizerRed_of_curve {I : Ideal A} (χ : UnipotentChart c I)
+private lemma UnipotentChart.mem_lieCentraliserRed_of_curve {I : Ideal A} (χ : UnipotentChart c I)
     (p : ℕ) [CharP k p] (hp : 0 < p) [I.IsHopfIdeal k] (J : Subgroup (WithConv (A →ₐ[k] k)))
     (hJ : J ≤ leviSubgroup k k c) (hJI : ∀ g ∈ J, ∀ a ∈ I, g.ofConv a = 0) {z : Fin χ.d → A}
     (hzX : ∀ i, χ.P (Ideal.Quotient.mk I_Q (z i)) = MvPolynomial.X i)
@@ -690,7 +695,7 @@ private lemma UnipotentChart.mem_lieCentralizerRed_of_curve {I : Ideal A} (χ : 
     (hle : ∀ i, s ∣ χ.w i → χ.w i ≤ p * s)
     (htop : ∀ g ∈ J, ∀ i, χ.w i = p * s →
       χ.curve s a (conjAlgEquiv g (z i)) = χ.curve s a (z i)) :
-    v ∈ lieCentralizerRed J := by
+    v ∈ lieCentraliserRed J := by
   have : NeZero p := ⟨hp.ne'⟩
   have hpr : p.Prime := (CharP.char_is_prime_of_pos k p).out
   have hinv : ∀ g ∈ J, ∀ x, χ.curve s a (conjAlgEquiv g x) = χ.curve s a x := by
@@ -709,7 +714,7 @@ private lemma UnipotentChart.mem_lieCentralizerRed_of_curve {I : Ideal A} (χ : 
       rw [← hms] at h1 hi
       have : m ≤ p := Nat.le_of_mul_le_mul_right h1 hs
       exact hi (by rw [show m = p by omega])
-  have hmem := curveTangent_mem_lieCentralizerRed J (χ.curve s a) (χ.curve_coeff_zero hs ha0) hinv
+  have hmem := curveTangent_mem_lieCentraliserRed J (χ.curve s a) (χ.curve_coeff_zero hs ha0) hinv
   convert hmem using 1
   ext x
   rw [curveTangent_apply, ← χ.expCoeff_eq_curve_coeff p hp hzX hzH hs hvU hvs ha0 haexp x
@@ -720,14 +725,14 @@ private lemma UnipotentChart.mem_lieCentralizerRed_of_curve {I : Ideal A} (χ : 
 Let `char k = p > 0`, `H = Spec (A ⧸ I)` a reduced closed subgroup through which `λ` factors, and
 `J ≤ L_λ(k) ∩ H(k)`. If `v ∈ Lie(U_H(λ))^J` has `λ`-weight `s > 0` and `Lie H` has no `λ`-weight
 `js` with `j ≥ p`, then `v ∈ Lie(C_G(J)_red)`. -/
-theorem mem_lieCentralizerRed_of_weight_gap (p : ℕ) [CharP k p] (hp : 0 < p) (I : Ideal A)
+theorem mem_lieCentraliserRed_of_weight_gap (p : ℕ) [CharP k p] (hp : 0 < p) (I : Ideal A)
     [I.IsHopfIdeal k] [_root_.IsReduced (A ⧸ I)] (hc : CocharFactorsThrough I c)
     (J : Subgroup (WithConv (A →ₐ[k] k))) (hJ : J ≤ leviSubgroup k k c)
     (hJI : ∀ g ∈ J, ∀ a ∈ I, g.ofConv a = 0) (s : ℕ) (hs : 0 < s) {v : PointDerivation k A}
     (hv : v ∈ lieFixed J ⊓ pointDerivationKill (k := k) (I ⊔ I_Q) ⊓ dynWeightSpace c s)
     (hgap : ∀ j : ℕ, p ≤ j →
       dynWeightSpace c ((j * s : ℕ) : ℤ) ⊓ pointDerivationKill (k := k) I = ⊥) :
-    v ∈ lieCentralizerRed J := by
+    v ∈ lieCentraliserRed J := by
   classical
   obtain ⟨⟨hvJ, hvU⟩, hvs⟩ := hv
   obtain ⟨χ⟩ := nonempty_unipotentChart c I hc
@@ -738,7 +743,7 @@ theorem mem_lieCentralizerRed_of_weight_gap (p : ℕ) [CharP k p] (hp : 0 < p) (
     by_contra hge
     push Not at hge
     exact χ.weight_ne_of_eq_bot hzX (hgap _ hge) i (Nat.div_mul_cancel hdiv).symm
-  refine χ.mem_lieCentralizerRed_of_curve c p hp J hJ hJI hzX hzH hs hvJ hvU hvs
+  refine χ.mem_lieCentraliserRed_of_curve c p hp J hJ hJI hzX hzH hs hvJ hvU hvs
     (a := fun i => if s ∣ χ.w i then expCoeff v (χ.w i / s) (z i) else 0)
     (fun i hi => ite_eq_right hi) (fun i hi _ => ite_eq_left hi) (fun i hi => ?_) (fun g _ i hi => ?_)
   · have := hwp i hi
@@ -759,7 +764,7 @@ multiplicity at most `1` in `Lie H`, then `v ∈ Lie(C_G(J)_red)`.
 The curve of the case `h < ps` is completed by a top coefficient `t X^p` on the coordinate of
 weight `ps`; `J` acts on `t` by affine maps, and a common fixed point
 (`Subgroup.IsDivisibleAbelianMulPerfect.exists_affine_fixed`) gives a `J`-invariant curve. -/
-theorem mem_lieCentralizerRed_of_top_weight (p : ℕ) [CharP k p] (hp : 0 < p) (I : Ideal A)
+theorem mem_lieCentraliserRed_of_top_weight (p : ℕ) [CharP k p] (hp : 0 < p) (I : Ideal A)
     [I.IsHopfIdeal k] [_root_.IsReduced (A ⧸ I)] (hc : CocharFactorsThrough I c)
     (J : Subgroup (WithConv (A →ₐ[k] k))) (hJ : J ≤ leviSubgroup k k c)
     (hJI : ∀ g ∈ J, ∀ a ∈ I, g.ofConv a = 0) (hJp : J.IsDivisibleAbelianMulPerfect p) (s : ℕ)
@@ -769,7 +774,7 @@ theorem mem_lieCentralizerRed_of_top_weight (p : ℕ) [CharP k p] (hp : 0 < p) (
       dynWeightSpace c ((j * s : ℕ) : ℤ) ⊓ pointDerivationKill (k := k) I = ⊥)
     (hrank : Module.rank k
       ↥(dynWeightSpace c ((p * s : ℕ) : ℤ) ⊓ pointDerivationKill (k := k) I) ≤ 1) :
-    v ∈ lieCentralizerRed J := by
+    v ∈ lieCentraliserRed J := by
   classical
   obtain ⟨⟨hvJ, hvU⟩, hvs⟩ := hv
   obtain ⟨χ⟩ := nonempty_unipotentChart c I hc
@@ -796,7 +801,7 @@ theorem mem_lieCentralizerRed_of_top_weight (p : ℕ) [CharP k p] (hp : 0 < p) (
   by_cases htopex : ∃ i₀, χ.w i₀ = p * s
   swap
   · push Not at htopex
-    exact χ.mem_lieCentralizerRed_of_curve c p hp J hJ hJI hzX hzH hs hvJ hvU hvs ha₀0 ha₀exp
+    exact χ.mem_lieCentraliserRed_of_curve c p hp J hJ hJI hzX hzH hs hvJ hvU hvs ha₀0 ha₀exp
       hle fun g _ i hi => absurd hi (htopex i)
   obtain ⟨i₀, hi₀⟩ := htopex
   have hi₀s : χ.w i₀ / s = p := by rw [hi₀, Nat.mul_div_cancel _ hs]
@@ -868,7 +873,7 @@ theorem mem_lieCentralizerRed_of_top_weight (p : ℕ) [CharP k p] (hp : 0 < p) (
       AlgEquiv.trans_apply, ← hcomp h hh t]
     rfl
   obtain ⟨t, ht⟩ := hJp.exists_affine_fixed e he1 hmul fun g _ => ⟨α g, β g, fun _ => rfl⟩
-  refine χ.mem_lieCentralizerRed_of_curve c p hp J hJ hJI hzX hzH hs hvJ hvU hvs (ha0 t)
+  refine χ.mem_lieCentraliserRed_of_curve c p hp J hJ hJI hzX hzH hs hvJ hvU hvs (ha0 t)
     (haexp t) hle fun g hg i hi => ?_
   obtain rfl := huniq i i₀ hi hi₀
   rw [hform g hg t, ht g hg, χ.curve_z hzX, hcoeff₀]

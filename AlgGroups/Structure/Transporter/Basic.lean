@@ -1,7 +1,10 @@
-import AlgGroups.Structure.CocharImage
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Tori.CocharImage
 import AlgGroups.Structure.RootSubgroups.Graded
-import AlgGroups.Structure.Reflections
-import AlgGroups.Structure.Roots
 
 /-!
 # The transporter scheme `Z_J(Q, R)`
@@ -293,7 +296,7 @@ end Tangent
 section Homogeneity
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 /-- The ideal `I` is stable under every weight projection `γₙ = dynCoeff k c n`, i.e.
 `Spec (A ⧸ I)` is homogeneous for the `c`-grading. -/
@@ -330,10 +333,6 @@ lemma dynStable_of_cocharFactorsThrough (I_H : Ideal A) [I_H.IsHopfIdeal k]
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx, dynCoeff_zero_elt] at h
   exact Ideal.Quotient.eq_zero_iff_mem.mp h.symm
 
-private lemma algHom_from_base_eq_of_comp {T : Type u} [CommRing T] [Algebra k T] (φ ψ : k →ₐ[k] T) :
-    φ = ψ :=
-  AlgHom.ext fun r => (φ.commutes r).trans (ψ.commutes r).symm
-
 /-- A `k`-point of `L_λ` stays in `L_λ` after extending scalars. -/
 lemma ptT_mem_leviSubgroup (T : Type u) [CommRing T] [Algebra k T] {j : WithConv (A →ₐ[k] k)}
     (hj : j ∈ leviSubgroup k k c) : ptT T j ∈ leviSubgroup k T c := by
@@ -346,7 +345,7 @@ lemma orbitHom_ptT {T : Type u} [CommRing T] [Algebra k T] {j : WithConv (A →�
     (hj : j ∈ leviSubgroup k k c) : orbitHom k T c (ptT T j) = ptT (GmHopf T) j := by
   have h := ptT_mem_leviSubgroup T hj
   change orbitHom k T c (ptT T j) = convPost k A (laurentConst k T) (ptT T j) at h
-  rw [h, convPost_comp, algHom_from_base_eq_of_comp ((laurentConst k T).comp (Algebra.ofId k T))
+  rw [h, convPost_comp, algHom_from_base_eq ((laurentConst k T).comp (Algebra.ofId k T))
     (Algebra.ofId k (GmHopf T))]
 
 /-- For `j ∈ L_λ(k)`, `τ_j` commutes with the weight projections: `γₙ ∘ τ_j = τ_j ∘ γₙ`. -/

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.ClassicalForms
 import Mathlib.LinearAlgebra.Transvection.Basic
 import Mathlib.FieldTheory.IsAlgClosed.Basic

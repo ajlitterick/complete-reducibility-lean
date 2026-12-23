@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Kempf.RationalRep
 
 /-!
@@ -324,6 +329,7 @@ theorem exists_tupleFun_boundary [IsDomain A] (v : ι → WithConv (A →ₐ[k] 
     refine hne (g₀⁻¹ * g) ?_
     rw [map_mul, Equiv.Perm.mul_apply, ← h, ← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
 
+omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 lemma InOrbitClosure.conj {v x : ι → WithConv (A →ₐ[k] k)} (h : InOrbitClosure v x) (g₀ : WithConv (A →ₐ[k] k)) :
     InOrbitClosure v (conjTuples ι g₀ x) := by
   intro f' hf' h'

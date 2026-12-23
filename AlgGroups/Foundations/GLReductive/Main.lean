@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.ReductiveGroup
 import AlgGroups.Foundations.GLReductive.Points
 import AlgGroups.Foundations.GLReductive.Smooth
@@ -56,7 +61,7 @@ variable (K : Type u) [Field K] (n : Type) [Fintype n] [DecidableEq n]
 
 /-- `Spec K̄` over `Spec K`, in the two forms that occur. -/
 noncomputable def geomTestIso :
-    (Spec ↧(AlgebraicClosure K)).asOver (Spec ↧K) ≅
+    Spec[K] (AlgebraicClosure K) ≅
       (Over.map (Spec.map (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K))))).obj
         (baseSpec (AlgebraicClosure K)) :=
   Over.isoMk (Iso.refl _) (by

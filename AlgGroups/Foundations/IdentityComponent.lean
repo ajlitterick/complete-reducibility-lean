@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.SubgroupOrder
 import AlgGroups.Foundations.Representations
 import AlgGroups.Foundations.GLReductive.Smooth
@@ -5,17 +10,16 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.TensorProduct.Finiteness
 import Mathlib.RingTheory.Nilpotent.Basic
 import Mathlib.AlgebraicGeometry.Geometrically.Integral
-import Mathlib.AlgebraicGeometry.Geometrically.Connected
 import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.RingTheory.Spectrum.Prime.Noetherian
 
 /-!
-# Linearization, Nullstellensatz, Zariski closure, and the identity component `G°`
+# Linearisation, Nullstellensatz, Zariski closure, and the identity component `G°`
 
 This file combines the foundational affine algebraic group scheme toolkit over `k = k̄`
 (Nullstellensatz, geometric integrality/smoothness, affine group scheme dictionary, Zariski
-closure, linearization into `GL_m`) with the theory of the identity component `G°` (translations,
+closure, linearisation into `GL_m`) with the theory of the identity component `G°` (translations,
 Zariski's lemma, normality on `k`-points, and `identityComponent k A`).
 -/
 
@@ -28,7 +32,7 @@ namespace GroupScheme
 section LinearizationModule
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open scoped MonoidalCategory MonObj TensorProduct Matrix
-/-! ### 1. Tensor basis coordinates, Nullstellensatz, and geometric properties -/
+/-! ### Tensor basis coordinates, Nullstellensatz, and geometric properties -/
 
 section TensorCoordinates
 
@@ -300,7 +304,7 @@ theorem geometricallyConnected_spec_of_isAlgClosed [IsAlgClosed k] {A : Type u}
 if and only if `A` is reduced. -/
 theorem isSmooth_spec_iff_isReduced_of_isAlgClosed [IsAlgClosed k] {A : Type u}
     [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] :
-    Smooth ((Spec ↧A).asOver (Spec ↧k)).hom ↔ _root_.IsReduced A := by
+    Smooth (Spec[k] A).hom ↔ _root_.IsReduced A := by
   constructor
   · intro h
     change Smooth (Spec.map (CommRingCat.ofHom (algebraMap k A))) at h
@@ -308,19 +312,19 @@ theorem isSmooth_spec_iff_isReduced_of_isAlgClosed [IsAlgClosed k] {A : Type u}
     have : Algebra.Smooth k A := (RingHom.smooth_algebraMap (R := k) (S := A)).mp h
     exact Algebra.Smooth.isReduced_of_field k A
   · intro _
-    have : GeometricallyReduced ((Spec ↧A).asOver (Spec ↧k)).hom :=
+    have : GeometricallyReduced (Spec[k] A).hom :=
       geometricallyReduced_spec_of_isAlgClosed (k := k) (A := A)
-    have : LocallyOfFiniteType ((Spec ↧A).asOver (Spec ↧k)).hom := by
+    have : LocallyOfFiniteType (Spec[k] A).hom := by
       change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap k A)))
       rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
       exact (RingHom.finiteType_algebraMap (A := k) (B := A)).mpr inferInstance
-    exact isSmooth_of_grpObj ((Spec ↧A).asOver (Spec ↧k))
+    exact isSmooth_of_grpObj (Spec[k] A)
 
 /-- Over an algebraically closed field `k`, every reduced affine finite-type group scheme `Spec A`
 is smooth. -/
 theorem isSmooth_spec_of_isReduced_of_isAlgClosed [IsAlgClosed k] {A : Type u}
     [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [_root_.IsReduced A] :
-    Smooth ((Spec ↧A).asOver (Spec ↧k)).hom :=
+    Smooth (Spec[k] A).hom :=
   (isSmooth_spec_iff_isReduced_of_isAlgClosed (k := k) (A := A)).mpr inferInstance
 
 /-- Any smooth morphism `f : X ⟶ Y` is geometrically reduced. -/
@@ -332,7 +336,7 @@ theorem geometricallyReduced_of_smooth {X Y : Scheme.{u}} (f : X ⟶ Y) [Smooth 
 
 end Nullstellensatz
 
-/-! ### 2. Affine group scheme dictionary -/
+/-! ### Affine group scheme dictionary -/
 
 section AffineDictionary
 
@@ -341,14 +345,14 @@ commutative `R`-Hopf algebra `A`. -/
 theorem exists_hopfAlgebra_iso {R : Type u} [CommRing R]
     (G : Over (Spec ↧R)) [GrpObj G] [IsAffine G.left] :
     ∃ (A : Type u) (_ : CommRing A) (_ : HopfAlgebra R A)
-      (e : G ≅ (Spec ↧A).asOver (Spec ↧R)), IsMonHom e.hom ∧ IsMonHom e.inv := by
+      (e : G ≅ Spec[R] A), IsMonHom e.hom ∧ IsMonHom e.inv := by
   have hess : (hopfSpec ↧R).essImage (Grp.mk G) := (essImage_hopfSpec (R := ↧R)).mpr inferInstance
   let X : (CommHopfAlgCat R)ᵒᵖ := hess.witness
   let eGrp : (hopfSpec ↧R).obj X ≅ Grp.mk G := hess.getIso
   let A : Type u := X.unop
   let _ : CommRing A := X.unop.commRing
   let _ : HopfAlgebra R A := X.unop.hopfAlgebra
-  let e1 : (Spec ↧A).asOver (Spec ↧R) ≅ G := (Grp.forget (Over (Spec ↧R))).mapIso eGrp
+  let e1 : Spec[R] A ≅ G := (Grp.forget (Over (Spec ↧R))).mapIso eGrp
   have he1 : IsMonHom e1.hom := eGrp.hom.hom.isMonHom_hom
   have he1inv : IsMonHom e1.inv := eGrp.inv.hom.isMonHom_hom
   exact ⟨A, inferInstance, inferInstance, e1.symm, he1inv, he1⟩
@@ -357,8 +361,8 @@ theorem exists_hopfAlgebra_iso {R : Type u} [CommRing R]
 finitely generated `R`-algebra. -/
 lemma algebraFiniteType_of_iso_spec {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     {G : Over (Spec ↧R)} [LocallyOfFiniteType G.hom]
-    (e : G ≅ (Spec ↧A).asOver (Spec ↧R)) : Algebra.FiniteType R A := by
-  have h1 : LocallyOfFiniteType ((Spec ↧A).asOver (Spec ↧R)).hom := by
+    (e : G ≅ Spec[R] A) : Algebra.FiniteType R A := by
+  have h1 : LocallyOfFiniteType (Spec[R] A).hom := by
     have : IsIso e.inv.left := (Over.forget _).map_isIso e.inv
     rw [← Over.w e.inv]
     infer_instance
@@ -369,7 +373,7 @@ lemma algebraFiniteType_of_iso_spec {R A : Type u} [CommRing R] [CommRing A] [Al
 /-- The comorphism `B →ₐc[R] A` of a group scheme homomorphism `Spec A ⟶ Spec B` over `Spec R`. -/
 noncomputable def comorph {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [HopfAlgebra R A] [HopfAlgebra R B]
-    (φ : (Spec ↧A).asOver (Spec ↧R) ⟶ (Spec ↧B).asOver (Spec ↧R)) [IsMonHom φ] :
+    (φ : Spec[R] A ⟶ Spec[R] B) [IsMonHom φ] :
     B →ₐc[R] A :=
   let fGrp : (hopfSpec ↧R).obj (.op (.of R A)) ⟶ (hopfSpec ↧R).obj (.op (.of R B)) :=
     { hom := { hom := φ, isMonHom_hom := ‹IsMonHom φ› } }
@@ -378,7 +382,7 @@ noncomputable def comorph {R A B : Type u} [CommRing R] [CommRing A] [CommRing B
 /-- `Spec.map (comorph φ)` recovers `φ.left`. -/
 lemma specMap_comorph {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [HopfAlgebra R A] [HopfAlgebra R B]
-    (φ : (Spec ↧A).asOver (Spec ↧R) ⟶ (Spec ↧B).asOver (Spec ↧R)) [IsMonHom φ] :
+    (φ : Spec[R] A ⟶ Spec[R] B) [IsMonHom φ] :
     Spec.map (CommRingCat.ofHom (comorph φ).toAlgHom.toRingHom) = φ.left := by
   let fGrp : (hopfSpec ↧R).obj (.op (.of R A)) ⟶ (hopfSpec ↧R).obj (.op (.of R B)) :=
     { hom := { hom := φ, isMonHom_hom := ‹IsMonHom φ› } }
@@ -388,7 +392,7 @@ lemma specMap_comorph {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
 /-- A `BialgHom R B A` induces a group scheme homomorphism `Spec A ⟶ Spec B` over `Spec R`. -/
 noncomputable def ofBialgHom {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [HopfAlgebra R A] [HopfAlgebra R B] (f : B →ₐc[R] A) :
-    (Spec ↧A).asOver (Spec ↧R) ⟶ (Spec ↧B).asOver (Spec ↧R) :=
+    Spec[R] A ⟶ Spec[R] B :=
   ((hopfSpec ↧R).map (CommHopfAlgCat.ofHom f).op).hom.hom
 
 instance isMonHom_ofBialgHom {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
@@ -472,23 +476,23 @@ instance isHopfIdeal_ker_bialgHom {k A B : Type*} [Field k] [CommRing A] [CommRi
 `k`, defined as the closed subgroup scheme `Spec (B / ker (comorph φ))` of `Spec B`. -/
 noncomputable def ClosedSubgroupScheme.imageClosure {k A B : Type u} [Field k]
     [CommRing A] [CommRing B] [HopfAlgebra k A] [HopfAlgebra k B]
-    (φ : (Spec ↧A).asOver (Spec ↧k) ⟶ (Spec ↧B).asOver (Spec ↧k)) [IsMonHom φ] :
-    ClosedSubgroupScheme ((Spec ↧B).asOver (Spec ↧k)) :=
+    (φ : Spec[k] A ⟶ Spec[k] B) [IsMonHom φ] :
+    ClosedSubgroupScheme (Spec[k] B) :=
   ClosedSubgroupScheme.ofHopfIdeal k B (RingHom.ker (comorph φ).toAlgHom.toRingHom)
 
 /-- Every closed subgroup scheme `H` of `Spec A` over a field `k` is mutually contained with
 `ofHopfIdeal k A I` for a Hopf ideal `I` of `A`. -/
 theorem ClosedSubgroupScheme.exists_ofHopfIdeal_equiv {k A : Type u} [Field k]
     [CommRing A] [HopfAlgebra k A]
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     ∃ (I : Ideal A) (_ : I.IsHopfIdeal k),
       H ≤ ClosedSubgroupScheme.ofHopfIdeal k A I ∧
       ClosedSubgroupScheme.ofHopfIdeal k A I ≤ H := by
-  have haffA : IsAffine ((Spec ↧A).asOver (Spec ↧k)).left := inferInstanceAs (IsAffine (Spec ↧A))
+  have haffA : IsAffine (Spec[k] A).left := inferInstanceAs (IsAffine (Spec ↧A))
   have haff : IsAffine H.carrier.left :=
     (IsClosedImmersion.isAffine_surjective_of_isAffine H.incl.left).1
   obtain ⟨B, _, _, e, he, heinv⟩ := exists_hopfAlgebra_iso (R := k) H.carrier
-  let ψ : (Spec ↧B).asOver (Spec ↧k) ⟶ (Spec ↧A).asOver (Spec ↧k) := e.inv ≫ H.incl
+  let ψ : Spec[k] B ⟶ Spec[k] A := e.inv ≫ H.incl
   have : IsMonHom ψ := inferInstance
   have hci : IsClosedImmersion ψ.left := by
     have : IsIso e.inv.left := (Over.forget _).map_isIso e.inv
@@ -513,7 +517,7 @@ theorem ClosedSubgroupScheme.exists_ofHopfIdeal_equiv {k A : Type u} [Field k]
   have : I.IsHopfIdeal k := isHopfIdeal_ker_bialgHom f
   refine ⟨I, inferInstance, ?_, ?_⟩
   · let g : (A ⧸ I) ≃ₐ[k] B := Ideal.quotientKerAlgEquivOfSurjective (f := f.toAlgHom) hsurj
-    let gSpec : (Spec ↧B).asOver (Spec ↧k) ⟶ (ofHopfIdeal k A I).carrier :=
+    let gSpec : Spec[k] B ⟶ (ofHopfIdeal k A I).carrier :=
       (Spec.map (CommRingCat.ofHom g.toAlgHom.toRingHom)).asOver (Spec ↧k)
     refine ⟨e.hom ≫ gSpec, ?_⟩
     ext1
@@ -530,7 +534,7 @@ theorem ClosedSubgroupScheme.exists_ofHopfIdeal_equiv {k A : Type u} [Field k]
       _ = (e.hom ≫ e.inv ≫ H.incl).left := rfl
       _ = H.incl.left := by simp
   · let g : (A ⧸ I) ≃ₐ[k] B := Ideal.quotientKerAlgEquivOfSurjective (f := f.toAlgHom) hsurj
-    let gInvSpec : (ofHopfIdeal k A I).carrier ⟶ (Spec ↧B).asOver (Spec ↧k) :=
+    let gInvSpec : (ofHopfIdeal k A I).carrier ⟶ Spec[k] B :=
       (Spec.map (CommRingCat.ofHom g.symm.toAlgHom.toRingHom)).asOver (Spec ↧k)
     refine ⟨gInvSpec ≫ e.inv, ?_⟩
     ext1
@@ -551,7 +555,7 @@ theorem ClosedSubgroupScheme.exists_ofHopfIdeal_equiv {k A : Type u} [Field k]
 
 end AffineDictionary
 
-/-! ### 3. Vanishing ideals, smooth Zariski closure, and reduced subschemes -/
+/-! ### Vanishing ideals, smooth Zariski closure, and reduced subschemes -/
 
 section ZariskiClosure
 
@@ -601,7 +605,7 @@ lemma eq_zero_of_forall_vanishingIdealLift (Γ : Subgroup (WithConv (A →ₐ[k]
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (fun g hg => h g hg)
 
-/-- **Key lemma**: the vanishing ideal of ANY subgroup `Γ ≤ WithConv (A →ₐ[k] k)` is a Hopf ideal
+/-- **Key lemma**: the vanishing ideal of any subgroup `Γ ≤ WithConv (A →ₐ[k] k)` is a Hopf ideal
 of `A`. -/
 instance isHopfIdeal_vanishingIdeal (Γ : Subgroup (WithConv (A →ₐ[k] k))) :
     (vanishingIdeal k A Γ).IsHopfIdeal k := by
@@ -646,13 +650,13 @@ instance isHopfIdeal_vanishingIdeal (Γ : Subgroup (WithConv (A →ₐ[k] k))) :
 /-- The Zariski closure of a subgroup `Γ ≤ G(k)` (given as a subgroup of `WithConv (A →ₐ[k] k)`),
 constructed as the reduced closed subgroup scheme `Spec (A ⧸ vanishingIdeal k A Γ)`. -/
 noncomputable def zariskiClosure (Γ : Subgroup (WithConv (A →ₐ[k] k))) :
-    ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)) :=
+    ClosedSubgroupScheme (Spec[k] A) :=
   ClosedSubgroupScheme.ofHopfIdeal k A (vanishingIdeal k A Γ)
 
 /-- The Zariski closure of a subgroup `Γ ≤ G(k)` (given directly as a subgroup of `kPoints`). -/
 noncomputable def zariskiClosurePoints
-    (Γ : Subgroup (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k))) :
-    ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)) :=
+    (Γ : Subgroup (Points (Spec[k] A) (baseSpec k))) :
+    ClosedSubgroupScheme (Spec[k] A) :=
   zariskiClosure k A (Γ.comap (affinePointsEquiv (R := k) (A := A) (T := k)).toMonoidHom)
 
 /-- `zariskiClosure k A Γ` is always reduced. -/
@@ -744,18 +748,18 @@ instance isHopfIdeal_radical [IsAlgClosed k] [Algebra.FiniteType k A]
 /-- The reduced closed subgroup scheme `H_red` associated to any closed subgroup scheme `H` of
 `Spec A` over a field `k`, defined as the Zariski closure of `H(k)`. -/
 noncomputable def reducedSubgroup
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
-    ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)) :=
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
+    ClosedSubgroupScheme (Spec[k] A) :=
   zariskiClosurePoints k A (H.pointsSubgroup (baseSpec k))
 
 /-- `H_red` is smooth when `k = k̄` and `A` is finitely generated. -/
 instance smooth_reducedSubgroup [IsAlgClosed k] [Algebra.FiniteType k A]
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     Smooth (reducedSubgroup k A H).carrier.hom :=
   smooth_zariskiClosure k A _
 
 /-- `H_red ≤ H`. -/
-lemma reducedSubgroup_le (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+lemma reducedSubgroup_le (H : ClosedSubgroupScheme (Spec[k] A)) :
     reducedSubgroup k A H ≤ H := by
   obtain ⟨I, _, hHI, hIH⟩ := ClosedSubgroupScheme.exists_ofHopfIdeal_equiv H
   refine le_trans ?_ hIH
@@ -764,7 +768,7 @@ lemma reducedSubgroup_le (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧
   exact ClosedSubgroupScheme.pointsSubgroup_mono hHI (baseSpec k) hg
 
 /-- `H_red` has the exact same `k`-points as `H`. -/
-lemma reducedSubgroup_pointsSubgroup (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+lemma reducedSubgroup_pointsSubgroup (H : ClosedSubgroupScheme (Spec[k] A)) :
     (reducedSubgroup k A H).pointsSubgroup (baseSpec k) = H.pointsSubgroup (baseSpec k) := by
   apply le_antisymm
   · exact ClosedSubgroupScheme.pointsSubgroup_mono (reducedSubgroup_le k A H) (baseSpec k)
@@ -778,7 +782,7 @@ lemma reducedSubgroup_pointsSubgroup (H : ClosedSubgroupScheme ((Spec ↧A).asOv
 
 end ZariskiClosure
 
-/-! ### 4. Fundamental theorem of coalgebras and linearization (`G ↪ GL_m`) -/
+/-! ### Fundamental theorem of coalgebras and linearisation (`G ↪ GL_m`) -/
 
 section FundamentalTheoremOfCoalgebras
 
@@ -1157,7 +1161,7 @@ lemma Comodule.glBialgHom_glX {V : Type*} [AddCommGroup V] [Module k V]
 noncomputable def Comodule.glRepHom {V : Type*} [AddCommGroup V] [Module k V]
     {n : Type} [Fintype n] [DecidableEq n]
     (ρ : Comodule k A V) (b : Module.Basis n k V) :
-    (Spec ↧A).asOver (Spec ↧k) ⟶ GLScheme k n :=
+    Spec[k] A ⟶ GLScheme k n :=
   ofBialgHom (ρ.glBialgHom b)
 
 instance Comodule.isMonHom_glRepHom {V : Type*} [AddCommGroup V] [Module k V]
@@ -1166,12 +1170,9 @@ instance Comodule.isMonHom_glRepHom {V : Type*} [AddCommGroup V] [Module k V]
     IsMonHom (ρ.glRepHom b) :=
   isMonHom_ofBialgHom _
 
-/-- **Linearization Theorem (affine Hopf algebra form)**: every finitely generated commutative
-Hopf algebra `A` over a field `k` is a quotient of `GLHopf k (Fin m)` for some `m : ℕ`, giving a
-closed immersion of group schemes `Spec A ↪ GL_m`. -/
-theorem exists_closedImmersion_GLScheme [Algebra.FiniteType k A] :
-    ∃ (m : ℕ) (φ : (Spec ↧A).asOver (Spec ↧k) ⟶ GLScheme k (Fin m)),
-      IsMonHom φ ∧ IsClosedImmersion φ.left := by
+/-- A finitely generated commutative Hopf algebra is a quotient of some `GLHopf k (Fin m)`. -/
+theorem exists_surjective_glHopf {k : Type u} [Field k] (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] :
+    ∃ (m : ℕ) (f : GLHopf k (Fin m) →ₐc[k] A), Function.Surjective f := by
   classical
   obtain ⟨S, hS⟩ := (Algebra.FiniteType.out (R := k) (A := A))
   obtain ⟨W, hWfin, hSW⟩ := (regularComodule k A).exists_fg_subcomodule_containing S
@@ -1215,9 +1216,18 @@ theorem exists_closedImmersion_GLScheme [Algebra.FiniteType k A] :
     intro a
     have ha : a ∈ f.toAlgHom.range := by rw [htop]; trivial
     exact ha
+  exact ⟨m, f, hsurj⟩
+
+/-- **Linearisation Theorem (affine Hopf algebra form)**: every finitely generated commutative
+Hopf algebra `A` over a field `k` is a quotient of `GLHopf k (Fin m)` for some `m : ℕ`, giving a
+closed immersion of group schemes `Spec A ↪ GL_m`. -/
+theorem exists_closedImmersion_GLScheme [Algebra.FiniteType k A] :
+    ∃ (m : ℕ) (φ : Spec[k] A ⟶ GLScheme k (Fin m)),
+      IsMonHom φ ∧ IsClosedImmersion φ.left := by
+  obtain ⟨m, f, hsurj⟩ := exists_surjective_glHopf (k := k) A
   exact ⟨m, ofBialgHom f, isMonHom_ofBialgHom f, isClosedImmersion_ofBialgHom_of_surjective f hsurj⟩
 
-/-- **Linearization Theorem (general form)**: every linear algebraic group scheme `G` over a field
+/-- **Linearisation Theorem (general form)**: every linear algebraic group scheme `G` over a field
 `k` admits a closed immersion of group schemes `G ↪ GL_m` for some `m : ℕ`. -/
 theorem exists_closedImmersion_GLScheme_of_isLinearAlgebraicGroup
     (G : Over (Spec ↧k)) [GrpObj G] [IsLinearAlgebraicGroup G] :
@@ -1242,7 +1252,7 @@ section IdentityComponentModule
 open CategoryTheory CategoryTheory.Limits MonoidalCategory CartesianMonoidalCategory
 open AlgebraicGeometry
 open scoped CategoryTheory.MonObj TensorProduct
-/-! ### 1. Translation, conjugation, and antipode automorphisms on the coordinate Hopf algebra -/
+/-! ### Translation, conjugation, and antipode automorphisms on the coordinate Hopf algebra -/
 
 section Translations
 
@@ -1445,7 +1455,7 @@ noncomputable def antipodeAlgEquiv : A ≃ₐ[k] A :=
 
 end Translations
 
-/-! ### 2. Zariski's Lemma and normality detection on `k`-points -/
+/-! ### Zariski's Lemma and normality detection on `k`-points -/
 
 section ZariskiAndNormality
 
@@ -1491,7 +1501,7 @@ theorem ClosedSubgroupScheme.isNormal_ofHopfIdeal_iff_kPoints {A : Type u} [Comm
     (I : Ideal A) [I.IsHopfIdeal k] [_root_.IsReduced (A ⧸ I)] :
     (ClosedSubgroupScheme.ofHopfIdeal k A I).IsNormal ↔
       ((ClosedSubgroupScheme.ofHopfIdeal k A I).pointsSubgroup (baseSpec k)).Normal := by
-  let G := (Spec ↧A).asOver (Spec ↧k)
+  let G := Spec[k] A
   let H := ClosedSubgroupScheme.ofHopfIdeal k A I
   constructor
   · intro _; exact inferInstance
@@ -1552,7 +1562,7 @@ theorem ClosedSubgroupScheme.isNormal_ofHopfIdeal_iff_kPoints {A : Type u} [Comm
 
 end ZariskiAndNormality
 
-/-! ### 3. Minimal primes and homogeneity of reduced finite-type Hopf algebras -/
+/-! ### Minimal primes and homogeneity of reduced finite-type Hopf algebras -/
 
 section Homogeneity
 
@@ -1586,7 +1596,7 @@ lemma comap_mem_minimalPrimes_iff {A : Type*} [CommRing A] (e : A ≃+* A) (p : 
   · exact h1 e p
 
 /-- For any minimal prime `p` of a finitely generated `k`-algebra `A` over `k = k̄`, there exists
-a `k`-point `h₀` whose kernel contains `p` and NO other minimal prime of `A`. -/
+a `k`-point `h₀` whose kernel contains `p` and no other minimal prime of `A`. -/
 lemma exists_algHom_unique_minimalPrime {k A : Type u} [Field k] [IsAlgClosed k]
     [CommRing A] [Algebra k A] [Algebra.FiniteType k A]
     (p : Ideal A) (hp : p ∈ minimalPrimes A) :
@@ -1637,8 +1647,8 @@ lemma exists_algHom_unique_minimalPrime {k A : Type u} [Field k] [IsAlgClosed k]
 variable (k A : Type u) [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
-/-- **Homogeneity Theorem**: for EVERY `k`-point `h` of a finite-type Hopf algebra `Spec A` over
-`k = k̄`, there is a UNIQUE minimal prime of `A` contained in `ker h`. -/
+/-- **Homogeneity Theorem**: for every `k`-point `h` of a finite-type Hopf algebra `Spec A` over
+`k = k̄`, there is a unique minimal prime of `A` contained in `ker h`. -/
 theorem existsUnique_minimalPrime_le_ker (h : WithConv (A →ₐ[k] k)) :
     ∃! p : Ideal A, p ∈ minimalPrimes A ∧ p ≤ RingHom.ker h.ofConv.toRingHom := by
   have : (RingHom.ker h.ofConv.toRingHom).IsMaximal :=
@@ -1726,7 +1736,7 @@ lemma comap_conjAlgEquiv_identityComponentIdeal (g : WithConv (A →ₐ[k] k)) :
     have h2 := AlgHom.congr_fun (counit_comp_conjAlgEquiv g) x
     simpa only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom] using h2.symm.trans h1
 
-/-- **Key Theorem**: `identityComponentIdeal k A` is a Hopf ideal of `A`! -/
+/-- **Key Theorem**: `identityComponentIdeal k A` is a Hopf ideal of `A`. -/
 instance isHopfIdeal_identityComponentIdeal :
     (identityComponentIdeal k A).IsHopfIdeal k := by
   let p₀ := identityComponentIdeal k A
@@ -1791,7 +1801,7 @@ instance isHopfIdeal_identityComponentIdeal :
 
 /-- The **reduced identity component** `Spec (A ⧸ p₀)` of a finite-type affine group scheme
 `G = Spec A` over an algebraically closed field `k`. It is `G°` if `A` is reduced, and `(G°)_red` in general. -/
-noncomputable def identityComponent : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)) :=
+noncomputable def identityComponent : ClosedSubgroupScheme (Spec[k] A) :=
   ClosedSubgroupScheme.ofHopfIdeal k A (identityComponentIdeal k A)
 
 instance isDomain_quotient_identityComponentIdeal :
@@ -1853,11 +1863,11 @@ instance isNormal_identityComponent [_root_.IsReduced A] :
 
 /-- `G°` has finite index in `G(k)`. -/
 theorem finite_quotient_identityComponent :
-    Finite (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k) ⧸
+    Finite (Points (Spec[k] A) (baseSpec k) ⧸
       (identityComponent k A).pointsSubgroup (baseSpec k)) := by
   have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing k A
   have : Finite (minimalPrimes A) := (minimalPrimes.finite_of_isNoetherianRing A).to_subtype
-  let φ : Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k) → minimalPrimes A := fun g =>
+  let φ : Points (Spec[k] A) (baseSpec k) → minimalPrimes A := fun g =>
     let gA := (affinePointsEquiv (R := k) (A := A) (T := k)).symm g
     ⟨Ideal.comap (rightTransAlgEquiv gA⁻¹).toRingHom (identityComponentIdeal k A),
       (comap_mem_minimalPrimes_iff (rightTransAlgEquiv gA⁻¹).toRingEquiv _).mpr
@@ -1925,7 +1935,7 @@ theorem finite_quotient_identityComponent :
         change rightTransAlgHom g⁻¹ (rightTransAlgHom g a) ∈ p₀
         rw [h3]; exact ha
       rwa [hcomap] at hmem
-  let ψ : (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k) ⧸
+  let ψ : (Points (Spec[k] A) (baseSpec k) ⧸
       (identityComponent k A).pointsSubgroup (baseSpec k)) → minimalPrimes A :=
     Quotient.lift φ (fun g₁ g₂ hrel => by
       have hrel' : g₁⁻¹ * g₂ ∈ (identityComponent k A).pointsSubgroup (baseSpec k) :=
@@ -2062,32 +2072,32 @@ theorem connectedSpace_spec_iff_isDomain [_root_.IsReduced A] :
 
 theorem connectedSpace_spec_iff_geometricallyConnected [_root_.IsReduced A] :
     ConnectedSpace (Spec ↧A) ↔
-      GeometricallyConnected ((Spec ↧A).asOver (Spec ↧k)).hom := by
+      GeometricallyConnected (Spec[k] A).hom := by
   constructor
   · intro hconn
     have : IsDomain A := (connectedSpace_spec_iff_isDomain k A).mp hconn
     exact geometricallyConnected_spec_of_isAlgClosed (k := k) (A := A)
   · intro hgc
     exact @GeometricallyConnected.connectedSpace_of_subsingleton _ _
-      ((Spec ↧A).asOver (Spec ↧k)).hom hgc _ _
+      (Spec[k] A).hom hgc _ _
 
 /-- **Universal property of `G°`**: every reduced locally-of-finite-type connected closed subgroup
 scheme `H` of `G = Spec A` is contained in `G° = identityComponent k A`. -/
 theorem le_identityComponent_of_connected
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)))
+    (H : ClosedSubgroupScheme (Spec[k] A))
     [IsReduced H.carrier.left] [LocallyOfFiniteType H.carrier.hom]
     [ConnectedSpace H.carrier.left] :
     H ≤ identityComponent k A := by
   let p₀ := identityComponentIdeal k A
-  let Z : Set ((Spec ↧A).asOver (Spec ↧k)).left := PrimeSpectrum.zeroLocus (p₀ : Set A)
+  let Z : Set (Spec[k] A).left := PrimeSpectrum.zeroLocus (p₀ : Set A)
   have hclopen : IsClopen Z := isClopen_zeroLocus_identityComponentIdeal k A
   have hpre_clopen : IsClopen (H.incl.left ⁻¹' Z) :=
     ⟨hclopen.1.preimage H.incl.left.continuous, hclopen.2.preimage H.incl.left.continuous⟩
   have hpre_ne : (H.incl.left ⁻¹' Z).Nonempty := by
     let eH : H.carrier.left := η[H.carrier].left (IsLocalRing.closedPoint k)
     refine ⟨eH, ?_⟩
-    have hη : H.incl.left eH = η[(Spec ↧A).asOver (Spec ↧k)].left (IsLocalRing.closedPoint k) :=
-      congrArg (fun f : 𝟙_ (Over (Spec ↧k)) ⟶ (Spec ↧A).asOver (Spec ↧k) =>
+    have hη : H.incl.left eH = η[Spec[k] A].left (IsLocalRing.closedPoint k) :=
+      congrArg (fun f : 𝟙_ (Over (Spec ↧k)) ⟶ Spec[k] A =>
         f.left (IsLocalRing.closedPoint k)) (IsMonHom.one_hom H.incl)
     rw [Set.mem_preimage, hη]
     change p₀ ≤ (Spec.map (CommRingCat.ofHom (Bialgebra.counitAlgHom k A).toRingHom)
@@ -2124,7 +2134,7 @@ theorem le_identityComponent_of_connected
 
 end Homogeneity
 
-/-! ### 4. Identity component of an arbitrary closed subgroup scheme -/
+/-! ### Identity component of an arbitrary closed subgroup scheme -/
 
 section SubgroupIdentityComponent
 
@@ -2135,18 +2145,18 @@ variable (k A : Type u) [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
 the Hopf ideal cutting out `(H°)_red` inside `A`: the preimage of `identityComponentIdeal k (A ⧸ I_H)`
 where `I_H = vanishingIdeal k A (H(k))`. -/
 noncomputable def ClosedSubgroupScheme.identityComponentIdeal
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) : Ideal A :=
+    (H : ClosedSubgroupScheme (Spec[k] A)) : Ideal A :=
   let I := vanishingIdeal k A ((H.pointsSubgroup (baseSpec k)).comap
     (affinePointsEquiv (R := k) (A := A) (T := k)).toMonoidHom)
   Ideal.comap (Ideal.Quotient.mk I) (GroupScheme.identityComponentIdeal k (A ⧸ I))
 
 instance ClosedSubgroupScheme.isPrime_identityComponentIdeal
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     (H.identityComponentIdeal k A).IsPrime :=
   Ideal.comap_isPrime _ _
 
 instance ClosedSubgroupScheme.isHopfIdeal_identityComponentIdeal
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     (H.identityComponentIdeal k A).IsHopfIdeal k := by
   let I := vanishingIdeal k A ((H.pointsSubgroup (baseSpec k)).comap
     (affinePointsEquiv (R := k) (A := A) (T := k)).toMonoidHom)
@@ -2163,40 +2173,40 @@ instance ClosedSubgroupScheme.isHopfIdeal_identityComponentIdeal
 
 /-- The reduced identity component `(H°)_red` of an arbitrary closed subgroup scheme `H` of `Spec A`. -/
 noncomputable def ClosedSubgroupScheme.identityComponent
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
-    ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)) :=
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
+    ClosedSubgroupScheme (Spec[k] A) :=
   ClosedSubgroupScheme.ofHopfIdeal k A (H.identityComponentIdeal k A)
 
 instance ClosedSubgroupScheme.isDomain_quotient_identityComponentIdeal
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     IsDomain (A ⧸ H.identityComponentIdeal k A) :=
   Ideal.Quotient.isDomain (H.identityComponentIdeal k A)
 
 instance ClosedSubgroupScheme.isReduced_identityComponent
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     IsReduced (H.identityComponent k A).carrier.left := by
   change IsReduced (Spec ↧(A ⧸ H.identityComponentIdeal k A))
   infer_instance
 
 instance ClosedSubgroupScheme.smooth_identityComponent
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     Smooth (H.identityComponent k A).carrier.hom :=
   isSmooth_spec_of_isReduced_of_isAlgClosed (k := k) (A := A ⧸ H.identityComponentIdeal k A)
 
 instance ClosedSubgroupScheme.geometricallyConnected_identityComponent
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     GeometricallyConnected (H.identityComponent k A).carrier.hom :=
   geometricallyConnected_spec_of_isAlgClosed (k := k) (A := A ⧸ H.identityComponentIdeal k A)
 
 instance ClosedSubgroupScheme.connectedSpace_identityComponent
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     ConnectedSpace (H.identityComponent k A).carrier.left := by
   change ConnectedSpace (Spec ↧(A ⧸ H.identityComponentIdeal k A))
   infer_instance
 
 /-- `H° ≤ H_red ≤ H`. -/
 lemma ClosedSubgroupScheme.identityComponent_le_reducedSubgroup
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     H.identityComponent k A ≤ reducedSubgroup k A H := by
   let I := vanishingIdeal k A ((H.pointsSubgroup (baseSpec k)).comap
     (affinePointsEquiv (R := k) (A := A) (T := k)).toMonoidHom)
@@ -2208,14 +2218,14 @@ lemma ClosedSubgroupScheme.identityComponent_le_reducedSubgroup
   exact Ideal.zero_mem _
 
 lemma ClosedSubgroupScheme.identityComponent_le
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+    (H : ClosedSubgroupScheme (Spec[k] A)) :
     H.identityComponent k A ≤ H :=
   le_trans (H.identityComponent_le_reducedSubgroup k A) (reducedSubgroup_le k A H)
 
 /-- Universal property: every reduced connected locally-of-finite-type closed subgroup scheme
 `K ≤ H` is contained in `H°`. -/
 theorem ClosedSubgroupScheme.le_identityComponent_of_connected
-    {H K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))}
+    {H K : ClosedSubgroupScheme (Spec[k] A)}
     [IsReduced K.carrier.left] [LocallyOfFiniteType K.carrier.hom]
     [ConnectedSpace K.carrier.left] (hKH : K ≤ H) :
     K ≤ H.identityComponent k A := by
@@ -2226,7 +2236,7 @@ theorem ClosedSubgroupScheme.le_identityComponent_of_connected
     have h1 := pointsSubgroup_mono hKH (baseSpec k)
     have h2 := reducedSubgroup_pointsSubgroup k A H
     exact h1.trans h2.symm.le
-  let K' : ClosedSubgroupScheme ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)) :=
+  let K' : ClosedSubgroupScheme (Spec[k] (A ⧸ I)) :=
     { carrier := K.carrier
       incl := factor hKred
       isMonHom := isMonHom_factor hKred
@@ -2261,7 +2271,7 @@ theorem ClosedSubgroupScheme.le_identityComponent_of_connected
 /-- If `H` is a normal closed subgroup scheme of `Spec A` (with `A` reduced), then `H°` is also
 a normal closed subgroup scheme of `Spec A`. -/
 theorem ClosedSubgroupScheme.isNormal_identityComponent_of_isNormal [_root_.IsReduced A]
-    (H : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) [H.IsNormal] :
+    (H : ClosedSubgroupScheme (Spec[k] A)) [H.IsNormal] :
     (H.identityComponent k A).IsNormal := by
   rw [identityComponent, isNormal_ofHopfIdeal_iff_kPoints]
   refine ⟨fun x hx g => ?_⟩

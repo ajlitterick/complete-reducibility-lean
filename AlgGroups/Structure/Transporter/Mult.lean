@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Transporter.Basic
 import AlgGroups.Structure.Transporter.Graded
 import AlgGroups.Structure.Lie.FixedUnipotent
@@ -70,7 +75,7 @@ lemma eq_sum_coeff_of_leibniz [Fintype σ] (δ : MvPolynomial σ k →ₗ[k] k)
   | C a =>
     rw [← mul_one (C a), ← smul_eq_C_mul, map_smul, h1, smul_zero]
     refine (Finset.sum_eq_zero fun s _ => ?_).symm
-    simp [coeff_one, (Finsupp.single_ne_zero.2 one_ne_zero).symm]
+    simp [coeff_one]
   | add p q hp hq =>
     rw [map_add, hp, hq, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun s _ => ?_
@@ -200,7 +205,7 @@ end GradedPoly
 section Chart
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -313,7 +318,7 @@ end Chart
 section Mult
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {I₁ I₂ : Ideal A}
+  {c : Cocharacter k (Spec[k] A)} {I₁ I₂ : Ideal A}
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
@@ -414,19 +419,19 @@ variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 /-- **S1.** For `J ≤ L_λ(k)`, if `dim (Q ∩ C_G(J)) = dim (Lie Q)^J`, then
 `(Lie Q)^J ≤ Lie Γ` with `Γ = U_{C_G(J)_red}(λ)` (and in fact equality holds). -/
 theorem lieFixed_inf_le_of_algDim_eq [IsAlgClosed k] [Algebra.FiniteType k A]
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c)
-    (hdim : algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
+    (hdim : algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :
         Submodule k (PointDerivation k A))) :
     lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) ≤
       pointDerivationKill (k := k)
-        ((centralizerPtsIdeal J).radical ⊔ dynamicUnipotentIdeal k A c) := by
-  have hfin : Module.finrank k (lieCentralizerPos J c) =
+        ((centraliserPtsIdeal J).radical ⊔ dynamicUnipotentIdeal k A c) := by
+  have hfin : Module.finrank k (lieCentraliserPos J c) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :
         Submodule k (PointDerivation k A)) := by
-    rw [← algDim_fixedUnipotent_eq_finrank_lieCentralizerPos hJ, hdim]
-  have heq := Submodule.eq_of_le_of_finrank_eq (lieCentralizerPos_le J c) hfin
+    rw [← algDim_fixedUnipotent_eq_finrank_lieCentraliserPos hJ, hdim]
+  have heq := Submodule.eq_of_le_of_finrank_eq (lieCentraliserPos_le J c) hfin
   intro D hD x hx
   have hD' := heq.ge hD
   obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 hx

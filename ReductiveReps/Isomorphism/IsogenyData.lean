@@ -1,8 +1,10 @@
-import AlgGroups.Structure.CitedIsogeny
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Isogeny.Cocharacters
-import AlgGroups.Structure.CentreQuotient
-import AlgGroups.Structure.DimRootBound
-import AlgGroups.Structure.RootDatum.CorootOfRoots
+import AlgGroups.Structure.RootDatum.DimRootBound
 
 /-!
 # Isogenies which are surjective on the root spaces
@@ -22,8 +24,6 @@ open CategoryTheory AlgebraicGeometry ReflectionParabolic
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 set_option linter.unusedSectionVars false
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
@@ -33,13 +33,13 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 
 /-- If the group of `k`-points of the kernel is finite, it is central. Nothing is said about the scheme-theoretic kernel, which need not be
 central (Frobenius on `SL₂`). -/
-theorem mem_center_of_finite_ker (hfin : ((kPointsPullHom (k := k) f).ker : Set (WithConv (A' →ₐ[k] k))).Finite) {z : WithConv (A' →ₐ[k] k)}
+theorem mem_centre_of_finite_ker (hfin : ((kPointsPullHom (k := k) f).ker : Set (WithConv (A' →ₐ[k] k))).Finite) {z : WithConv (A' →ₐ[k] k)}
     (hz : kPointsPullHom (k := k) f z = 1) : z ∈ Subgroup.center (WithConv (A' →ₐ[k] k)) :=
   Subgroup.mem_center_iff.2 fun g => (mul_comm_of_finite_normal _ hfin (MonoidHom.mem_ker.2 hz) g).symm
 
 /-- The image of a maximal torus is a torus. -/
 theorem isTorus_pushIdeal_of_isTorus (f : A →ₐc[k] A') (I' : Ideal A') [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')] (hT' : IsMaxTorusIdeal k A' I') :
-    IsTorus k ((Spec ↧(A ⧸ pushIdeal f I')).asOver (Spec ↧k)) := by
+    IsTorus k (Spec[k] (A ⧸ pushIdeal f I')) := by
   have hpt : ∀ y : WithConv (A →ₐ[k] k), KillsIdeal k A (pushIdeal f I') y → ∃ x, KillsIdeal k A' I' x ∧ kPointsPullHom f x = y :=
     fun y hy => exists_kPointsPullHom_eq_of_killsIdeal_pushIdeal f I' hy
   rw [isTorus_iff_isSplitTorus_of_isAlgClosed]
@@ -57,7 +57,7 @@ theorem isTorus_pushIdeal_of_isTorus (f : A →ₐc[k] A') (I' : Ideal A') [I'.I
 
 /-- The image of a maximal torus under an isogeny is a maximal torus. -/
 theorem isMaxTorusIdeal_pushIdeal_of_ker (hf : Function.Injective f) (hfin : ((kPointsPullHom (k := k) f).ker : Set (WithConv (A' →ₐ[k] k))).Finite)
-    (hred' : IsReductive k ((Spec ↧A').asOver (Spec ↧k))) (I' : Ideal A') [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')] (hT' : IsMaxTorusIdeal k A' I') :
+    (hred' : IsReductive k (Spec[k] A')) (I' : Ideal A') [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')] (hT' : IsMaxTorusIdeal k A' I') :
     IsMaxTorusIdeal k A (pushIdeal f I') := by
   refine ⟨⟨inferInstance, inferInstance, isTorus_pushIdeal_of_isTorus f I' hT'⟩, fun J hJ hle => ?_⟩
   obtain ⟨hJh, hJd, hJT⟩ := hJ
@@ -73,17 +73,17 @@ theorem isMaxTorusIdeal_pushIdeal_of_ker (hf : Function.Injective f) (hfin : ((k
       have hh' : KillsIdeal k A J (kPointsPullHom f h) := fun b hb => (killsIdeal_kPointsPullHom_pushIdeal f I' hh) b (hle hb)
       have hcm := mul_comm_of_killsIdeal_isTorus J hJT hx' hh'
       have hz : x' * h * x'⁻¹ * h⁻¹ ∈ Subgroup.center (WithConv (A' →ₐ[k] k)) := by
-        refine mem_center_of_finite_ker hfin ?_
+        refine mem_centre_of_finite_ker hfin ?_
         rw [map_mul, map_mul, map_mul, map_inv, map_inv, hcm]
         group
-      have := mul_mem ((mem_killSubgroup_iff I' _).2 (CentreQuotient.center_mem_torus hred' I' hT' _ hz)) ((mem_killSubgroup_iff I' _).2 hh)
+      have := mul_mem ((mem_killSubgroup_iff I' _).2 (CentreQuotient.centre_mem_torus hred' I' hT' _ hz)) ((mem_killSubgroup_iff I' _).2 hh)
       rw [mem_killSubgroup_iff] at this
       simpa using this
     have hxi : KillsIdeal k A J (kPointsPullHom f x⁻¹) := by
       rw [map_inv, ← mem_killSubgroup_iff]
       exact inv_mem ((mem_killSubgroup_iff _ _).2 hy)
     have h3 := hmc x (fun h hh => ⟨hnorm x hy h hh, by simpa using hnorm x⁻¹ hxi h hh⟩)
-    have h4 := (centralizer_maximalTorus_kPoints_eq_self hred' I' hT'.isTorus hT'.forall_eq (x ^ m)).1 h3
+    have h4 := (centraliser_maximalTorus_kPoints_eq_self hred' I' hT' (x ^ m)).1 h3
     rw [← map_pow]
     exact killsIdeal_kPointsPullHom_pushIdeal f I' h4
   apply le_antisymm hle
@@ -93,7 +93,7 @@ theorem isMaxTorusIdeal_pushIdeal_of_ker (hf : Function.Injective f) (hfin : ((k
 
 /-- Every maximal torus of `G` is the image of a maximal torus of `G'`. -/
 theorem exists_maxTorus_comap_eq (hf : Function.Injective f) (hfin : ((kPointsPullHom (k := k) f).ker : Set (WithConv (A' →ₐ[k] k))).Finite)
-    (hred' : IsReductive k ((Spec ↧A').asOver (Spec ↧k))) {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I) :
+    (hred' : IsReductive k (Spec[k] A')) {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I) :
     ∃ I' : Ideal A', IsMaxTorusIdeal k A' I' ∧ I'.comap f = I := by
   obtain ⟨I₁, hT₁⟩ := exists_isMaxTorusIdeal (k := k) A'
   have := hT₁.isHopfIdeal
@@ -109,7 +109,7 @@ theorem exists_maxTorus_comap_eq (hf : Function.Injective f) (hfin : ((kPointsPu
   have := hT₂.isDomain
   refine ⟨_, hT₂, ?_⟩
   have h3 : ∀ x : WithConv (A' →ₐ[k] k), KillsIdeal k A' (Ideal.comap (conjAlgEquiv g⁻¹).toRingHom I₁) x ↔ KillsIdeal k A' I₁ (g * x * g⁻¹) := fun x => by
-    rw [killsIdeal_comap_conj_iff, inv_inv]
+    rw [killsIdeal_comap_conjAlgEquiv_iff, inv_inv]
   refine le_antisymm (le_of_forall_killsIdeal (k := k) _ _ fun y hy => ?_) (le_of_forall_killsIdeal (k := k) _ (pushIdeal f _) fun y hy => ?_)
   · obtain ⟨x, hx, hx'⟩ := exists_kPointsPullHom_eq_of_killsIdeal_pushIdeal f I₁ (h1 y hy)
     have h4 : y = kPointsPullHom f (g⁻¹ * x * g) := by rw [map_mul, map_mul, hx', map_inv]; group
@@ -145,7 +145,7 @@ theorem algDim_eq_of_finite_ker (hf : Function.Injective f) (hfin : ((kPointsPul
     exact AlgHom.congr_fun (congrArg WithConv.ofConv (congrArg Subtype.val h)) a
 
 /-- `dim G ≤ dim T + |Φ(G, T)|` for `G` connected reductive. -/
-theorem algDim_le_add_ncard_rootSet (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem algDim_le_add_ncard_rootSet (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) : algDim A ≤ algDim (A ⧸ I) + (rootSet I hT.isTorus).ncard := by
   classical
   have hfin := finite_rootSet I hT.isTorus
@@ -180,7 +180,7 @@ theorem algDim_le_add_ncard_rootSet (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A
 /-! ### Spans of the roots and of the coroots of a semisimple group -/
 
 /-- In a semisimple group a multiple of every cocharacter lies in the span of the coroots. -/
-theorem IsSemisimpleGroup.exists_smul_mem_corootSpan {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))}
+theorem IsSemisimpleGroup.exists_smul_mem_corootSpan {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] {hred : IsReductive k (Spec[k] A)}
     {hT : IsMaxTorusIdeal k A I} (hss : IsSemisimpleGroup I hred hT) (y : CocharLattice k I) :
     ∃ n : ℤ, n ≠ 0 ∧ n • y ∈ Submodule.span ℤ (Set.range (reductiveRootDatum I hred hT).coroot) := by
   have := free_charLattice I hT.isTorus
@@ -198,7 +198,7 @@ theorem IsSemisimpleGroup.exists_smul_mem_corootSpan {I : Ideal A} [I.IsHopfIdea
   rw [← h3, h4, map_zero]
 
 /-- In a semisimple group a multiple of every character lies in the span of the roots. -/
-theorem IsSemisimpleGroup.exists_smul_mem_rootSpan {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))}
+theorem IsSemisimpleGroup.exists_smul_mem_rootSpan {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] {hred : IsReductive k (Spec[k] A)}
     {hT : IsMaxTorusIdeal k A I} (hss : IsSemisimpleGroup I hred hT) (x : CharLattice k I) :
     ∃ n : ℤ, n ≠ 0 ∧ n • x ∈ Submodule.span ℤ (rootSet I hT.isTorus) := by
   have := free_charLattice I hT.isTorus
@@ -217,7 +217,7 @@ theorem IsSemisimpleGroup.exists_smul_mem_rootSpan {I : Ideal A} [I.IsHopfIdeal 
 section Step
 
 variable (f) (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (I' : Ideal A') [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hred' : IsReductive k ((Spec ↧A').asOver (Spec ↧k)))
+  (hred : IsReductive k (Spec[k] A)) (hred' : IsReductive k (Spec[k] A'))
   (hT : IsMaxTorusIdeal k A I) (hT' : IsMaxTorusIdeal k A' I') (hle : I ≤ I'.comap f)
 
 /-- The conditions of `IsCentralIsogenyData` other than `G'` being simply connected. -/

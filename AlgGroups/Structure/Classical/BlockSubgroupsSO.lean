@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.BlockSubgroups
 import AlgGroups.Structure.Classical.OrthogonalRoots
 
@@ -44,50 +49,8 @@ lemma mem_blockD_iff [IsAlgClosed k]
     (g : Matrix.GeneralLinearGroup (Fin (a + b) ⊕ Fin (a + b)) k) :
     g ∈ blockD a b k ↔
       g ∈ oGroup k (Fin (a + b) ⊕ Fin (a + b)) (qD (Fin (a + b)) k) ∧
-      ∀ c d, ¬ SameBlk a b c d → (g : Matrix _ _ k) c d = 0 := by
-  classical
-  have key : ∀ s : kˣ, g ∈ Subgroup.centralizer {blkScalar a b k s} ↔
-      ∀ c d, (g : Matrix _ _ k) c d * blkD a b k s d = blkD a b k s c * (g : Matrix _ _ k) c d := by
-    intro s
-    rw [Subgroup.mem_centralizer_iff]
-    simp only [Set.mem_singleton_iff, forall_eq]
-    constructor
-    · intro h c d
-      have := congrArg (fun m : Matrix.GeneralLinearGroup _ k =>
-        (m : Matrix (Fin (a + b) ⊕ Fin (a + b)) (Fin (a + b) ⊕ Fin (a + b)) k) c d) h
-      simpa [blkScalar, Matrix.diagonal_mul, Matrix.mul_diagonal] using this.symm
-    · intro h
-      apply Units.ext
-      ext c d
-      have := h c d
-      simpa [blkScalar, Matrix.diagonal_mul, Matrix.mul_diagonal] using this.symm
-  unfold blockD
-  rw [Subgroup.mem_inf, Subgroup.mem_iInf]
-  simp only [key]
-  refine and_congr_right fun _ => ⟨fun h c d hcd => ?_, fun h s c d => ?_⟩
-  · obtain ⟨s, hs⟩ := Infinite.exists_notMem_finset ({0, 1} : Finset k)
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hs
-    have h1 := h (Units.mk0 s hs.1) c d
-    have e : ∀ x : Fin (a + b) ⊕ Fin (a + b), blkD a b k ((Units.mk0 s hs.1 : kˣ) : k) x =
-        if InBlk1 a b x then s else 1 := fun x => rfl
-    rw [e, e] at h1
-    by_cases hc : InBlk1 a b c
-    · have hd : ¬ InBlk1 a b d := fun hd => hcd ⟨fun _ => hd, fun _ => hc⟩
-      simp only [hd, hc, ite_false, ite_true] at h1
-      have : (g : Matrix _ _ k) c d * (1 - s) = 0 := by linear_combination h1
-      rcases mul_eq_zero.1 this with h2 | h2
-      · exact h2
-      · exact absurd (sub_eq_zero.1 h2).symm hs.2
-    · have hd : InBlk1 a b d := by
-        by_contra hd; exact hcd ⟨fun h => absurd h hc, fun h => absurd h hd⟩
-      simp only [hd, hc, ite_false, ite_true] at h1
-      have : (g : Matrix _ _ k) c d * (s - 1) = 0 := by linear_combination h1
-      rcases mul_eq_zero.1 this with h2 | h2
-      · exact h2
-      · exact absurd (sub_eq_zero.1 h2) hs.2
-  · by_cases hcd : SameBlk a b c d
-    · rw [blkD_eq_of_same a b hcd (s : k)]; ring
-    · rw [h c d hcd]; simp
+      ∀ c d, ¬ SameBlk a b c d → (g : Matrix _ _ k) c d = 0 :=
+  mem_inf_centralizer_blkScalar_iff a b _ g
 
 end Defs
 
@@ -159,10 +122,10 @@ theorem matrixGroupIdeal_blockD_le_wtTorusIdeal :
       rw [wtBialgHom_glX']
   have hoff : ∀ c d : Fin (a + b) ⊕ Fin (a + b), c ≠ d →
       ((g : Matrix.GeneralLinearGroup _ k) : Matrix _ _ k) c d = 0 :=
-    fun c d hcd => by rw [hent, if_neg hcd, map_zero]
+    fun c d hcd => by rw [hent, ite_eq_right hcd, map_zero]
   have ho : g ∈ oGroup k (Fin (a + b) ⊕ Fin (a + b)) (qD (Fin (a + b)) k) := by
     refine mem_oGroup_qD_of_diagonal g hoff (fun i => ?_)
-    rw [hent, hent, if_pos rfl, if_pos rfl, ← map_mul, AddMonoidAlgebra.single_mul_single]
+    rw [hent, hent, ite_eq_left rfl, ite_eq_left rfl, ← map_mul, AddMonoidAlgebra.single_mul_single]
     have h0 : wtVec.{u} (orthWeightsD (a + b)) (Sum.inl i) +
         wtVec.{u} (orthWeightsD (a + b)) (Sum.inr i) = 0 := by
       apply ULift.ext
@@ -214,7 +177,7 @@ lemma sum_abs_of_mem_PhiD {n : ℕ} {v : Fin n → ℤ} (hv : v ∈ PhiD n) : �
       by_cases hmi : m = i <;> by_cases hmj : m = j <;>
       first
         | (exfalso; exact hij (hmi.symm.trans hmj))
-        | simp [eps, Pi.single_apply, hmi, hmj, hij, hij.symm]
+        | simp [eps, hmi, hmj, hij, hij.symm]
   simp only [this]
   rw [Finset.sum_add_distrib]
   simp
@@ -234,8 +197,8 @@ lemma add_not_mem_PhiD_of_blocks {u v : Fin (a + b) → ℤ} (hu : u ∈ PhiD (a
   omega
 
 lemma blkSuppD_of_same {c d : Fin (a + b) ⊕ Fin (a + b)} (h : SameBlk a b c d) :
-    (InBlk1 a b c → BlkSupp1 a b (orthWeightsD (a + b) c - orthWeightsD (a + b) d)) ∧
-    (¬ InBlk1 a b c → BlkSupp2 a b (orthWeightsD (a + b) c - orthWeightsD (a + b) d)) :=
+    (InFirstBlock a b c → BlkSupp1 a b (orthWeightsD (a + b) c - orthWeightsD (a + b) d)) ∧
+    (¬ InFirstBlock a b c → BlkSupp2 a b (orthWeightsD (a + b) c - orthWeightsD (a + b) d)) :=
   blkSupp_of_same a b h
 
 lemma not_blkSuppD_of_not_same {c d : Fin (a + b) ⊕ Fin (a + b)} (h : ¬ SameBlk a b c d) :
@@ -248,7 +211,7 @@ lemma spIdx_swap (c : Fin (a + b) ⊕ Fin (a + b)) : spIdx a b c.swap = spIdx a 
 
 lemma sameBlk_swap_swap {c d : Fin (a + b) ⊕ Fin (a + b)} (h : SameBlk a b c d) :
     SameBlk a b d.swap c.swap := by
-  unfold SameBlk InBlk1 at h ⊢
+  unfold SameBlk InFirstBlock at h ⊢
   rw [spIdx_swap, spIdx_swap]
   exact h.symm
 
@@ -324,7 +287,7 @@ theorem mem_blockRootSetD_iff (α : CharLattice k (torusIdealD k (a + b))) :
         (torusWeightProj_wt_glX hw (soD k (a + b)) hJ α D i j)
     have hcond : α = wtChi hw (soD k (a + b)) hJ i - wtChi hw (soD k (a + b)) hJ j := by
       by_contra hc
-      rw [if_neg hc] at h2
+      rw [ite_eq_right hc] at h2
       exact hij h2
     have hψ := (charEquivD_eq_iff α i j).1 hcond
     have hsame : SameBlk a b i j := by
@@ -333,7 +296,7 @@ theorem mem_blockRootSetD_iff (α : CharLattice k (torusIdealD k (a + b))) :
         (matrixGroupIdeal_le_matrixIdentityIdeal k _ _ (glX_mem_matrixGroupIdeal_blockD a b hs))))
     refine ⟨hPhi, ?_⟩
     rw [hψ]
-    by_cases hi : InBlk1 a b i
+    by_cases hi : InFirstBlock a b i
     · exact Or.inl ((blkSuppD_of_same a b hsame).1 hi)
     · exact Or.inr ((blkSuppD_of_same a b hsame).2 hi)
   · rintro ⟨hPhi, hsupp⟩
@@ -358,11 +321,11 @@ theorem mem_blockRootSetD_iff (α : CharLattice k (torusIdealD k (a + b))) :
       have hc : c ≠ d := fun h => hcd (by subst h; exact Iff.rfl)
       have hr : (rootD x y : Matrix _ _ k) c d = 0 := by
         simp only [rootD, Matrix.sub_apply, Matrix.single_apply]
-        rw [if_neg, if_neg]
+        rw [ite_eq_right, ite_eq_right]
         · simp
         · rintro ⟨rfl, rfl⟩; exact hcd (sameBlk_swap_swap a b hsame)
         · rintro ⟨rfl, rfl⟩; exact hcd hsame
-      simp [Matrix.one_apply, hc, hr]
+      simp [hc, hr]
     have hLH : InLieOf (blockIdealD a b k) (rootD x y) := by
       have := inLieOf_curve_identity hcurve
       rw [polyCurve_deriv] at this
@@ -408,7 +371,7 @@ theorem mem_blockRootSetD_iff (α : CharLattice k (torusIdealD k (a + b))) :
     rw [hD0] at this
     have h1 : (rootD x y : Matrix _ _ k) x y = 1 := by
       have hn : ¬ (y.swap = x ∧ x.swap = y) := fun h => hxy' h.1.symm
-      simp [rootD, Matrix.single_apply, hn]
+      simp [rootD, hn]
     rw [h1] at this
     exact zero_ne_one this
 

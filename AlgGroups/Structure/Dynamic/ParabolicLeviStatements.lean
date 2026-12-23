@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Dynamic.CommutingCocharacters
-import AlgGroups.Structure.MaximalTorus
+import AlgGroups.Structure.Tori.MaximalTorus
 import AlgGroups.Structure.Dynamic.SchemeContainment
 
 /-!
@@ -35,13 +40,13 @@ closed field, in later files:
 * (ii) for `G` reductive: `BMR.parabolicsInParabolic_description` in `AlgGroups.Structure.Dynamic.ParabolicsInParabolic`;
 * (iii), equation (6.3), for `G` of finite type: `BMR.parabolicIntersection_decomposition` in `AlgGroups.Structure.Dynamic.ParabolicIntersection`;
 * (iii) with its last clause, about `R_u(P ∩ Q)`, for `G` reductive: `unipotentRadical_parabolicIntersection_decomposition` in
-  `AlgGroups.Structure.UnipotentRadicalRelative`;
+  `AlgGroups.Structure.Radical.UnipotentRadicalRelative`;
 * conjugacy of maximal tori in `P_λ`: `BMR.maximalToriConjugateInParabolics` in
   `AlgGroups.Structure.Dynamic.ParabolicIntersection`, which also has (i) under the hypothesis that `λ(k*)` and `μ(k*)`
   commute (`BMR.exists_dynamicParabolic_nsmul_add_eq_of_commute`).
 
 The subgroup `R_u(P_λ)` is written as the dynamic subgroup `U_λ`; for `G` reductive they are equal
-(`unipotentRadicalOfPoints_dynamicParabolic` in `AlgGroups.Structure.UnipotentRadicalParabolic`).
+(`unipotentRadicalOfPoints_dynamicParabolic` in `AlgGroups.Structure.Radical.UnipotentRadicalParabolic`).
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -65,8 +70,8 @@ Corollary 11.3; Bate–Martin–Röhrle use it for R-parabolic subgroups of non-
 groups ("maximal tori of `P` are `P`-conjugate"). Conjugacy is expressed on `k`-points, which
 determine a split torus over an algebraically closed field. -/
 def MaximalToriConjugateInParabolics : Prop :=
-  ∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (T T' : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))),
+  ∀ (c : Cocharacter k (Spec[k] A))
+    (T T' : ClosedSubgroupScheme (Spec[k] A)),
     T.IsMaximalSplitTorus k → T'.IsMaximalSplitTorus k →
     T ≤ dynamicParabolicScheme k A c → T' ≤ dynamicParabolicScheme k A c →
     ∃ p ∈ dynamicParabolic k A c,
@@ -79,8 +84,8 @@ def MaximalToriConjugateInParabolics : Prop :=
 Here `μ` ranges over the cocharacters of the subgroup scheme `L_λ`, the group `P_μ(L_λ)` is
 `P_μ ∩ L_λ`, and `R_u(P_λ)` is the dynamic subgroup `U_λ`. -/
 def ParabolicsInParabolicDescription : Prop :=
-  ∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (Q : Subgroup (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k))),
+  ∀ (c : Cocharacter k (Spec[k] A))
+    (Q : Subgroup (Points (Spec[k] A) (baseSpec k))),
     (IsRParabolic k A Q ∧ Q ≤ dynamicParabolic k A c) ↔
       ∃ d : Cocharacter k (dynamicLeviScheme k A c).carrier,
         Q = (dynamicParabolic k A ((dynamicLeviScheme k A c).cocharacter k d) ⊓
@@ -92,8 +97,8 @@ then every element of `P_λ ∩ P_μ` is a product of elements of
 `L_λ ∩ L_μ`, `L_λ ∩ R_u(P_μ)`, `R_u(P_λ) ∩ L_μ` and `R_u(P_λ) ∩ R_u(P_μ)`, in that order.
 (The reverse inclusion is clear.) -/
 def ParabolicIntersectionDecomposition : Prop :=
-  ∀ (c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (T : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))),
+  ∀ (c d : Cocharacter k (Spec[k] A))
+    (T : ClosedSubgroupScheme (Spec[k] A)),
     T.IsMaximalSplitTorus k → T ≤ dynamicLeviScheme k A c → T ≤ dynamicLeviScheme k A d →
     ∀ g ∈ dynamicParabolic k A c ⊓ dynamicParabolic k A d,
       ∃ l ∈ dynamicLevi k A c ⊓ dynamicLevi k A d,
@@ -107,8 +112,8 @@ variable {k A}
 /-- The inclusion in equation (6.3) that needs no hypotheses: products of elements of the four
 subgroups lie in `P_λ ∩ P_μ`. -/
 theorem mul_mem_parabolic_inf_parabolic
-    {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    {l a b v : Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k)}
+    {c d : Cocharacter k (Spec[k] A)}
+    {l a b v : Points (Spec[k] A) (baseSpec k)}
     (hl : l ∈ dynamicLevi k A c ⊓ dynamicLevi k A d)
     (ha : a ∈ dynamicLevi k A c ⊓ dynamicUnipotent k A d)
     (hb : b ∈ dynamicUnipotent k A c ⊓ dynamicLevi k A d)

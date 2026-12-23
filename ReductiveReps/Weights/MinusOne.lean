@@ -1,6 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.TopWeight
-import AlgGroups.Structure.SimpleFactors.Generation
-import AlgGroups.Structure.SimpleFactors.ProjectionFixed
 import AlgGroups.Structure.RootSubgroups.CommutatorUnit
 import AlgGroups.Structure.Lie.TwoRootFixed
 
@@ -23,12 +26,13 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- `n ∈ N_G(T)(k)` acts as `-1` on the characters of `T`. -/
-def ActsAsNeg (n : normalizerPoints k I) : Prop := ∀ μ : CharLattice k I, (QuotientGroup.mk n : WeylGroup k I) • μ = -μ
+def ActsAsNeg (n : normaliserPoints k I) : Prop := ∀ μ : CharLattice k I, (QuotientGroup.mk n : WeylGroup k I) • μ = -μ
 
 include hT in
+omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- A point of `T` is determined by the values of the characters. -/
 theorem torusPts_ext {s t : torusPts (k := k) I} (h : ∀ μ, torusVal μ s = torusVal μ t) : s = t := by
   refine Subtype.ext (WithConv.ofConv_injective (AlgHom.ext fun F => ?_))
@@ -37,29 +41,31 @@ theorem torusPts_ext {s t : torusPts (k := k) I} (h : ∀ μ, torusVal μ s = to
   simp only [h] at h1
   exact h1.trans h2.symm
 
+omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 theorem torusVal_neg (μ : CharLattice k I) (t : torusPts (k := k) I) : torusVal (-μ) t = (torusVal μ t)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
   rw [← torusVal_add, neg_add_cancel, torusVal_apply, ofAdd_zero, map_one]
 
+omit [IsDomain A] in
 /-- Conjugation by `n` inverts `T`. -/
-theorem conj_mem_torusPts (n : normalizerPoints k I) (t : torusPts (k := k) I) : n.1⁻¹ * t.1 * n.1 ∈ torusPts (k := k) I :=
-  (mem_killSubgroup_iff I _).2 ((mem_normalizerPoints_iff I n.1).1 n.2 t.1 (kills_torusPts t)).2
+theorem conj_mem_torusPts (n : normaliserPoints k I) (t : torusPts (k := k) I) : n.1⁻¹ * t.1 * n.1 ∈ torusPts (k := k) I :=
+  (mem_killSubgroup_iff I _).2 ((mem_normaliserPoints_iff I n.1).1 n.2 t.1 (kills_torusPts t)).2
 
-theorem torusVal_conj {n : normalizerPoints k I} (hn : ActsAsNeg n) (μ : CharLattice k I) (t : torusPts (k := k) I) :
+theorem torusVal_conj {n : normaliserPoints k I} (hn : ActsAsNeg n) (μ : CharLattice k I) (t : torusPts (k := k) I) :
     torusVal μ ⟨_, conj_mem_torusPts n t⟩ = (torusVal μ t)⁻¹ := by
   rw [← torusVal_neg, torusVal_apply, torusVal_apply, ← hn μ]
   exact (torusPtChar_weyl_smul n μ t.1 (kills_torusPts t) (kills_torusPts ⟨_, conj_mem_torusPts n t⟩)).symm
 
 include hT in
-theorem conj_mul_self {n : normalizerPoints k I} (hn : ActsAsNeg n) (t : torusPts (k := k) I) : n.1⁻¹ * t.1 * n.1 * t.1 = 1 := by
+theorem conj_mul_self {n : normaliserPoints k I} (hn : ActsAsNeg n) (t : torusPts (k := k) I) : n.1⁻¹ * t.1 * n.1 * t.1 = 1 := by
   have h : (⟨_, conj_mem_torusPts n t⟩ : torusPts (k := k) I) * t = 1 := torusPts_ext hT fun μ => by
     rw [map_mul, torusVal_conj hn, inv_mul_cancel₀ (torusVal_ne_zero μ t), map_one]
   exact congrArg Subtype.val h
 
 include hred hT in
-theorem sq_mem_of_neg {n : normalizerPoints k I} (hn : ActsAsNeg n) : n.1 * n.1 ∈ torusPts (k := k) I := by
+theorem sq_mem_of_neg {n : normaliserPoints k I} (hn : ActsAsNeg n) : n.1 * n.1 ∈ torusPts (k := k) I := by
   change _ ∈ killSubgroup (k := k) I
-  rw [← centralizerPoints_eq_killSubgroup_of_isReductive I hred hT, mem_centralizerPoints_iff]
+  rw [← centraliserPoints_eq_killSubgroup_of_isReductive I hred hT, mem_centraliserPoints_iff]
   intro t ht
   let t' : torusPts (k := k) I := ⟨t, (mem_killSubgroup_iff I t).2 ht⟩
   let s : torusPts (k := k) I := ⟨_, conj_mem_torusPts n t'⟩
@@ -74,11 +80,11 @@ theorem sq_mem_of_neg {n : normalizerPoints k I} (hn : ActsAsNeg n) : n.1 * n.1 
 
 include hT in
 /-- The element `n ^ 2` does not depend on `n`. -/
-theorem sq_eq_sq_of_neg {n n' : normalizerPoints k I} (hn : ActsAsNeg n) (hn' : ActsAsNeg n') (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) :
+theorem sq_eq_sq_of_neg {n n' : normaliserPoints k I} (hn : ActsAsNeg n) (hn' : ActsAsNeg n') (hred : IsReductive k (Spec[k] A)) :
     n'.1 * n'.1 = n.1 * n.1 := by
   -- `n' = n t` with `t ∈ T(k)`
   have ht : n.1⁻¹ * n'.1 ∈ killSubgroup (k := k) I := by
-    rw [← centralizerPoints_eq_killSubgroup_of_isReductive I hred hT, mem_centralizerPoints_iff]
+    rw [← centraliserPoints_eq_killSubgroup_of_isReductive I hred hT, mem_centraliserPoints_iff]
     intro t ht
     let t' : torusPts (k := k) I := ⟨t, (mem_killSubgroup_iff I t).2 ht⟩
     have h1 : n.1⁻¹ * t * n.1 * t = 1 := conj_mul_self hT hn t'
@@ -102,7 +108,7 @@ theorem sq_eq_sq_of_neg {n n' : normalizerPoints k I} (hn : ActsAsNeg n) (hn' : 
   rw [h2, h1, mul_one]
 
 include hred hT in
-theorem torusVal_sq_mul_self {n : normalizerPoints k I} (hn : ActsAsNeg n) (μ : CharLattice k I) :
+theorem torusVal_sq_mul_self {n : normaliserPoints k I} (hn : ActsAsNeg n) (μ : CharLattice k I) :
     torusVal μ ⟨_, sq_mem_of_neg hred hT hn⟩ * torusVal μ ⟨_, sq_mem_of_neg hred hT hn⟩ = 1 := by
   have h : n.1⁻¹ * (n.1 * n.1) * n.1 * (n.1 * n.1) = 1 := conj_mul_self hT hn ⟨_, sq_mem_of_neg hred hT hn⟩
   have h1 : (⟨_, sq_mem_of_neg hred hT hn⟩ : torusPts (k := k) I) * ⟨_, sq_mem_of_neg hred hT hn⟩ = 1 := Subtype.ext (by
@@ -112,15 +118,15 @@ theorem torusVal_sq_mul_self {n : normalizerPoints k I} (hn : ActsAsNeg n) (μ :
   rw [← map_mul, h1, map_one]
 
 /-- Every root takes the value `1` at `n ^ 2`. -/
-theorem torusVal_sq_root {n : normalizerPoints k I} (hn : ActsAsNeg n) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
+theorem torusVal_sq_root {n : normaliserPoints k I} (hn : ActsAsNeg n) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     torusVal α ⟨_, sq_mem_of_neg hred hT hn⟩ = 1 := by
   have hα' := neg_mem_rootSet I hred hT hα
   obtain ⟨c, hc, -, -, -, -, -, h⟩ := steinberg_calculus I hred hT hα
-  obtain ⟨γ, hγ, hγα⟩ := exists_cocharLatticeOf_eq I hT.isTorus ((rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+  obtain ⟨γ, hγ, hγα⟩ := exists_cocharLatticeOf_eq I hT.isTorus ((weylRootDatum I hred hT).coroot α)
   have hst := (h γ hγ hγα).2
   obtain ⟨d, hd, h1⟩ := exists_conj_rootPt_of_smul_eq I hred hT hα hα' n (hn α)
   obtain ⟨e, he, h2⟩ := exists_conj_rootPt_of_smul_eq I hred hT hα' hα n ((hn (-α)).trans (neg_neg α))
-  have hγ2 : cocharLatticeOf I γ hγ α = 2 := by rw [hγα]; exact (rootDatum I hred hT (hasReflections I hred hT)).coroot_self hα
+  have hγ2 : cocharLatticeOf I γ hγ α = 2 := by rw [hγα]; exact (weylRootDatum I hred hT).coroot_self hα
   -- the value of `α` at `n ^ 2` is `e * d`
   have hz : torusVal α ⟨_, sq_mem_of_neg hred hT hn⟩ = e * d := by
     have h3 := torusPt_mul_rootPt_mul_inv I hred hT hα (n.1 * n.1) (kills_torusPts ⟨_, sq_mem_of_neg hred hT hn⟩) 1
@@ -150,8 +156,8 @@ theorem torusVal_sq_root {n : normalizerPoints k I} (hn : ActsAsNeg n) {α : Cha
   have hinv : ∀ r : kˣ, (n.1 * cocharEval γ r * n.1⁻¹)⁻¹ = cocharEval γ r := fun r => by
     have h3 : n.1⁻¹ * cocharEval γ r * n.1 * cocharEval γ r = 1 := conj_mul_self hT hn ⟨_, (mem_killSubgroup_iff I _).2 (cocharEval_kills I γ hγ r)⟩
     have h4 : n.1 * cocharEval γ r * n.1⁻¹ = n.1⁻¹ * cocharEval γ r * n.1 := by
-      have h5 := (mem_centralizerPoints_iff I _).1 (by
-        rw [centralizerPoints_eq_killSubgroup_of_isReductive I hred hT]; exact sq_mem_of_neg hred hT hn) _ (cocharEval_kills I γ hγ r)
+      have h5 := (mem_centraliserPoints_iff I _).1 (by
+        rw [centraliserPoints_eq_killSubgroup_of_isReductive I hred hT]; exact sq_mem_of_neg hred hT hn) _ (cocharEval_kills I γ hγ r)
       have h6 : n.1 * n.1 * cocharEval γ r = cocharEval γ r * (n.1 * n.1) := by
         first
         | exact h5
@@ -195,7 +201,7 @@ theorem torusVal_sq_root {n : normalizerPoints k I} (hn : ActsAsNeg n) {α : Cha
 
 include hred hT in
 /-- `n ^ 2` is central. -/
-theorem sq_central {n : normalizerPoints k I} (hn : ActsAsNeg n) (g : WithConv (A →ₐ[k] k)) : g * (n.1 * n.1) = n.1 * n.1 * g := by
+theorem sq_central {n : normaliserPoints k I} (hn : ActsAsNeg n) (g : WithConv (A →ₐ[k] k)) : g * (n.1 * n.1) = n.1 * n.1 * g := by
   have hg : g ∈ Subgroup.closure ((killSubgroup (k := k) I : Set (WithConv (A →ₐ[k] k))) ∪ rootPtSet I hred hT) := by
     rw [closure_killSubgroup_union_rootPtSet_eq_top]; trivial
   have hz := sq_mem_of_neg hred hT hn
@@ -203,8 +209,8 @@ theorem sq_central {n : normalizerPoints k I} (hn : ActsAsNeg n) (g : WithConv (
     (Subgroup.mem_centralizer_iff.1 (h hg) _ rfl).symm
   rw [Subgroup.closure_le]
   rintro x (hx | ⟨α, hα, a, rfl⟩) <;> refine Subgroup.mem_centralizer_iff.2 fun z hz' => ?_ <;> rw [Set.mem_singleton_iff.1 hz']
-  · have h5 := (mem_centralizerPoints_iff I _).1 (by
-      rw [centralizerPoints_eq_killSubgroup_of_isReductive I hred hT]; exact hz) _ ((mem_killSubgroup_iff I _).1 hx)
+  · have h5 := (mem_centraliserPoints_iff I _).1 (by
+      rw [centraliserPoints_eq_killSubgroup_of_isReductive I hred hT]; exact hz) _ ((mem_killSubgroup_iff I _).1 hx)
     first
     | exact h5
     | exact h5.symm

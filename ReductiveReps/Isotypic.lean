@@ -1,4 +1,9 @@
-import AlgGroups.Structure.JordanKolchin
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Borel.JordanKolchin
 import Mathlib.RingTheory.SimpleModule.Isotypic
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.TensorProduct.Pi
@@ -258,14 +263,14 @@ theorem exists_tensor_equiv_of_isIsotypic {k R C : Type*} [Field k] [IsAlgClosed
     ∃ (m d : ℕ) (_ : 0 < m) (_ : 0 < d) (e : ((Fin m → k) ⊗[k] (Fin d → k)) ≃ₗ[k] C) (act : R →ₐ[k] Module.End k
         (Fin d → k)),
       Function.Surjective act ∧ ∀ r t, r • e t = e (LinearMap.lTensor _ (act r) t) := by
-  haveI : Module.Finite R C := Module.Finite.of_restrictScalars_finite k R C
+  have : Module.Finite R C := Module.Finite.of_restrictScalars_finite k R C
   obtain ⟨m, hm, S1, hS1, ⟨g⟩⟩ := h.linearEquiv_fun
-  haveI := IsSimpleModule.nontrivial R S1
-  haveI : FiniteDimensional k S1 := inferInstanceAs (FiniteDimensional k (S1.restrictScalars k))
+  have := IsSimpleModule.nontrivial R S1
+  have : FiniteDimensional k S1 := inferInstanceAs (FiniteDimensional k (S1.restrictScalars k))
   let b : S1 ≃ₗ[k] (Fin (Module.finrank k S1) → k) := (Module.finBasis k S1).equivFun
   let ρ : R →ₐ[k] Module.End k S1 := Algebra.lsmul k k S1
   have hρ : Function.Surjective ρ := by
-    haveI : IsSimpleModule ρ.range S1 := by
+    have : IsSimpleModule ρ.range S1 := by
       rw [isSimpleModule_iff]
       refine { exists_pair_ne := ⟨⊥, ⊤, bot_ne_top⟩, eq_bot_or_eq_top := fun N => ?_ }
       let N' : Submodule R S1 :=
@@ -484,8 +489,8 @@ theorem isotypicComponent_isotropic_or_nondegenerate [FiniteDimensional k V] (X 
   · right
     push Not at hiso
     obtain ⟨T1, T2, g1, g2, v1, hv1, w1, hw1, hvw⟩ := hiso
-    haveI := hsim T1 g1
-    haveI := hsim T2 g2
+    have := hsim T1 g1
+    have := hsim T2 g2
     obtain ⟨g1⟩ := g1
     obtain ⟨g2⟩ := g2
     intro v hv hvC
@@ -495,7 +500,7 @@ theorem isotypicComponent_isotropic_or_nondegenerate [FiniteDimensional k V] (X 
       · exact hvC t ((le_sSup hTS : T ≤ isotypicComponent 𝒜[X] V S) ht)
       · refine mem_of_mem_sSup (k := k) _ (LinearMap.ker (B.flip t)).toAddSubgroup (fun T3 hT3 u hu => ?_) v hv
         change B u t = 0
-        haveI := hsim T3 hT3
+        have := hsim T3 hT3
         obtain ⟨g3⟩ := hT3
         by_contra hne
         obtain ⟨e⟩ := nonempty_equiv_of_pairing X B hB T1 T3 T2 T (g1.trans g3.symm) ⟨v1, hv1, w1, hw1, hvw⟩ ⟨u, hu,
@@ -525,10 +530,10 @@ theorem exists_isotypic_component [IsAlgClosed k] [FiniteDimensional k V] (X Y :
       ¬ IsSemisimpleOn (operators X ∪ operators Y) M ∧
       (∀ B : LinearMap.BilinForm k V, B.Nondegenerate → B.IsRefl → (∀ x ∈ X, ∀ v w, B (x v) (x w) = B v w) →
         2 * Module.finrank k M ≤ Module.finrank k V ∨ ∀ v ∈ M, (∀ w ∈ M, B v w = 0) → v = 0) := by
-  haveI hss := (isSemisimpleFor_iff _).1 hX
+  have hss := (isSemisimpleFor_iff _).1 hX
   have hn' : ∀ y ∈ Y, ∀ x ∈ X, y⁻¹ * x * y ∈ X := fun y hy x hx => by simpa using hn y⁻¹ (inv_mem hy) x hx
   let F : Set (Submodule k V) := (fun C => C.restrictScalars k) '' (isotypicComponents 𝒜[X] V)
-  haveI : IsNoetherian 𝒜[X] V := isNoetherian_of_tower k inferInstance
+  have : IsNoetherian 𝒜[X] V := isNoetherian_of_tower k inferInstance
   have hFfin : F.Finite := (Set.toFinite _).image _
  
   have hFperm : ∀ y ∈ Y, ∀ M ∈ F, M.map y.toLinearMap ∈ F := by
@@ -559,13 +564,13 @@ theorem exists_isotypic_component [IsAlgClosed k] [FiniteDimensional k V] (X Y :
     · exact hYst y hy M hM v hv
   have hYM := fun y hy => hYst y hy M hMF
   obtain ⟨_, ⟨S0, hS0, rfl⟩, rfl⟩ := hMF
-  haveI := hS0
+  have := hS0
   have hform := fun B h1 h2 h3 => isotypicComponent_isotropic_or_nondegenerate X S0 B h1 h2 h3
   have hle : S0 ≤ isotypicComponent 𝒜[X] V S0 := le_sSup ⟨LinearEquiv.refl _ _⟩
-  haveI : Nontrivial (isotypicComponent 𝒜[X] V S0) := by
-    haveI := IsSimpleModule.nontrivial 𝒜[X] S0
+  have : Nontrivial (isotypicComponent 𝒜[X] V S0) := by
+    have := IsSimpleModule.nontrivial 𝒜[X] S0
     exact (Submodule.inclusion_injective hle).nontrivial
-  haveI : FiniteDimensional k (isotypicComponent 𝒜[X] V S0) :=
+  have : FiniteDimensional k (isotypicComponent 𝒜[X] V S0) :=
     inferInstanceAs (FiniteDimensional k ((isotypicComponent 𝒜[X] V S0).restrictScalars k))
   obtain ⟨m, d, hm, hd, e, act, hact, he⟩ := exists_tensor_equiv_of_isIsotypic (k := k)
       (IsIsotypic.isotypicComponent 𝒜[X] V S0)
@@ -734,7 +739,7 @@ theorem exists_eq_tmul_of_normalises [FiniteDimensional k U] [FiniteDimensional 
         have h9 : ∀ w, s' (a' w) = a (s' w) := hs a' a h
         ext w
         apply s'.injective
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, h9]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, h9]
       change y (LinearMap.lTensor U s'.symm.toLinearMap (LinearMap.lTensor U a t)) = LinearMap.lTensor U a (y
           (LinearMap.lTensor U s'.symm.toLinearMap t))
       rw [← h, ← LinearMap.comp_apply, ← LinearMap.comp_apply, ← LinearMap.lTensor_comp, ← LinearMap.lTensor_comp, hc]
@@ -854,7 +859,7 @@ theorem exists_tmul_of_normalises [FiniteDimensional k U] [FiniteDimensional k W
         (LinearMap.lTensor _ a t)) :
     ∀ y ∈ Y, ∃ (τ : U ≃ₗ[k] U) (s : W ≃ₗ[k] W), ∀ u w, y (e (u ⊗ₜ w)) = e (τ u ⊗ₜ s w) := by
   intro y hy
-  haveI : FiniteDimensional k M := e.finiteDimensional
+  have : FiniteDimensional k M := e.finiteDimensional
   let yM0 : M →ₗ[k] M := y.toLinearMap.restrict (hYM y hy)
   have hinj : Function.Injective yM0 := by
     intro a b h; ext; exact y.injective (congrArg Subtype.val h)

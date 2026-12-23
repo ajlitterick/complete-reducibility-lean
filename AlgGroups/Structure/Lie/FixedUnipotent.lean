@@ -1,9 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.Fixed
-import AlgGroups.Structure.Roots
-import AlgGroups.Structure.UnipotentRadicalParabolic
-import AlgGroups.Structure.CentralizerE
-import AlgGroups.Structure.Radical
-import AlgGroups.Foundations.IdentityComponent
+import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
 
 /-!
 # Lie-algebra bookkeeping for fixed points on unipotent radicals
@@ -12,7 +13,7 @@ Lie-algebra results on fixed points of a subgroup `J ≤ L_λ` on `Q_λ`.
 
 * `finrank_lieFixed_eq_add_add`: for `J ≤ L_λ(k)`,
   `dim (Lie G)^J = dim (Lie Q_{-λ})^J + dim (Lie L_λ)^J + dim (Lie Q_λ)^J`.
-* `lieCentralizerPos` and its separable-case identities: if `J`
+* `lieCentraliserPos` and its separable-case identities: if `J`
   is separable, the positive part `Lie(C_G(J)_red) ∩ Lie Q_λ` equals `(Lie Q_λ)^J`, and similarly
   for weight `0` and negative weights.
 -/
@@ -43,7 +44,7 @@ private lemma finrank_eq_add_add_of_iSupIndep {M : Type u} [AddCommGroup M] [Mod
 /-- The three summands `Lie Q_{-λ}`, `Lie L_λ`, `Lie Q_λ`, intersected with any submodule `V`,
 are independent. -/
 lemma lieFixed_decomp_inf_indep [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (V : Submodule k (PointDerivation k A)) :
+    (c : Cocharacter k (Spec[k] A)) (V : Submodule k (PointDerivation k A)) :
     (V ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg)) ⊓
         (V ⊓ pointDerivationKill (k := k) (dynamicLeviIdeal k A c)) = ⊥ ∧
       ((V ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg)) ⊔
@@ -66,7 +67,7 @@ lemma lieFixed_decomp_inf_indep [Algebra.FiniteType k A]
 /-- **Dimension of `Lie(G)^J`.** For `J ≤ L_λ(k)` and finite-dimensional `Lie G`,
 `dim (Lie G)^J = dim (Lie Q_{-λ})^J + dim (Lie L_λ)^J + dim (Lie Q_λ)^J`. -/
 theorem finrank_lieFixed_eq_add_add [Algebra.FiniteType k A]
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c) :
     Module.finrank k (lieFixed J) =
       Module.finrank k
@@ -89,62 +90,62 @@ theorem finrank_lieFixed_eq_add_add [Algebra.FiniteType k A]
       (Submodule.mem_sup_right ⟨f₃, h₃⟩)
 
 /-- `Lie(C_G(J)_red)`, the Lie algebra of the reduced centraliser of `J`, inside `Lie G`. -/
-def lieCentralizerRed (J : Subgroup (WithConv (A →ₐ[k] k))) :
+def lieCentraliserRed (J : Subgroup (WithConv (A →ₐ[k] k))) :
     Submodule k (PointDerivation k A) :=
-  pointDerivationKill (k := k) (centralizerPtsIdeal J).radical
+  pointDerivationKill (k := k) (centraliserPtsIdeal J).radical
 
 /-- The positive part `Lie(C_G(J)_red)_{>0} = Lie(C_G(J)_red) ∩ Lie Q_λ`. -/
-noncomputable def lieCentralizerPos (J : Subgroup (WithConv (A →ₐ[k] k)))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) : Submodule k (PointDerivation k A) :=
-  lieCentralizerRed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c)
+noncomputable def lieCentraliserPos (J : Subgroup (WithConv (A →ₐ[k] k)))
+    (c : Cocharacter k (Spec[k] A)) : Submodule k (PointDerivation k A) :=
+  lieCentraliserRed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c)
 
 /-- The zero-weight part `Lie(C_G(J)_red) ∩ Lie L_λ`. -/
-noncomputable def lieCentralizerZero (J : Subgroup (WithConv (A →ₐ[k] k)))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) : Submodule k (PointDerivation k A) :=
-  lieCentralizerRed J ⊓ pointDerivationKill (k := k) (dynamicLeviIdeal k A c)
+noncomputable def lieCentraliserZero (J : Subgroup (WithConv (A →ₐ[k] k)))
+    (c : Cocharacter k (Spec[k] A)) : Submodule k (PointDerivation k A) :=
+  lieCentraliserRed J ⊓ pointDerivationKill (k := k) (dynamicLeviIdeal k A c)
 
 /-- The negative part `Lie(C_G(J)_red)_{<0} = Lie(C_G(J)_red) ∩ Lie Q_{-λ}`. -/
-noncomputable def lieCentralizerNeg (J : Subgroup (WithConv (A →ₐ[k] k)))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) : Submodule k (PointDerivation k A) :=
-  lieCentralizerRed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg)
+noncomputable def lieCentraliserNeg (J : Subgroup (WithConv (A →ₐ[k] k)))
+    (c : Cocharacter k (Spec[k] A)) : Submodule k (PointDerivation k A) :=
+  lieCentraliserRed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg)
 
 /-- In general `Lie(C_G(J)_red)_{>0} ≤ (Lie Q_λ)^J`. -/
-theorem lieCentralizerPos_le (J : Subgroup (WithConv (A →ₐ[k] k)))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    lieCentralizerPos J c ≤ lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :=
-  inf_le_inf_right _ (pointDerivationKill_radical_centralizerPtsIdeal_le J)
+theorem lieCentraliserPos_le (J : Subgroup (WithConv (A →ₐ[k] k)))
+    (c : Cocharacter k (Spec[k] A)) :
+    lieCentraliserPos J c ≤ lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :=
+  inf_le_inf_right _ (pointDerivationKill_radical_centraliserPtsIdeal_le J)
 
 /-- **Separable case (Lie side).** If `J` is separable,
 `Lie(C_G(J)_red)_{>0} = (Lie Q_λ)^J`. -/
-theorem lieCentralizerPos_eq_of_isSeparablePts {J : Subgroup (WithConv (A →ₐ[k] k))}
-    (hJ : IsSeparablePts J) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    lieCentralizerPos J c = lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) := by
-  rw [lieCentralizerPos, lieCentralizerRed, show pointDerivationKill (k := k)
-    (centralizerPtsIdeal J).radical = lieFixed J from hJ]
+theorem lieCentraliserPos_eq_of_isSeparablePts {J : Subgroup (WithConv (A →ₐ[k] k))}
+    (hJ : IsSeparablePts J) (c : Cocharacter k (Spec[k] A)) :
+    lieCentraliserPos J c = lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) := by
+  rw [lieCentraliserPos, lieCentraliserRed, show pointDerivationKill (k := k)
+    (centraliserPtsIdeal J).radical = lieFixed J from hJ]
 
 /-- Separable case, weight `0`: `Lie(C_G(J)_red) ∩ Lie L_λ = (Lie L_λ)^J`. -/
-theorem lieCentralizerZero_eq_of_isSeparablePts {J : Subgroup (WithConv (A →ₐ[k] k))}
-    (hJ : IsSeparablePts J) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    lieCentralizerZero J c = lieFixed J ⊓ pointDerivationKill (k := k) (dynamicLeviIdeal k A c) := by
-  rw [lieCentralizerZero, lieCentralizerRed, show pointDerivationKill (k := k)
-    (centralizerPtsIdeal J).radical = lieFixed J from hJ]
+theorem lieCentraliserZero_eq_of_isSeparablePts {J : Subgroup (WithConv (A →ₐ[k] k))}
+    (hJ : IsSeparablePts J) (c : Cocharacter k (Spec[k] A)) :
+    lieCentraliserZero J c = lieFixed J ⊓ pointDerivationKill (k := k) (dynamicLeviIdeal k A c) := by
+  rw [lieCentraliserZero, lieCentraliserRed, show pointDerivationKill (k := k)
+    (centraliserPtsIdeal J).radical = lieFixed J from hJ]
 
 /-- Separable case, negative weights: `Lie(C_G(J)_red)_{<0} = (Lie Q_{-λ})^J`. -/
-theorem lieCentralizerNeg_eq_of_isSeparablePts {J : Subgroup (WithConv (A →ₐ[k] k))}
-    (hJ : IsSeparablePts J) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    lieCentralizerNeg J c =
+theorem lieCentraliserNeg_eq_of_isSeparablePts {J : Subgroup (WithConv (A →ₐ[k] k))}
+    (hJ : IsSeparablePts J) (c : Cocharacter k (Spec[k] A)) :
+    lieCentraliserNeg J c =
       lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg) := by
-  rw [lieCentralizerNeg, lieCentralizerRed, show pointDerivationKill (k := k)
-    (centralizerPtsIdeal J).radical = lieFixed J from hJ]
+  rw [lieCentraliserNeg, lieCentraliserRed, show pointDerivationKill (k := k)
+    (centraliserPtsIdeal J).radical = lieFixed J from hJ]
 
 /-- **Separable case (dimensions).** If `J` is separable,
 `dim Lie(C_G(J)_red)_{>0} = dim (Lie Q_λ)^J`. -/
-theorem finrank_lieCentralizerPos_of_isSeparablePts {J : Subgroup (WithConv (A →ₐ[k] k))}
-    (hJ : IsSeparablePts J) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    Module.finrank k (lieCentralizerPos J c) =
+theorem finrank_lieCentraliserPos_of_isSeparablePts {J : Subgroup (WithConv (A →ₐ[k] k))}
+    (hJ : IsSeparablePts J) (c : Cocharacter k (Spec[k] A)) :
+    Module.finrank k (lieCentraliserPos J c) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :
         Submodule k (PointDerivation k A)) := by
-  rw [lieCentralizerPos_eq_of_isSeparablePts hJ c]
+  rw [lieCentraliserPos_eq_of_isSeparablePts hJ c]
 
 /-! ### Group side: `dim Q_λ^J = dim Lie(C_G(J)_red)_{>0}` -/
 
@@ -183,13 +184,13 @@ section AlgClosed
 variable [IsAlgClosed k] [Algebra.FiniteType k A]
 
 /-- For `J ≤ L_λ(k)`, the cocharacter `λ` factors through `C_G(J)_red`, i.e. `λ ∈ Y(C)`. -/
-theorem cocharFactorsThrough_radical_centralizerPtsIdeal
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+theorem cocharFactorsThrough_radical_centraliserPtsIdeal
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c) :
-    CocharFactorsThrough (centralizerPtsIdeal J).radical c := by
+    CocharFactorsThrough (centraliserPtsIdeal J).radical c := by
   rw [cocharFactorsThrough_iff_forall_cocharEval]
   intro lam a ha
-  rw [radical_centralizerPtsIdeal_eq_vanishingIdeal] at ha
+  rw [radical_centraliserPtsIdeal_eq_vanishingIdeal] at ha
   refine ha _ ?_
   rw [Subgroup.mem_centralizer_iff]
   intro g hg
@@ -199,7 +200,7 @@ theorem cocharFactorsThrough_radical_centralizerPtsIdeal
 /-- For a closed subgroup `H = Spec (A ⧸ I)` with `A ⧸ I` reduced and a cocharacter `λ` of `G`
 factoring through `H`: `dim (H ∩ U_G(λ)) = dim (Lie H ∩ Lie U_G(λ))`. -/
 theorem algDim_sup_dynamicUnipotentIdeal_eq_finrank (I : Ideal A) [I.IsHopfIdeal k]
-    [hred : _root_.IsReduced (A ⧸ I)] (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    [hred : _root_.IsReduced (A ⧸ I)] (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough I c) :
     algDim (A ⧸ (I ⊔ dynamicUnipotentIdeal k A c)) =
       Module.finrank k (pointDerivationKill (k := k) I ⊓
@@ -207,7 +208,7 @@ theorem algDim_sup_dynamicUnipotentIdeal_eq_finrank (I : Ideal A) [I.IsHopfIdeal
           Submodule k (PointDerivation k A)) := by
   have hft : Algebra.FiniteType k (A ⧸ I) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k I) Ideal.Quotient.mk_surjective
-  let c' : Cocharacter k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)) := cocharRestrict I c hc
+  let c' : Cocharacter k (Spec[k] (A ⧸ I)) := cocharRestrict I c hc
   let U' : Ideal (A ⧸ I) := dynamicUnipotentIdeal k (A ⧸ I) c'
   have hft' : Algebra.FiniteType k ((A ⧸ I) ⧸ U') :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k U') Ideal.Quotient.mk_surjective
@@ -223,21 +224,21 @@ theorem algDim_sup_dynamicUnipotentIdeal_eq_finrank (I : Ideal A) [I.IsHopfIdeal
 
 /-- **Fixed points on `Q_λ`.** For `J ≤ L_λ(k)`, the scheme-theoretic fixed points
 `Q_λ^J = Q_λ ∩ C_G(J)` satisfy `dim Q_λ^J = dim Lie(C_G(J)_red)_{>0}`. -/
-theorem algDim_fixedUnipotent_eq_finrank_lieCentralizerPos
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+theorem algDim_fixedUnipotent_eq_finrank_lieCentraliserPos
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c) :
-    algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
-      Module.finrank k (lieCentralizerPos J c) := by
-  have hc := cocharFactorsThrough_radical_centralizerPtsIdeal hJ
-  have hrad : (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J).radical =
-      ((centralizerPtsIdeal J).radical ⊔ dynamicUnipotentIdeal k A c).radical := by
-    rw [Ideal.radical_sup, Ideal.radical_sup ((centralizerPtsIdeal J).radical), Ideal.radical_idem,
+    algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
+      Module.finrank k (lieCentraliserPos J c) := by
+  have hc := cocharFactorsThrough_radical_centraliserPtsIdeal hJ
+  have hrad : (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J).radical =
+      ((centraliserPtsIdeal J).radical ⊔ dynamicUnipotentIdeal k A c).radical := by
+    rw [Ideal.radical_sup, Ideal.radical_sup ((centraliserPtsIdeal J).radical), Ideal.radical_idem,
       sup_comm]
-  have h1 : algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
-      algDim (A ⧸ ((centralizerPtsIdeal J).radical ⊔ dynamicUnipotentIdeal k A c)) := by
-    rw [← algDim_quotient_radical (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J), hrad,
+  have h1 : algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
+      algDim (A ⧸ ((centraliserPtsIdeal J).radical ⊔ dynamicUnipotentIdeal k A c)) := by
+    rw [← algDim_quotient_radical (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J), hrad,
       algDim_quotient_radical]
-  have _ : _root_.IsReduced (A ⧸ (centralizerPtsIdeal J).radical) :=
+  have _ : _root_.IsReduced (A ⧸ (centraliserPtsIdeal J).radical) :=
     (Ideal.isRadical_iff_quotient_reduced _).mp (Ideal.radical_isRadical _)
   rw [h1, algDim_sup_dynamicUnipotentIdeal_eq_finrank _ c hc]
   rfl
@@ -245,34 +246,36 @@ theorem algDim_fixedUnipotent_eq_finrank_lieCentralizerPos
 /-- **Fixed points on `Q_λ`, separable case.** For `J ≤ L_λ(k)` separable,
 `dim Q_λ^J = dim (Lie Q_λ)^J`. -/
 theorem algDim_fixedUnipotent_eq_finrank_lieFixed_of_isSeparablePts
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c) (hsep : IsSeparablePts J) :
-    algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
+    algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :
         Submodule k (PointDerivation k A)) := by
-  rw [algDim_fixedUnipotent_eq_finrank_lieCentralizerPos hJ,
-    finrank_lieCentralizerPos_of_isSeparablePts hsep]
+  rw [algDim_fixedUnipotent_eq_finrank_lieCentraliserPos hJ,
+    finrank_lieCentraliserPos_of_isSeparablePts hsep]
 
 
 /-- If `J ≤ L_c(k)` and `(Lie Q_c)^J ≤ Lie(C_G(J)_red)`, then the fixed-point scheme
 `Q_c^J` has dimension `dim (Lie Q_c)^J`. -/
-theorem algDim_fixedUnipotent_eq_finrank_lieFixed_of_lieFixed_le_lieCentralizerRed {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem algDim_fixedUnipotent_eq_finrank_lieFixed_of_lieFixed_le_lieCentraliserRed {c : Cocharacter k (Spec[k] A)}
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c)
     (h : lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) ≤
-      lieCentralizerRed J) :
-    algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
+      lieCentraliserRed J) :
+    algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :
         Submodule k (PointDerivation k A)) := by
-  have hpos : lieCentralizerPos J c =
+  have hpos : lieCentraliserPos J c =
       lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) :=
-    le_antisymm (lieCentralizerPos_le J c) (le_inf h inf_le_right)
-  rw [algDim_fixedUnipotent_eq_finrank_lieCentralizerPos hJ, hpos]
+    le_antisymm (lieCentraliserPos_le J c) (le_inf h inf_le_right)
+  rw [algDim_fixedUnipotent_eq_finrank_lieCentraliserPos hJ, hpos]
 
+omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- `J` lies in its Zariski closure `killSubgroup (vanishingIdeal J)`. -/
 lemma le_killSubgroup_vanishingIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) :
     J ≤ killSubgroup (k := k) (vanishingIdeal k A J) := fun g hg =>
   (mem_killSubgroup_iff (k := k) _ g).mpr fun _ ha => ha g hg
 
+omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- A closed condition holding on `J` holds on its Zariski closure. -/
 lemma killsIdeal_of_mem_killSubgroup_vanishingIdeal {J : Subgroup (WithConv (A →ₐ[k] k))}
     {I : Ideal A} (hJ : ∀ g ∈ J, KillsIdeal k A I g) {h : WithConv (A →ₐ[k] k)}
@@ -280,7 +283,7 @@ lemma killsIdeal_of_mem_killSubgroup_vanishingIdeal {J : Subgroup (WithConv (A �
   (mem_killSubgroup_iff (k := k) _ h).mp hh a fun g hg => hJ g hg a ha
 
 /-- `J` and its Zariski closure have the same centraliser in `G(k)`. -/
-lemma centralizer_killSubgroup_vanishingIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) :
+lemma centraliser_killSubgroup_vanishingIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) :
     Subgroup.centralizer ((killSubgroup (k := k) (vanishingIdeal k A J) :
         Subgroup (WithConv (A →ₐ[k] k))) : Set (WithConv (A →ₐ[k] k))) =
       Subgroup.centralizer (J : Set (WithConv (A →ₐ[k] k))) := by
@@ -289,11 +292,11 @@ lemma centralizer_killSubgroup_vanishingIdeal (J : Subgroup (WithConv (A →ₐ[
   · intro g hg
     rw [Subgroup.mem_centralizer_iff] at hg ⊢
     intro h hh
-    have hJ : ∀ j ∈ J, KillsIdeal k A (centralizerSetIdeal k A {g}) j := fun j hj =>
-      (killsIdeal_centralizerSetIdeal_kPoints_iff k A {g} j).mpr
+    have hJ : ∀ j ∈ J, KillsIdeal k A (centraliserSetIdeal k A {g}) j := fun j hj =>
+      (killsIdeal_centraliserSetIdeal_kPoints_iff k A {g} j).mpr
         (Subgroup.mem_centralizer_iff.mpr fun x hx => by
           rw [Set.mem_singleton_iff.mp hx]; exact (hg j hj).symm)
-    have := (killsIdeal_centralizerSetIdeal_kPoints_iff k A {g} h).mp
+    have := (killsIdeal_centraliserSetIdeal_kPoints_iff k A {g} h).mp
       (killsIdeal_of_mem_killSubgroup_vanishingIdeal hJ hh)
     exact (Subgroup.mem_centralizer_iff.mp this g rfl).symm
 
@@ -344,11 +347,11 @@ theorem pointDerivationKill_closureIdentityIdeal (Γ : Subgroup (WithConv (A →
 
 /-- **`Lie(C_G(J)_red) = Lie(C_G(J)°)`**: the reduced centraliser of `J` and its identity
 component have the same Lie algebra inside `Lie G`. -/
-theorem lieCentralizerRed_eq_lieCentralizerIdentity (J : Subgroup (WithConv (A →ₐ[k] k))) :
-    lieCentralizerRed J =
-      pointDerivationKill (k := k) (centralizerIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) := by
-  rw [lieCentralizerRed, radical_centralizerPtsIdeal_eq_vanishingIdeal,
-    centralizerIdentityIdeal_eq_closureIdentityIdeal, pointDerivationKill_closureIdentityIdeal]
+theorem lieCentraliserRed_eq_lieCentraliserIdentity (J : Subgroup (WithConv (A →ₐ[k] k))) :
+    lieCentraliserRed J =
+      pointDerivationKill (k := k) (centraliserIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) := by
+  rw [lieCentraliserRed, radical_centraliserPtsIdeal_eq_vanishingIdeal,
+    centraliserIdentityIdeal_eq_closureIdentityIdeal, pointDerivationKill_closureIdentityIdeal]
 
 end AlgClosed
 

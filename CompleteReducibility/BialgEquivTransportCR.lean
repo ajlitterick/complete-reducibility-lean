@@ -1,6 +1,10 @@
-import CompleteReducibility.NonDescendingWitness
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CitedSubgroupStructure
-import AlgGroups.Structure.BialgEquivTransport
+import AlgGroups.Structure.RootDatum.BialgEquivTransport
 
 /-!
 # Transport of complete reducibility along a bialgebra isomorphism
@@ -18,7 +22,7 @@ For a bialgebra isomorphism `e : A ≃ₐc[k] B` (so `Spec A ≅ Spec B` as grou
   `Spec B`-cr (resp. `Spec B`-irreducible).
 * `isConnectedReductiveOfType_iff_of_bialgEquiv`, `isSimplyConnectedOfType_iff_of_bialgEquiv`:
   being connected reductive (resp. simply connected) of Dynkin type `t` is invariant (from the
-  transport of maximal tori, root data and coroots in `AlgGroups.Structure.BialgEquivTransport`).
+  transport of maximal tori, root data and coroots in `AlgGroups.Structure.RootDatum.BialgEquivTransport`).
 * `isGCompletelyReducible_imagePoints_comp_iff`, `isGIrreducible_imagePoints_comp_iff`: the same for
   the image of `X ≤ C(k)` along `f : A → C` versus `f ∘ e⁻¹ : B → C`.
 -/
@@ -40,72 +44,72 @@ variable {A B : Type u} [CommRing A] [HopfAlgebra k A] [CommRing B] [HopfAlgebra
 omit [IsAlgClosed k] in
 /-- The orbit map commutes with pulling back points along a bialgebra map `f : B → A`, for
 cocharacters `c` of `Spec A` and `c'` of `Spec B` with `c' = π_f ∘ c`. -/
-lemma orbitHom_pullPts_of_bialgHom (f : B →ₐc[k] A)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (c' : Cocharacter k ((Spec ↧B).asOver (Spec ↧k)))
+lemma orbitHom_pointsPullHom_of_bialgHom (f : B →ₐc[k] A)
+    (c : Cocharacter k (Spec[k] A))
+    (c' : Cocharacter k (Spec[k] B))
     (hcc : ∀ b, cocharAlg k c' b = cocharAlg k c (f b))
     (T : Type u) [CommRing T] [Algebra k T] (g : WithConv (A →ₐ[k] T)) :
-    orbitHom k T c' (pullPts f T g) = pullPts f (GmHopf T) (orbitHom k T c g) := by
-  have h1 : pullPts f (GmHopf T) (cocharT k T c) = cocharT k T c' := by
+    orbitHom k T c' (pointsPullHom f T g) = pointsPullHom f (GmHopf T) (orbitHom k T c g) := by
+  have h1 : pointsPullHom f (GmHopf T) (cocharT k T c) = cocharT k T c' := by
     apply WithConv.ofConv_injective; apply AlgHom.ext; intro b
     change (laurentMap k (Algebra.ofId k T)) (cocharAlg k c (f b)) =
       (laurentMap k (Algebra.ofId k T)) (cocharAlg k c' b)
     rw [hcc]
   dsimp only [orbitHom, MonoidHom.coe_mk, OneHom.coe_mk]
-  rw [map_mul, map_mul, map_inv, h1, convPost_pullPts]
+  rw [map_mul, map_mul, map_inv, h1, convPost_pointsPullHom]
 
 omit [IsAlgClosed k] in
-lemma pullPts_mem_parSubgroup_of_bialgHom (f : B →ₐc[k] A)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (c' : Cocharacter k ((Spec ↧B).asOver (Spec ↧k)))
+lemma pointsPullHom_mem_parSubgroup_of_bialgHom (f : B →ₐc[k] A)
+    (c : Cocharacter k (Spec[k] A))
+    (c' : Cocharacter k (Spec[k] B))
     (hcc : ∀ b, cocharAlg k c' b = cocharAlg k c (f b))
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ parSubgroup k k c) :
-    pullPts f k g ∈ parSubgroup k k c' := by
+    pointsPullHom f k g ∈ parSubgroup k k c' := by
   obtain ⟨ψ, hψ⟩ := hg
-  refine ⟨pullPts f _ ψ, ?_⟩
-  rw [orbitHom_pullPts_of_bialgHom f c c' hcc, ← hψ, convPost_pullPts]
+  refine ⟨pointsPullHom f _ ψ, ?_⟩
+  rw [orbitHom_pointsPullHom_of_bialgHom f c c' hcc, ← hψ, convPost_pointsPullHom]
 
 omit [IsAlgClosed k] in
-lemma pullPts_mem_leviSubgroup_of_bialgHom (f : B →ₐc[k] A)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (c' : Cocharacter k ((Spec ↧B).asOver (Spec ↧k)))
+lemma pointsPullHom_mem_leviSubgroup_of_bialgHom (f : B →ₐc[k] A)
+    (c : Cocharacter k (Spec[k] A))
+    (c' : Cocharacter k (Spec[k] B))
     (hcc : ∀ b, cocharAlg k c' b = cocharAlg k c (f b))
     {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) :
-    pullPts f k g ∈ leviSubgroup k k c' := by
-  change orbitHom k k c' (pullPts f k g) = convPost k B (laurentConst k k) (pullPts f k g)
-  rw [orbitHom_pullPts_of_bialgHom f c c' hcc,
-    show orbitHom k k c g = convPost k A (laurentConst k k) g from hg, convPost_pullPts]
+    pointsPullHom f k g ∈ leviSubgroup k k c' := by
+  change orbitHom k k c' (pointsPullHom f k g) = convPost k B (laurentConst k k) (pointsPullHom f k g)
+  rw [orbitHom_pointsPullHom_of_bialgHom f c c' hcc,
+    show orbitHom k k c g = convPost k A (laurentConst k k) g from hg, convPost_pointsPullHom]
 
 omit [IsAlgClosed k] in
-lemma pullPts_symm_pullPts (e : B ≃ₐc[k] A) (g : WithConv (A →ₐ[k] k)) :
-    pullPts e.symm.toBialgHom k (pullPts e.toBialgHom k g) = g := by
+lemma pointsPullHom_symm_pointsPullHom (e : B ≃ₐc[k] A) (g : WithConv (A →ₐ[k] k)) :
+    pointsPullHom e.symm.toBialgHom k (pointsPullHom e.toBialgHom k g) = g := by
   apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
   change g.ofConv (e (e.symm a)) = g.ofConv a
   rw [e.apply_symm_apply]
 
 omit [IsAlgClosed k] in
-lemma pullPts_mem_parSubgroup_iff_of_bialgEquiv (e : B ≃ₐc[k] A)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (c' : Cocharacter k ((Spec ↧B).asOver (Spec ↧k)))
+lemma pointsPullHom_mem_parSubgroup_iff_of_bialgEquiv (e : B ≃ₐc[k] A)
+    (c : Cocharacter k (Spec[k] A))
+    (c' : Cocharacter k (Spec[k] B))
     (hcc : ∀ b, cocharAlg k c' b = cocharAlg k c (e b)) (g : WithConv (A →ₐ[k] k)) :
-    pullPts e.toBialgHom k g ∈ parSubgroup k k c' ↔ g ∈ parSubgroup k k c := by
-  refine ⟨fun h => ?_, pullPts_mem_parSubgroup_of_bialgHom e.toBialgHom c c' hcc⟩
+    pointsPullHom e.toBialgHom k g ∈ parSubgroup k k c' ↔ g ∈ parSubgroup k k c := by
+  refine ⟨fun h => ?_, pointsPullHom_mem_parSubgroup_of_bialgHom e.toBialgHom c c' hcc⟩
   have hcc' : ∀ a, cocharAlg k c a = cocharAlg k c' (e.symm a) := fun a => by
     rw [hcc, e.apply_symm_apply]
-  have := pullPts_mem_parSubgroup_of_bialgHom e.symm.toBialgHom c' c hcc' h
-  rwa [pullPts_symm_pullPts] at this
+  have := pointsPullHom_mem_parSubgroup_of_bialgHom e.symm.toBialgHom c' c hcc' h
+  rwa [pointsPullHom_symm_pointsPullHom] at this
 
 omit [IsAlgClosed k] in
-lemma pullPts_mem_leviSubgroup_iff_of_bialgEquiv (e : B ≃ₐc[k] A)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (c' : Cocharacter k ((Spec ↧B).asOver (Spec ↧k)))
+lemma pointsPullHom_mem_leviSubgroup_iff_of_bialgEquiv (e : B ≃ₐc[k] A)
+    (c : Cocharacter k (Spec[k] A))
+    (c' : Cocharacter k (Spec[k] B))
     (hcc : ∀ b, cocharAlg k c' b = cocharAlg k c (e b)) (g : WithConv (A →ₐ[k] k)) :
-    pullPts e.toBialgHom k g ∈ leviSubgroup k k c' ↔ g ∈ leviSubgroup k k c := by
-  refine ⟨fun h => ?_, pullPts_mem_leviSubgroup_of_bialgHom e.toBialgHom c c' hcc⟩
+    pointsPullHom e.toBialgHom k g ∈ leviSubgroup k k c' ↔ g ∈ leviSubgroup k k c := by
+  refine ⟨fun h => ?_, pointsPullHom_mem_leviSubgroup_of_bialgHom e.toBialgHom c c' hcc⟩
   have hcc' : ∀ a, cocharAlg k c a = cocharAlg k c' (e.symm a) := fun a => by
     rw [hcc, e.apply_symm_apply]
-  have := pullPts_mem_leviSubgroup_of_bialgHom e.symm.toBialgHom c' c hcc' h
-  rwa [pullPts_symm_pullPts] at this
+  have := pointsPullHom_mem_leviSubgroup_of_bialgHom e.symm.toBialgHom c' c hcc' h
+  rwa [pointsPullHom_symm_pointsPullHom] at this
 
 omit [IsAlgClosed k] in
 lemma kPointsPullHom_surjective_of_bialgEquiv (e : B ≃ₐc[k] A) :
@@ -122,18 +126,18 @@ private lemma isGCompletelyReducible_of_map_kPointsPullHom (e : B ≃ₐc[k] A)
       (Spec.mapMulEquiv (R := k) (S := B) (T := k)).toMonoidHom)) :
     IsGCompletelyReducible k A (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
   intro c hc
-  let c' : Cocharacter k ((Spec ↧B).asOver (Spec ↧k)) := Cocharacter.map k (ofBialgHom e.toBialgHom) c
+  let c' : Cocharacter k (Spec[k] B) := Cocharacter.map k (ofBialgHom e.toBialgHom) c
   have hcc' : ∀ b, cocharAlg k c' b = cocharAlg k c (e b) := fun b =>
     AlgHom.congr_fun (cocharAlg_map e.toBialgHom c) b
   have hXP : (X.map (kPointsPullHom (k := k) e.toBialgHom)).map
       (Spec.mapMulEquiv (R := k) (S := B) (T := k)).toMonoidHom ≤ dynamicParabolic k B c' := by
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, mem_dynamicParabolic_mapMulEquiv_iff]
-    refine (pullPts_mem_parSubgroup_iff_of_bialgEquiv e c c' hcc' x).mpr ?_
+    refine (pointsPullHom_mem_parSubgroup_iff_of_bialgEquiv e c c' hcc' x).mpr ?_
     rw [← mem_dynamicParabolic_mapMulEquiv_iff]
     exact hc ⟨x, hx, rfl⟩
   obtain ⟨L', ⟨ν', hP', hL'⟩, hXL'⟩ := h c' hXP
-  let ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) :=
+  let ν : Cocharacter k (Spec[k] A) :=
     Cocharacter.map k (ofBialgHom e.symm.toBialgHom) ν'
   have hν' : ∀ b, cocharAlg k ν' b = cocharAlg k ν (e b) := fun b => by
     rw [show cocharAlg k ν (e b) = cocharAlg k ν' (e.symm (e b)) from
@@ -142,11 +146,11 @@ private lemma isGCompletelyReducible_of_map_kPointsPullHom (e : B ≃ₐc[k] A)
   · ext p
     obtain ⟨g, rfl⟩ := (Spec.mapMulEquiv (R := k) (S := A) (T := k)).surjective p
     rw [mem_dynamicParabolic_mapMulEquiv_iff, mem_dynamicParabolic_mapMulEquiv_iff,
-      ← pullPts_mem_parSubgroup_iff_of_bialgEquiv e c c' hcc', ← pullPts_mem_parSubgroup_iff_of_bialgEquiv e ν ν' hν',
+      ← pointsPullHom_mem_parSubgroup_iff_of_bialgEquiv e c c' hcc', ← pointsPullHom_mem_parSubgroup_iff_of_bialgEquiv e ν ν' hν',
       ← mem_dynamicParabolic_mapMulEquiv_iff, ← mem_dynamicParabolic_mapMulEquiv_iff, hP']
   · rintro _ ⟨x, hx, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, mem_dynamicLevi_mapMulEquiv_iff,
-      ← pullPts_mem_leviSubgroup_iff_of_bialgEquiv e ν ν' hν', ← mem_dynamicLevi_mapMulEquiv_iff, ← hL']
+      ← pointsPullHom_mem_leviSubgroup_iff_of_bialgEquiv e ν ν' hν', ← mem_dynamicLevi_mapMulEquiv_iff, ← hL']
     exact hXL' ⟨_, ⟨x, hx, rfl⟩, rfl⟩
 
 omit [IsAlgClosed k] in
@@ -166,7 +170,7 @@ theorem isGCompletelyReducible_map_kPointsPullHom_iff (e : B ≃ₐc[k] A)
     conv_rhs => rw [← Subgroup.map_id X]
     congr 1
     ext g : 1
-    exact pullPts_symm_pullPts e g
+    exact pointsPullHom_symm_pointsPullHom e g
   rw [hX]
   exact h
 
@@ -184,7 +188,7 @@ private lemma isGIrreducible_of_map_kPointsPullHom (e : B ≃ₐc[k] A)
       (Spec.mapMulEquiv (R := k) (S := B) (T := k)).toMonoidHom)) :
     IsGIrreducible k A (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
   intro c hc
-  let c' : Cocharacter k ((Spec ↧B).asOver (Spec ↧k)) :=
+  let c' : Cocharacter k (Spec[k] B) :=
     Cocharacter.map k (ofBialgHom e.toBialgHom) c
   have hcc' : ∀ b, cocharAlg k c' b = cocharAlg k c (e b) := fun b =>
     AlgHom.congr_fun (cocharAlg_map e.toBialgHom c) b
@@ -192,7 +196,7 @@ private lemma isGIrreducible_of_map_kPointsPullHom (e : B ≃ₐc[k] A)
       (Spec.mapMulEquiv (R := k) (S := B) (T := k)).toMonoidHom ≤ dynamicParabolic k B c' := by
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, mem_dynamicParabolic_mapMulEquiv_iff]
-    refine (pullPts_mem_parSubgroup_iff_of_bialgEquiv e c c' hcc' x).mpr ?_
+    refine (pointsPullHom_mem_parSubgroup_iff_of_bialgEquiv e c c' hcc' x).mpr ?_
     rw [← mem_dynamicParabolic_mapMulEquiv_iff]
     exact hc ⟨x, hx, rfl⟩
   have htop := h c' hXP
@@ -200,7 +204,7 @@ private lemma isGIrreducible_of_map_kPointsPullHom (e : B ≃ₐc[k] A)
   intro p _
   obtain ⟨g, rfl⟩ := (Spec.mapMulEquiv (R := k) (S := A) (T := k)).surjective p
   rw [mem_dynamicParabolic_mapMulEquiv_iff,
-    ← pullPts_mem_parSubgroup_iff_of_bialgEquiv e c c' hcc', ← mem_dynamicParabolic_mapMulEquiv_iff,
+    ← pointsPullHom_mem_parSubgroup_iff_of_bialgEquiv e c c' hcc', ← mem_dynamicParabolic_mapMulEquiv_iff,
     htop]
   exact Subgroup.mem_top _
 
@@ -220,7 +224,7 @@ theorem isGIrreducible_map_kPointsPullHom_iff (e : B ≃ₐc[k] A)
     conv_rhs => rw [← Subgroup.map_id X]
     congr 1
     ext g : 1
-    exact pullPts_symm_pullPts e g
+    exact pointsPullHom_symm_pointsPullHom e g
   rw [hX]
   exact h
 
@@ -320,8 +324,6 @@ theorem isGIrreducible_imagePoints_comp_iff {C : Type u} [CommRing C] [HopfAlgeb
 end ClosedSubgroups
 
 section OfType
-
-attribute [local instance] finiteType_quotient
 
 variable [IsAlgClosed k] {A B : Type u} [CommRing A] [HopfAlgebra k A] [CommRing B]
   [HopfAlgebra k B] [Algebra.FiniteType k A] [Algebra.FiniteType k B]

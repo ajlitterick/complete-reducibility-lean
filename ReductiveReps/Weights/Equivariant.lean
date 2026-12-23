@@ -1,6 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.Subquotients
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Equivariant maps, highest weights and tensor products
@@ -32,7 +35,7 @@ noncomputable def partialTrace : Module.End k (P ⊗[k] B) →ₗ[k] Module.End 
 theorem partialTrace_map (a : Module.End k P) (c : Module.End k B) : partialTrace (TensorProduct.map a c) = LinearMap.trace k P a • c := by
   have h : (homTensorHomEquiv k P B P B).symm (TensorProduct.map a c) = a ⊗ₜ c := by
     rw [LinearEquiv.symm_apply_eq, homTensorHomEquiv_apply]; rfl
-  simp only [partialTrace, LinearMap.comp_apply, LinearEquiv.coe_coe, h, TensorProduct.map_tmul, TensorProduct.lid_tmul, LinearMap.id_apply]
+  simp only [partialTrace, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h, TensorProduct.map_tmul, TensorProduct.lid_tmul, LinearMap.id_apply]
 
 theorem end_induction {p : Module.End k (P ⊗[k] B) → Prop} (h1 : ∀ a c, p (TensorProduct.map a c)) (h2 : ∀ x y, p x → p y → p (x + y)) (x) : p x := by
   obtain ⟨t, rfl⟩ := (homTensorHomEquiv k P B P B).surjective x
@@ -97,7 +100,7 @@ end Trace
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V W : Type*} [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W] [FiniteDimensional k V] [FiniteDimensional k W]
   {ρ : Representation k (WithConv (A →ₐ[k] k)) V} {σ : Representation k (WithConv (A →ₐ[k] k)) W}
 
@@ -120,6 +123,7 @@ theorem wt_ne_bot_of_surjective (hρ : IsRational ρ) (φ : V →ₗ[k] W) (hφ 
   exact hw0 ((h2 _ hw).symm.trans (key v))
 
 omit [FiniteDimensional k V] [FiniteDimensional k W] [IsDomain (A ⧸ I)] [IsDomain A] [Algebra.FiniteType k A] in
+omit [IsAlgClosed k] in
 theorem tmul_mem_wt {μ ν : CharLattice k I} {v : V} {w : W} (hv : v ∈ wt I ρ μ) (hw : w ∈ wt I σ ν) : v ⊗ₜ[k] w ∈ wt I (ρ.tprod σ) (μ + ν) := fun t ht => by
   change ρ t v ⊗ₜ[k] σ t w = _
   rw [hv t ht, hw t ht, TensorProduct.smul_tmul_smul, ofAdd_add, map_mul]

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Isotypic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.RepresentationTheory.Basic
@@ -17,6 +22,7 @@ namespace ReductiveReps
 
 variable {k U W : Type*} [Field k] [IsAlgClosed k] [AddCommGroup U] [Module k U] [AddCommGroup W] [Module k W]
 
+omit [IsAlgClosed k] in
 /-- If `S` generates `End V`, then a nonzero `S`-stable subspace is all of `V`. -/
 theorem eq_top_of_stable {V : Type*} [AddCommGroup V] [Module k V] (S : Set (Module.End k V))
     (hS : Algebra.adjoin k S = ⊤) (N : Submodule k V) (h : ∀ f ∈ S, ∀ v ∈ N, f v ∈ N)
@@ -125,7 +131,7 @@ theorem exists_form_eq_mul [FiniteDimensional k U] [FiniteDimensional k W] [Nont
     (by intros; simp [TensorProduct.add_tmul, add_mul]) (by intros; simp only [← TensorProduct.smul_tmul', map_smul,
         LinearMap.smul_apply, smul_eq_mul, mul_assoc])
     (by intros; simp [TensorProduct.add_tmul, add_mul]) (by intros; simp only [← TensorProduct.smul_tmul', map_smul,
-        LinearMap.smul_apply, smul_eq_mul, mul_assoc])
+        smul_eq_mul, mul_assoc])
   have hγ : ∀ u u' w w', b (u ⊗ₜ w) (u' ⊗ₜ w') = gE u u' * B u0 u1 w w' := by
     intro u u' w w'
     obtain ⟨c, hc⟩ := hsch (B u u') (hBi u u')
@@ -158,6 +164,7 @@ theorem exists_form_eq_mul [FiniteDimensional k U] [FiniteDimensional k W] [Nont
         (gE u' u * B u0 u1 w1 w2) * hζζ
     exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hw)
 
+omit [IsAlgClosed k] in
 /-- If a group `G` without nontrivial characters preserves a product of two nondegenerate forms, it preserves both
 forms. -/
 theorem preserves_forms_of_no_characters {G : Type*} [Group G] {m d : ℕ} [Nonempty (Fin m)] [Nonempty (Fin d)]

@@ -1,6 +1,9 @@
-import CompleteReducibility.NormalSubgroupRelative
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.KempfConsequences
-import CompleteReducibility.DoubleCentraliser
 
 /-!
 # Complete reducibility and subgroups of finite index
@@ -22,8 +25,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
   (K : Ideal A) [K.IsHopfIdeal k]
@@ -48,8 +49,8 @@ theorem le_of_index_ne_zero (h : (killSubgroup (k := k) K).index ≠ 0) (P : Ide
   exact (le_identityComponentIdeal_of_index_ne_zero K h).trans (identityComponentIdeal_le_of_isPrime P)
 
 /-- **A closed subgroup of finite index in a reductive group is reductive.** -/
-theorem isReductive_quotient_of_index_ne_zero (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) [_root_.IsReduced (A ⧸ K)]
-    (h : (killSubgroup (k := k) K).index ≠ 0) : IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k)) := by
+theorem isReductive_quotient_of_index_ne_zero (hred : IsReductive k (Spec[k] A)) [_root_.IsReduced (A ⧸ K)]
+    (h : (killSubgroup (k := k) K).index ≠ 0) : IsReductive k (Spec[k] (A ⧸ K)) := by
   have _ := isReduced_of_isReductive hred
   exact isReductive_quotient_of_forall_isPrime_le (le_identityComponentIdeal_of_index_ne_zero K h)
     (fun p _ _ _ => identityComponentIdeal_le_of_isPrime p) (isReductive_quotient_identityComponentIdeal hred)
@@ -57,7 +58,7 @@ theorem isReductive_quotient_of_index_ne_zero (hred : IsReductive k ((Spec ↧A)
 /-- **Complete reducibility in a subgroup of finite index** (Bate–Martin–Röhrle, *Complete reducibility and commuting subgroups*, J. reine angew.
 Math. 621 (2008), Proposition 2.12). Let `G = Spec A` be reductive, possibly disconnected, and `H = Spec (A ⧸ K)` a reduced closed subgroup of finite
 index. A subgroup `X ≤ H(k)` is `G`-completely reducible iff it is `H`-completely reducible. -/
-theorem isGCompletelyReducible_map_pull_iff_of_index_ne_zero (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) [_root_.IsReduced (A ⧸ K)]
+theorem isGCompletelyReducible_map_pull_iff_of_index_ne_zero (hred : IsReductive k (Spec[k] A)) [_root_.IsReduced (A ⧸ K)]
     (h : (killSubgroup (k := k) K).index ≠ 0) (X : Subgroup (WithConv ((A ⧸ K) →ₐ[k] k))) :
     IsGCompletelyReducible k A ((X.map pull).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ↔
       IsGCompletelyReducible k (A ⧸ K) (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ K) (T := k)).toMonoidHom) := by
@@ -72,7 +73,7 @@ theorem isGCompletelyReducible_map_pull_iff_of_index_ne_zero (hred : IsReductive
     refine ⟨u⁻¹, (CommutingCocharacters.killsIdeal_sup_iff _ _ _).mpr ⟨fun a ha => hu' a (le_of_index_ne_zero h _ ha), hu'⟩, ?_⟩
     rintro _ ⟨x, hx, rfl⟩
     simpa using huX x hx
-  · refine isGCompletelyReducible_map_pull_of_cochar_normalizes K (isReductive_quotient_of_index_ne_zero K hred h) (fun c t x hx => ?_) X
+  · refine isGCompletelyReducible_map_pull_of_cochar_normalises K (isReductive_quotient_of_index_ne_zero K hred h) (fun c t x hx => ?_) X
     have hc : cocharEval (k := k) c t ∈ killSubgroup (k := k) K := (mem_killSubgroup_iff _ _).2 fun a ha =>
       (cocharFactorsThrough_iff_forall_cocharEval _ c).1 (cocharFactorsThrough_identityComponentIdeal' c) t a (hKJ ha)
     exact mul_mem (mul_mem hc hx) (inv_mem hc)

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.ReductivePair
 import AlgGroups.Structure.GIT.Invariants
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
@@ -46,8 +51,6 @@ namespace GroupScheme
 
 open scoped TupleConj
 
-attribute [local instance] finiteType_quotient
-
 /-! ### The cited results -/
 
 section Cited
@@ -66,7 +69,7 @@ of `Subgroup.closure (range y)`). The two versions agree: an abstract subgroup a
 closure lie in the same R-parabolic subgroups and the same R-Levi subgroups, since these are
 closed. This equivalence is part of the statement as cited and is not proved here. -/
 def GCRIffClosedOrbitTuples : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ y : TupleRing k A n →ₐ[k] k,
       IsGCompletelyReducible k A ((Subgroup.closure (Set.range (tuplePointsEquiv y))).map
           (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ↔
@@ -82,8 +85,8 @@ if `G` and `H` are reductive, the morphism `H^n//H → G^n//G` is finite, i.e. t
 invariants are the `G(k)`- resp. `H(k)`-fixed functions, which equal the scheme-theoretic
 invariants since the `k`-points are dense.) -/
 def TupleQuotientMapFinite (I : Ideal A) [I.IsHopfIdeal k] [_root_.IsReduced (A ⧸ I)] : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
-    IsReductive k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
+    IsReductive k (Spec[k] (A ⧸ I)) →
       (tupleInvariantsMap (Bialgebra.Quotient.mkBialgHom (R := k) I) :
         tupleInvariants k A n →ₐ[k] tupleInvariants k (A ⧸ I) n).toRingHom.Finite
 
@@ -95,7 +98,7 @@ points of `H^n` with closed `H(k)`-orbits and the same image in `H^n//H` lie in 
 (The scheme-theoretic invariants used by the separation theorem are `H(k)`-fixed, so the statement
 holds with `tupleInvariants`.) -/
 def ClosedOrbitsSeparatedByInvariants : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ y y' : TupleRing k A n →ₐ[k] k,
       IsClosedOrbit (WithConv (A →ₐ[k] k)) y → IsClosedOrbit (WithConv (A →ₐ[k] k)) y' →
         tupleQuotientPoint y = tupleQuotientPoint y' → y' ∈ MulAction.orbit (WithConv (A →ₐ[k] k)) y
@@ -120,8 +123,8 @@ is the union of finitely many `H(k)`-orbits, each of them closed in `Hⁿ`.
 
 The proof does not mention the characteristic, but the hypothesis `UnipotentFixedDimEqLieFixed` can fail in characteristic `2`. -/
 theorem exists_finite_closedOrbits_eq_preimage_orbit (h : UnipotentFixedDimEqLieFixed k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hpair : IsReductivePair (k := k) I_H)
-    (hredH : IsReductive k ((Spec ↧(A ⧸ I_H)).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A)) (hpair : IsReductivePair (k := k) I_H)
+    (hredH : IsReductive k (Spec[k] (A ⧸ I_H)))
     (hRG : GCRIffClosedOrbitTuples k A n) (hRH : GCRIffClosedOrbitTuples k (A ⧸ I_H) n)
     (hM : TupleQuotientMapFinite k A n I_H) (hS : ClosedOrbitsSeparatedByInvariants k (A ⧸ I_H) n)
     (x : TupleRing k (A ⧸ I_H) n →ₐ[k] k)
@@ -191,8 +194,8 @@ theorem exists_finite_closedOrbits_eq_preimage_orbit (h : UnipotentFixedDimEqLie
 zero locus of `tupleIdeal I_H`, is the union of the images of finitely many `H(k)`-orbits, each
 closed in `Hⁿ`. Same hypotheses as `exists_finite_closedOrbits_eq_preimage_orbit`. -/
 theorem exists_finite_closedOrbits_eq_orbit_inter_zeroLocus (h : UnipotentFixedDimEqLieFixed k A)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hpair : IsReductivePair (k := k) I_H)
-    (hredH : IsReductive k ((Spec ↧(A ⧸ I_H)).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A)) (hpair : IsReductivePair (k := k) I_H)
+    (hredH : IsReductive k (Spec[k] (A ⧸ I_H)))
     (hRG : GCRIffClosedOrbitTuples k A n) (hRH : GCRIffClosedOrbitTuples k (A ⧸ I_H) n)
     (hM : TupleQuotientMapFinite k A n I_H) (hS : ClosedOrbitsSeparatedByInvariants k (A ⧸ I_H) n)
     (x : TupleRing k (A ⧸ I_H) n →ₐ[k] k)

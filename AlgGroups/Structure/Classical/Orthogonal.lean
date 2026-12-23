@@ -1,8 +1,8 @@
-import AlgGroups.Foundations.ClassicalForms
-import AlgGroups.Foundations.MatrixGroup.Curves
-import AlgGroups.Structure.MatrixGroup.WeightTorus
-import AlgGroups.RootData.ClassicalRoots
-import AlgGroups.Foundations.IdentityComponent
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.Symplectic
 /-!
 # `SO_{2n}` and `SO_{2n+1}`: torus and root curves
@@ -70,8 +70,8 @@ lemma rootD_mul_self {a b : l ⊕ l} (h : a ≠ b) : rootD a b * rootD a b = (0 
   have hb : b ≠ b.swap := by rcases b with i | i <;> simp
   have ha : a.swap ≠ a := by rcases a with i | i <;> simp
   have hab : b.swap ≠ a.swap := fun e => h (Sum.swap_injective e).symm
-  simp [rootD, sub_mul, mul_sub, Matrix.single_mul_single_of_ne, h, h.symm, hb, hb.symm, ha,
-    ha.symm, hab, hab.symm]
+  simp [rootD, sub_mul, mul_sub, Matrix.single_mul_single_of_ne, h.symm, hb, ha,
+    hab.symm]
 
 
 lemma rootD_mulVec (a b : l ⊕ l) (v : (l ⊕ l) → k) :
@@ -90,7 +90,7 @@ lemma mulVec_rootD_curve (a b : l ⊕ l) (t : k) (v : (l ⊕ l) → k) :
 lemma qD_rootD_curve {a b : l ⊕ l} (hab : a ≠ b) (t : k) (v : (l ⊕ l) → k) :
     qD l k (v + Pi.single a (t * v b) + Pi.single b.swap (-(t * v a.swap))) = qD l k v := by
   rw [qD_add_single, qD_add_single]
-  simp [Pi.single_apply, hab.symm]
+  simp [hab.symm]
   ring
 
 end D
@@ -106,6 +106,7 @@ lemma mem_oGroup_iff (q : QuadraticForm k (n → k)) (g : Matrix.GeneralLinearGr
 noncomputable def polyCurve (A B : Matrix n n k) : Matrix n n k[X] :=
   Matrix.of fun i j => C ((1 : Matrix n n k) i j) + C (A i j) * X + C (B i j) * X ^ 2
 
+omit [Fintype n] in
 lemma polyCurve_map (A B : Matrix n n k) (t : k) :
     (polyCurve A B).map (Polynomial.eval t) = 1 + t • A + t ^ 2 • B := by
   ext i j
@@ -176,9 +177,11 @@ def rootBl (a b : l ⊕ l) : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k :=
 def rootBsN (c : l ⊕ l) : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k :=
   Matrix.single none (some c.swap) 1 - Matrix.single (some c) none 2
 
+/-- The matrix `-E_{c, c.swap}`, the second-order term of the root homomorphism of a short root in type `B`. -/
 def rootBsM (c : l ⊕ l) : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k :=
   - Matrix.single (some c) (some c.swap) 1
 
+omit [Fintype l] [DecidableEq l] in
 lemma swap_ne (c : l ⊕ l) : c.swap ≠ c := by rcases c with i | i <;> simp
 
 lemma rootBl_mul_self {a b : l ⊕ l} (h : a ≠ b) :
@@ -186,8 +189,8 @@ lemma rootBl_mul_self {a b : l ⊕ l} (h : a ≠ b) :
   have hb : b ≠ b.swap := (swap_ne b).symm
   have ha : a.swap ≠ a := swap_ne a
   have hab : b.swap ≠ a.swap := fun e => h (Sum.swap_injective e).symm
-  simp [rootBl, sub_mul, mul_sub, Matrix.single_mul_single_of_ne, h, h.symm, hb, hb.symm, ha,
-    ha.symm, hab, hab.symm]
+  simp [rootBl, sub_mul, mul_sub, Matrix.single_mul_single_of_ne, h.symm, hb, ha,
+    hab.symm]
 
 lemma rootBl_mulVec (a b : l ⊕ l) (v : Option (l ⊕ l) → k) :
     (rootBl a b).mulVec v =
@@ -218,7 +221,7 @@ theorem isCurveIn_oGroup_rootBl {a b : l ⊕ l} (hab : a ≠ b) :
         1 + t • rootBl a b + t ^ 2 • (0 : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k) := by
       simp [gl2]
     rw [hv, mulVec_rootBl_curve, qB_add_single_some, qB_add_single_some]
-    simp [Pi.single_apply, hab.symm]
+    simp [hab.symm]
     ring
   · simp [gl2]
 
@@ -226,25 +229,23 @@ theorem isCurveIn_oGroup_rootBl {a b : l ⊕ l} (hab : a ≠ b) :
 lemma rootBs_NN (c : l ⊕ l) :
     rootBsN c * rootBsN c = (2 : k) • (rootBsM c : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k) := by
   have hc := (swap_ne c).symm
-  simp [rootBsN, rootBsM, sub_mul, mul_sub, Matrix.single_mul_single_of_ne, hc, hc.symm,
-    Matrix.single_mul_single_same, smul_mul_assoc, mul_smul_comm]
+  simp [rootBsN, rootBsM, sub_mul, mul_sub, Matrix.single_mul_single_of_ne, hc.symm,
+    Matrix.single_mul_single_same]
 
 lemma rootBs_NM (c : l ⊕ l) :
     rootBsN c * rootBsM c = (0 : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k) := by
   have hc := (swap_ne c).symm
-  simp [rootBsN, rootBsM, sub_mul, mul_sub, Matrix.single_mul_single_of_ne, hc, hc.symm,
-    smul_mul_assoc, mul_smul_comm]
+  simp [rootBsN, rootBsM, sub_mul, Matrix.single_mul_single_of_ne, hc.symm]
 
 lemma rootBs_MN (c : l ⊕ l) :
     rootBsM c * rootBsN c = (0 : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k) := by
   have hc := (swap_ne c).symm
-  simp [rootBsN, rootBsM, sub_mul, mul_sub, Matrix.single_mul_single_of_ne, hc, hc.symm,
-    smul_mul_assoc, mul_smul_comm]
+  simp [rootBsN, rootBsM, mul_sub, Matrix.single_mul_single_of_ne, hc.symm]
 
 lemma rootBs_MM (c : l ⊕ l) :
     rootBsM c * rootBsM c = (0 : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k) := by
   have hc := (swap_ne c).symm
-  simp [rootBsM, Matrix.single_mul_single_of_ne, hc, hc.symm]
+  simp [rootBsM, Matrix.single_mul_single_of_ne, hc.symm]
 
 lemma mulVec_rootBs_curve (c : l ⊕ l) (t : k) (v : Option (l ⊕ l) → k) :
     (1 + t • rootBsN c + t ^ 2 • rootBsM c :
@@ -255,7 +256,7 @@ lemma mulVec_rootBs_curve (c : l ⊕ l) (t : k) (v : Option (l ⊕ l) → k) :
   funext r
   rcases r with _ | r
   · simp [rootBsN, rootBsM, Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec,
-      Matrix.neg_mulVec, Matrix.single_mulVec, Function.update_apply, Pi.single_apply]
+      Matrix.neg_mulVec, Matrix.single_mulVec]
   · simp [rootBsN, rootBsM, Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec,
       Matrix.neg_mulVec, Matrix.single_mulVec, Function.update_apply, Pi.single_apply]
     split_ifs <;> ring
@@ -291,6 +292,7 @@ end B
 section Tangent
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type u} [Field k] [IsAlgClosed k]
 
+omit [Fintype n] [IsAlgClosed k] in
 lemma polyCurve_deriv (A B : Matrix n n k) :
     (Matrix.of fun i j => Polynomial.eval 0 (Polynomial.derivative (polyCurve A B i j))) = A := by
   ext i j
@@ -452,20 +454,20 @@ theorem oIdeal_qD_le_wtTorusIdeal (n : ℕ) :
     oIdeal k (Fin n ⊕ Fin n) (qD (Fin n) k) ≤ wtTorusIdeal.{u} k (orthWeightsD n) := by
   refine oIdeal_le_wtTorusIdeal k _ _ fun φ g hg => ?_
   refine mem_oGroup_qD_of_diagonal g (fun a b hab => ?_) (fun i => ?_)
-  · rw [hg, if_neg hab, map_zero]
-  · rw [hg, hg, if_pos rfl, if_pos rfl]; exact phi_single_pair k n φ i
+  · rw [hg, ite_eq_right hab, map_zero]
+  · rw [hg, hg, ite_eq_left rfl, ite_eq_left rfl]; exact phi_single_pair k n φ i
 
 theorem oIdeal_qB_le_wtTorusIdeal (n : ℕ) :
     oIdeal k (Option (Fin n ⊕ Fin n)) (qB (Fin n) k) ≤ wtTorusIdeal.{u} k (orthWeightsB n) := by
   refine oIdeal_le_wtTorusIdeal k _ _ fun φ g hg => ?_
   refine mem_oGroup_qB_of_diagonal g (fun a b hab => ?_) ?_ (fun i => ?_)
-  · rw [hg, if_neg hab, map_zero]
-  · rw [hg, if_pos rfl]
+  · rw [hg, ite_eq_right hab, map_zero]
+  · rw [hg, ite_eq_left rfl]
     have h0 : wtVec.{u} (orthWeightsB n) none = 0 := by
       apply ULift.ext
       simp [wtVec]
     rw [h0, ← AddMonoidAlgebra.one_def, map_one]; simp
-  · rw [hg, hg, if_pos rfl, if_pos rfl]; exact phi_single_pair k n φ i
+  · rw [hg, hg, ite_eq_left rfl, ite_eq_left rfl]; exact phi_single_pair k n φ i
 
 /-- The diagonal torus of `SO_{2n}` lies in `SO_{2n}`: `I(SO) ≤ I(T)`. -/
 theorem soIdeal_qD_le_wtTorusIdeal (n : ℕ) :

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.FlagVariety.Exists
 import CompleteReducibility.FlagVarietySmooth
 
@@ -34,8 +39,8 @@ variable [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
 
 /-- **Chart at the base point**: for `J ≤ L_λ`, `u ↦ uP_λ` is an open immersion
 `C_{U_{-λ}}(J) ⟶ (G/P_λ)^J`. -/
-theorem IsQuotient.exists_chart_basePoint {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+theorem IsQuotient.exists_chart_basePoint {c : Cocharacter k (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c) :
     ∃ i : (unipotentFixedScheme c.neg J).carrier ⟶ hq.fixed J, IsOpenImmersion i.left ∧
@@ -46,15 +51,15 @@ theorem IsQuotient.exists_chart_basePoint {c : Cocharacter k ((Spec ↧A).asOver
 `x ∈ (G/P_λ)^J(k)` there are `g ∈ G(k)` with `x = gP_λ` and a cocharacter `ν` with
 `P_ν = gP_λg⁻¹`, `J ≤ L_ν`, such that `u ↦ u • x` is an open immersion
 `C_{U_{-ν}}(J) ⟶ (G/P_λ)^J`. -/
-theorem IsQuotient.exists_chart (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+theorem IsQuotient.exists_chart (hred : IsReductive k (Spec[k] A))
+    {c : Cocharacter k (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
     {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : IsGCompletelyReducible k A
       (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
     (x : 𝟙_ (Over (Spec ↧k)) ⟶ hq.fixed J) :
-    ∃ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    ∃ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k (Spec[k] A))
       (i : (unipotentFixedScheme ν.neg J).carrier ⟶ hq.fixed J),
       x ≫ hq.action.fixedByIncl _ = ratPt g ≫ π ∧
       dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A (cocharConj g c) ∧
@@ -66,18 +71,18 @@ theorem IsQuotient.exists_chart (hred : IsReductive k ((Spec ↧A).asOver (Spec 
 /-- **Smoothness of one fixed-point scheme**: for `G` reductive and `J` `G`-completely reducible,
 `(G/P_λ)^J` is smooth iff `dim C_Q(J) = dim Lie(Q)^J` for the unipotent radicals `Q` of the
 opposites of the conjugates of `P_λ`, with respect to Levi subgroups containing `J`. -/
-theorem IsQuotient.smooth_fixed_iff (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+theorem IsQuotient.smooth_fixed_iff (hred : IsReductive k (Spec[k] A))
+    {c : Cocharacter k (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
     {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : IsGCompletelyReducible k A
       (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
     Smooth (hq.fixed J).hom ↔
-      ∀ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))),
+      ∀ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k (Spec[k] A)),
         dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A (cocharConj g c) →
         J ≤ leviSubgroup k k ν →
-        algDim (A ⧸ (dynamicUnipotentIdeal k A ν.neg ⊔ centralizerPtsIdeal J)) =
+        algDim (A ⧸ (dynamicUnipotentIdeal k A ν.neg ⊔ centraliserPtsIdeal J)) =
           Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
             (dynamicUnipotentIdeal k A ν.neg) : Submodule k (PointDerivation k A)) :=
   hq.smooth_fixed_iff_of_cell hred (fun ν => isOpenImmersion_cellMul ν) hJ
@@ -87,15 +92,15 @@ theorem IsQuotient.smooth_fixed_iff (hred : IsReductive k ((Spec ↧A).asOver (S
 for every parabolic subgroup with a Levi subgroup containing `J` and unipotent radical `Q`.
 Here `P` runs over the subgroups `P_λ`, and `G/P` over all quotients in the sense of
 `IsQuotient`. -/
-theorem forall_smooth_fixed_iff (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem forall_smooth_fixed_iff (hred : IsReductive k (Spec[k] A))
     {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : IsGCompletelyReducible k A
       (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
-    (∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (X : Over (Spec ↧k))
-        (π : (Spec ↧A).asOver (Spec ↧k) ⟶ X)
+    (∀ (c : Cocharacter k (Spec[k] A)) (X : Over (Spec ↧k))
+        (π : Spec[k] A ⟶ X)
         (hq : IsQuotient (dynamicParabolicScheme k A c) π), Smooth (hq.fixed J).hom) ↔
-      ∀ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), J ≤ leviSubgroup k k c →
-        algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
+      ∀ c : Cocharacter k (Spec[k] A), J ≤ leviSubgroup k k c →
+        algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
           Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
             (dynamicUnipotentIdeal k A c) : Submodule k (PointDerivation k A)) := by
   constructor

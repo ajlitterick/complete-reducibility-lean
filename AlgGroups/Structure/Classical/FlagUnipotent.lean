@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.FlagParabolics
 
 /-!
@@ -103,10 +108,12 @@ lemma mulVec_levelEq_eq (hg : IsBlockUni ν g) {c : ℤ} {u : κ → k} (hu : u 
     · rw [(mem_levelEq).1 hu b hb, mul_zero]
   · simp
 
-/-- The blocks of an element of `U_λ`: `A : U* → W`, `B : W → U`, `D : U* → U`
+/-- The block `A : U* → W` of an element of `U_λ`. The blocks are `A : U* → W`, `B : W → U`, `D : U* → U`
 (`g (u,w,x) = (u + Bw + Dx, w + Ax, x)`). -/
 def Ablk (x : κ → k) : κ → k := lproj ν 0 (g.mulVec x)
+/-- The block `B : W → U` of an element of `U_λ`. -/
 def Bblk (w : κ → k) : κ → k := lproj ν 1 (g.mulVec w)
+/-- The block `D : U* → U` of an element of `U_λ`. -/
 def Dblk (x : κ → k) : κ → k := lproj ν 1 (g.mulVec x)
 
 lemma mulVec_L1 (hg : IsBlockUni ν g) {u : κ → k} (hu : u ∈ levelEq k ν 1)
@@ -446,9 +453,6 @@ theorem graded_B : Graded (flagNuB n m) (qB (Fin n) k) := by
       rw [term_zero_D n m hab (restrict_some n m hx) (restrict_some n m hy) i,
         term_zero_D n m (by omega) (restrict_some n m hy) (restrict_some n m hx) i, add_zero]
     rw [hs, mul_assoc, hxn]; simp
-
-lemma flagNuD_range' (a : Fin n ⊕ Fin n) : -1 ≤ flagNuD n m a ∧ flagNuD n m a ≤ 1 :=
-  flagNuD_range n m a
 
 end Forms
 

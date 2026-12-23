@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.BlockSubgroups
 import AlgGroups.Structure.Classical.SymplecticReductive
 
@@ -5,6 +10,7 @@ import AlgGroups.Structure.Classical.SymplecticReductive
 # `H = (Sp(V_1) × Sp(V_2))°` is reductive
 
 * `isHopfIdeal_blockIdealA`: the image of `blockIdeal` in `A = k[Sp°]` is a Hopf ideal.
+* `isReductive_of_sameBlk`: a criterion for block subgroups of `Sp` and `SO` to be reductive.
 * `isReductive_blockIdeal`: `H = Spec (GLHopf ⧸ blockIdeal a b k)` is reductive, in every
   characteristic: the natural module `k^{2(a+b)} = V_1 ⊕ V_2` is semisimple for the points of `H`.
   Such a point is block diagonal, and the torus and the root elements `1 + tE` of `sp(V_1)`,
@@ -32,116 +38,13 @@ lemma exists_blockE {c d : Fin (a + b) ⊕ Fin (a + b)} (hcd : c ≠ d) (hs : Sa
     ∃ E : Matrix (Fin (a + b) ⊕ Fin (a + b)) (Fin (a + b) ⊕ Fin (a + b)) k,
       IsSpMat E ∧ E * E = 0 ∧ E.mulVec (Pi.single d 1) = Pi.single c 1 ∧
       ∀ x y, E x y ≠ 0 → SameBlk a b x y := by
-  classical
-  have h0 : ∀ p q : Fin (a + b), p ≠ q →
-      (Matrix.single p q (1 : k)) * Matrix.single p q 1 = 0 := fun p q hpq => by
-    ext x y
-    simp only [Matrix.mul_apply, Matrix.single_apply, Matrix.zero_apply]
-    refine Finset.sum_eq_zero fun j _ => ?_
-    split_ifs with h1 h2 <;> first | exact absurd (h2.1.trans h1.2.symm) hpq | simp
-  have hSb : ∀ p q : Fin (a + b), (p.val < a ↔ q.val < a) ↔ (p.val < a ↔ q.val < a) :=
-    fun _ _ => Iff.rfl
-  rcases d with i | i <;> rcases c with j | j
-  · have hij : j ≠ i := fun h => hcd (by rw [h])
-    refine ⟨spMat (Matrix.single j i 1) 0 0, isSpMat_spMat _ _ _ (by simp) (by simp), ?_, ?_, ?_⟩
-    · simp [spMat, Matrix.fromBlocks_multiply, h0 _ _ hij, h0 _ _ hij.symm]
-    · rw [Matrix.mulVec_single_one]
-      ext x
-      rcases x with x | x <;>
-        simp [spMat, Matrix.col, Matrix.single_apply, Pi.single_apply, eq_comm]
-    · intro x y hxy
-      rcases x with x | x <;> rcases y with y | y <;>
-        simp [spMat, Matrix.single_apply, SameBlk, InBlk1, spIdx] at hxy hs ⊢ <;>
-        first | (obtain ⟨rfl, rfl⟩ := hxy; exact Iff.rfl) | (simp_all; done) |
-            (by_cases h1 : j = x ∧ i = y <;> by_cases h2 : i = x ∧ j = y <;>
-              simp only [h1, h2, ite_true, ite_false] at hxy <;>
-              (first
-                | (obtain ⟨rfl, rfl⟩ := h1; exact hs)
-                | (obtain ⟨rfl, rfl⟩ := h2; exact hs.symm)
-                | simp_all))
-  · refine ⟨spMat 0 0 (if i = j then Matrix.single i i 1 else
-      Matrix.single j i 1 + Matrix.single i j 1), isSpMat_spMat _ _ _ (by simp) ?_, ?_, ?_, ?_⟩
-    · split_ifs <;> simp [Matrix.transpose_add, add_comm]
-    · simp [spMat, Matrix.fromBlocks_multiply]
-    · rw [Matrix.mulVec_single_one]
-      ext x
-      rcases x with x | x
-      · simp [spMat, Matrix.col]
-      · by_cases hij : i = j
-        · subst hij
-          simp [spMat, Matrix.col, Matrix.single_apply, Pi.single_apply, eq_comm]
-        · simp [spMat, Matrix.col, hij, Matrix.single_apply, Pi.single_apply, eq_comm]
-    · intro x y hxy
-      by_cases hij : i = j
-      · subst hij
-        rcases x with x | x <;> rcases y with y | y <;>
-          simp [spMat, Matrix.single_apply, SameBlk, InBlk1, spIdx] at hxy hs ⊢ <;>
-          first | (obtain ⟨rfl, rfl⟩ := hxy; exact Iff.rfl) | (simp_all; done) |
-            (by_cases h1 : j = x ∧ i = y <;> by_cases h2 : i = x ∧ j = y <;>
-              simp only [h1, h2, ite_true, ite_false] at hxy <;>
-              (first
-                | (obtain ⟨rfl, rfl⟩ := h1; exact hs)
-                | (obtain ⟨rfl, rfl⟩ := h2; exact hs.symm)
-                | simp_all))
-      · rcases x with x | x <;> rcases y with y | y <;>
-          simp [spMat, hij, Matrix.single_apply, SameBlk, InBlk1, spIdx] at hxy hs ⊢ <;>
-          first | (obtain ⟨rfl, rfl⟩ := hxy; exact Iff.rfl) | (simp_all; done) |
-            (by_cases h1 : j = x ∧ i = y <;> by_cases h2 : i = x ∧ j = y <;>
-              simp only [h1, h2, ite_true, ite_false] at hxy <;>
-              (first
-                | (obtain ⟨rfl, rfl⟩ := h1; exact hs)
-                | (obtain ⟨rfl, rfl⟩ := h2; exact hs.symm)
-                | simp_all))
-  · refine ⟨spMat 0 (if i = j then Matrix.single i i 1 else
-      Matrix.single j i 1 + Matrix.single i j 1) 0, isSpMat_spMat _ _ _ ?_ (by simp), ?_, ?_, ?_⟩
-    · split_ifs <;> simp [Matrix.transpose_add, add_comm]
-    · simp [spMat, Matrix.fromBlocks_multiply]
-    · rw [Matrix.mulVec_single_one]
-      ext x
-      rcases x with x | x
-      · by_cases hij : i = j
-        · subst hij
-          simp [spMat, Matrix.col, Matrix.single_apply, Pi.single_apply, eq_comm]
-        · simp [spMat, Matrix.col, hij, Matrix.single_apply, Pi.single_apply, eq_comm]
-      · simp [spMat, Matrix.col]
-    · intro x y hxy
-      by_cases hij : i = j
-      · subst hij
-        rcases x with x | x <;> rcases y with y | y <;>
-          simp [spMat, Matrix.single_apply, SameBlk, InBlk1, spIdx] at hxy hs ⊢ <;>
-          first | (obtain ⟨rfl, rfl⟩ := hxy; exact Iff.rfl) | (simp_all; done) |
-            (by_cases h1 : j = x ∧ i = y <;> by_cases h2 : i = x ∧ j = y <;>
-              simp only [h1, h2, ite_true, ite_false] at hxy <;>
-              (first
-                | (obtain ⟨rfl, rfl⟩ := h1; exact hs)
-                | (obtain ⟨rfl, rfl⟩ := h2; exact hs.symm)
-                | simp_all))
-      · rcases x with x | x <;> rcases y with y | y <;>
-          simp [spMat, hij, Matrix.single_apply, SameBlk, InBlk1, spIdx] at hxy hs ⊢ <;>
-          first | (obtain ⟨rfl, rfl⟩ := hxy; exact Iff.rfl) | (simp_all; done) |
-            (by_cases h1 : j = x ∧ i = y <;> by_cases h2 : i = x ∧ j = y <;>
-              simp only [h1, h2, ite_true, ite_false] at hxy <;>
-              (first
-                | (obtain ⟨rfl, rfl⟩ := h1; exact hs)
-                | (obtain ⟨rfl, rfl⟩ := h2; exact hs.symm)
-                | simp_all))
-  · have hij : j ≠ i := fun h => hcd (by rw [h])
-    refine ⟨spMat (-Matrix.single i j 1) 0 0, isSpMat_spMat _ _ _ (by simp) (by simp), ?_, ?_, ?_⟩
-    · simp [spMat, Matrix.fromBlocks_multiply, h0 _ _ hij, h0 _ _ hij.symm]
-    · rw [Matrix.mulVec_single_one]
-      ext x
-      rcases x with x | x <;>
-        simp [spMat, Matrix.col, Matrix.single_apply, Pi.single_apply, eq_comm]
-    · intro x y hxy
-      rcases x with x | x <;> rcases y with y | y <;>
-        simp [spMat, Matrix.single_apply, SameBlk, InBlk1, spIdx] at hxy hs ⊢ <;>
-        first | (obtain ⟨rfl, rfl⟩ := hxy; exact Iff.rfl) | (simp_all; done) |
-            (by_cases h1 : j = x ∧ i = y <;> by_cases h2 : i = x ∧ j = y <;>
-              simp only [h1, h2, ite_true, ite_false] at hxy <;>
-              (first
-                | (obtain ⟨rfl, rfl⟩ := h1; exact hs)
-                | (obtain ⟨rfl, rfl⟩ := h2; exact hs.symm)
-                | simp_all))
+  obtain ⟨E, hE, h2, hEd, hsupp⟩ := exists_rootE (k := k) c d hcd
+  refine ⟨E, hE, h2, hEd, fun x y hxy => ?_⟩
+  have hswap : ∀ z : Fin (a + b) ⊕ Fin (a + b), InFirstBlock a b z.swap ↔ InFirstBlock a b z := by
+    rintro (z | z) <;> rfl
+  rcases hsupp x y hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact hs
+  · exact ((hswap d).trans hs.symm).trans (hswap c).symm
 
 omit [IsAlgClosed k] in
 lemma isCurveIn_rootCurve_block [IsAlgClosed k]
@@ -155,9 +58,9 @@ lemma isCurveIn_rootCurve_block [IsAlgClosed k]
     fun c d hcd => by
       have hne : c ≠ d := fun h => hcd (by subst h; exact Iff.rfl)
       have : E c d = 0 := by_contra fun h => hcd (hb c d h)
-      simp [Matrix.one_apply, hne, this]⟩, by
+      simp [hne, this]⟩, by
     ext x y
-    by_cases hxy : x = y <;> simp [rootCurve, Matrix.one_apply, hxy] <;> ring⟩
+    by_cases hxy : x = y <;> simp [rootCurve, hxy] <;> ring⟩
 
 /-- Root elements of `sp(V_1)`, `sp(V_2)` are points of `H`. -/
 theorem rootElem_kills_blockIdeal
@@ -169,7 +72,7 @@ theorem rootElem_kills_blockIdeal
   have h0 := curveMap_eq_zero_of_mem_matrixIdentityIdeal hc hf
   have := eval_curveMap (hu := hc.isUnit_det) t (rootElem E h2 t) (by
     ext x y
-    by_cases hxy : x = y <;> simp [rootCurve, Matrix.one_apply, hxy] <;> ring) f
+    by_cases hxy : x = y <;> simp [rootCurve, hxy] <;> ring) f
   rw [h0] at this
   simpa using this.symm
 
@@ -195,7 +98,7 @@ lemma single_mem_of_ne_zero {n : ℕ} [IsAlgClosed k] (W : Submodule k (Fin n �
     intro w hwW hcard x hx
     by_cases h : ∃ y, y ≠ x ∧ w y ≠ 0
     · obtain ⟨y, hyx, hy⟩ := h
-      obtain ⟨u, hu⟩ := exists_tdiag_ne (k := k) hyx.symm
+      obtain ⟨u, hu⟩ := exists_spTorusDiag_ne (k := k) hyx.symm
       have hw' : ((fun x => spDiag u x * w x) - spDiag u y • w) ∈ W :=
         W.sub_mem (hT u w hwW) (W.smul_mem _ hwW)
       have hsub : (Finset.univ.filter fun z => ((fun x => spDiag u x * w x) -
@@ -233,6 +136,7 @@ def suppSub (S : Set (Fin (a + b) ⊕ Fin (a + b))) :
   zero_mem' := fun x _ => rfl
   smul_mem' := fun c {w} hw x hx => by simp [hw x hx]
 
+omit [IsAlgClosed k] in
 /-- A matrix with zero off-block entries preserves the vectors supported on a union of blocks. -/
 lemma mulVec_mem_suppSub (S : Set (Fin (a + b) ⊕ Fin (a + b)))
     (hS : ∀ x y, SameBlk a b x y → y ∈ S → x ∈ S)
@@ -247,14 +151,20 @@ lemma mulVec_mem_suppSub (S : Set (Fin (a + b) ⊕ Fin (a + b)))
     rw [hM x y this, zero_mul]
   · rw [hw y hy, mul_zero]
 
-variable (k) in
-/-- **`H = (Sp(V_1) × Sp(V_2))°` is reductive** (in every characteristic): the natural module
-`V_1 ⊕ V_2` is semisimple for the points of `H`. -/
-theorem isReductive_blockIdeal :
-    IsReductive k ((Spec ↧(GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸ blockIdeal a b k)).asOver
-      (Spec ↧k)) := by
+/-- **A block subgroup is reductive.** Let `J` be a Hopf ideal of `k[GL(k^{2(a+b)})]` such that the points of `Spec (GLHopf ⧸ J)` are block diagonal, and contain
+the torus of the symplectic or orthogonal group. Suppose that a stable subspace which contains one basis vector contains all those of the same block. Then
+`Spec (GLHopf ⧸ J)` is reductive: the natural module is semisimple, since a stable subspace is a sum of blocks. -/
+theorem isReductive_of_sameBlk (J : Ideal (GLHopf k (Fin (a + b) ⊕ Fin (a + b)))) [J.IsHopfIdeal k] [_root_.IsReduced (GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸ J)]
+    (hoff : ∀ g : WithConv (GLHopf k (Fin (a + b) ⊕ Fin (a + b)) →ₐ[k] k), KillsIdeal k (GLHopf k (Fin (a + b) ⊕ Fin (a + b))) J g →
+      ∀ c d, ¬ SameBlk a b c d → pointMatrix g c d = 0)
+    (htor : ∀ u : Fin (a + b) → kˣ, KillsIdeal k (GLHopf k (Fin (a + b) ⊕ Fin (a + b))) J (GLHopf.glPoint (spTorusDiag u)))
+    (hsat : ∀ W : Submodule k (Fin (a + b) ⊕ Fin (a + b) → k),
+      (∀ g : Matrix.GeneralLinearGroup (Fin (a + b) ⊕ Fin (a + b)) k, KillsIdeal k (GLHopf k (Fin (a + b) ⊕ Fin (a + b))) J (GLHopf.glPoint g) →
+        ∀ w ∈ W, (g : Matrix (Fin (a + b) ⊕ Fin (a + b)) (Fin (a + b) ⊕ Fin (a + b)) k).mulVec w ∈ W) →
+      ∀ x y, SameBlk a b x y → (Pi.single y 1 : _ → k) ∈ W → (Pi.single x 1 : _ → k) ∈ W) :
+    IsReductive k (Spec[k] (GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸ J)) := by
   classical
-  refine isReductive_of_semisimple_natural (blockIdeal a b k) ?_
+  refine isReductive_of_semisimple_natural J ?_
   intro W hW
   have hM : ∀ g : Matrix.GeneralLinearGroup (Fin (a + b) ⊕ Fin (a + b)) k,
       pointMatrix (GLHopf.glPoint g) =
@@ -264,48 +174,24 @@ theorem isReductive_blockIdeal :
       (GLHopf.pointsEquiv_glPoint g)
     exact this
   have hstab : ∀ g : Matrix.GeneralLinearGroup (Fin (a + b) ⊕ Fin (a + b)) k,
-      KillsIdeal k (GLHopf k (Fin (a + b) ⊕ Fin (a + b))) (blockIdeal a b k)
+      KillsIdeal k (GLHopf k (Fin (a + b) ⊕ Fin (a + b))) J
         (GLHopf.glPoint g) →
       ∀ w ∈ W, (g : Matrix (Fin (a + b) ⊕ Fin (a + b)) (Fin (a + b) ⊕ Fin (a + b)) k).mulVec w
         ∈ W := by
     intro g hg w hw
     have h := hW _ hg w hw
     rwa [hM g] at h
-  -- off-block entries of every point of `H` vanish
-  have hoff : ∀ g : WithConv (GLHopf k (Fin (a + b) ⊕ Fin (a + b)) →ₐ[k] k),
-      KillsIdeal k (GLHopf k (Fin (a + b) ⊕ Fin (a + b))) (blockIdeal a b k) g →
-      ∀ c d, ¬ SameBlk a b c d → pointMatrix g c d = 0 := fun g hg c d hcd =>
-    hg _ (matrixGroupIdeal_le_matrixIdentityIdeal k _ (blockSp a b k)
-      (glX_mem_matrixGroupIdeal_blockSp a b hcd))
   -- the coordinate vectors in `W`
   let S : Set (Fin (a + b) ⊕ Fin (a + b)) := {c | (Pi.single c 1 : _ → k) ∈ W}
   have hT : ∀ (u : Fin (a + b) → kˣ), ∀ w ∈ W, (fun x => spDiag u x * w x) ∈ W := by
     intro u w hw
-    have hk : KillsIdeal k (GLHopf k (Fin (a + b) ⊕ Fin (a + b))) (blockIdeal a b k)
-        (GLHopf.glPoint (tdiag u)) := fun x hx =>
-      kills_wtTorusIdeal_of_diagonal (tdiag u)
-        (fun a b hab => by simp [Matrix.diagonal_apply_ne _ hab])
-        (fun i => by simp [spDiag]) x (blockIdeal_le_spTorusIdeal a b hx)
-    have := hstab _ hk w hw
+    have := hstab _ (htor u) w hw
     have e : Matrix.diagonal (spDiag u) *ᵥ w = fun x => spDiag u x * w x := by
       ext x; simp [Matrix.mulVec_diagonal]
-    rw [coe_tdiag, e] at this
+    rw [coe_spTorusDiag, e] at this
     exact this
-  have hsat : ∀ x y, SameBlk a b x y → y ∈ S → x ∈ S := by
-    intro x y hxy hy
-    by_cases hx : x = y
-    · subst hx; exact hy
-    obtain ⟨E, hE, h2, hEd, hb⟩ := exists_blockE (k := k) a b hx hxy
-    have hk : KillsIdeal k (GLHopf k (Fin (a + b) ⊕ Fin (a + b))) (blockIdeal a b k)
-        (GLHopf.glPoint (rootElem E h2 1)) := fun f hf =>
-      rootElem_kills_blockIdeal a b hE h2 hb 1 hf
-    have := hstab _ hk _ hy
-    rw [coe_rootElem, one_smul, Matrix.add_mulVec, Matrix.one_mulVec, hEd] at this
-    have h3 := W.sub_mem this hy
-    have h4 : (Pi.single x 1 : _ → k) ∈ W := by simpa using h3
-    exact h4
   have hsat' : ∀ x y, SameBlk a b x y → y ∈ Sᶜ → x ∈ Sᶜ := fun x y hxy hy hx =>
-    hy (hsat y x (show SameBlk a b y x from hxy.symm) hx)
+    hy (hsat W hstab y x (show SameBlk a b y x from hxy.symm) hx)
   have hWeq : W = suppSub a b (k := k) S := by
     ext w
     constructor
@@ -338,8 +224,32 @@ theorem isReductive_blockIdeal :
           simp [hxS], ?_⟩
       ext x
       by_cases hx : x ∈ S <;> simp [hx]
-  · rw [show pointMatrix g = pointMatrix g from rfl]
-    exact mulVec_mem_suppSub a b Sᶜ hsat' _ (hoff g hg) hw
+  · exact mulVec_mem_suppSub a b Sᶜ hsat' _ (hoff g hg) hw
+
+variable (k) in
+/-- **`H = (Sp(V_1) × Sp(V_2))°` is reductive** (in every characteristic): the natural module
+`V_1 ⊕ V_2` is semisimple for the points of `H`. -/
+theorem isReductive_blockIdeal :
+    IsReductive k (Spec[k] (GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸ blockIdeal a b k)) := by
+  refine isReductive_of_sameBlk a b (blockIdeal a b k) (fun g hg c d hcd => ?_) (fun u x hx => ?_) fun W hstab => ?_
+  · exact hg _ (matrixGroupIdeal_le_matrixIdentityIdeal k _ (blockSp a b k)
+      (glX_mem_matrixGroupIdeal_blockSp a b hcd))
+  · exact kills_wtTorusIdeal_of_diagonal (spTorusDiag u) (fun a b hab => by simp [Matrix.diagonal_apply_ne _ hab])
+      (fun i => by simp [spDiag]) x (blockIdeal_le_spTorusIdeal a b hx)
+  · have hsat : ∀ x y, SameBlk a b x y → (Pi.single y 1 : _ → k) ∈ W → (Pi.single x 1 : _ → k) ∈ W := by
+      intro x y hxy hy
+      by_cases hx : x = y
+      · subst hx; exact hy
+      obtain ⟨E, hE, h2, hEd, hb⟩ := exists_blockE (k := k) a b hx hxy
+      have hk : KillsIdeal k (GLHopf k (Fin (a + b) ⊕ Fin (a + b))) (blockIdeal a b k)
+          (GLHopf.glPoint (rootElem E h2 1)) := fun f hf =>
+        rootElem_kills_blockIdeal a b hE h2 hb 1 hf
+      have := hstab _ hk _ hy
+      rw [coe_rootElem, one_smul, Matrix.add_mulVec, Matrix.one_mulVec, hEd] at this
+      have h3 := W.sub_mem this hy
+      have h4 : (Pi.single x 1 : _ → k) ∈ W := by simpa using h3
+      exact h4
+    exact hsat
 
 end Support
 
@@ -369,14 +279,13 @@ noncomputable def blockQuotEquiv :
 variable (k) in
 /-- **`H = (Sp(V_1) × Sp(V_2))°`, as a subgroup of `Sp°`, is reductive.** -/
 theorem isReductive_blockIdealA :
-    IsReductive k ((Spec ↧((GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸
-      spConnIdeal (Fin (a + b)) k) ⧸ blockIdealA a b k)).asOver (Spec ↧k)) := by
-  haveI : _root_.IsReduced ((GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸
+    IsReductive k (Spec[k] ((GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸
+      spConnIdeal (Fin (a + b)) k) ⧸ blockIdealA a b k)) := by
+  have : _root_.IsReduced ((GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸
       spConnIdeal (Fin (a + b)) k) ⧸ blockIdealA a b k) :=
     isReduced_of_injective (blockQuotEquiv a b k).symm.toAlgEquiv
       (blockQuotEquiv a b k).symm.toAlgEquiv.injective
-  have hC : IsReductive k ((Spec ↧(GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸ blockIdeal a b k)).asOver
-      (Spec ↧k)) := isReductive_blockIdeal a b k
+  have hC : IsReductive k (Spec[k] (GLHopf k (Fin (a + b) ⊕ Fin (a + b)) ⧸ blockIdeal a b k)) := isReductive_blockIdeal a b k
   exact isReductive_of_bialgEquiv (blockQuotEquiv a b k).symm hC
 
 end InA

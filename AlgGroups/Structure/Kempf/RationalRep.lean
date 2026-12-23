@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Kempf.StateFunction
-import AlgGroups.Structure.LevelsIrreducible
+import AlgGroups.Structure.RootDatum.LevelsIrreducible
 
 /-!
 # The least weight of a cocharacter in a vector of a rational representation
@@ -31,11 +36,11 @@ def IsRationalRep (ρ : Representation k (WithConv (A →ₐ[k] k)) V) : Prop :=
   ∀ (f : Module.Dual k V) (v : V), ∃ a : A, ∀ g, f (ρ g v) = g.ofConv a
 
 /-- All weights of `γ` in `v` are at least `n`: the coordinates of `t⁻ⁿ ρ(γ(t)) v` are polynomials in `t`. -/
-def WeightGE (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) (v : V) : Prop :=
+def WeightGE (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k (Spec[k] A)) (n : ℤ) (v : V) : Prop :=
   ∀ f : Module.Dual k V, ∃ q : Polynomial k, ∀ t : kˣ, f (ρ (cocharEval (k := k) γ t) v) = (t : k) ^ n * q.eval (t : k)
 
 /-- The least weight of `γ` in `v`. -/
-noncomputable def leastWeight (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (v : V) : ℤ :=
+noncomputable def leastWeight (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k (Spec[k] A)) (v : V) : ℤ :=
   sSup {n | WeightGE ρ γ n v}
 
 variable [IsAlgClosed k]
@@ -50,7 +55,7 @@ lemma le_of_forall_mul_zpow_eq {c : k} (hc : c ≠ 0) {m n : ℤ} {q : Polynomia
     refine Polynomial.eq_of_infinite_eval_eq _ _ ((Set.finite_singleton (0 : k)).infinite_compl.mono fun t ht => ?_)
     have h2 : c * t ^ m = t ^ n * q.eval t := h (Units.mk0 t ht)
     have h3 : t ^ m ≠ 0 := zpow_ne_zero _ ht
-    simp only [Set.mem_setOf_eq, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X]
+    simp only [Set.mem_ofPred_eq, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X]
     rw [← mul_left_inj' h3, h2, show n = d + m by omega, zpow_add₀ ht, zpow_natCast]
     ring
   have h2 := congrArg (Polynomial.eval 0) h1
@@ -61,7 +66,7 @@ section Parabolic
 
 omit [IsAlgClosed k] in
 /-- For `p ∈ P_γ(k)` the coordinates of `γ(t) p γ(t)⁻¹` are polynomials in `t`. -/
-lemma exists_polynomial_conj_eq {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) (a : A) :
+lemma exists_polynomial_conj_eq {γ : Cocharacter k (Spec[k] A)} {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) (a : A) :
     ∃ q : Polynomial k, ∀ t : kˣ, (cocharEval (k := k) γ t * p * (cocharEval (k := k) γ t)⁻¹).ofConv a = q.eval (t : k) := by
   obtain ⟨P, hP⟩ := hp
   refine ⟨P.ofConv a, fun t => ?_⟩
@@ -76,7 +81,7 @@ lemma exists_polynomial_conj_eq {γ : Cocharacter k ((Spec ↧A).asOver (Spec �
 omit [IsAlgClosed k] in
 /-- `P_γ(k)` preserves the filtration of `V` by the weights of `γ`. -/
 lemma WeightGE.map_of_mem [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ)
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {n : ℤ} {v : V} (h : WeightGE ρ γ n v) {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
+    {γ : Cocharacter k (Spec[k] A)} {n : ℤ} {v : V} (h : WeightGE ρ γ n v) {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
     WeightGE ρ γ n (ρ p v) := by
   intro f
   let e := Module.finBasis k V
@@ -97,7 +102,7 @@ lemma WeightGE.map_of_mem [FiniteDimensional k V] {ρ : Representation k (WithCo
 
 omit [IsAlgClosed k] in
 lemma weightGE_cocharConj_iff {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {n : ℤ} {v : V} (g : WithConv (A →ₐ[k] k)) :
+    {γ : Cocharacter k (Spec[k] A)} {n : ℤ} {v : V} (g : WithConv (A →ₐ[k] k)) :
     WeightGE ρ (cocharConj g γ) n (ρ g v) ↔ WeightGE ρ γ n v := by
   have e1 : ∀ t : kˣ, ρ (cocharEval (k := k) (cocharConj g γ) t) (ρ g v) = ρ g (ρ (cocharEval (k := k) γ t) v) := fun t => by
     rw [cocharEval_cocharConj]
@@ -112,13 +117,14 @@ lemma weightGE_cocharConj_iff {ρ : Representation k (WithConv (A →ₐ[k] k)) 
     obtain ⟨q, hq⟩ := h (f ∘ₗ ρ g)
     exact ⟨q, fun t => by rw [← hq t, e1, LinearMap.comp_apply]⟩
 
-lemma leastWeight_cocharConj (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (v : V)
+omit [IsAlgClosed k] in
+lemma leastWeight_cocharConj (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k (Spec[k] A)) (v : V)
     (g : WithConv (A →ₐ[k] k)) : leastWeight ρ (cocharConj g γ) (ρ g v) = leastWeight ρ γ v := by
   unfold leastWeight
   simp only [weightGE_cocharConj_iff]
 
 lemma leastWeight_cocharConj_of_mem [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ)
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (v : V) {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
+    {γ : Cocharacter k (Spec[k] A)} (v : V) {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
     leastWeight ρ (cocharConj p γ) v = leastWeight ρ γ v := by
   have h1 : ∀ x y : WithConv (A →ₐ[k] k), ρ x (ρ y v) = ρ (x * y) v := fun x y => by rw [map_mul, mul_apply_eq_comp]
   have h2 : ρ p (ρ p⁻¹ v) = v := by rw [h1, mul_inv_cancel, map_one, one_apply_eq_self]
@@ -131,7 +137,7 @@ lemma leastWeight_cocharConj_of_mem [FiniteDimensional k V] {ρ : Representation
   rwa [h2] at this
 
 omit [IsAlgClosed k] in
-lemma leastWeight_smul (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (v : V)
+lemma leastWeight_smul (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k (Spec[k] A)) (v : V)
     {c : k} (hc : c ≠ 0) : leastWeight ρ γ (c • v) = leastWeight ρ γ v := by
   have key : ∀ (c : k) (v : V) (n : ℤ), WeightGE ρ γ n v → WeightGE ρ γ n (c • v) := fun c v n h f => by
     obtain ⟨q, hq⟩ := h f
@@ -144,7 +150,7 @@ lemma leastWeight_smul (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ 
   rwa [smul_smul, inv_mul_cancel₀ hc, one_smul] at this
 
 /-- If `γ` fixes `v ≠ 0` then its least weight in `v` is `0`. -/
-lemma leastWeight_eq_zero_of_fixed (ρ : Representation k (WithConv (A →ₐ[k] k)) V) {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {v : V}
+lemma leastWeight_eq_zero_of_fixed (ρ : Representation k (WithConv (A →ₐ[k] k)) V) {γ : Cocharacter k (Spec[k] A)} {v : V}
     (hv : v ≠ 0) (h : ∀ t : kˣ, ρ (cocharEval (k := k) γ t) v = v) : leastWeight ρ γ v = 0 := by
   have : {n | WeightGE ρ γ n v} = Set.Iic 0 := by
     ext n
@@ -171,7 +177,7 @@ end Parabolic
 section Torus
 
 variable [Algebra.FiniteType k A] [IsDomain A]
-variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
 
 omit [Algebra.FiniteType k A] [IsDomain A] in
 include hT in
@@ -267,7 +273,7 @@ private lemma exists_weight_projections [FiniteDimensional k V] {ρ : Representa
   have h3 := eq_zero_of_forall_sum_char I hT Φ (fun χ => E χ * E ψ - if χ = ψ then E ψ else 0) (fun s hs => by
     have h4 := h2 s hs ψ hψ
     rw [h1 s hs, Finset.sum_mul] at h4
-    simp only [smul_sub, Finset.sum_sub_distrib, smul_ite, smul_zero, Finset.sum_ite_eq', hψ, if_true]
+    simp only [smul_sub, Finset.sum_sub_distrib, smul_ite, smul_zero, Finset.sum_ite_eq', hψ, ite_true]
     rw [sub_eq_zero, ← h4]
     exact Finset.sum_congr rfl fun χ _ => by rw [smul_mul_assoc]) χ hχ
   exact sub_eq_zero.1 h3
@@ -276,7 +282,7 @@ include hT in
 /-- **The states of the vectors of `V`.** -/
 private lemma exists_states [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ) :
     ∃ Φ : Finset (CharLattice k I), ∀ v : V, v ≠ 0 → ∃ S ⊆ Φ, S.Nonempty ∧
-      ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ) (n : ℤ),
+      ∀ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ) (n : ℤ),
         WeightGE ρ γ n v ↔ ∀ χ ∈ S, n ≤ cocharLatticeOf I γ hγ χ := by
   classical
   obtain ⟨Φ, E, h1, h2⟩ := exists_weight_projections I hT hρ
@@ -300,9 +306,9 @@ private lemma exists_states [FiniteDimensional k V] {ρ : Representation k (With
       obtain ⟨q, hq⟩ := h (f ∘ₗ E χ)
       refine le_of_forall_mul_zpow_eq hf (q := q) fun t => ?_
       rw [← hq t, h3, LinearMap.comp_apply, map_sum, Finset.sum_eq_single χ]
-      · rw [map_smul, map_smul, ← mul_apply_eq_comp, h2 χ hχΦ χ hχΦ, if_pos rfl, smul_eq_mul, mul_comm]
+      · rw [map_smul, map_smul, ← mul_apply_eq_comp, h2 χ hχΦ χ hχΦ, ite_eq_left rfl, smul_eq_mul, mul_comm]
       · intro ψ hψ hne
-        rw [map_smul, ← mul_apply_eq_comp, h2 χ hχΦ ψ hψ, if_neg hne.symm, LinearMap.zero_apply, smul_zero]
+        rw [map_smul, ← mul_apply_eq_comp, h2 χ hχΦ ψ hψ, ite_eq_right hne.symm, LinearMap.zero_apply, smul_zero]
       · exact fun h => absurd hχΦ h
     · intro h f
       choose! d hd using fun χ (hχ : χ ∈ Φ.filter fun χ => E χ v ≠ 0) => Int.eq_ofNat_of_zero_le (sub_nonneg.2 (h χ hχ))
@@ -341,13 +347,13 @@ theorem isStateFunction_leastWeight [FiniteDimensional k V] {ρ : Representation
     exact ⟨χ, hχ, h2.trans e⟩
 
 /-- The least weight of `γ` in a set `Y` of vectors: the largest `n` such that all weights of `γ` in all `y ∈ Y` are at least `n`. -/
-noncomputable def leastWeightSet (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (Y : Set V) : ℤ :=
+noncomputable def leastWeightSet (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k (Spec[k] A)) (Y : Set V) : ℤ :=
   sSup {n | ∀ y ∈ Y, WeightGE ρ γ n y}
 
 include hT in
 /-- For a set `Y ⊆ V` with a nonzero element: the least weight of `γ` in `Y` is attained, and is at least `n` iff all weights in `Y` are. -/
 theorem weightGE_leastWeightSet_iff [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ) {Y : Set V}
-    (hY : ∃ y ∈ Y, y ≠ 0) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ) (n : ℤ) :
+    (hY : ∃ y ∈ Y, y ≠ 0) (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ) (n : ℤ) :
     n ≤ leastWeightSet ρ γ Y ↔ ∀ y ∈ Y, WeightGE ρ γ n y := by
   classical
   obtain ⟨Φ, hΦ⟩ := exists_states I hT hρ
@@ -372,7 +378,8 @@ theorem weightGE_leastWeightSet_iff [FiniteDimensional k V] {ρ : Representation
   change _ ↔ n ∈ {n | ∀ y ∈ Y, WeightGE ρ γ n y}
   rw [leastWeightSet, this, csSup_Iic, Set.mem_Iic]
 
-lemma leastWeightSet_cocharConj (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (Y : Set V)
+omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
+lemma leastWeightSet_cocharConj (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k (Spec[k] A)) (Y : Set V)
     (g : WithConv (A →ₐ[k] k)) : leastWeightSet ρ (cocharConj g γ) (ρ g '' Y) = leastWeightSet ρ γ Y := by
   unfold leastWeightSet
   simp only [Set.forall_mem_image, weightGE_cocharConj_iff]

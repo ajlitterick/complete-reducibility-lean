@@ -1,11 +1,15 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Transporter.Lift
 import AlgGroups.Structure.Lie.SubtorusWeights
-import AlgGroups.Structure.LeviTorus
 
 /-!
 # The lifting lemma in a Levi subgroup, with weights of a torus
 
-`mem_lieCentralizerRed_of_subtorus_weight_gap`: the lifting lemma `mem_lieCentralizerRed_of_weight_gap`
+`mem_lieCentraliserRed_of_subtorus_weight_gap`: the lifting lemma `mem_lieCentraliserRed_of_weight_gap`
 (`AlgGroups.Structure.Transporter.Lift`) applied in the Levi subgroup `M = L_G(γ₁)` of a cocharacter
 `γ₁`, with the gap hypothesis phrased through the weights of a torus `S` through which `γ₁` and `c`
 factor.
@@ -30,11 +34,11 @@ Let `G = Spec A` be reductive, possibly disconnected. Let `γ₁`, `c` factor th
 `S ≤ T`, `J ≤ L_G(c) ∩ L_G(γ₁)`, and `v ∈ Lie(G)^J` of `S`-weight `χ'` with `⟨χ', γ₁⟩ = 0` and
 `⟨χ', c⟩ = s > 0`. If no weight `ψ` of `S` with `⟨ψ, γ₁⟩ = 0` has `⟨ψ, c⟩ = j s` with `j ≥ p`,
 then `v ∈ Lie(C_G(J)_red)`. -/
-theorem mem_lieCentralizerRed_of_subtorus_weight_gap (p : ℕ) [CharP k p] (hp : 0 < p)
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (hT : IsTorus k ((Spec ↧(A ⧸ I_T)).asOver (Spec ↧k))) (hle : I_T ≤ I_S)
-    (hS : IsTorus k ((Spec ↧(A ⧸ I_S)).asOver (Spec ↧k)))
-    (γ₁ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+theorem mem_lieCentraliserRed_of_subtorus_weight_gap (p : ℕ) [CharP k p] (hp : 0 < p)
+    (hred : IsReductive k (Spec[k] A))
+    (hT : IsTorus k (Spec[k] (A ⧸ I_T))) (hle : I_T ≤ I_S)
+    (hS : IsTorus k (Spec[k] (A ⧸ I_S)))
+    (γ₁ c : Cocharacter k (Spec[k] A))
     (hγ₁ : CocharFactorsThrough I_S γ₁) (hc : CocharFactorsThrough I_S c)
     (J : Subgroup (WithConv (A →ₐ[k] k))) (hJ : J ≤ leviSubgroup k k c)
     (hJ1 : J ≤ leviSubgroup k k γ₁) {χ' : CharLattice k I_S} (s : ℕ) (hs : 0 < s)
@@ -42,7 +46,7 @@ theorem mem_lieCentralizerRed_of_subtorus_weight_gap (p : ℕ) [CharP k p] (hp :
     (hgap : ∀ ψ : CharLattice k I_S, cocharLatticeOf I_S γ₁ hγ₁ ψ = 0 → ∀ j : ℕ, p ≤ j →
       cocharLatticeOf I_S c hc ψ = ((j * s : ℕ) : ℤ) → pdWeightSpace I_S hS ψ = ⊥)
     {v : PointDerivation k A} (hv : v ∈ lieFixed J ⊓ pdWeightSpace I_S hS χ') :
-    v ∈ lieCentralizerRed J := by
+    v ∈ lieCentraliserRed J := by
   obtain ⟨hvJ, hvS⟩ := hv
   have : _root_.IsReduced A := isReduced_of_isReductive hred
   have : _root_.IsReduced (A ⧸ dynamicLeviIdeal k A γ₁) :=
@@ -51,7 +55,7 @@ theorem mem_lieCentralizerRed_of_subtorus_weight_gap (p : ℕ) [CharP k p] (hp :
     simpa [hχ'c] using mem_dynWeightSpace_of_mem_pdWeightSpace I_S hS c hc hvS
   have hv1 : v ∈ dynWeightSpace γ₁ 0 := by
     simpa [hχ'1] using mem_dynWeightSpace_of_mem_pdWeightSpace I_S hS γ₁ hγ₁ hvS
-  refine mem_lieCentralizerRed_of_weight_gap c p hp (dynamicLeviIdeal k A γ₁)
+  refine mem_lieCentraliserRed_of_weight_gap c p hp (dynamicLeviIdeal k A γ₁)
     (cocharFactorsThrough_dynamicLeviIdeal_of_torus I_S hS hγ₁ hc) J hJ
     (fun g hg => (killsIdeal_levi_iff k g).mpr (hJ1 hg)) s hs
     ⟨⟨hvJ, ?_⟩, hvc⟩ ?_

@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.WeylConj
 import AlgGroups.Structure.RootSubgroups.BruhatRankOne
-import AlgGroups.Structure.SemisimpleAut
 
 /-!
 # The rank-one Bruhat decomposition on `k`-points
@@ -19,7 +23,7 @@ Let `n ∈ N_G(T)(k) ∩ C_α(k)` with `n α = -α` (e.g. from `exists_weyl_root
 ## Route
 
 Existence is `exists_curve_inv_mul_killsIdeal` (`BruhatRankOne.lean`) applied inside `C_α` to the
-curve `a ↦ x_α(a) n`: `B` is the stabilizer of a line `[u₀]` with closed orbit cone and a linear form
+curve `a ↦ x_α(a) n`: `B` is the stabiliser of a line `[u₀]` with closed orbit cone and a linear form
 `ℓ` cuts out `B` on the orbit (the data of `exists_vanishing_in_dynamicParabolic`); after making `ℓ`
 a coordinate, the orbit chart ring `R` has dimension `dim C_α - dim B = 1`
 (`algDim_orbitChart_add_stabLine`, `algDim_eq_algDim_dynamicParabolicIdeal_add_one`). The curve gives
@@ -58,7 +62,7 @@ variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
 /-- The curve `a ↦ x_α(a) n` in `G`, as the `k[X]`-point `A → k[U_α] ≅ k[X]` composed with right
 translation by `n`. -/
-noncomputable def rootWeylCurve (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def rootWeylCurve (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (n : WithConv (A →ₐ[k] k)) : A →ₐ[k] Polynomial k :=
   ((GaHopf.aeval k (Polynomial.X : Polynomial k)).comp
@@ -66,7 +70,7 @@ noncomputable def rootWeylCurve (hred : IsReductive k ((Spec ↧A).asOver (Spec 
       (Ideal.Quotient.mkₐ k (rootSubgroupIdeal I hT α)))).comp (rightTransAlgHom n)
 
 omit [IsDomain (A ⧸ I)] in
-lemma aeval_comp_rootWeylCurve (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma aeval_comp_rootWeylCurve (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (n : WithConv (A →ₐ[k] k)) (a : k) :
     (Polynomial.aeval a).comp (rootWeylCurve I hred hT hα n) =
@@ -81,9 +85,9 @@ lemma aeval_comp_rootWeylCurve (hred : IsReductive k ((Spec ↧A).asOver (Spec �
 omit [IsDomain (A ⧸ I)] in
 /-- `U_α(k) ⊆ B(k)` for `B = C_α ∩ P_G(μ)`, `⟨α, μ⟩ > 0`. -/
 lemma killsIdeal_rootLevi_sup_of_killsIdeal_rootSubgroup
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (μ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hμ : CocharFactorsThrough I μ)
+    (μ : Cocharacter k (Spec[k] A)) (hμ : CocharFactorsThrough I μ)
     (hpos : 0 < cocharLatticeOf I μ hμ α) {x : WithConv (A →ₐ[k] k)}
     (hx : KillsIdeal k A (rootSubgroupIdeal I hT α) x) :
     KillsIdeal k A (rootLeviIdeal I hT α ⊔ dynamicParabolicIdeal k A μ) x := by
@@ -95,7 +99,7 @@ lemma killsIdeal_rootLevi_sup_of_killsIdeal_rootSubgroup
 omit [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- `T(k) ⊆ B(k)` for `B = C_α ∩ P_G(μ)`, `L_G(μ) = T`. -/
 lemma killsIdeal_rootLevi_sup_of_torus (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
-    (μ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hμL : dynamicLeviIdeal k A μ = I)
+    (μ : Cocharacter k (Spec[k] A)) (hμL : dynamicLeviIdeal k A μ = I)
     {t : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t) :
     KillsIdeal k A (rootLeviIdeal I hT α ⊔ dynamicParabolicIdeal k A μ) t := by
   have hle : rootLeviIdeal I hT α ⊔ dynamicParabolicIdeal k A μ ≤ I :=
@@ -106,11 +110,11 @@ lemma killsIdeal_rootLevi_sup_of_torus (hT : IsMaxTorusIdeal k A I) (α : CharLa
 `L_G(μ) = T` and `⟨α, μ⟩ > 0`, `B = C_α ∩ P_G(μ)`, and `n ∈ N_G(T)(k) ∩ C_α(k)` with `n α = -α`.
 For `g ∈ C_α(k) \ B(k)` there is a unique `a ∈ k` with `n⁻¹ x_α(a)⁻¹ g ∈ B(k)`. -/
 theorem existsUnique_killsIdeal_inv_mul_rootPt_inv_mul
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (μ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hμ : CocharFactorsThrough I μ)
+    (μ : Cocharacter k (Spec[k] A)) (hμ : CocharFactorsThrough I μ)
     (hμL : dynamicLeviIdeal k A μ = I) (hpos : 0 < cocharLatticeOf I μ hμ α)
-    (n : normalizerPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
+    (n : normaliserPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
     (hw : (QuotientGroup.mk n : WeylGroup k I) • α = -α)
     {g : WithConv (A →ₐ[k] k)} (hgJ : KillsIdeal k A (rootLeviIdeal I hT α) g)
     (hgB : ¬ KillsIdeal k A (rootLeviIdeal I hT α ⊔ dynamicParabolicIdeal k A μ) g) :
@@ -141,7 +145,7 @@ theorem existsUnique_killsIdeal_inv_mul_rootPt_inv_mul
   -- `n⁻¹ U_α n ⊆ U_{-α}`
   have hw' : (QuotientGroup.mk n⁻¹ : WeylGroup k I) • α = -α := by
     rw [QuotientGroup.mk_inv, inv_smul_eq_iff, smul_neg, hw, neg_neg]
-  have hnJ' : KillsIdeal k A J (n⁻¹ : normalizerPoints k I).1 := by
+  have hnJ' : KillsIdeal k A J (n⁻¹ : normaliserPoints k I).1 := by
     rw [← mem_killSubgroup_iff] at hnJ ⊢
     exact inv_mem hnJ
   have hconj : ∀ v, KillsIdeal k A (rootSubgroupIdeal I hT (-α))
@@ -166,7 +170,7 @@ theorem existsUnique_killsIdeal_inv_mul_rootPt_inv_mul
     (mul_mem (mul_mem (inv_mem h) (hUB 1)) h))
   refine existsUnique_of_exists_of_unique ?_ ?_
   · -- existence, inside `C_α = Spec (A ⧸ J)`
-    have hJred : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)) :=
+    have hJred : IsReductive k (Spec[k] (A ⧸ J)) :=
       (isReductive_dynamicLevi hred (rootLeviCochar I hT α)).2
     have _ : Algebra.FiniteType k (A ⧸ J) :=
       Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k J) Ideal.Quotient.mk_surjective
@@ -179,9 +183,9 @@ theorem existsUnique_killsIdeal_inv_mul_rootPt_inv_mul
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr hz, map_zero]
     obtain ⟨n', hn'⟩ := exists_kPointsPullHom_mk_eq J hnJ
     obtain ⟨g', hg'⟩ := exists_kPointsPullHom_mk_eq J hgJ
-    have hn'N : n' ∈ normalizerPoints k (I.map (Ideal.Quotient.mk J)) := by
+    have hn'N : n' ∈ normaliserPoints k (I.map (Ideal.Quotient.mk J)) := by
       have hnN := n.2
-      rw [mem_normalizerPoints_iff] at hnN ⊢
+      rw [mem_normaliserPoints_iff] at hnN ⊢
       intro h hh
       obtain ⟨h1, h2⟩ := hnN _ ((killsIdeal_map_mk_iff J I h).mp hh)
       rw [← hn'] at h1 h2
@@ -193,16 +197,16 @@ theorem existsUnique_killsIdeal_inv_mul_rootPt_inv_mul
       rw [hn'] at h2
       have h1 : (QuotientGroup.mk n : WeylGroup k I) = 1 := by
         refine (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr ?_)
-        rw [centralizerPoints_eq_killSubgroup_of_isReductive I hred hT, mem_killSubgroup_iff]
+        rw [centraliserPoints_eq_killSubgroup_of_isReductive I hred hT, mem_killSubgroup_iff]
         exact h2
       rw [h1, one_smul] at hw
       have h3 := congrArg (cocharLatticeOf I μ hμ) hw
       rw [map_neg] at h3
       linarith
     obtain ⟨hc, -, hroot, -⟩ := rootLeviCochar_spec I hT α
-    have hWH := normalizerPoints_map_mk_le_two I hred hT J hJI (fun w w' hw hw' =>
+    have hWH := normaliserPoints_map_mk_le_two I hred hT J hJI (fun w w' hw hw' =>
       leviWeyl_le_two I hT.isTorus α _ hc (fun β hβ h => (hroot β hβ).mp h) hw hw')
-    have hW : ∀ m ∈ normalizerPoints k (I.map (Ideal.Quotient.mk J)),
+    have hW : ∀ m ∈ normaliserPoints k (I.map (Ideal.Quotient.mk J)),
         KillsIdeal k (A ⧸ J) (I.map (Ideal.Quotient.mk J)) m ∨
           KillsIdeal k (A ⧸ J) (I.map (Ideal.Quotient.mk J)) (n'⁻¹ * m) :=
       fun m hm => (hWH n' m hn'N hm).resolve_left hn'T
@@ -213,7 +217,7 @@ theorem existsUnique_killsIdeal_inv_mul_rootPt_inv_mul
     have hPB : ∀ x', KillsIdeal k (A ⧸ J) (dynamicParabolicIdeal k (A ⧸ J)
         (cocharRestrict J μ hμJ)) x' ↔ π x' ∈ HB := by
       intro x'
-      rw [← map_mk_dynamicParabolicIdeal J μ hμJ, killsIdeal_map_mk_iff_pull, hHB,
+      rw [← map_mk_dynamicParabolicIdeal J μ hμJ, killsIdeal_map_mk_iff, hHB,
         CommutingCocharacters.killsIdeal_sup_iff (R := k) (T := k)]
       exact ⟨fun h => ⟨hπJ x', h⟩, fun h => h.2⟩
     -- the curve `a ↦ x_α(a) n` in `C_α`
@@ -281,11 +285,11 @@ theorem existsUnique_killsIdeal_inv_mul_rootPt_inv_mul
 as in `existsUnique_killsIdeal_inv_mul_rootPt_inv_mul`, every `g ∈ C_α(k)` lies in `B(k)` or is
 `x_α(a) n b` with `b ∈ B(k)`; in the second case `a` and `b` are unique. -/
 theorem exists_rootPt_mul_weyl_mul
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (μ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hμ : CocharFactorsThrough I μ)
+    (μ : Cocharacter k (Spec[k] A)) (hμ : CocharFactorsThrough I μ)
     (hμL : dynamicLeviIdeal k A μ = I) (hpos : 0 < cocharLatticeOf I μ hμ α)
-    (n : normalizerPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
+    (n : normaliserPoints k I) (hnJ : KillsIdeal k A (rootLeviIdeal I hT α) n.1)
     (hw : (QuotientGroup.mk n : WeylGroup k I) • α = -α)
     {g : WithConv (A →ₐ[k] k)} (hgJ : KillsIdeal k A (rootLeviIdeal I hT α) g) :
     KillsIdeal k A (rootLeviIdeal I hT α ⊔ dynamicParabolicIdeal k A μ) g ∨
@@ -309,13 +313,13 @@ theorem exists_rootPt_mul_weyl_mul
 through `T` with `L_G(μ) = T` and `⟨α, μ⟩ > 0`, and `n ∈ N_G(T)(k) ∩ C_α(k)` representing the
 reflection `s_α` of `rootDatum`, such that with `B = C_α ∩ P_G(μ)` (`= T U_α`): every
 `g ∈ C_α(k)` lies in `B(k)` or is `x_α(a) n b` with `a ∈ k`, `b ∈ B(k)` both unique. -/
-theorem rankOne_bruhat (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem rankOne_bruhat (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
-    ∃ (μ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hμ : CocharFactorsThrough I μ),
+    ∃ (μ : Cocharacter k (Spec[k] A)) (hμ : CocharFactorsThrough I μ),
       dynamicLeviIdeal k A μ = I ∧ 0 < cocharLatticeOf I μ hμ α ∧
-      ∃ n : normalizerPoints k I, KillsIdeal k A (rootLeviIdeal I hT α) n.1 ∧
+      ∃ n : normaliserPoints k I, KillsIdeal k A (rootLeviIdeal I hT α) n.1 ∧
         (QuotientGroup.mk n : WeylGroup k I) =
-          (rootDatum I hred hT (hasReflections I hred hT)).s α ∧
+          (weylRootDatum I hred hT).s α ∧
         ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (rootLeviIdeal I hT α) g →
           KillsIdeal k A (rootLeviIdeal I hT α ⊔ dynamicParabolicIdeal k A μ) g ∨
             ∃! p : k × WithConv (A →ₐ[k] k),
@@ -323,12 +327,12 @@ theorem rankOne_bruhat (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
                 g = rootPt I hred hT hα p.1 * n.1 * p.2 := by
   obtain ⟨y, hy⟩ := exists_isRegularCochar I hT.isTorus
   obtain ⟨c, hc, hcy⟩ := exists_cocharLatticeOf_eq I hT.isTorus y
-  have hreg : ∀ (μ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hμ : CocharFactorsThrough I μ),
+  have hreg : ∀ (μ : Cocharacter k (Spec[k] A)) (hμ : CocharFactorsThrough I μ),
       (∀ β ∈ rootSet I hT.isTorus, cocharLatticeOf I μ hμ β ≠ 0) →
       dynamicLeviIdeal k A μ = I := fun μ hμ h =>
     dynamicLeviIdeal_eq_of_isRegularCochar I hred hT μ hμ h
   have hcα : cocharLatticeOf I c hc α ≠ 0 := by rw [hcy]; exact hy α hα
-  obtain ⟨μ, hμ, hμL, hpos⟩ : ∃ (μ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  obtain ⟨μ, hμ, hμL, hpos⟩ : ∃ (μ : Cocharacter k (Spec[k] A))
       (hμ : CocharFactorsThrough I μ), dynamicLeviIdeal k A μ = I ∧
         0 < cocharLatticeOf I μ hμ α := by
     rcases lt_or_gt_of_ne hcα with h | h

@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.MatrixGroup.DynamicBlocks
 import AlgGroups.Structure.MatrixGroup.Reductive
 import AlgGroups.Structure.MatrixGroup.RootSpaces
-import AlgGroups.Structure.SubgroupClass
+import AlgGroups.Structure.Subgroups.SubgroupClass
 import CompleteReducibility.ClassicalGCR
 import CompleteReducibility.LeviConjugate
 import CompleteReducibility.UnipotentConjugacy
@@ -78,7 +83,7 @@ theorem det_blockUni {k : Type u} [Field k] {n : Type} [Fintype n] [DecidableEq 
   rw [this, Matrix.det_one]
 
 theorem conj_unip_iff {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
-    (g : WithConv (A →ₐ[k] k)) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (g : WithConv (A →ₐ[k] k)) (c : Cocharacter k (Spec[k] A))
     (x : WithConv (A →ₐ[k] k)) :
     KillsIdeal k A (dynamicUnipotentIdeal k A (cocharConj g c)) x ↔
       KillsIdeal k A (dynamicUnipotentIdeal k A c) (g⁻¹ * x * g) := by
@@ -95,14 +100,14 @@ theorem conj_unip_iff {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlge
     exact h _ ha
 
 theorem exists_diag {k : Type u} [Field k] {n : Type} [Fintype n] [DecidableEq n]
-    (c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] (GLHopf k n))) :
     ∃ (g : WithConv (GLHopf k n →ₐ[k] k)) (ν : n → ℤ), c = cocharConj g (GL.cocharOfWeights k ν) := by
   obtain ⟨g, w, h⟩ := GL.exists_conj_cocharOfWeights k c
   exact ⟨(GLHopf.pointsEquiv k k n).symm g, w, h⟩
 
 /-- `Q_λ(GL_n) ≤ SL_n`. -/
 theorem unip_det {k : Type u} [Field k] {n : Type} [Fintype n] [DecidableEq n]
-    (c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k))) (x : WithConv (GLHopf k n →ₐ[k] k))
+    (c : Cocharacter k (Spec[k] (GLHopf k n))) (x : WithConv (GLHopf k n →ₐ[k] k))
     (hx : KillsIdeal k (GLHopf k n) (dynamicUnipotentIdeal k (GLHopf k n) c) x) :
     KillsIdeal k (GLHopf k n) (slGroupIdeal k n) x := by
   obtain ⟨g, ν, rfl⟩ := exists_diag c
@@ -131,7 +136,7 @@ theorem factors_sl {k : Type u} [Field k] [IsAlgClosed k] {n : Type} [Fintype n]
 
 /-- **`SL_n` is reductive**, for an arbitrary finite index type: its natural module is irreducible. -/
 theorem isReductive_slGroupIdeal (k : Type u) [Field k] [IsAlgClosed k] (n : Type) [Fintype n] [DecidableEq n] :
-    IsReductive k ((Spec ↧(GLHopf k n ⧸ slGroupIdeal k n)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k n ⧸ slGroupIdeal k n)) := by
   refine isReductive_of_semisimple_natural (slGroupIdeal k n) fun W hW => ?_
   by_cases h0 : W = ⊥
   · exact ⟨⊤, h0 ▸ isCompl_bot_top, fun _ _ _ _ => Submodule.mem_top⟩

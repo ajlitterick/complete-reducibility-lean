@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.OrthogonalReductive
 import AlgGroups.Structure.Classical.SymplecticReductive
 import AlgGroups.Structure.MatrixGroup.TypeA
@@ -253,7 +258,7 @@ theorem isMaxTorusIdeal (h : IsLinearSplit S w) :
 
 /-- **`S` is reductive**: `k^n` is an irreducible `S`-module. -/
 theorem isReductive (h : IsLinearSplit S w) :
-    IsReductive k ((Spec ↧(GLHopf k n ⧸ matrixGroupIdeal k n S)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k n ⧸ matrixGroupIdeal k n S)) := by
   have : Infinite k := IsAlgClosed.instInfinite
   refine isReductive_of_semisimple_natural (matrixGroupIdeal k n S) fun W hW => ?_
   have hstab : ∀ g ∈ S, ∀ v ∈ W, (g : Matrix n n k) *ᵥ v ∈ W := fun g hg v hv => by
@@ -386,7 +391,7 @@ instance isDomain_glHopf (n : ℕ) : IsDomain (GLHopf k (Fin n)) := by
 
 /-- **`GL_n` is reductive.** -/
 theorem glHopf_isReductive (n : ℕ) :
-    IsReductive k ((Spec ↧(GLHopf k (Fin n))).asOver (Spec ↧k)) :=
+    IsReductive k (Spec[k] (GLHopf k (Fin n))) :=
   isReductive_of_bialgEquiv (glQuotEquiv k n).symm (isLinearSplit_gl k n).isReductive
 
 /-- **The diagonal torus of `GL_n` is maximal.** -/
@@ -556,7 +561,7 @@ instance isDomain_sl (n : ℕ) : IsDomain (GLHopf k (Fin n) ⧸ slGroupIdeal k (
 
 /-- **`SL_n` is reductive.** -/
 theorem isReductive_sl (n : ℕ) :
-    IsReductive k ((Spec ↧(GLHopf k (Fin n) ⧸ slGroupIdeal k (Fin n))).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k (Fin n) ⧸ slGroupIdeal k (Fin n))) := by
   cases n with
   | zero =>
     have : slGroupIdeal k (Fin 0) = matrixGroupIdeal k (Fin 0) ⊤ := by

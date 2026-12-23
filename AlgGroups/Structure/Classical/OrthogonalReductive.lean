@@ -1,4 +1,8 @@
-import AlgGroups.Structure.Classical.Orthogonal
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.OrthogonalRoots
 import AlgGroups.Structure.MatrixGroup.Reductive
 
@@ -380,26 +384,26 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 
 /-- **`SO_{2n}` is reductive** (`n ≥ 2`, any characteristic). -/
 theorem isReductive_soD (n : ℕ) (hn : 2 ≤ n) :
-    IsReductive k ((Spec ↧(GLHopf k (Fin n ⊕ Fin n) ⧸
-      soIdeal k (Fin n ⊕ Fin n) (qD (Fin n) k))).asOver (Spec ↧k)) :=
+    IsReductive k (Spec[k] (GLHopf k (Fin n ⊕ Fin n) ⧸
+      soIdeal k (Fin n ⊕ Fin n) (qD (Fin n) k))) :=
   isReductive_of_semisimple_natural (soIdeal k (Fin n ⊕ Fin n) (qD (Fin n) k))
     (semisimple_of_irred fun _ hW hne => soStable_eq_top_D hn hW hne)
 
 /-- **`SO_{2n+1}` is reductive** in characteristic `≠ 2` (`n ≥ 0`: for `n = 0` it is trivial). -/
 theorem isReductive_soB (n : ℕ) (h2 : (2 : k) ≠ 0) :
-    IsReductive k ((Spec ↧(GLHopf k (Option (Fin n ⊕ Fin n)) ⧸
-      soIdeal k (Option (Fin n ⊕ Fin n)) (qB (Fin n) k))).asOver (Spec ↧k)) :=
+    IsReductive k (Spec[k] (GLHopf k (Option (Fin n ⊕ Fin n)) ⧸
+      soIdeal k (Option (Fin n ⊕ Fin n)) (qB (Fin n) k))) :=
   isReductive_of_semisimple_natural (soIdeal k (Option (Fin n ⊕ Fin n)) (qB (Fin n) k))
     (semisimple_of_irred fun _ hW hne => soStable_eq_top_B h2 hW hne)
 
 /-- `isReductive_soD`, stated for `soD` of `OrthogonalRoots`. -/
 theorem isReductive_soD' (n : ℕ) (hn : 2 ≤ n) :
-    IsReductive k ((Spec ↧(GLHopf k (Fin n ⊕ Fin n) ⧸ soD.{u} k n)).asOver (Spec ↧k)) :=
+    IsReductive k (Spec[k] (GLHopf k (Fin n ⊕ Fin n) ⧸ soD.{u} k n)) :=
   isReductive_soD n hn
 
 /-- `isReductive_soB`, stated for `soB` of `OrthogonalRoots`. -/
 theorem isReductive_soB' (n : ℕ) (h2 : (2 : k) ≠ 0) :
-    IsReductive k ((Spec ↧(GLHopf k (Option (Fin n ⊕ Fin n)) ⧸ soB.{u} k n)).asOver (Spec ↧k)) :=
+    IsReductive k (Spec[k] (GLHopf k (Option (Fin n ⊕ Fin n)) ⧸ soB.{u} k n)) :=
   isReductive_soB n h2
 
 end Main

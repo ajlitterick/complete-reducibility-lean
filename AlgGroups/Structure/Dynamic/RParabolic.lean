@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Dynamic.Dynamic
-import AlgGroups.Foundations.Subgroup
 
 /-!
 # R-parabolic and R-Levi subgroups; cocharacters of closed subgroup schemes
@@ -9,7 +13,7 @@ import AlgGroups.Foundations.Subgroup
 * Conjugation and homomorphisms (`conjBy_comp_hom`, `conjSubgroup_eq_smul`, ...).
 * `ClosedSubgroupScheme.cocharacter`: a cocharacter of a closed subgroup scheme `K` as one of `G`.
 * `LeviConjugacy`: conjugacy of R-Levi subgroups, as a property of `K ≤ G` (proved in
-  `AlgGroups.Structure.LeviConjugacy`).
+  `AlgGroups.Structure.Levi.LeviConjugacy`).
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -33,27 +37,27 @@ noncomputable def trivialCocharacter (G : Over (Spec ↧R)) [GrpObj G] : Cochara
   isMonHom := inferInstance
 
 lemma conjOrbitHom_trivial :
-    conjOrbitHom R A (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R))) =
+    conjOrbitHom R A (trivialCocharacter R (Spec[R] A)) =
       gmProjPointsHom R A := by
   apply MonoidHom.ext; intro g
   change (1 : Points _ (Gm R)) * gmProjPointsHom R A g * 1⁻¹ = gmProjPointsHom R A g
   simp
 
 lemma dynamicLevi_trivial :
-    dynamicLevi R A (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R))) = ⊤ := by
+    dynamicLevi R A (trivialCocharacter R (Spec[R] A)) = ⊤ := by
   rw [eq_top_iff]
   intro g _
   rw [mem_dynamicLevi_iff, conjOrbitHom_trivial]
 
 lemma dynamicParabolic_trivial :
-    dynamicParabolic R A (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R))) = ⊤ := by
+    dynamicParabolic R A (trivialCocharacter R (Spec[R] A)) = ⊤ := by
   rw [eq_top_iff, ← dynamicLevi_trivial R A]
   exact dynamicLevi_le_dynamicParabolic R A _
 
 lemma dynamicUnipotent_trivial :
-    dynamicUnipotent R A (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R))) = ⊥ := by
+    dynamicUnipotent R A (trivialCocharacter R (Spec[R] A)) = ⊥ := by
   have hinf := dynamicLevi_inf_dynamicUnipotent R A
-    (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+    (trivialCocharacter R (Spec[R] A))
   rw [dynamicLevi_trivial, top_inf_eq] at hinf
   exact hinf
 
@@ -62,17 +66,17 @@ Bate–Martin–Röhrle) if `P = P_G(c)` for some cocharacter `c : 𝔾ₘ,R ⟶
 only the definition: the facts that over an algebraically closed field the R-parabolic subgroups of
 a reductive group are exactly its parabolic subgroups, and the behaviour over non-perfect fields,
 are not formalised. -/
-def IsRParabolic (P : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=
-  ∃ c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)), P = dynamicParabolic R A c
+def IsRParabolic (P : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
+  ∃ c : Cocharacter R (Spec[R] A), P = dynamicParabolic R A c
 
 /-- A subgroup `L ≤ G(R)` is an R-Levi subgroup if `L = L_G(c)` for some cocharacter `c`. -/
-def IsRLevi (L : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=
-  ∃ c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)), L = dynamicLevi R A c
+def IsRLevi (L : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
+  ∃ c : Cocharacter R (Spec[R] A), L = dynamicLevi R A c
 
 /-- `L` is an R-Levi subgroup of the R-parabolic `P` if there exists a cocharacter `c` with
 `P = P_G(c)` and `L = L_G(c)`. -/
-def IsRLeviOf (L P : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=
-  ∃ c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)),
+def IsRLeviOf (L P : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
+  ∃ c : Cocharacter R (Spec[R] A),
     P = dynamicParabolic R A c ∧ L = dynamicLevi R A c
 
 lemma top_isRParabolic : IsRParabolic R A ⊤ :=
@@ -84,7 +88,7 @@ lemma top_isRLevi : IsRLevi R A ⊤ :=
 lemma top_isRLeviOf_top : IsRLeviOf R A ⊤ ⊤ :=
   ⟨trivialCocharacter R _, (dynamicParabolic_trivial R A).symm, (dynamicLevi_trivial R A).symm⟩
 
-lemma isRLeviOf_le {L P : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))}
+lemma isRLeviOf_le {L P : Subgroup (Points (Spec[R] A) (baseSpec R))}
     (h : IsRLeviOf R A L P) : L ≤ P := by
   rcases h with ⟨c, rfl, rfl⟩
   exact dynamicLevi_le_dynamicParabolic R A c
@@ -103,48 +107,48 @@ lemma mem_conjSubgroup_iff {G : Type*} [Group G] (g : G) (H : Subgroup G) (x : G
     exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 lemma conjSubgroup_dynamicParabolic
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))
-    (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+    (g : Points (Spec[R] A) (baseSpec R))
+    (c : Cocharacter R (Spec[R] A)) :
     conjSubgroup g (dynamicParabolic R A c) =
       dynamicParabolic R A (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ g) c) := by
   ext x
   rw [mem_conjSubgroup_iff, mem_dynamicParabolic_conj_iff]
 
 lemma conjSubgroup_dynamicLevi
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))
-    (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+    (g : Points (Spec[R] A) (baseSpec R))
+    (c : Cocharacter R (Spec[R] A)) :
     conjSubgroup g (dynamicLevi R A c) =
       dynamicLevi R A (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ g) c) := by
   ext x
   rw [mem_conjSubgroup_iff, mem_dynamicLevi_conj_iff]
 
 /-- Any conjugate of an R-parabolic subgroup is an R-parabolic subgroup. -/
-lemma isRParabolic_conj {P : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))}
-    (hP : IsRParabolic R A P) (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+lemma isRParabolic_conj {P : Subgroup (Points (Spec[R] A) (baseSpec R))}
+    (hP : IsRParabolic R A P) (g : Points (Spec[R] A) (baseSpec R)) :
     IsRParabolic R A (conjSubgroup g P) := by
   rcases hP with ⟨c, rfl⟩
   exact ⟨Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ g) c,
     conjSubgroup_dynamicParabolic R A g c⟩
 
 /-- Any conjugate of an R-Levi subgroup is an R-Levi subgroup. -/
-lemma isRLevi_conj {L : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))}
-    (hL : IsRLevi R A L) (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+lemma isRLevi_conj {L : Subgroup (Points (Spec[R] A) (baseSpec R))}
+    (hL : IsRLevi R A L) (g : Points (Spec[R] A) (baseSpec R)) :
     IsRLevi R A (conjSubgroup g L) := by
   rcases hL with ⟨c, rfl⟩
   exact ⟨Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ g) c,
     conjSubgroup_dynamicLevi R A g c⟩
 
 /-- Conjugation preserves the relation "`L` is an R-Levi subgroup of `P`". -/
-lemma isRLeviOf_conj {L P : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))}
-    (h : IsRLeviOf R A L P) (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+lemma isRLeviOf_conj {L P : Subgroup (Points (Spec[R] A) (baseSpec R))}
+    (h : IsRLeviOf R A L P) (g : Points (Spec[R] A) (baseSpec R)) :
     IsRLeviOf R A (conjSubgroup g L) (conjSubgroup g P) := by
   rcases h with ⟨c, rfl, rfl⟩
   exact ⟨Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ g) c,
     conjSubgroup_dynamicParabolic R A g c, conjSubgroup_dynamicLevi R A g c⟩
 
 /-- If `p ∈ P_G(c)` (in particular, if `p ∈ U_G(c)`), then `P_G(p · c) = P_G(c)`. -/
-theorem dynamicParabolic_conj_of_mem (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    {p : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)}
+theorem dynamicParabolic_conj_of_mem (c : Cocharacter R (Spec[R] A))
+    {p : Points (Spec[R] A) (baseSpec R)}
     (hp : p ∈ dynamicParabolic R A c) :
     dynamicParabolic R A (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ p) c) =
       dynamicParabolic R A c := by
@@ -160,8 +164,8 @@ theorem dynamicParabolic_conj_of_mem (c : Cocharacter R ((Spec ↧A).asOver (Spe
 /-- For any `u ∈ U_G(c)`, the conjugate `u L_G(c) u⁻¹` is an R-Levi subgroup of the same
 R-parabolic `P_G(c)`. (Conversely, for `G` reductive over an algebraically closed field every R-Levi subgroup of `P_G(c)` is of this
 form: `exists_dynamicUnipotent_dynamicLevi_conj_eq`.) -/
-theorem isRLeviOf_conj_of_mem_unipotent (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    {u : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)}
+theorem isRLeviOf_conj_of_mem_unipotent (c : Cocharacter R (Spec[R] A))
+    {u : Points (Spec[R] A) (baseSpec R)}
     (hu : u ∈ dynamicUnipotent R A c) :
     IsRLeviOf R A (conjSubgroup u (dynamicLevi R A c)) (dynamicParabolic R A c) := by
   have hu_p : u ∈ dynamicParabolic R A c := dynamicUnipotent_le_dynamicParabolic R A c hu
@@ -277,10 +281,10 @@ For reductive `K ≤ G` over an algebraically closed field this is the combinati
   groups and Lie algebras*, Math. Z. 269 (2011), Lemma 3.3(i): if `u L_λ(K) u⁻¹ = L_ν(K)` then
   `u L_λ u⁻¹ = L_ν`.
 
-The proof in `AlgGroups.Structure.LeviConjugacy` is different: it uses conjugacy of maximal tori
+The proof in `AlgGroups.Structure.Levi.LeviConjugacy` is different: it uses conjugacy of maximal tori
 and the symmetry of the roots under negation, and does not need `K` to be reductive. -/
 def LeviConjugacy (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R))) : Prop :=
+    (K : ClosedSubgroupScheme (Spec[R] A)) : Prop :=
   ∀ c ν : Cocharacter R K.carrier,
     dynamicParabolic R A (K.cocharacter R c) = dynamicParabolic R A (K.cocharacter R ν) →
     ∃ x : Points K.carrier (baseSpec R),

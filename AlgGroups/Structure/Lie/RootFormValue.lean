@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.SL2Diff
 import AlgGroups.Structure.Lie.FormComplement
 import AlgGroups.Structure.Lie.WeightSpaceMap
@@ -27,11 +32,12 @@ namespace GroupScheme
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
+omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- A cocharacter `γ` of `K = Spec (A ⧸ IK)` is a cocharacter `c` of `G` (its comorphism is
 `cocharAlg γ ∘ (A → A ⧸ IK)`). -/
 theorem exists_cochar_map_of_subgroup (IK : Ideal A) [IK.IsHopfIdeal k]
-    (γ : Cocharacter k ((Spec ↧(A ⧸ IK)).asOver (Spec ↧k))) :
-    ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (γ : Cocharacter k (Spec[k] (A ⧸ IK))) :
+    ∃ c : Cocharacter k (Spec[k] A),
       ∀ a, cocharAlg k c a = cocharAlg k γ (Ideal.Quotient.mk IK a) :=
   ⟨Cocharacter.map k (ofBialgHom (Bialgebra.Quotient.mkBialgHom (R := k) IK)) γ, fun a =>
     AlgHom.congr_fun (cocharAlg_map (Bialgebra.Quotient.mkBialgHom (R := k) IK) γ) a⟩
@@ -39,8 +45,8 @@ theorem exists_cochar_map_of_subgroup (IK : Ideal A) [IK.IsHopfIdeal k]
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- The differential of a cocharacter of `K` carried into `Lie G`. -/
 theorem subgroupLieMap_cocharDer (IK : Ideal A) [IK.IsHopfIdeal k]
-    (γ : Cocharacter k ((Spec ↧(A ⧸ IK)).asOver (Spec ↧k)))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (γ : Cocharacter k (Spec[k] (A ⧸ IK)))
+    (c : Cocharacter k (Spec[k] A))
     (hc : ∀ a, cocharAlg k c a = cocharAlg k γ (Ideal.Quotient.mk IK a)) :
     subgroupLieMap k IK (cocharDer k γ) = cocharDer k c := by
   ext a
@@ -48,25 +54,25 @@ theorem subgroupLieMap_cocharDer (IK : Ideal A) [IK.IsHopfIdeal k]
 
 variable [IsDomain A]
 
+omit [IsDomain A] in
 /-- **`2 b(e, f) = b(h, h)`** for the root `η` of `K` (see the module docstring). -/
 theorem exists_two_mul_bilin_eq_of_coroot
     (b : LinearMap.BilinForm k (PointDerivation k A))
     (hb : ∀ (g : WithConv (A →ₐ[k] k)) (x y : PointDerivation k A), b (Ad g x) (Ad g y) = b x y)
     (IK : Ideal A) [IK.IsHopfIdeal k] [IsDomain (A ⧸ IK)]
-    (hKred : IsReductive k ((Spec ↧(A ⧸ IK)).asOver (Spec ↧k)))
+    (hKred : IsReductive k (Spec[k] (A ⧸ IK)))
     (TK : Ideal (A ⧸ IK)) [TK.IsHopfIdeal k] [IsDomain ((A ⧸ IK) ⧸ TK)] (hT : IsMaxTorusIdeal k (A ⧸ IK) TK)
     {η : CharLattice k TK} (hη : η ∈ rootSet TK hT.isTorus)
-    (γ : Cocharacter k ((Spec ↧(A ⧸ IK)).asOver (Spec ↧k))) (hγ : CocharFactorsThrough TK γ)
+    (γ : Cocharacter k (Spec[k] (A ⧸ IK))) (hγ : CocharFactorsThrough TK γ)
     (hγη : cocharLatticeOf TK γ hγ =
-      (rootDatum TK hKred hT (hasReflections TK hKred hT)).coroot η)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+      (weylRootDatum TK hKred hT).coroot η)
+    (c : Cocharacter k (Spec[k] A))
     (hc : ∀ a, cocharAlg k c a = cocharAlg k γ (Ideal.Quotient.mk IK a)) :
     ∃ x ∈ pointDerivationKill (k := k)
         ((rootSubgroupIdeal TK hT η).comap (Ideal.Quotient.mk IK)),
       ∃ y ∈ pointDerivationKill (k := k)
         ((rootSubgroupIdeal TK hT (-η)).comap (Ideal.Quotient.mk IK)),
       2 * b x y = b (cocharDer k c) (cocharDer k c) := by
-  have _ : Algebra.FiniteType k (A ⧸ IK) := finiteType_quotient IK
   let φ := subgroupLieMap k IK
   let b' : LinearMap.BilinForm k (PointDerivation k (A ⧸ IK)) := b.compl₁₂ φ φ
   have hb' : ∀ (g : WithConv ((A ⧸ IK) →ₐ[k] k)) (x y : PointDerivation k (A ⧸ IK)),

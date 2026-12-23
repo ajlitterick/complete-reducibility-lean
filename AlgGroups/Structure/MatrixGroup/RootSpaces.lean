@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.MatrixGroup.WeightTorus
 import AlgGroups.Foundations.MatrixGroup.Curves
 
@@ -8,7 +13,7 @@ Let `G = Spec (GLHopf k n ⧸ J)` be a closed subgroup of `GL_n` containing the 
 `T = wtTorusIdeal w` (so `J ≤ wtTorusIdeal w`), with `T`-weights `w_i ∈ ℤ^r` on `k^n`.
 Write `χ_i ∈ X(T)` for the character corresponding to `w_i` (`wtCharEquiv`).
 
-* `diagConjCoeff_glX`: for a bialgebra map `π : GLHopf k n → A` and a diagonalizable
+* `diagConjCoeff_glX`: for a bialgebra map `π : GLHopf k n → A` and a diagonalisable
   `φ : A → k[M]` with `φ(π X_ij) = δ_ij e_{χ_i}` (`IsDiagWeights`),
   `diagConjCoeff φ m (π X_ij) = [m = χ_i - χ_j] π X_ij`.
 * `exists_isDiagWeights`, `wtPsi`, `wtChi`: `X(T) ≃ ℤ^r` with `χ_i ↦ w_i`, and `IsDiagWeights`.
@@ -74,7 +79,7 @@ variable {k : Type u} [Field k] {n : Type} [Fintype n] [DecidableEq n]
   {A : Type u} [CommRing A] [HopfAlgebra k A] {M : Type u} [AddCommGroup M]
   (π : GLHopf k n →ₐc[k] A) (φ : A →ₐc[k] AddMonoidAlgebra k M) (χ : n → M)
 
-/-- The weights `χ_i` of a diagonalizable morphism on the matrix entries: `φ(π X_ij) = δ_ij e_{χ_i}`. -/
+/-- The weights `χ_i` of a diagonalisable morphism on the matrix entries: `φ(π X_ij) = δ_ij e_{χ_i}`. -/
 def IsDiagWeights : Prop :=
   ∀ i j, φ (π (glX k n i j)) = if i = j then AddMonoidAlgebra.single (χ i) (1 : k) else 0
 
@@ -95,7 +100,7 @@ lemma diagCharT_inv_glX (h : IsDiagWeights π φ χ) (i j : n) :
   have h1 := convMul_map_glX π ((diagCharT A φ)⁻¹) (diagCharT A φ) i j
   rw [inv_mul_cancel] at h1
   rw [Finset.sum_eq_single j] at h1
-  · rw [diagCharT_glX h j j, if_pos rfl] at h1
+  · rw [diagCharT_glX h j j, ite_eq_left rfl] at h1
     have h2 : (1 : WithConv (A →ₐ[k] AddMonoidAlgebra A M)).ofConv (π (glX k n i j)) =
         if i = j then 1 else 0 := by
       change algebraMap k _ (Coalgebra.counit (R := k) (π (glX k n i j))) = _
@@ -115,13 +120,13 @@ lemma diagCharT_inv_glX (h : IsDiagWeights π φ χ) (i j : n) :
           rw [← mul_assoc, h1]
       _ = _ := by
           by_cases hij : i = j
-          · subst hij; rw [if_pos rfl, if_pos rfl, one_mul]
-          · rw [if_neg hij, if_neg hij, zero_mul]
+          · subst hij; rw [ite_eq_left rfl, ite_eq_left rfl, one_mul]
+          · rw [ite_eq_right hij, ite_eq_right hij, zero_mul]
   · intro l _ hl
-    rw [diagCharT_glX h l j, if_neg hl, mul_zero]
+    rw [diagCharT_glX h l j, ite_eq_right hl, mul_zero]
   · intro hj; exact absurd (Finset.mem_univ j) hj
 
-/-- **Conjugation by a diagonalizable morphism on matrix entries.** -/
+/-- **Conjugation by a diagonalisable morphism on matrix entries.** -/
 lemma diagUnivOrbit_glX (h : IsDiagWeights π φ χ) (i j : n) :
     diagUnivOrbit φ (π (glX k n i j)) =
       AddMonoidAlgebra.single (χ i - χ j) (π (glX k n i j)) := by
@@ -129,8 +134,8 @@ lemma diagUnivOrbit_glX (h : IsDiagWeights π φ χ) (i j : n) :
       (WithConv.toConv (AlgHom.id k A)) * (diagCharT A φ)⁻¹).ofConv := by
     rfl
   rw [e, convMul_map_glX π, Finset.sum_eq_single j]
-  · rw [diagCharT_inv_glX h j j, if_pos rfl, convMul_map_glX π, Finset.sum_eq_single i]
-    · rw [diagCharT_glX h i i, if_pos rfl]
+  · rw [diagCharT_inv_glX h j j, ite_eq_left rfl, convMul_map_glX π, Finset.sum_eq_single i]
+    · rw [diagCharT_glX h i i, ite_eq_left rfl]
       rw [convPost_ofConv_apply]
       change AddMonoidAlgebra.single (χ i) (1 : A) *
         AddMonoidAlgebra.singleZeroAlgHom (π (glX k n i j)) *
@@ -140,10 +145,10 @@ lemma diagUnivOrbit_glX (h : IsDiagWeights π φ χ) (i j : n) :
       rw [AddMonoidAlgebra.single_mul_single, AddMonoidAlgebra.single_mul_single]
       simp [sub_eq_add_neg]
     · intro l _ hl
-      rw [diagCharT_glX h i l, if_neg (Ne.symm hl), zero_mul]
+      rw [diagCharT_glX h i l, ite_eq_right (Ne.symm hl), zero_mul]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   · intro l _ hl
-    rw [diagCharT_inv_glX h l j, if_neg hl, mul_zero]
+    rw [diagCharT_inv_glX h l j, ite_eq_right hl, mul_zero]
   · intro hj; exact absurd (Finset.mem_univ j) hj
 
 open Classical in
@@ -153,7 +158,7 @@ lemma diagConjCoeff_glX (h : IsDiagWeights π φ χ) (m : M) (i j : n) :
   change (diagUnivOrbit φ (π (glX k n i j))).coeff m = _
   rw [diagUnivOrbit_glX h]
   rw [AddMonoidAlgebra.coeff_single]
-  simp [Finsupp.single_apply, eq_comm]
+  simp [Finsupp.single_apply]
 
 end ConjEntries
 
@@ -184,6 +189,7 @@ noncomputable def wtQuotEquiv (J : Ideal (GLHopf k n)) [J.IsHopfIdeal k]
         (Ideal.Quotient.mk J)) ↔ a ∈ wtTorusIdeal.{u} k w
       rw [comap_map_mk_of_le hJ]))
 
+omit [IsAlgClosed k] in
 lemma wtQuotEquiv_mk (J : Ideal (GLHopf k n)) [J.IsHopfIdeal k]
     (hJ : J ≤ wtTorusIdeal.{u} k w) (a : GLHopf k n) :
     wtQuotEquiv k w J hJ (Ideal.Quotient.mk _ a) = wtQuotHom k w J a := rfl
@@ -197,14 +203,14 @@ lemma wtGroupLike_val (hw : AddSubgroup.closure (Set.range w) = ⊤) (i : n) :
       AddMonoidAlgebra.single (wtVec.{u} w i) (1 : k) := by
     rw [wtTorusEquiv_mk]
     change GLHopf.latticeBialgHom k (wtVec.{u} w) (glX k n i i) = _
-    rw [GLHopf.latticeBialgHom_glX, if_pos rfl]
+    rw [GLHopf.latticeBialgHom_glX, ite_eq_left rfl]
   exact (wtTorusEquiv k hw).symm_apply_eq.2 h.symm
 
 lemma mk_glX_eq_zero (i j : n) (hij : i ≠ j) (w : n → (Fin r → ℤ)) :
     Ideal.Quotient.mk (wtTorusIdeal.{u} k w) (glX k n i j) = 0 := by
   rw [Ideal.Quotient.eq_zero_iff_mem, mem_wtTorusIdeal]
   change GLHopf.latticeBialgHom k (wtVec.{u} w) (glX k n i j) = 0
-  rw [GLHopf.latticeBialgHom_glX, if_neg hij]
+  rw [GLHopf.latticeBialgHom_glX, ite_eq_right hij]
 
 end Weights
 
@@ -232,14 +238,14 @@ theorem exists_isDiagWeights (hw : AddSubgroup.closure (Set.range w) = ⊤)
   change torusCharEquiv _ _ (wtQuotHom k w J (glX k n i j)) = _
   by_cases hij : i = j
   · subst hij
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have h1 : wtQuotHom k w J (glX k n i i) =
         (groupLikeMap e.toBialgHom (Additive.toMul ((wtCharEquiv k hw).symm (wtVec w i)))).val := by
       change wtQuotHom k w J (glX k n i i) = e _
       rw [wtGroupLike_val hw]; rfl
     rw [h1, torusCharEquiv_groupLike]
     rfl
-  · rw [if_neg hij]
+  · rw [ite_eq_right hij]
     have h1 : wtQuotHom k w J (glX k n i j) = 0 := by
       change e (Ideal.Quotient.mk _ (glX k n i j)) = 0
       rw [mk_glX_eq_zero i j hij w, map_zero]
@@ -272,6 +278,7 @@ lemma isDiagWeights_wtChi :
         (isTorusIdeal_map_wtTorusIdeal k hw J hJ).isTorus) (wtChi hw J hJ) :=
   (exists_isDiagWeights hw J hJ).choose_spec.choose_spec.2
 
+omit [IsAlgClosed k] in
 /-- A point derivation of `GLHopf ⧸ J` vanishing on all `X_ij` is zero. -/
 lemma pointDerivation_quot_eq_zero (E : PointDerivation k (GLHopf k n ⧸ J))
     (h : ∀ i j, E (Ideal.Quotient.mk J (glX k n i j)) = 0) : E = 0 := by
@@ -326,7 +333,7 @@ theorem mem_rootSet_wt_iff
   · rintro ⟨D, i, j, hα, hD⟩
     refine ⟨torusWeightProj _ _ α D, torusWeightProj_mem_pdWeightSpace _ _ α D, fun h0 => hD ?_⟩
     have := torusWeightProj_wt_glX hw J hJ α D i j
-    rw [h0, if_pos hα] at this
+    rw [h0, ite_eq_left hα] at this
     exact this.symm
 
 end RootSet
@@ -342,6 +349,7 @@ def InLieOf (X : Matrix n n k) : Prop := ∀ f ∈ J, PointDerivation.glOfMatrix
 
 variable {J}
 
+omit [IsAlgClosed k] in
 lemma exists_inLieOf_of_pointDerivation (D : PointDerivation k (GLHopf k n ⧸ J)) :
     ∃ X : Matrix n n k, InLieOf J X ∧ ∀ i j, X i j = D (Ideal.Quotient.mk J (glX k n i j)) := by
   let E := pointDerivationQuotEquiv (k := k) J D
@@ -351,6 +359,7 @@ lemma exists_inLieOf_of_pointDerivation (D : PointDerivation k (GLHopf k n ⧸ J
   intro f hf
   rw [h]; exact E.2 f hf
 
+omit [IsAlgClosed k] in
 lemma exists_pointDerivation_of_inLieOf {X : Matrix n n k} (hX : InLieOf J X) :
     ∃ D : PointDerivation k (GLHopf k n ⧸ J),
       ∀ i j, D (Ideal.Quotient.mk J (glX k n i j)) = X i j := by

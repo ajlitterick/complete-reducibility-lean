@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.ProductIso
-import AlgGroups.Structure.Reflections
 
 /-!
 # The qualitative Chevalley commutator formula (S3)
@@ -21,9 +25,9 @@ Setting `X_1 = 0` (resp. `X_0 = 0`) gives the commutator `1`, so `f_i(X_0, 0) = 
 
 ## Main results
 
-* `exists_cochar_pos_pos` (S3.a), `exists_posRootFamily`.
-* `commutator_rootPt_of_family`, `commutator_rootPt` (S3.b–d (i)).
-* `commutator_rootPt_mem_closure`, `commutator_rootPt_eq_one` (S3.d (ii)).
+* `exists_cochar_pos_pos`, `exists_posRootFamily`.
+* `commutator_rootPt_of_family`, `commutator_rootPt`.
+* `commutator_rootPt_mem_closure`, `commutator_rootPt_eq_one`.
 -/
 
 universe u
@@ -93,7 +97,7 @@ lemma convPost_ofId {R R' : Type u} [CommRing R] [Algebra k R] [CommRing R'] [Al
   have h : ψ.comp (Algebra.ofId k R) = Algebra.ofId k R' := Subsingleton.elim _ _
   rw [convPost_comp, h]
 
-lemma rootPtGen_zero (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootPtGen_zero (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     {R : Type u} [CommRing R] [Algebra k R] :
     rootPtGen I hred hT hα (0 : R) = 1 := by
@@ -103,7 +107,7 @@ lemma rootPtGen_zero (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
   rw [← map_zero (Algebra.ofId k R), ← convPost_rootPtGen, h1, map_one]
 
 /-- The generic commutator `[x_α(x), x_β(y)] = x_α(x) x_β(y) x_α(x)⁻¹ x_β(y)⁻¹ ∈ G(R)`. -/
-noncomputable def commPt (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def commPt (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α β : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (hβ : β ∈ rootSet I hT.isTorus) {R : Type u} [CommRing R] [Algebra k R] (x y : R) :
     WithConv (A →ₐ[k] R) :=
@@ -112,7 +116,7 @@ noncomputable def commPt (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
 
 section CommPt
 
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+variable (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α β : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (hβ : β ∈ rootSet I hT.isTorus)
 
@@ -140,7 +144,7 @@ lemma torusConv_mul_commPt_mul_inv (t : WithConv (A →ₐ[k] k)) (ht : ∀ a �
   rw [torusConv_mul_rootPtGen_mul_inv I hred hT hα t ht x,
     torusConv_mul_rootPtGen_mul_inv I hred hT hβ t ht y]
 
-lemma killsIdeal_commPt (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma killsIdeal_commPt (c : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough I c) (hcα : 0 < cocharLatticeOf I c hc α)
     (hcβ : 0 < cocharLatticeOf I c hc β) {R : Type u} [CommRing R] [Algebra k R] (x y : R) :
     KillsIdeal k A (dynamicUnipotentIdeal k A c) (commPt I hred hT hα hβ x y) := by
@@ -158,9 +162,9 @@ end CommPt
 
 section Family
 
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+variable (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     {N : ℕ} (αs : Fin N → CharLattice k I) (h : IsPosRootFamily hT c hc αs)
     (hinj : Function.Injective αs)
     (hall : ∀ β ∈ rootSet I hT.isTorus, 0 < cocharLatticeOf I c hc β → ∃ i, αs i = β)
@@ -196,7 +200,7 @@ theorem exists_convPost_prodPt_eq {R : Type u} [CommRing R] [Algebra k R]
   rw [AlgEquiv.symm_apply_apply]
   rfl
 
-lemma torusConv_mul_prodPt_mul_inv (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma torusConv_mul_prodPt_mul_inv (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {N : ℕ} (αs : Fin N → CharLattice k I)
     (hαs : ∀ i, αs i ∈ rootSet I hT.isTorus)
     (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) :
@@ -210,13 +214,14 @@ lemma torusConv_mul_prodPt_mul_inv (hred : IsReductive k ((Spec ↧A).asOver (Sp
 
 end Family
 
+omit [Algebra.FiniteType k A] [IsDomain A] in
 /-- Any finitely many characters on which a cocharacter `λ` is positive: a character `χ` with
 `⟨χ, λ'⟩ = 0` for every `λ'` positive on them is `0`. -/
 theorem eq_zero_of_forall_cochar_pos (hT : IsMaxTorusIdeal k A I) (χ : CharLattice k I)
     (S : Finset (CharLattice k I))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     (hpos : ∀ γ ∈ S, 0 < cocharLatticeOf I c hc γ)
-    (H : ∀ (c' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc' : CocharFactorsThrough I c'),
+    (H : ∀ (c' : Cocharacter k (Spec[k] A)) (hc' : CocharFactorsThrough I c'),
       (∀ γ ∈ S, 0 < cocharLatticeOf I c' hc' γ) → cocharLatticeOf I c' hc' χ = 0) :
     χ = 0 := by
   by_contra hχ
@@ -238,12 +243,12 @@ theorem eq_zero_of_forall_cochar_pos (hT : IsMaxTorusIdeal k A I) (χ : CharLatt
   rw [hc'eq, AddMonoidHom.add_apply, AddMonoidHom.smul_apply, h0, smul_zero, zero_add] at h1
   exact hy h1
 
-/-- **S3.a.** For roots `α, β` with `β ≠ ±α` there is a cocharacter through `T` positive on both. -/
-theorem exists_cochar_pos_pos (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+/-- For roots `α, β` with `β ≠ ±α` there is a cocharacter through `T` positive on both. -/
+theorem exists_cochar_pos_pos (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) [IsDomain (A ⧸ I)] {α β : CharLattice k I}
     (hα : α ∈ rootSet I hT.isTorus)
     (hβ : β ∈ rootSet I hT.isTorus) (hne : β ≠ α) (hne' : β ≠ -α) :
-    ∃ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c),
+    ∃ (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c),
       0 < cocharLatticeOf I c hc α ∧ 0 < cocharLatticeOf I c hc β := by
   obtain ⟨y₁, hy₁α, hy₁β⟩ := exists_cocharLattice_eq_zero_forall_ne_zero I hT.isTorus α {β}
     fun β' hβ' m n hm hmn => by
@@ -270,9 +275,10 @@ theorem exists_cochar_pos_pos (hred : IsReductive k ((Spec ↧A).asOver (Spec �
       smul_zero, zero_add, smul_eq_mul]
     exact mul_self_pos.2 h1
 
+omit [IsDomain A] in
 /-- The roots positive on a cocharacter `λ` through `T`, listed once each. -/
 theorem exists_posRootFamily (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c) :
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c) :
     ∃ (N : ℕ) (αs : Fin N → CharLattice k I) (_ : IsPosRootFamily hT c hc αs),
       Function.Injective αs ∧
       ∀ β ∈ rootSet I hT.isTorus, 0 < cocharLatticeOf I c hc β → ∃ i, αs i = β := by
@@ -287,14 +293,14 @@ theorem exists_posRootFamily (hT : IsMaxTorusIdeal k A I)
       rw [Finset.mem_filter, Set.Finite.mem_toFinset]; exact ⟨hβ, hpos⟩
     exact ⟨S.equivFin ⟨β, hm⟩, by simp⟩
 
-/-- **S3.b–d (i), for a given listing of the positive roots.** With `λ` through `T` positive on
+/-- With `λ` through `T` positive on
 the roots `α, β`, and `α_1, …, α_N` the roots positive on `λ` listed once each, there are
 `f_i ∈ k[X_0, X_1]` with `[x_α(a), x_β(b)] = ∏_i x_{α_i}(f_i(a, b))` for all `a, b ∈ k`, every
 monomial `X_0^{d_0} X_1^{d_1}` of `f_i` having `d_0, d_1 > 0` and `d_0 α + d_1 β = α_i`. -/
-theorem commutator_rootPt_of_family (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem commutator_rootPt_of_family (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α β : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (hβ : β ∈ rootSet I hT.isTorus)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     (hcα : 0 < cocharLatticeOf I c hc α) (hcβ : 0 < cocharLatticeOf I c hc β)
     {N : ℕ} (αs : Fin N → CharLattice k I) (h : IsPosRootFamily hT c hc αs)
     (hinj : Function.Injective αs)
@@ -334,8 +340,7 @@ theorem commutator_rootPt_of_family (hred : IsReductive k ((Spec ↧A).asOver (S
     rw [commPt_zero_right] at e
     have e0 : (1 : WithConv (A →ₐ[k] R2)) = convPost k A (MvPolynomial.aeval fun _ => 0) P := by
       simp only [P, GroupScheme.prodPt, map_list_prod, List.map_ofFn, Function.comp_def,
-        convPost_rootPtGen, MvPolynomial.aeval_X, rootPtGen_zero, List.prod_ofFn,
-        Finset.prod_const_one]
+        convPost_rootPtGen, MvPolynomial.aeval_X, rootPtGen_zero]
       rw [List.ofFn_const, List.prod_replicate, one_pow]
     have := convPost_prodPt_inj I hred hT c hc αs h hinj hall _ _ (e.symm.trans e0)
     intro i
@@ -345,8 +350,7 @@ theorem commutator_rootPt_of_family (hred : IsReductive k ((Spec ↧A).asOver (S
     rw [commPt_zero_left] at e
     have e0 : (1 : WithConv (A →ₐ[k] R2)) = convPost k A (MvPolynomial.aeval fun _ => 0) P := by
       simp only [P, GroupScheme.prodPt, map_list_prod, List.map_ofFn, Function.comp_def,
-        convPost_rootPtGen, MvPolynomial.aeval_X, rootPtGen_zero, List.prod_ofFn,
-        Finset.prod_const_one]
+        convPost_rootPtGen, MvPolynomial.aeval_X, rootPtGen_zero]
       rw [List.ofFn_const, List.prod_replicate, one_pow]
     have := convPost_prodPt_inj I hred hT c hc αs h hinj hall _ _ (e.symm.trans e0)
     intro i
@@ -420,7 +424,7 @@ theorem commutator_rootPt_of_family (hred : IsReductive k ((Spec ↧A).asOver (S
 a cocharacter `λ` through `T` positive on `α, β`, a listing `α_1, …, α_N` of the roots positive
 on `λ`, and `f_i ∈ k[X_0, X_1]` with `[x_α(a), x_β(b)] = ∏_i x_{α_i}(f_i(a, b))`, every monomial
 `X_0^{d_0} X_1^{d_1}` of `f_i` having `d_0, d_1 > 0` and `d_0 α + d_1 β = α_i`. -/
-theorem commutator_rootPt (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem commutator_rootPt (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) [IsDomain (A ⧸ I)] {α β : CharLattice k I}
     (hα : α ∈ rootSet I hT.isTorus)
     (hβ : β ∈ rootSet I hT.isTorus) (hne : β ≠ α) (hne' : β ≠ -α) :
@@ -438,9 +442,9 @@ theorem commutator_rootPt (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))
     commutator_rootPt_of_family I hred hT hα hβ c hc hcα hcβ αs h hinj hall
   exact ⟨N, αs, fun i => (h i).1, hinj, f, hf1, hf2⟩
 
-/-- **S3.d (ii).** For roots `β ≠ ±α`, `[x_α(a), x_β(b)]` lies in the subgroup of `G(k)`
+/-- For roots `β ≠ ±α`, `[x_α(a), x_β(b)]` lies in the subgroup of `G(k)`
 generated by the `x_γ(c)` with `γ = i α + j β` a root, `i, j > 0`. -/
-theorem commutator_rootPt_mem_closure (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem commutator_rootPt_mem_closure (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) [IsDomain (A ⧸ I)] {α β : CharLattice k I}
     (hα : α ∈ rootSet I hT.isTorus)
     (hβ : β ∈ rootSet I hT.isTorus) (hne : β ≠ α) (hne' : β ≠ -α) (a b : k) :
@@ -460,9 +464,9 @@ theorem commutator_rootPt_mem_closure (hred : IsReductive k ((Spec ↧A).asOver 
     obtain ⟨h0, h1, hw⟩ := hf2 i d (MvPolynomial.mem_support_iff.2 hd)
     exact Subgroup.subset_closure ⟨αs i, hαs i, d 0, d 1, h0, h1, hw, _, rfl⟩
 
-/-- **S3.d (ii), special case.** If no `i α + j β` (`i, j > 0`) is a root, then `x_α(a)` and
+/-- If no `i α + j β` (`i, j > 0`) is a root, then `x_α(a)` and
 `x_β(b)` commute. -/
-theorem commutator_rootPt_eq_one (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem commutator_rootPt_eq_one (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) [IsDomain (A ⧸ I)] {α β : CharLattice k I}
     (hα : α ∈ rootSet I hT.isTorus)
     (hβ : β ∈ rootSet I hT.isTorus) (hne : β ≠ α) (hne' : β ≠ -α)

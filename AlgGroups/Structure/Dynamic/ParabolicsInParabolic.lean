@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Dynamic.ParabolicIntersection
 
 /-!
@@ -74,15 +79,6 @@ section Class
 
 variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
-/-- The convolution product of `k`-points evaluates multiplicatively on group-like elements. -/
-lemma convMul_apply_groupLike {B : Type u} [CommRing B] [HopfAlgebra k B]
-    (g h : WithConv (B →ₐ[k] k)) (x : GroupLike k B) :
-    (g * h).ofConv x.val = g.ofConv x.val * h.ofConv x.val := by
-  have h1 := AlgHom.convMul_apply g h x.val
-  have h2 : Coalgebra.comul (R := k) x.val = x.val ⊗ₜ[k] x.val := x.2.comul_eq_tmul_self
-  rw [h2, Algebra.TensorProduct.lift_tmul] at h1
-  exact h1
-
 /-- Powers of a `k`-point evaluate as powers on group-like elements. -/
 lemma convPow_apply_groupLike {B : Type u} [CommRing B] [HopfAlgebra k B]
     (g : WithConv (B →ₐ[k] k)) (m : ℕ) (x : GroupLike k B) :
@@ -93,7 +89,7 @@ lemma convPow_apply_groupLike {B : Type u} [CommRing B] [HopfAlgebra k B]
     change (1 : WithConv (B →ₐ[k] k)).ofConv x.val = 1
     rw [AlgHom.convOne_apply]
     simp [x.2.counit_eq_one]
-  | succ n ih => rw [pow_succ, convMul_apply_groupLike, ih, pow_succ]
+  | succ n ih => rw [pow_succ, mul_ofConv_groupLike, ih, pow_succ]
 
 end Class
 
@@ -119,14 +115,14 @@ lemma ofConv_pow_mul_of_killsIdeal (I : Ideal A) [I.IsHopfIdeal k] {g h : WithCo
   obtain ⟨h₀, rfl⟩ := exists_kPointsPullHom_mk_eq I hh
   rw [← map_pow, ← map_mul, ofConv_kPointsPullHom_mk, ofConv_kPointsPullHom_mk,
     ofConv_kPointsPullHom_mk]
-  exact (convMul_apply_groupLike (g₀ ^ m) h₀ ⟨_, ha⟩).trans
+  exact (mul_ofConv_groupLike (g₀ ^ m) h₀ ⟨_, ha⟩).trans
     (by rw [convPow_apply_groupLike g₀ m ⟨_, ha⟩])
 
 /-- The class in `Y(T)` of a cocharacter `σ` with `σ(t) = c(t)ᵐ d(t)` for the cocharacters `c, d`
 through the torus `T`. -/
 lemma cocharFactorsThrough_and_cocharLatticeOf_of_cocharEval
     (I : Ideal A) [I.IsHopfIdeal k]
-    (c d σ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c d σ : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough I c) (hd : CocharFactorsThrough I d) (m : ℕ)
     (hσ : ∀ t : kˣ, cocharEval (k := k) σ t =
       cocharEval (k := k) c t ^ m * cocharEval (k := k) d t) :
@@ -143,7 +139,7 @@ lemma cocharFactorsThrough_and_cocharLatticeOf_of_cocharEval
   refine ⟨hσ', AddMonoidHom.ext fun α => ?_⟩
   obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (Additive.toMul α).val
   have hgl : IsGroupLikeElem k (Ideal.Quotient.mk I a) := by rw [ha]; exact (Additive.toMul α).2
-  have key : ∀ (e : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (he : CocharFactorsThrough I e)
+  have key : ∀ (e : Cocharacter k (Spec[k] A)) (he : CocharFactorsThrough I e)
       (t : kˣ), (cocharEval (k := k) e t).ofConv a = ((t : k)) ^ (cocharLatticeOf I e he α) := by
     intro e he t
     have h1 := cocharQuot_groupLike I e he (Additive.toMul α)
@@ -180,9 +176,9 @@ For `M` large the cocharacter `e = M c + ν` of `T` has `P_e = (P_ν ∩ L_c) U_
 the signs of the roots on `e` are those on `c`, or on `ν` where `c` vanishes.  Since `Φ = -Φ`
 (`neg_mem_rootSet`), the root criterion gives `P_e ≤ P_ν`. -/
 theorem killsIdeal_parabolic_of_killsIdeal_unipotent_connected
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     {I : Ideal A} (hT : IsMaxTorusIdeal k A I)
-    (c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c ν : Cocharacter k (Spec[k] A))
     (hc : CocharFactorsThrough I c) (hν : CocharFactorsThrough I ν)
     (hle : dynamicParabolicIdeal k A c ≤ dynamicParabolicIdeal k A ν)
     {g : WithConv (A →ₐ[k] k)} (hg : KillsIdeal k A (dynamicUnipotentIdeal k A c) g) :
@@ -230,34 +226,6 @@ section Reduction
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A] [_root_.IsReduced A]
 
-attribute [local instance] finiteType_quotient
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A] in
-/-- `U_H(c)` is the image of `U_G(c)` for a cocharacter `c` of the closed subgroup
-`H = Spec (A ⧸ J)`. -/
-private lemma map_mk_dynamicUnipotentIdeal_aux (J : Ideal A) [J.IsHopfIdeal k]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough J c) :
-    Ideal.map (Ideal.Quotient.mk J) (dynamicUnipotentIdeal k A c) =
-      dynamicUnipotentIdeal k (A ⧸ J) (cocharRestrict J c hc) := by
-  unfold dynamicUnipotentIdeal
-  rw [Ideal.map_span]
-  congr 1
-  have hz : ∀ a : A, Ideal.Quotient.mk J (dynCoeff k c 0 a - algebraMap k A (Coalgebra.counit (R := k) a)) =
-      dynCoeff k (cocharRestrict J c hc) 0 (Ideal.Quotient.mk J a) -
-        algebraMap k (A ⧸ J) (Coalgebra.counit (R := k) (Ideal.Quotient.mk J a)) := fun a => by
-    rw [dynCoeff_cocharRestrict J c hc 0 a, map_sub, Bialgebra.Quotient.counit_mk]
-    rfl
-  ext x
-  constructor
-  · rintro ⟨_, (⟨a, n, hn, rfl⟩ | ⟨a, rfl⟩), rfl⟩
-    · exact Or.inl ⟨Ideal.Quotient.mk J a, n, hn, (dynCoeff_cocharRestrict J c hc n a).symm⟩
-    · exact Or.inr ⟨Ideal.Quotient.mk J a, hz a⟩
-  · rintro (⟨y, n, hn, rfl⟩ | ⟨y, rfl⟩)
-    · obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective y
-      exact ⟨_, Or.inl ⟨a, n, hn, rfl⟩, (dynCoeff_cocharRestrict J c hc n a).symm⟩
-    · obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective y
-      exact ⟨_, Or.inr ⟨a, rfl⟩, hz a⟩
-
 omit [_root_.IsReduced A] in
 /-- The preimage in `A` of a maximal torus of `G° = Spec (A ⧸ J₀)` is a maximal torus of `G`: a torus
 ideal of `A` contains the ideal `J₀` of the identity component, and its image in `A ⧸ J₀` is a torus
@@ -279,8 +247,8 @@ lemma _root_.AlgebraicGeometry.GroupScheme.IsMaxTorusIdeal.comap_identityCompone
 /-- The key lemma for cocharacters `c, ν` of `G` that factor through a maximal torus of `G°`:
 restrict to `G°`, apply the connected case, and pull back (`U_c ≤ G°` since `U_c` is connected). -/
 private theorem killsIdeal_parabolic_of_killsIdeal_unipotent_of_le
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
+    (c ν : Cocharacter k (Spec[k] A))
     {I : Ideal (A ⧸ identityComponentIdeal k A)}
     (hT : IsMaxTorusIdeal k (A ⧸ identityComponentIdeal k A) I)
     (hcJ : CocharFactorsThrough (identityComponentIdeal k A) c)
@@ -299,8 +267,8 @@ private theorem killsIdeal_parabolic_of_killsIdeal_unipotent_of_le
   have hleB : dynamicParabolicIdeal k (A ⧸ J) (cocharRestrict J c hcJ) ≤
       dynamicParabolicIdeal k (A ⧸ J) (cocharRestrict J ν hνJ) := by
     refine le_of_forall_killsIdeal (k := k) _ _ fun y hy => ?_
-    rw [← map_mk_dynamicParabolicIdeal J ν hνJ, killsIdeal_map_mk_iff_pull] at hy
-    rw [← map_mk_dynamicParabolicIdeal J c hcJ, killsIdeal_map_mk_iff_pull]
+    rw [← map_mk_dynamicParabolicIdeal J ν hνJ, killsIdeal_map_mk_iff] at hy
+    rw [← map_mk_dynamicParabolicIdeal J c hcJ, killsIdeal_map_mk_iff]
     exact hle _ hy
   have _ : IsDomain (A ⧸ dynamicUnipotentIdeal k A c) := isDomain_dynamicUnipotent c
   have hprime : (dynamicUnipotentIdeal k A c).IsPrime :=
@@ -309,9 +277,9 @@ private theorem killsIdeal_parabolic_of_killsIdeal_unipotent_of_le
     hg a (identityComponentIdeal_le_of_isPrime (dynamicUnipotentIdeal k A c) ha)
   obtain ⟨y, rfl⟩ := exists_kPointsPullHom_mk_eq J hgJ
   have hyU : KillsIdeal k (A ⧸ J) (dynamicUnipotentIdeal k (A ⧸ J) (cocharRestrict J c hcJ)) y := by
-    rw [← map_mk_dynamicUnipotentIdeal_aux J c hcJ, killsIdeal_map_mk_iff_pull]; exact hg
+    rw [← map_mk_dynamicUnipotentIdeal J c hcJ, killsIdeal_map_mk_iff]; exact hg
   have h := killsIdeal_parabolic_of_killsIdeal_unipotent_connected hredB hT _ _ hc hν hleB hyU
-  rw [← map_mk_dynamicParabolicIdeal J ν hνJ, killsIdeal_map_mk_iff_pull] at h
+  rw [← map_mk_dynamicParabolicIdeal J ν hνJ, killsIdeal_map_mk_iff] at h
   exact h
 
 end Reduction
@@ -321,11 +289,9 @@ section Main
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A] [_root_.IsReduced A]
 
-attribute [local instance] finiteType_quotient
-
 omit [_root_.IsReduced A] in
 /-- Maximal tori of `G` contained in `P_c` are conjugate by a point of `P_c`. -/
-private theorem exists_killsIdeal_parabolic_conj (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private theorem exists_killsIdeal_parabolic_conj (c : Cocharacter k (Spec[k] A))
     {I₁ I₂ : Ideal A} (h₁ : IsMaxTorusIdeal k A I₁) (h₂ : IsMaxTorusIdeal k A I₂)
     (hP₁ : dynamicParabolicIdeal k A c ≤ I₁) (hP₂ : dynamicParabolicIdeal k A c ≤ I₂) :
     ∃ q : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicParabolicIdeal k A c) q ∧
@@ -354,7 +320,7 @@ private theorem exists_killsIdeal_parabolic_conj (c : Cocharacter k ((Spec ↧A)
 
 /-- Maximal tori `T_c`, `T_ν` of `G` through which `c`, `ν` factor, when `P_ν ≤ P_c`; both lie in
 `P_c`, and both are the preimages of maximal tori of `G°`. -/
-private theorem exists_isMaxTorusIdeal_pair (c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+private theorem exists_isMaxTorusIdeal_pair (c ν : Cocharacter k (Spec[k] A))
     (hle : ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicParabolicIdeal k A ν) g →
       KillsIdeal k A (dynamicParabolicIdeal k A c) g) :
     ∃ Ic Iν : Ideal (A ⧸ identityComponentIdeal k A),
@@ -397,8 +363,8 @@ ideals.  Choose maximal tori `T_c ∋ c(kˣ)` and `T_ν ∋ ν(kˣ)` of `G°`; b
 the connected case applies to `(c, q ν q⁻¹)`; conjugating back by `q ∈ P_c`, which normalises
 `U_c`, gives `U_c ≤ P_ν`. -/
 theorem killsIdeal_parabolic_of_killsIdeal_unipotent
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
+    (c ν : Cocharacter k (Spec[k] A))
     (hle : ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicParabolicIdeal k A ν) g →
       KillsIdeal k A (dynamicParabolicIdeal k A c) g)
     {g : WithConv (A →ₐ[k] k)} (hg : KillsIdeal k A (dynamicUnipotentIdeal k A c) g) :
@@ -435,7 +401,7 @@ theorem killsIdeal_parabolic_of_killsIdeal_unipotent
 
 /-- If `P_ν ≤ P_c` there is `u ∈ U_c(k)` such that `u⁻¹ ν u` commutes with `c`. -/
 theorem exists_killsIdeal_unipotent_commute
-    (c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c ν : Cocharacter k (Spec[k] A))
     (hle : ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicParabolicIdeal k A ν) g →
       KillsIdeal k A (dynamicParabolicIdeal k A c) g) :
     ∃ u : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicUnipotentIdeal k A c) u ∧
@@ -483,8 +449,8 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 /-- **`R_u(P_c) ≤ P_ν` when `P_ν ≤ P_c`.**  For a reductive group `G` and cocharacters `c, ν`
 with `P_ν(k) ≤ P_c(k)` one has `U_c(k) ≤ P_ν(k)`. -/
 theorem dynamicUnipotent_le_of_dynamicParabolic_le
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
+    (c ν : Cocharacter k (Spec[k] A))
     (h : dynamicParabolic k A ν ≤ dynamicParabolic k A c) :
     dynamicUnipotent k A c ≤ dynamicParabolic k A ν := by
   have := finiteType_of_isReductive hred
@@ -500,7 +466,7 @@ theorem dynamicUnipotent_le_of_dynamicParabolic_le
 /-- **Lemma 6.2(ii)** of Bate–Martin–Röhrle for a reductive group `G`, not necessarily
 connected: a subgroup `Q` is an R-parabolic subgroup contained in `P_c` if and only if
 `Q = P_d(L_c) ⋉ R_u(P_c)` for some cocharacter `d` of `L_c`. -/
-theorem parabolicsInParabolic_description (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) : ParabolicsInParabolicDescription k A := by
+theorem parabolicsInParabolic_description (hred : IsReductive k (Spec[k] A)) : ParabolicsInParabolicDescription k A := by
   have := finiteType_of_isReductive hred
   have := isReduced_of_isReductive hred
   intro c Q

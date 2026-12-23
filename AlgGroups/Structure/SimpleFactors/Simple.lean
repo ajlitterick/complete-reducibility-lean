@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.OfType
-import AlgGroups.Structure.SubgroupClass
-import AlgGroups.Structure.SubgroupClassSurjective
+import AlgGroups.Structure.Subgroups.SubgroupClassSurjective
 
 /-!
 # Connected normal subgroups of a group of simple type
@@ -23,7 +27,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A] [IsDomain A] {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
 
 /-- A group of canonical Dynkin type has only one simple factor. -/
 theorem IsOfDynkinType.subsingleton_groupRootComponent {t : SimpleDynkinType} (h : IsOfDynkinType I hred hT t)
@@ -37,7 +41,7 @@ theorem IsOfDynkinType.subsingleton_groupRootComponent {t : SimpleDynkinType} (h
   exact (rootComp_eq_iff_compOfRoot_eq b).2 (Subsingleton.elim _ _)
 
 /-- If the centre of `G(k)` is finite, the radical of `G` is trivial. -/
-theorem radicalPoints_eq_bot_of_finite (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem radicalPoints_eq_bot_of_finite (hred : IsReductive k (Spec[k] A))
     (hZ : (Subgroup.center (WithConv (A →ₐ[k] k)) : Set (WithConv (A →ₐ[k] k))).Finite) : radicalPoints k A = ⊥ := by
   have hk : ∀ r, r ∈ killSubgroup (k := k) (radicalIdeal k A) ↔ r ∈ radicalPoints k A := fun r =>
     (mem_killSubgroup_iff _ r).trans (killsIdeal_radicalIdeal_iff r)

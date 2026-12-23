@@ -1,11 +1,16 @@
-import AlgGroups.Structure.LeviConjugacy
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Levi.LeviConjugacy
 import CompleteReducibility.RelativeCR
 
 /-!
 # Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle
 
 Relative complete reducibility via conjugacy of R-Levi subgroups
-(`AlgGroups.Structure.LeviConjugacy`).
+(`AlgGroups.Structure.Levi.LeviConjugacy`).
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -28,9 +33,9 @@ algebraically closed field and any closed subgroup scheme `K` of `G`: a subgroup
 relatively `G`-completely reducible with respect to `K` iff for every `λ ∈ Y(K)` with
 `H ≤ P_λ` there is `u ∈ U_λ ∩ K` with `H ≤ L_{u·λ}`. -/
 theorem isRelativelyGCompletelyReducible_iff_unipotentConjCondition_of_isReductive
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k)))
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k))) :
+    (hred : IsReductive k (Spec[k] A))
+    (K : ClosedSubgroupScheme (Spec[k] A))
+    (H : Subgroup (Points (Spec[k] A) (baseSpec k))) :
     IsRelativelyGCompletelyReducible k A K H ↔
       UnipotentConjCondition k A (Set.range (K.cocharacter k))
         (K.pointsSubgroup (baseSpec k)) H :=
@@ -43,7 +48,7 @@ section Statement
 variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
 /-- `LeviConjugacyImpliesUnipotentConjCondition` holds: under `RelativeCRSetting`, Lemma 2.6(ii) is a theorem. -/
-theorem leviConjugacyImpliesUnipotentConjCondition_of_isReductive (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) :
+theorem leviConjugacyImpliesUnipotentConjCondition_of_isReductive (K : ClosedSubgroupScheme (Spec[k] A)) :
     LeviConjugacyImpliesUnipotentConjCondition k A K := by
   intro hset H
   have := hset.isAlgClosed

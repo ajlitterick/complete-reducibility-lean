@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.Symplectic
 import AlgGroups.Structure.MatrixGroup.MaxTorus
 import AlgGroups.Structure.MatrixGroup.Reductive
@@ -32,7 +37,7 @@ def spDiag (u : Fin n → kˣ) : Fin n ⊕ Fin n → k :=
   Sum.elim (fun i => (u i : k)) fun i => (((u i)⁻¹ : kˣ) : k)
 
 /-- The torus element `diag(u, u⁻¹)` of `GL_{2n}(k)`. -/
-def tdiag (u : Fin n → kˣ) : Matrix.GeneralLinearGroup (Fin n ⊕ Fin n) k :=
+def spTorusDiag (u : Fin n → kˣ) : Matrix.GeneralLinearGroup (Fin n ⊕ Fin n) k :=
   ⟨Matrix.diagonal (spDiag u), Matrix.diagonal (spDiag (fun i => (u i)⁻¹)), by
     rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr 1; funext a; rcases a with i | i <;> simp [spDiag], by
@@ -40,12 +45,12 @@ def tdiag (u : Fin n → kˣ) : Matrix.GeneralLinearGroup (Fin n ⊕ Fin n) k :=
     congr 1; funext a; rcases a with i | i <;> simp [spDiag]⟩
 
 omit [IsAlgClosed k] in
-@[simp] lemma coe_tdiag (u : Fin n → kˣ) :
-    ((tdiag u : Matrix.GeneralLinearGroup (Fin n ⊕ Fin n) k) : Matrix _ _ k) =
+@[simp] lemma coe_spTorusDiag (u : Fin n → kˣ) :
+    ((spTorusDiag u : Matrix.GeneralLinearGroup (Fin n ⊕ Fin n) k) : Matrix _ _ k) =
       Matrix.diagonal (spDiag u) := rfl
 
 /-- Two distinct indices are separated by some torus element. -/
-lemma exists_tdiag_ne {a b : Fin n ⊕ Fin n} (hab : a ≠ b) :
+lemma exists_spTorusDiag_ne {a b : Fin n ⊕ Fin n} (hab : a ≠ b) :
     ∃ u : Fin n → kˣ, spDiag u a ≠ spDiag u b := by
   classical
   have hinf : Infinite k := IsAlgClosed.instInfinite
@@ -133,7 +138,7 @@ lemma kills_wtTorusIdeal_of_diagonal (g : Matrix.GeneralLinearGroup (Fin n ⊕ F
     rw [wtBialgHom_glX']
     by_cases hab : a = b
     · subst hab
-      rw [if_pos rfl, hφ]
+      rw [ite_eq_left rfl, hφ]
       rcases a with j | j
       · have : ∀ i, (wtVec.{u} (spWeights n) (Sum.inl j)).down i = (Pi.single j 1 : Fin n → ℤ) i := by
           intro i; simp [wtVec, spWeights, ClassicalRoots.eps]
@@ -148,7 +153,7 @@ lemma kills_wtTorusIdeal_of_diagonal (g : Matrix.GeneralLinearGroup (Fin n ⊕ F
         simp [Pi.single_apply, u]
         field_simp
         linear_combination h1
-    · rw [if_neg hab, map_zero]; exact hoff a b hab
+    · rw [ite_eq_right hab, map_zero]; exact hoff a b hab
   intro f hf
   rw [hψ]
   change φ (wtBialgHom.{u} k (spWeights n) f) = 0
@@ -230,15 +235,15 @@ lemma sp_commute_diagonal (g : Matrix.GeneralLinearGroup (Fin n ⊕ Fin n) k)
         (GLHopf.glPoint t) → t * g = g * t) :
     ∀ a b, a ≠ b → (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) k) a b = 0 := by
   intro a b hab
-  obtain ⟨u, hu⟩ := exists_tdiag_ne (k := k) hab
+  obtain ⟨u, hu⟩ := exists_spTorusDiag_ne (k := k) hab
   have hT : KillsIdeal k (GLHopf k (Fin n ⊕ Fin n)) (wtTorusIdeal.{u} k (spWeights n))
-      (GLHopf.glPoint (tdiag u)) := by
+      (GLHopf.glPoint (spTorusDiag u)) := by
     refine kills_wtTorusIdeal_of_diagonal _ (fun a b hab => ?_) (fun i => ?_)
     · simp [Matrix.diagonal_apply_ne _ hab]
     · simp [spDiag]
   have h1 := congrFun (congrFun (congrArg (fun M : Matrix.GeneralLinearGroup _ k =>
     (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) k)) (hcomm _ hT)) a) b
-  simp only [Units.val_mul, coe_tdiag, Matrix.diagonal_mul, Matrix.mul_diagonal] at h1
+  simp only [Units.val_mul, coe_spTorusDiag, Matrix.diagonal_mul, Matrix.mul_diagonal] at h1
   have : (spDiag u a - spDiag u b) * (g : Matrix _ _ k) a b = 0 := by linear_combination h1
   rcases mul_eq_zero.1 this with h | h
   · exact absurd (sub_eq_zero.1 h) hu
@@ -262,10 +267,12 @@ section Reductive
 variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ}
 
 omit [IsAlgClosed k] in
-/-- For `c ≠ d` there is `E ∈ sp_{2n}` with `E² = 0` and `E e_d = e_c`. -/
+/-- For `c ≠ d` there is `E ∈ sp_{2n}` with `E² = 0` and `E e_d = e_c`, whose nonzero entries are in the
+positions `(c, d)` and `(d', c')`, where `'` exchanges the two halves. -/
 lemma exists_rootE (c d : Fin n ⊕ Fin n) (hcd : c ≠ d) :
     ∃ E : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) k, IsSpMat E ∧ E * E = 0 ∧
-      E.mulVec (Pi.single d 1) = Pi.single c 1 := by
+      E.mulVec (Pi.single d 1) = Pi.single c 1 ∧
+      ∀ x y, E x y ≠ 0 → (x = c ∧ y = d) ∨ (x = d.swap ∧ y = c.swap) := by
   classical
   have h0 : ∀ a b : Fin n, a ≠ b → (Matrix.single a b (1 : k)) * Matrix.single a b 1 = 0 :=
     fun a b hab => by
@@ -275,14 +282,16 @@ lemma exists_rootE (c d : Fin n ⊕ Fin n) (hcd : c ≠ d) :
       split_ifs with h1 h2 <;> first | exact absurd (h2.1.trans h1.2.symm) hab | simp
   rcases d with i | i <;> rcases c with j | j
   · have hij : j ≠ i := fun h => hcd (by rw [h])
-    refine ⟨spMat (Matrix.single j i 1) 0 0, isSpMat_spMat _ _ _ (by simp) (by simp), ?_, ?_⟩
+    refine ⟨spMat (Matrix.single j i 1) 0 0, isSpMat_spMat _ _ _ (by simp) (by simp), ?_, ?_, ?_⟩
     · simp [spMat, Matrix.fromBlocks_multiply, h0 _ _ hij, h0 _ _ hij.symm]
     · rw [Matrix.mulVec_single_one]
       ext x
       rcases x with x | x <;>
         simp [spMat, Matrix.col, Matrix.single_apply, Pi.single_apply, eq_comm]
+    · intro x y hxy
+      rcases x with x | x <;> rcases y with y | y <;> simp_all [spMat, Matrix.single_apply, eq_comm]
   · refine ⟨spMat 0 0 (if i = j then Matrix.single i i 1 else
-      Matrix.single j i 1 + Matrix.single i j 1), isSpMat_spMat _ _ _ (by simp) ?_, ?_, ?_⟩
+      Matrix.single j i 1 + Matrix.single i j 1), isSpMat_spMat _ _ _ (by simp) ?_, ?_, ?_, ?_⟩
     · split_ifs <;> simp [Matrix.transpose_add, add_comm]
     · simp [spMat, Matrix.fromBlocks_multiply]
     · rw [Matrix.mulVec_single_one]
@@ -293,8 +302,18 @@ lemma exists_rootE (c d : Fin n ⊕ Fin n) (hcd : c ≠ d) :
         · subst hij
           simp [spMat, Matrix.col, Matrix.single_apply, Pi.single_apply, eq_comm]
         · simp [spMat, Matrix.col, hij, Matrix.single_apply, Pi.single_apply, eq_comm]
+    · intro x y hxy
+      by_cases hij : i = j
+      · subst hij
+        rcases x with x | x <;> rcases y with y | y <;> simp_all [spMat, Matrix.single_apply, eq_comm]
+      · rcases x with x | x <;> rcases y with y | y <;> simp [spMat, hij, Matrix.single_apply] at hxy ⊢
+        by_cases h1 : j = x ∧ i = y
+        · exact Or.inl ⟨h1.1.symm, h1.2.symm⟩
+        · by_cases h2 : i = x ∧ j = y
+          · exact Or.inr ⟨h2.1.symm, h2.2.symm⟩
+          · simp [h1, h2] at hxy
   · refine ⟨spMat 0 (if i = j then Matrix.single i i 1 else
-      Matrix.single j i 1 + Matrix.single i j 1) 0, isSpMat_spMat _ _ _ ?_ (by simp), ?_, ?_⟩
+      Matrix.single j i 1 + Matrix.single i j 1) 0, isSpMat_spMat _ _ _ ?_ (by simp), ?_, ?_, ?_⟩
     · split_ifs <;> simp [Matrix.transpose_add, add_comm]
     · simp [spMat, Matrix.fromBlocks_multiply]
     · rw [Matrix.mulVec_single_one]
@@ -305,13 +324,25 @@ lemma exists_rootE (c d : Fin n ⊕ Fin n) (hcd : c ≠ d) :
           simp [spMat, Matrix.col, Matrix.single_apply, Pi.single_apply, eq_comm]
         · simp [spMat, Matrix.col, hij, Matrix.single_apply, Pi.single_apply, eq_comm]
       · simp [spMat, Matrix.col]
+    · intro x y hxy
+      by_cases hij : i = j
+      · subst hij
+        rcases x with x | x <;> rcases y with y | y <;> simp_all [spMat, Matrix.single_apply, eq_comm]
+      · rcases x with x | x <;> rcases y with y | y <;> simp [spMat, hij, Matrix.single_apply] at hxy ⊢
+        by_cases h1 : j = x ∧ i = y
+        · exact Or.inl ⟨h1.1.symm, h1.2.symm⟩
+        · by_cases h2 : i = x ∧ j = y
+          · exact Or.inr ⟨h2.1.symm, h2.2.symm⟩
+          · simp [h1, h2] at hxy
   · have hij : j ≠ i := fun h => hcd (by rw [h])
-    refine ⟨spMat (-Matrix.single i j 1) 0 0, isSpMat_spMat _ _ _ (by simp) (by simp), ?_, ?_⟩
+    refine ⟨spMat (-Matrix.single i j 1) 0 0, isSpMat_spMat _ _ _ (by simp) (by simp), ?_, ?_, ?_⟩
     · simp [spMat, Matrix.fromBlocks_multiply, h0 _ _ hij, h0 _ _ hij.symm]
     · rw [Matrix.mulVec_single_one]
       ext x
       rcases x with x | x <;>
         simp [spMat, Matrix.col, Matrix.single_apply, Pi.single_apply, eq_comm]
+    · intro x y hxy
+      rcases x with x | x <;> rcases y with y | y <;> simp_all [spMat, Matrix.single_apply, eq_comm]
 
 open Classical in
 omit [IsAlgClosed k] in
@@ -337,7 +368,7 @@ lemma exists_single_mem [IsAlgClosed k] (W : Submodule k (Fin n ⊕ Fin n → k)
     intro w hwW hw hcard
     by_cases h : ∃ a b, a ≠ b ∧ w a ≠ 0 ∧ w b ≠ 0
     · obtain ⟨a, b, hab, ha, hb⟩ := h
-      obtain ⟨u, hu⟩ := exists_tdiag_ne (k := k) hab
+      obtain ⟨u, hu⟩ := exists_spTorusDiag_ne (k := k) hab
       have hw' : ((fun x => spDiag u x * w x) - spDiag u b • w) ∈ W :=
         W.sub_mem (hT u w hwW) (W.smul_mem _ hwW)
       have hsub : (Finset.univ.filter fun x => ((fun x => spDiag u x * w x) -
@@ -398,8 +429,7 @@ variable (k n) in
 /-- **`Sp_{2n}°` is reductive** (in every characteristic): the natural module is irreducible,
 hence semisimple, for the points of `Sp°`. -/
 theorem isReductive_spConn :
-    IsReductive k ((Spec ↧(GLHopf k (Fin n ⊕ Fin n) ⧸ spConnIdeal (Fin n) k)).asOver
-      (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k (Fin n ⊕ Fin n) ⧸ spConnIdeal (Fin n) k)) := by
   classical
   refine isReductive_of_semisimple_natural (spConnIdeal (Fin n) k) ?_
   intro W hW
@@ -420,17 +450,17 @@ theorem isReductive_spConn :
       refine eq_top_of_stable W ?_ ?_ hbot
       · intro u w hw
         have hk : KillsIdeal k (GLHopf k (Fin n ⊕ Fin n)) (spConnIdeal (Fin n) k)
-            (GLHopf.glPoint (tdiag u)) := fun x hx =>
-          kills_wtTorusIdeal_of_diagonal (tdiag u)
+            (GLHopf.glPoint (spTorusDiag u)) := fun x hx =>
+          kills_wtTorusIdeal_of_diagonal (spTorusDiag u)
             (fun a b hab => by simp [Matrix.diagonal_apply_ne _ hab])
             (fun i => by simp [spDiag]) x (spConnIdeal_le_spTorusIdeal k n hx)
         have := hstab _ hk w hw
         have e : Matrix.diagonal (spDiag u) *ᵥ w = fun x => spDiag u x * w x := by
           ext x; simp [Matrix.mulVec_diagonal]
-        rw [coe_tdiag, e] at this
+        rw [coe_spTorusDiag, e] at this
         exact this
       · intro c d hcd hd
-        obtain ⟨E, hE, h2, hEd⟩ := exists_rootE (k := k) c d hcd
+        obtain ⟨E, hE, h2, hEd, -⟩ := exists_rootE (k := k) c d hcd
         have hk : KillsIdeal k (GLHopf k (Fin n ⊕ Fin n)) (spConnIdeal (Fin n) k)
             (GLHopf.glPoint (rootElem E h2 1)) := fun x hx =>
           rootElem_kills_spConnIdeal hE h2 1 hx

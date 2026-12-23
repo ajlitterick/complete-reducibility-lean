@@ -1,17 +1,19 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Dynamic.DynamicSmooth
-import AlgGroups.Structure.ToriRigidity
+import AlgGroups.Structure.Tori.ToriRigidity
 import AlgGroups.Foundations.Lie.Finite
-import Mathlib.RingTheory.Smooth.StandardSmoothOfFree
-import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
-import Mathlib.RingTheory.Smooth.Flat
 import Mathlib.RingTheory.Etale.Field
 import Mathlib.RingTheory.Kaehler.Basic
 
 /-!
-# Smooth Dimension, Connectedness, Open Cell, and Torus Centralizers
+# Smooth Dimension, Connectedness, Open Cell, and Torus Centralisers
 
 This module completes the structure theory of dynamic subgroups `P_G(c)`, `L_G(c)`, `U_G(c)` and
-centralizers of diagonalizable subgroups/tori over an algebraically closed field `k = k̄`:
+centralisers of diagonalisable subgroups/tori over an algebraically closed field `k = k̄`:
 
 1. **Smooth dimension equals tangent space dimension (`algDim_eq_finrank_pointDerivation`)**:
    * Every `SubmersivePresentation k B ι σ` of relative dimension `n` yields a relative-dimension-`0`
@@ -19,9 +21,9 @@ centralizers of diagonalizable subgroups/tori over an algebraically closed field
      with `|τ| = n`, proving `algDim B = n = rank Ω[B/k]`.
    * For any reduced finite-type commutative Hopf algebra `A` over `k = k̄`,
      `algDim A = Module.finrank k (PointDerivation k A)` (`algDim_eq_finrank_pointDerivation`).
-2. **Scheme-theoretic centralizers of diagonalizable subgroup schemes**:
-   * `centralizerIdeal_eq_diagCentralizerIdeal`: if `A ⧸ J ≃ₐc[k] DiagHopf k M`, then
-     `centralizerIdeal k A J = diagCentralizerIdeal k A φ`, so `C_G(H)` is smooth and reduced.
+2. **Scheme-theoretic centralisers of diagonalisable subgroup schemes**:
+   * `centraliserIdeal_eq_diagCentraliserIdeal`: if `A ⧸ J ≃ₐc[k] DiagHopf k M`, then
+     `centraliserIdeal k A J = diagCentraliserIdeal k A φ`, so `C_G(H)` is smooth and reduced.
 3. **Connectedness and unipotence of `U_G(c)`**:
    * `isDomain_dynamicUnipotent`: `A ⧸ dynamicUnipotentIdeal k A c` is an integral domain.
    * `isUnipotent_dynamicUnipotent`: `U_G(c)` is a unipotent algebraic group.
@@ -30,10 +32,10 @@ centralizers of diagonalizable subgroups/tori over an algebraically closed field
    * `algDim U_G(-c) + algDim L_G(c) + algDim U_G(c) = algDim G`.
 5. **The open cell and connectedness of `L_G(c)` and `P_G(c)`**:
    * `isDomain_dynamicLevi` and `isDomain_dynamicParabolic` for connected smooth affine `G`.
-6. **Torus centralizers equal dynamic Levis**:
-   * `exists_cochar_centralizer_splitTorus_eq_dynamicLevi`: for any split torus `S ≤ G`, there is a
-     cocharacter `c` of `S` with `centralizerIdeal k A J = dynamicLeviIdeal k A c`.
-   * `isDomain_centralizer_of_isTorus`: `C_G(S)` is smooth, reduced, and connected.
+6. **Torus centralisers equal dynamic Levis**:
+   * `exists_cochar_centraliser_splitTorus_eq_dynamicLevi`: for any split torus `S ≤ G`, there is a
+     cocharacter `c` of `S` with `centraliserIdeal k A J = dynamicLeviIdeal k A c`.
+   * `isDomain_centraliser_of_isTorus`: `C_G(S)` is smooth, reduced, and connected.
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -45,7 +47,7 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-/-! ### Section 1: Smooth Dimension Equals Tangent Space Dimension -/
+/-! ### Smooth Dimension Equals Tangent Space Dimension -/
 
 section SmoothDimension
 
@@ -163,7 +165,7 @@ theorem isStandardSmoothOfRelativeDimension_zero_over_mvPolynomial
     { toPresentation := Qpres
       map := id
       map_inj := Function.injective_id }
-  -- Check `Qpre.aevalDifferential = P.aevalDifferential`, hence `Qpre.jacobian = P.jacobian`!
+  -- Check `Qpre.aevalDifferential = P.aevalDifferential`, hence `Qpre.jacobian = P.jacobian`.
   have hdiff : Qpre.aevalDifferential = P.aevalDifferential := by
     have _ : Fintype σ := Fintype.ofFinite σ
     apply (Pi.basisFun B σ).ext; intro i
@@ -199,7 +201,7 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
   let _ : Algebra P₀ B := ψ.toRingHom.toAlgebra
   have _ : IsScalarTower k P₀ B :=
     IsScalarTower.of_algebraMap_eq (fun r => (MvPolynomial.aeval_C _ r).symm)
-  -- `Nat.card τ = n`!
+  -- `Nat.card τ = n`.
   have hcard_τ : Fintype.card τ = n := by
     let e : ι ≃ σ ⊕ τ :=
       { toFun := fun i => if h : i ∈ Set.range P.map then Sum.inl h.choose else Sum.inr ⟨i, h⟩
@@ -226,13 +228,13 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
     have hdim : P.dimension = Nat.card ι - Nat.card σ := rfl
     rw [← Nat.card_eq_fintype_card]
     omega
-  -- `B` is standard smooth of rel dim 0 over `P₀`, hence étale and flat!
+  -- `B` is standard smooth of rel dim 0 over `P₀`, hence étale and flat.
   have _ : Algebra.IsStandardSmoothOfRelativeDimension 0 P₀ B :=
     isStandardSmoothOfRelativeDimension_zero_over_mvPolynomial P
   have _ : Algebra.Etale P₀ B := inferInstance
   have _ : Algebra.Smooth P₀ B := inferInstance
   have _ : Module.Flat P₀ B := Algebra.Smooth.flat P₀ B
-  -- Step 1: `algebraMap P₀ B` is injective (flat map from a domain to a nonzero domain!).
+  -- Step 1: `algebraMap P₀ B` is injective (flat map from a domain to a nonzero domain).
   have hψ_inj : Function.Injective (algebraMap P₀ B) := by
     rw [injective_iff_map_eq_zero]
     intro x hx
@@ -249,12 +251,12 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
     have h1 : (TensorProduct.rid P₀ B) ((1 : B) ⊗ₜ[P₀] (1 : P₀)) = 0 := by rw [h10, map_zero]
     simp only [TensorProduct.rid_tmul, one_smul] at h1
     exact one_ne_zero h1
-  -- Step 2: Base change to `K := FractionRing P₀` is étale, hence finite over `K`!
+  -- Step 2: Base change to `K := FractionRing P₀` is étale, hence finite over `K`.
   let K := FractionRing P₀
   have _ : Algebra.IsStandardSmoothOfRelativeDimension 0 K (K ⊗[P₀] B) := inferInstance
   have _ : Algebra.Etale K (K ⊗[P₀] B) := inferInstance
   have _ : Module.Finite K (K ⊗[P₀] B) := Algebra.FormallyUnramified.finite_of_free K (K ⊗[P₀] B)
-  -- The inclusion `B → K ⊗[P₀] B` is injective by flatness of `B` over `P₀`!
+  -- The inclusion `B → K ⊗[P₀] B` is injective by flatness of `B` over `P₀`.
   have hinc_inj : Function.Injective (Algebra.TensorProduct.includeRight (R := P₀) (A := K) (B := B)) := by
     have hinjK : Function.Injective (Algebra.linearMap P₀ K) := IsFractionRing.injective P₀ K
     have hr := Module.Flat.rTensor_preserves_injective_linearMap (M := B) _ hinjK
@@ -264,7 +266,7 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
       simpa [LinearMap.rTensor_tmul] using hb
     have h2 := congrArg (TensorProduct.lid P₀ B) (hr h1)
     simpa using h2
-  -- Step 3: Clear denominators of monic polynomials over `K` for a finite `k`-generating set of `B`!
+  -- Step 3: Clear denominators of monic polynomials over `K` for a finite `k`-generating set of `B`.
   obtain ⟨S, hSgen⟩ := ‹Algebra.FiniteType k B›.out
   have hint_elem : ∀ b : B, ∃ p : Polynomial K, p.Monic ∧
       Polynomial.aeval (Algebra.TensorProduct.includeRight (R := P₀) (A := K) (B := B) b) p = 0 :=
@@ -282,7 +284,7 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
     apply Finset.prod_ne_zero_iff.mpr; intro i _
     exact nonZeroDivisors.ne_zero (den b i).2
   have hψg_ne : algebraMap P₀ B g ≠ 0 := fun h => hg_ne (hψ_inj (h.trans (map_zero _).symm))
-  -- Localization away from `g` and `algebraMap P₀ B g`:
+  -- Localisation away from `g` and `algebraMap P₀ B g`:
   let P₀g := Localization.Away g
   let Bg := Localization.Away (algebraMap P₀ B g)
   let ψg : P₀g →+* Bg := Localization.awayMap (algebraMap P₀ B) g
@@ -297,7 +299,7 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
     refine ⟨⟨g ^ r, r, rfl⟩, hψ_inj ?_⟩
     simp only [map_mul, map_pow]
     simpa [hr, map_mul, mul_comm, mul_left_comm, mul_assoc] using heq
-  -- Canonical injective map `Bg → K ⊗[P₀] B`!
+  -- Canonical injective map `Bg → K ⊗[P₀] B`.
   have hunit_Kg : IsUnit ((Algebra.TensorProduct.includeRight (R := P₀) (A := K) (B := B)) (algebraMap P₀ B g)) := by
     have heq : Algebra.TensorProduct.includeRight (R := P₀) (A := K) (B := B) (algebraMap P₀ B g) =
         algebraMap P₀ K g ⊗ₜ[P₀] (1 : B) := by
@@ -354,7 +356,7 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
     change (1 : K) ⊗ₜ[P₀] (algebraMap P₀ B x) = algebraMap P₀ K x ⊗ₜ[P₀] (1 : B)
     rw [← mul_one (algebraMap P₀ B x), ← Algebra.smul_def,
       ← TensorProduct.smul_tmul (R := P₀) x (1 : K) (1 : B), Algebra.smul_def, mul_one]
-  -- Step 4: `ψg : P₀g →+* Bg` is integral!
+  -- Step 4: `ψg : P₀g →+* Bg` is integral.
   let _ : Algebra P₀g Bg := ψg.toAlgebra
   have hψg_int : ψg.IsIntegral := by
     -- Show the integral closure of `P₀g` in `Bg` is `⊤`:
@@ -365,7 +367,7 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
     rw [eq_top_iff]
     intro x _
     obtain ⟨b, ⟨_, m, rfl⟩, rfl⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers (algebraMap P₀ B g)) x
-    -- `mk' b (g^m) = (algebraMap B Bg b) * (algebraMap P₀g Bg (mk' 1 (g^m)))`!
+    -- `mk' b (g^m) = (algebraMap B Bg b) * (algebraMap P₀g Bg (mk' 1 (g^m)))`.
     have hsplit : IsLocalization.mk' (M := Submonoid.powers (algebraMap P₀ B g)) Bg b
           ⟨algebraMap P₀ B g ^ m, m, rfl⟩ =
         algebraMap B Bg b * algebraMap P₀g Bg
@@ -379,7 +381,7 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
       congr 1; ext; simp
     rw [hsplit]
     refine Subalgebra.mul_mem _ ?_ (algebraMap_mem _ _)
-    -- Now show `algebraMap B Bg b ∈ integralClosure P₀g Bg` for ALL `b : B` using `hSgen`!
+    -- Now show `algebraMap B Bg b ∈ integralClosure P₀g Bg` for all `b : B` using `hSgen`.
     have _ : IsScalarTower k P₀g Bg := IsScalarTower.of_algebraMap_eq (fun r => by
       change algebraMap k Bg r = ψg (algebraMap k P₀g r)
       rw [IsScalarTower.algebraMap_apply k P₀ P₀g, IsScalarTower.algebraMap_apply k B Bg,
@@ -392,7 +394,7 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
       rw [Algebra.adjoin_le_iff]
       intro b hb
       change _root_.IsIntegral P₀g (algebraMap B Bg b)
-      -- Every `den b i` divides `g`, so `den b i` is a unit in `P₀g`!
+      -- Every `den b i` divides `g`, so `den b i` is a unit in `P₀g`.
       have hden_unit : ∀ i ∈ Finset.range (p b).natDegree,
           IsUnit (algebraMap P₀ P₀g (den b i).1) := fun i hi => by
         have hdvd : (den b i).1 ∣ g :=
@@ -405,7 +407,7 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
           rw [← map_mul, ← hq]
         rw [hmul] at hgunit
         exact isUnit_of_mul_isUnit_left hgunit
-      -- Construct a monic polynomial `q : Polynomial P₀g` mapping to `p b` under `ιP₀g`!
+      -- Construct a monic polynomial `q : Polynomial P₀g` mapping to `p b` under `ιP₀g`.
       let q : Polynomial P₀g :=
         Polynomial.X ^ (p b).natDegree +
           ∑ i ∈ Finset.range (p b).natDegree,
@@ -489,13 +491,13 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
         rw [← hq_map, hq_monic.natDegree_map ιP₀g]
       rw [hdeg, ← Polynomial.aeval_eq_sum_range, hp_eval b]
     exact hsub (hSgen.symm ▸ Algebra.mem_top)
-  -- Step 5: Compute `algDim B = algDim Bg = algDim P₀g = algDim P₀ = Fintype.card τ = n`!
+  -- Step 5: Compute `algDim B = algDim Bg = algDim P₀g = algDim P₀ = Fintype.card τ = n`.
   have _ : Algebra.FiniteType P₀ P₀g := IsLocalization.finiteType_of_monoid_fg (Submonoid.powers g) P₀g
   have _ : Algebra.FiniteType k P₀g := Algebra.FiniteType.trans (R := k) (S := P₀) (A := P₀g) inferInstance inferInstance
   have _ : Algebra.FiniteType B Bg := IsLocalization.finiteType_of_monoid_fg (Submonoid.powers (algebraMap P₀ B g)) Bg
   have _ : Algebra.FiniteType k Bg := Algebra.FiniteType.trans (R := k) (S := B) (A := Bg) inferInstance inferInstance
-  have _ : Nontrivial P₀g := nontrivial_localization_away hg_ne
-  have _ : Nontrivial Bg := nontrivial_localization_away hψg_ne
+  have _ : Nontrivial P₀g := nontrivial_localisation_away hg_ne
+  have _ : Nontrivial Bg := nontrivial_localisation_away hψg_ne
   have hdim_eq : algDim Bg = algDim P₀g := by
     rw [algDim_eq_iff (k := k), ringKrullDim_eq_of_ringHom_isIntegral ψg hψg_inj hψg_int,
       ringKrullDim_eq_algDim (k := k)]
@@ -503,11 +505,11 @@ theorem algDim_eq_of_isStandardSmoothOfRelativeDimension
     let eτ : MvPolynomial τ k ≃+* MvPolynomial (Fin (Fintype.card τ)) k :=
       (MvPolynomial.renameEquiv k (Fintype.equivFin τ)).toRingEquiv
     rw [algDim_eq_of_ringEquiv eτ, algDim_mvPolynomial]
-  rw [← algDim_localization_away (k := k) hψg_ne, hdim_eq,
-    algDim_localization_away (k := k) hg_ne, hdim_P₀, hcard_τ]
+  rw [← algDim_localisation_away (k := k) hψg_ne, hdim_eq,
+    algDim_localisation_away (k := k) hg_ne, hdim_P₀, hcard_τ]
 
 /-- For a smooth finite-type integral domain `A` over `k` equipped with a `k`-algebra augmentation
-`ε : A →ₐ[k] k`, `Derivation k A k` (with `A` acting on `k` via `ε`) has `k`-dimension `algDim A`! -/
+`ε : A →ₐ[k] k`, `Derivation k A k` (with `A` acting on `k` via `ε`) has `k`-dimension `algDim A`. -/
 theorem finrank_derivation_eq_algDim_of_isDomain
     {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [IsDomain A] [Algebra k A]
     [Algebra.FiniteType k A] [Algebra.Smooth k A]
@@ -520,7 +522,7 @@ theorem finrank_derivation_eq_algDim_of_isDomain
   let _ : Algebra A k := ε.toRingHom.toAlgebra
   have _ : IsScalarTower k A k :=
     IsScalarTower.of_algebraMap_eq (fun r => (ε.commutes r).symm)
-  -- `m = ker ε` is maximal, hence prime; find `f ∉ m` such that `B := Localization.Away f` is standard smooth!
+  -- `m = ker ε` is maximal, hence prime; find `f ∉ m` such that `B := Localization.Away f` is standard smooth.
   let m : Ideal A := RingHom.ker ε.toRingHom
   have hm_max : m.IsMaximal :=
     RingHom.ker_isMaximal_of_surjective ε.toRingHom (fun c => ⟨algebraMap k A c, ε.commutes c⟩)
@@ -550,7 +552,7 @@ theorem finrank_derivation_eq_algDim_of_isDomain
         (hstd.out.choose_spec.choose_spec.choose_spec.2.some).rank_kaehlerDifferential
       exact Nat.cast_injective (R := Cardinal) (h1.symm.trans h2)
     rw [P.rank_kaehlerDifferential, hPdim]
-  -- Lift `ε : A →ₐ[k] k` to `εB : B →ₐ[k] k`!
+  -- Lift `ε : A →ₐ[k] k` to `εB : B →ₐ[k] k`.
   let εB : B →ₐ[k] k :=
     { toRingHom := IsLocalization.Away.lift f (IsUnit.mk0 (ε f) hεf_ne)
       commutes' := fun r => by
@@ -564,8 +566,8 @@ theorem finrank_derivation_eq_algDim_of_isDomain
     IsScalarTower.of_algebraMap_eq (fun r => (εB.commutes r).symm)
   have _ : IsScalarTower A B k :=
     IsScalarTower.of_algebraMap_eq (fun a => (hεB_alg a).symm)
-  -- Build a `k`-linear equivalence `Derivation k A k ≃ₗ[k] Derivation k B k` via `DualNumbers k`!
-  let toDualA : Derivation k A k → (A →ₐ[k] DualNumbers k) := fun D =>
+  -- Build a `k`-linear equivalence `Derivation k A k ≃ₗ[k] Derivation k B k` via `DualNumber k`.
+  let toDualA : Derivation k A k → (A →ₐ[k] DualNumber k) := fun D =>
     { toFun := fun a => TrivSqZeroExt.inl (ε a) + TrivSqZeroExt.inr (D a)
       map_one' := by simp [map_one]
       map_mul' := fun a b => by
@@ -600,11 +602,11 @@ theorem finrank_derivation_eq_algDim_of_isDomain
           TrivSqZeroExt.snd_inr, zero_add, TrivSqZeroExt.snd_one, smul_eq_mul, op_smul_eq_mul]
         field_simp [hεf_ne]
         ring
-  let liftDual : Derivation k A k → (B →ₐ[k] DualNumbers k) := fun D =>
+  let liftDual : Derivation k A k → (B →ₐ[k] DualNumber k) := fun D =>
     { toRingHom := IsLocalization.Away.lift f (hunit_dual D)
       commutes' := fun r => by
         change IsLocalization.Away.lift f (hunit_dual D) (algebraMap A B (algebraMap k A r)) =
-          algebraMap k (DualNumbers k) r
+          algebraMap k (DualNumber k) r
         rw [IsLocalization.Away.lift_eq]
         exact (toDualA D).commutes r }
   have hliftDual_fst : ∀ (D : Derivation k A k) (b : B),
@@ -655,8 +657,8 @@ theorem finrank_derivation_eq_algDim_of_isDomain
     rw [IsLocalization.Away.lift_eq]
     simp [toDualA]
   have hlift_res : ∀ D' : Derivation k B k, liftDer (resDer D') = D' := fun D' => by
-    -- Show `liftDual (resDer D')` equals the dual-number hom of `D'` by `IsLocalization.ringHom_ext`!
-    let toDualB : B →ₐ[k] DualNumbers k :=
+    -- Show `liftDual (resDer D')` equals the dual-number hom of `D'` by `IsLocalization.ringHom_ext`.
+    let toDualB : B →ₐ[k] DualNumber k :=
       { toFun := fun b => TrivSqZeroExt.inl (εB b) + TrivSqZeroExt.inr (D' b)
         map_one' := by simp [map_one]
         map_mul' := fun x y => by
@@ -682,7 +684,7 @@ theorem finrank_derivation_eq_algDim_of_isDomain
   let eDer : Derivation k B k ≃ₗ[k] Derivation k A k :=
     LinearEquiv.ofBijective resDer
       ⟨Function.LeftInverse.injective hlift_res, Function.RightInverse.surjective hres_lift⟩
-  -- Now `Derivation k B k ≃ₗ[k] (Ω[B⁄k] →ₗ[B] k) ≃ₗ[k] (Fin n → k)`!
+  -- Now `Derivation k B k ≃ₗ[k] (Ω[B⁄k] →ₗ[B] k) ≃ₗ[k] (Fin n → k)`.
   let eK : (Ω[B⁄k] →ₗ[B] k) ≃ₗ[k] Derivation k B k :=
     (KaehlerDifferential.linearMapEquivDerivation k B).restrictScalars k
   have _ : Module.Free B Ω[B⁄k] := inferInstance
@@ -707,7 +709,7 @@ theorem finrank_derivation_eq_algDim_of_isDomain
   refine ⟨Module.Finite.equiv eTotal.symm, ?_⟩
   rw [eTotal.finrank_eq, Module.finrank_fin_fun,
     ← algDim_eq_of_isStandardSmoothOfRelativeDimension (k := k) (B := B) n,
-    algDim_localization_away (k := k) hf_ne]
+    algDim_localisation_away (k := k) hf_ne]
 
 private theorem algDim_eq_finrank_pointDerivation_aux
     {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
@@ -723,9 +725,9 @@ private theorem algDim_eq_finrank_pointDerivation_aux
   have _ : Algebra.FiniteType k A₀ := Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k p₀)
     Ideal.Quotient.mk_surjective
   have _ : Algebra.Smooth k A₀ := smooth_of_reduced_hopfAlgebra
-  -- Step 1: Identify `PointDerivation k A ≃ₗ[k] PointDerivation k A₀`!
+  -- Step 1: Identify `PointDerivation k A ≃ₗ[k] PointDerivation k A₀`.
   -- Because `Localization.AtPrime (ker ε)` is a domain, `p₀` maps to `0` there; since `A` is
-  -- Noetherian, a single `f ∉ ker ε` annihilates `p₀`, so every `D : PointDerivation k A` kills `p₀`!
+  -- Noetherian, a single `f ∉ ker ε` annihilates `p₀`, so every `D : PointDerivation k A` kills `p₀`.
   let m : Ideal A := RingHom.ker ε.toRingHom
   have hm_max : m.IsMaximal :=
     RingHom.ker_isMaximal_of_surjective ε.toRingHom (fun c => ⟨algebraMap k A c, ε.commutes c⟩)
@@ -733,9 +735,9 @@ private theorem algDim_eq_finrank_pointDerivation_aux
   have _ : m.IsPrime := hm_max.isPrime
   have hp₀_le_m : p₀ ≤ m := identityComponentIdeal_le_ker_counit k A
   have _ : IsDomain (Localization.AtPrime m) :=
-    isDomain_localization_atPrime_of_formallySmooth (k := k) m
+    isDomain_localisation_atPrime_of_formallySmooth (k := k) m
   have hp₀_zero_loc : ∀ x ∈ p₀, algebraMap A (Localization.AtPrime m) x = 0 := by
-    -- In the domain `Localization.AtPrime m`, the minimal prime `p₀.map algebraMap` is `⊥`!
+    -- In the domain `Localization.AtPrime m`, the minimal prime `p₀.map algebraMap` is `⊥`.
     have hdisj : Disjoint (m.primeCompl : Set A) (p₀ : Set A) :=
       Set.disjoint_left.mpr fun s hs hsp => hs (hp₀_le_m hsp)
     have hmin_loc : Ideal.map (algebraMap A (Localization.AtPrime m)) p₀ ∈
@@ -810,7 +812,7 @@ private theorem algDim_eq_finrank_pointDerivation_aux
         obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
         rfl
       right_inv := fun D => by ext a; rfl }
-  -- Step 2: Identify `PointDerivation k A₀ ≃ₗ[k] Derivation k A₀ k`!
+  -- Step 2: Identify `PointDerivation k A₀ ≃ₗ[k] Derivation k A₀ k`.
   let ε₀ := Bialgebra.counitAlgHom k A₀
   let _ : Algebra A₀ k := ε₀.toRingHom.toAlgebra
   have _ : IsScalarTower k A₀ k :=
@@ -897,24 +899,24 @@ noncomputable def pointDerivationQuotEquiv {k A : Type u} [Field k] [CommRing A]
 
 end SmoothDimension
 
-/-! ### Section 2: Diagonalizable Centralizers (`centralizerIdeal = diagCentralizerIdeal`) -/
+/-! ### Diagonalisable Centralisers (`centraliserIdeal = diagCentraliserIdeal`) -/
 
 section DiagCentralizerBridge
 
 variable {k A M : Type u} [Field k] [CommRing A] [HopfAlgebra k A] [AddCommGroup M]
 
 /-- If `J : Ideal A` is a Hopf ideal with `e : (A ⧸ J) ≃ₐc[k] DiagHopf k M`, then the
-scheme-theoretic centralizer Hopf ideal `centralizerIdeal k A J` equals `diagCentralizerIdeal k A φ`
-for `φ := e.toBialgHom.comp (Bialgebra.Quotient.mkBialgHom J)`! -/
-theorem centralizerIdeal_eq_diagCentralizerIdeal (J : Ideal A) [J.IsHopfIdeal k]
+scheme-theoretic centraliser Hopf ideal `centraliserIdeal k A J` equals `diagCentraliserIdeal k A φ`
+for `φ := e.toBialgHom.comp (Bialgebra.Quotient.mkBialgHom J)`. -/
+theorem centraliserIdeal_eq_diagCentraliserIdeal (J : Ideal A) [J.IsHopfIdeal k]
     (e : (A ⧸ J) ≃ₐc[k] DiagHopf k M) :
-    centralizerIdeal k A J =
-      diagCentralizerIdeal k A (e.toBialgHom.comp (Bialgebra.Quotient.mkBialgHom (R := k) J)) := by
+    centraliserIdeal k A J =
+      diagCentraliserIdeal k A (e.toBialgHom.comp (Bialgebra.Quotient.mkBialgHom (R := k) J)) := by
   let φ : A →ₐc[k] DiagHopf k M := e.toBialgHom.comp (Bialgebra.Quotient.mkBialgHom (R := k) J)
   have hkills_iff : ∀ (T : Type u) [CommRing T] [Algebra k T] (g : WithConv (A →ₐ[k] T)),
-      KillsIdeal k A (centralizerIdeal k A J) g ↔ KillsIdeal k A (diagCentralizerIdeal k A φ) g := by
+      KillsIdeal k A (centraliserIdeal k A J) g ↔ KillsIdeal k A (diagCentraliserIdeal k A φ) g := by
     intro T _ _ g
-    rw [killsIdeal_centralizerIdeal_iff k A J g, killsIdeal_diagCentralizerIdeal_iff T φ g]
+    rw [killsIdeal_centraliserIdeal_iff k A J g, killsIdeal_diagCentraliserIdeal_iff T φ g]
     constructor
     · intro hcent
       have hdiag_kills : KillsIdeal k A J (diagCharT T φ) := fun x hx => by
@@ -997,43 +999,43 @@ theorem centralizerIdeal_eq_diagCentralizerIdeal (J : Ideal A) [J.IsHopfIdeal k]
       rw [← hcomm1, mul_inv_cancel_right]
   apply le_antisymm
   · intro x hx
-    let B := A ⧸ diagCentralizerIdeal k A φ
-    let π : WithConv (A →ₐ[k] B) := WithConv.toConv (Ideal.Quotient.mkₐ k (diagCentralizerIdeal k A φ))
-    have hkill_diag : KillsIdeal k A (diagCentralizerIdeal k A φ) π := fun y hy => by
-      change Ideal.Quotient.mk (diagCentralizerIdeal k A φ) y = 0
+    let B := A ⧸ diagCentraliserIdeal k A φ
+    let π : WithConv (A →ₐ[k] B) := WithConv.toConv (Ideal.Quotient.mkₐ k (diagCentraliserIdeal k A φ))
+    have hkill_diag : KillsIdeal k A (diagCentraliserIdeal k A φ) π := fun y hy => by
+      change Ideal.Quotient.mk (diagCentraliserIdeal k A φ) y = 0
       exact Ideal.Quotient.eq_zero_iff_mem.mpr hy
     have hkill_cent := (hkills_iff B π).mpr hkill_diag
     exact Ideal.Quotient.eq_zero_iff_mem.mp (hkill_cent x hx)
   · intro x hx
-    let B := A ⧸ centralizerIdeal k A J
-    let π : WithConv (A →ₐ[k] B) := WithConv.toConv (Ideal.Quotient.mkₐ k (centralizerIdeal k A J))
-    have hkill_cent : KillsIdeal k A (centralizerIdeal k A J) π := fun y hy => by
-      change Ideal.Quotient.mk (centralizerIdeal k A J) y = 0
+    let B := A ⧸ centraliserIdeal k A J
+    let π : WithConv (A →ₐ[k] B) := WithConv.toConv (Ideal.Quotient.mkₐ k (centraliserIdeal k A J))
+    have hkill_cent : KillsIdeal k A (centraliserIdeal k A J) π := fun y hy => by
+      change Ideal.Quotient.mk (centraliserIdeal k A J) y = 0
       exact Ideal.Quotient.eq_zero_iff_mem.mpr hy
     have hkill_diag := (hkills_iff B π).mp hkill_cent
     exact Ideal.Quotient.eq_zero_iff_mem.mp (hkill_diag x hx)
 
-/-- **Smoothness of `C_G(D)`** for any diagonalizable closed subgroup scheme `D = Spec (A ⧸ J)`
-inside a smooth affine group scheme `G = Spec A`! -/
-theorem formallySmooth_centralizer_of_diagEquiv [Algebra.FormallySmooth k A]
+/-- **Smoothness of `C_G(D)`** for any diagonalisable closed subgroup scheme `D = Spec (A ⧸ J)`
+inside a smooth affine group scheme `G = Spec A`. -/
+theorem formallySmooth_centraliser_of_diagEquiv [Algebra.FormallySmooth k A]
     (J : Ideal A) [J.IsHopfIdeal k] (e : (A ⧸ J) ≃ₐc[k] DiagHopf k M) :
-    Algebra.FormallySmooth k (A ⧸ centralizerIdeal k A J) := by
-  rw [centralizerIdeal_eq_diagCentralizerIdeal J e]
-  exact formallySmooth_diagCentralizer _
+    Algebra.FormallySmooth k (A ⧸ centraliserIdeal k A J) := by
+  rw [centraliserIdeal_eq_diagCentraliserIdeal J e]
+  exact formallySmooth_diagCentraliser _
 
-/-- **Reducedness of `C_G(D)`** for any diagonalizable closed subgroup scheme `D = Spec (A ⧸ J)`
-inside a smooth/reduced finite-type affine group scheme `G = Spec A` over `k = k̄`! -/
-theorem isReduced_centralizer_of_diagEquiv [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
+/-- **Reducedness of `C_G(D)`** for any diagonalisable closed subgroup scheme `D = Spec (A ⧸ J)`
+inside a smooth/reduced finite-type affine group scheme `G = Spec A` over `k = k̄`. -/
+theorem isReduced_centraliser_of_diagEquiv [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
     (J : Ideal A) [J.IsHopfIdeal k] (e : (A ⧸ J) ≃ₐc[k] DiagHopf k M) :
-    _root_.IsReduced (A ⧸ centralizerIdeal k A J) := by
+    _root_.IsReduced (A ⧸ centraliserIdeal k A J) := by
   have : Algebra.Smooth k A := smooth_of_reduced_hopfAlgebra
-  have : Algebra.FormallySmooth k (A ⧸ centralizerIdeal k A J) :=
-    formallySmooth_centralizer_of_diagEquiv J e
+  have : Algebra.FormallySmooth k (A ⧸ centraliserIdeal k A J) :=
+    formallySmooth_centraliser_of_diagEquiv J e
   exact isReduced_of_formallySmooth (k := k)
 
 end DiagCentralizerBridge
 
-/-! ### Section 3: Connectedness and Unipotence of `U_G(c)` -/
+/-! ### Connectedness and Unipotence of `U_G(c)` -/
 
 section DynamicUnipotentConnected
 
@@ -1044,12 +1046,12 @@ private lemma group_conj_comm {G : Type*} [Group G] (c₁ c₂ u : G) (hc : c₁
   rw [hc, mul_inv_rev]; group
 
 lemma cocharT_ofConv_eq (T : Type u) [CommRing T] [Algebra k T]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (a : A) :
+    (c : Cocharacter k (Spec[k] A)) (a : A) :
     (cocharT k T c).ofConv a = AddMonoidAlgebra.mapAlgHom ℤ (Algebra.ofId k T) (cocharBialgHom c a) := by
   change AddMonoidAlgebra.mapAlgHom ℤ (Algebra.ofId k T) (cocharAlg k c a) = _
   rw [← cocharBialgHom_toAlgHom]; rfl
 
-lemma cocharT_k_ofConv (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (a : A) :
+lemma cocharT_k_ofConv (c : Cocharacter k (Spec[k] A)) (a : A) :
     (cocharT k k c).ofConv a = cocharBialgHom c a := by
   rw [cocharT_ofConv_eq, show Algebra.ofId k k = AlgHom.id k k from Subsingleton.elim _ _,
     AddMonoidAlgebra.mapAlgHom_id, AlgHom.id_apply]
@@ -1096,7 +1098,7 @@ private lemma poly_finset_sum_coeff_k {ι : Type*} (s : Finset ι) (f : ι → P
   | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, Polynomial.coeff_add, ih]
 
 /-- Helper: if a reduced finite-type Hopf algebra `B` over `k = k̄` has every `k`-point killing
-`identityComponentIdeal k B`, then `B` is an integral domain (`Spec B` is connected)! -/
+`identityComponentIdeal k B`, then `B` is an integral domain (`Spec B` is connected). -/
 theorem isDomain_of_forall_kPoint_kills_identityComponent [IsAlgClosed k]
     [Algebra.FiniteType k A] [_root_.IsReduced A]
     (h : ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (identityComponentIdeal k A) g) :
@@ -1114,9 +1116,9 @@ theorem isDomain_of_forall_kPoint_kills_identityComponent [IsAlgClosed k]
 
 /-- **Connectedness of `U_G(c)`**: for any reduced finite-type Hopf algebra `A` over `k = k̄` and
 any cocharacter `c : 𝔾_m → G`, the coordinate ring `A ⧸ dynamicUnipotentIdeal k A c` is an
-integral domain (`U_G(c)` is connected)! -/
+integral domain (`U_G(c)` is connected). -/
 theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     IsDomain (A ⧸ dynamicUnipotentIdeal k A c) := by
   let IU := dynamicUnipotentIdeal k A c
   let B := A ⧸ IU
@@ -1125,7 +1127,7 @@ theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_roo
   have _ : _root_.IsReduced B := isReduced_dynamicUnipotent c
   apply isDomain_of_forall_kPoint_kills_identityComponent (k := k)
   intro uB
-  -- Lift `uB` to `u ∈ U_G(c)(k)` and take its `𝔸¹`-orbit `ψ : A →ₐ[k] Polynomial k`!
+  -- Lift `uB` to `u ∈ U_G(c)(k)` and take its `𝔸¹`-orbit `ψ : A →ₐ[k] Polynomial k`.
   let u : WithConv (A →ₐ[k] k) := WithConv.toConv (uB.ofConv.comp (Ideal.Quotient.mkₐ k IU))
   have hu_kills : KillsIdeal k A IU u := fun x hx => by
     change uB.ofConv (Ideal.Quotient.mk IU x) = 0
@@ -1133,7 +1135,7 @@ theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_roo
   have hu_uni : u ∈ uniSubgroup k k c := (killsIdeal_unipotent_iff k u).mp hu_kills
   obtain ⟨ψ, hψ_zero, hψ_poly⟩ := hu_uni
   -- Show `ψ` kills `IU`, i.e., `ψ ∈ uniSubgroup k (Polynomial k) c`? Even more directly:
-  -- check `orbitHom (Polynomial k) c ψ = convPost scale ψ` by pushing into `GmHopf (GmHopf k)`!
+  -- check `orbitHom (Polynomial k) c ψ = convPost scale ψ` by pushing into `GmHopf (GmHopf k)`.
   let Rts := GmHopf (Polynomial k)
   let scaleR : Polynomial k →ₐ[k] Rts := Polynomial.aeval (AddMonoidAlgebra.single (1 : ℤ) Polynomial.X)
   have hscale_coeff : ∀ (p : Polynomial k) (q : ℤ),
@@ -1181,7 +1183,7 @@ theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_roo
     dsimp only [ιP] at hq
     rw [AddMonoidAlgebra.coeff_mapAlgHom, AddMonoidAlgebra.coeff_mapAlgHom] at hq
     exact hq
-  -- Define `mulTT : GmHopf k →ₐ[k] GmHopf (GmHopf k)` sending `T^n ↦ s^n T^n`!
+  -- Define `mulTT : GmHopf k →ₐ[k] GmHopf (GmHopf k)` sending `T^n ↦ s^n T^n`.
   let mulTTG : Multiplicative ℤ →* GmHopf (GmHopf k) :=
     { toFun := fun n => AddMonoidAlgebra.single (Multiplicative.toAdd n)
         (AddMonoidAlgebra.single (Multiplicative.toAdd n) (1 : k))
@@ -1221,7 +1223,7 @@ theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_roo
     rw [hX, hmulTT_single]
     dsimp only [ιP]
     rw [AddMonoidAlgebra.mapAlgHom_single, hX]
-  -- Now verify `convPost ιP (orbitHom c ψ) = convPost mulTT (orbitHom c u)`!
+  -- Now verify `convPost ιP (orbitHom c ψ) = convPost mulTT (orbitHom c u)`.
   have hιP_orb : convPost k A ιP (orbitHom k (Polynomial k) c ψ) =
       convPost k A ιP (convPost k A scaleR ψ) := by
     have hRHS : convPost k A ιP (convPost k A scaleR ψ) =
@@ -1365,7 +1367,7 @@ theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_roo
     have h := AlgHom.congr_fun (congrArg WithConv.ofConv hιP_orb) a
     rw [convPost_ofConv_apply, convPost_ofConv_apply] at h
     exact h
-  -- Deduce `KillsIdeal k A IU ψ`!
+  -- Deduce `KillsIdeal k A IU ψ`.
   have hψ_kills : KillsIdeal k A IU ψ := by
     intro x hx
     refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
@@ -1388,9 +1390,9 @@ theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_roo
     · exact map_zero _
     · intro _ _ _ _ ha hb; rw [map_add, ha, hb, add_zero]
     · intro r _ _ hb; rw [smul_eq_mul, map_mul, hb, mul_zero]
-  -- Factor `ψ` through `ψB : B →ₐ[k] Polynomial k`!
+  -- Factor `ψ` through `ψB : B →ₐ[k] Polynomial k`.
   let ψB : B →ₐ[k] Polynomial k := Ideal.Quotient.liftₐ IU ψ.ofConv hψ_kills
-  -- `ker ψB` is a prime ideal of `B` contained in `ker εB`, so `identityComponentIdeal k B ≤ ker ψB`!
+  -- `ker ψB` is a prime ideal of `B` contained in `ker εB`, so `identityComponentIdeal k B ≤ ker ψB`.
   have hker_prime : (RingHom.ker ψB.toRingHom).IsPrime := RingHom.ker_isPrime ψB.toRingHom
   have hker_le_counit : RingHom.ker ψB.toRingHom ≤ RingHom.ker (Bialgebra.counitAlgHom k B).toRingHom := by
     intro b hb
@@ -1404,7 +1406,7 @@ theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_roo
   have hq_eq : q = identityComponentIdeal k B :=
     eq_identityComponentIdeal_of_mem_minimalPrimes k B hq_min (le_trans hq_le hker_le_counit)
   have hp₀_le_ker : identityComponentIdeal k B ≤ RingHom.ker ψB.toRingHom := hq_eq ▸ hq_le
-  -- Evaluate at `t = 1`: `aeval 1 ∘ ψB = uB`!
+  -- Evaluate at `t = 1`: `aeval 1 ∘ ψB = uB`.
   have hev1 : (Polynomial.aeval (1 : k)).comp ψB = uB.ofConv := by
     apply Ideal.Quotient.algHom_ext; apply AlgHom.ext; intro a
     change Polynomial.aeval (1 : k) (ψ.ofConv a) = u.ofConv a
@@ -1438,24 +1440,24 @@ theorem isDomain_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_roo
       rw [hc1, hu1, one_mul, inv_one, mul_one]
     rw [← hL, h1]
     exact AlgHom.congr_fun (congrArg WithConv.ofConv hR) a
-  -- Therefore `uB` kills `identityComponentIdeal k B`!
+  -- Therefore `uB` kills `identityComponentIdeal k B`.
   intro b hb
   rw [← AlgHom.congr_fun hev1 b, AlgHom.comp_apply]
   have h0 : ψB b = 0 := hp₀_le_ker hb
   rw [h0, map_zero]
 
-/-- Every `k`-point `u ∈ U_G(c)(k)` is a unipotent point (`IsUnipotentPoint u`)! -/
+/-- Every `k`-point `u ∈ U_G(c)(k)` is a unipotent point (`IsUnipotentPoint u`). -/
 theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     {u : WithConv (A →ₐ[k] k)} (hu : u ∈ uniSubgroup k k c) :
     IsUnipotentPoint u := by
   classical
   rw [isUnipotentPoint_iff_forall_subcomodule]
   intro W₀ hWfin
   let W := W₀.toSubmodule
-  -- Decompose `W` into `ℤ`-weight spaces for `c` using `cocharBialgHom c : A →ₐc[k] GmHopf k`!
+  -- Decompose `W` into `ℤ`-weight spaces for `c` using `cocharBialgHom c : A →ₐc[k] GmHopf k`.
   let φc := cocharBialgHom c
-  -- Helper: any `f : A →ₗ[k] k` acts on `W` via `act f w = (id_W ⊗ f) (coact w)`!
+  -- Helper: any `f : A →ₗ[k] k` acts on `W` via `act f w = (id_W ⊗ f) (coact w)`.
   let act : (A →ₗ[k] k) → (W →ₗ[k] W) := fun f =>
     (TensorProduct.rid k W).toLinearMap ∘ₗ f.lTensor W ∘ₗ W₀.toComodule.coact
   have hact_mul : ∀ (f₁ f₂ : A →ₗ[k] k),
@@ -1464,7 +1466,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
     intro f₁ f₂
     apply LinearMap.ext; intro w
     have hcoassoc := LinearMap.congr_fun W₀.toComodule.coassoc w
-    -- Apply `ev : (W ⊗ A) ⊗ A → W` (`(w ⊗ a) ⊗ b ↦ (f₁ a * f₂ b) • w`) to `hcoassoc`!
+    -- Apply `ev : (W ⊗ A) ⊗ A → W` (`(w ⊗ a) ⊗ b ↦ (f₁ a * f₂ b) • w`) to `hcoassoc`.
     let evL : (W ⊗[k] A) ⊗[k] A →ₗ[k] W :=
       (TensorProduct.rid k W).toLinearMap ∘ₗ f₂.lTensor W ∘ₗ
         (((TensorProduct.rid k W).toLinearMap ∘ₗ f₁.lTensor W).rTensor A)
@@ -1479,8 +1481,8 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
           LinearMap.lTensor_tmul, LinearMap.rTensor_tmul, TensorProduct.map_tmul,
           LinearMap.mul'_apply, TensorProduct.rid_tmul, smul_smul, mul_comm]
       | add t₁ t₂ h₁ h₂ => simp only [TensorProduct.add_tmul, map_add, h₁, h₂]
-    -- Wait: check order of `f₁` and `f₂` in `act f₁ ∘ act f₂`!
-    -- `act f₁ (act f₂ w)` applies `f₂` FIRST (to the outer `A` factor) and `f₁` SECOND (to the inner `A` factor)!
+    -- Check order of `f₁` and `f₂` in `act f₁ ∘ act f₂`.
+    -- `act f₁ (act f₂ w)` applies `f₂` first (to the outer `A` factor) and `f₁` second (to the inner `A` factor).
     have hL : evL (W₀.toComodule.coact.rTensor A (W₀.toComodule.coact w)) = act f₁ (act f₂ w) := by
       have hcomm : evL ∘ₗ W₀.toComodule.coact.rTensor A =
           act f₁ ∘ₗ (TensorProduct.rid k W).toLinearMap ∘ₗ f₂.lTensor W := by
@@ -1503,7 +1505,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
     exact LinearMap.congr_fun W₀.toComodule.counit w
   have hact_aut : ∀ g : WithConv (A →ₐ[k] k), act g.ofConv.toLinearMap = (W₀.toComodule.toAutHom g).toLinearMap :=
     fun _ => rfl
-  -- Define weight functionals `f_n := coeff n ∘ φc : A →ₗ[k] k` and projections `P n := act (f_n)`!
+  -- Define weight functionals `f_n := coeff n ∘ φc : A →ₗ[k] k` and projections `P n := act (f_n)`.
   let coeffL : ℤ → (GmHopf k →ₗ[k] k) := fun n =>
     { toFun := fun f => f.coeff n
       map_add' := fun _ _ => rfl
@@ -1515,7 +1517,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
         ((coeffL n).lTensor W (φc.toLinearMap.lTensor W (W₀.toComodule.coact w))) := fun n w => by
     dsimp only [P, act, fn]
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_comp, LinearMap.comp_apply]
-  -- Helper: convolution of `fn m` and `fn n`!
+  -- Helper: convolution of `fn m` and `fn n`.
   have hfn_conv : ∀ m n : ℤ,
       (LinearMap.mul' k k) ∘ₗ TensorProduct.map (fn m) (fn n) ∘ₗ Coalgebra.comul (R := k) =
         if m = n then fn n else 0 := by
@@ -1567,7 +1569,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
     split_ifs
     · rfl
     · apply LinearMap.ext; intro w; simp [act]
-  -- Find a finite set `S : Finset ℤ` supporting all weights of `W` (`∑ n ∈ S, P n = id`)!
+  -- Find a finite set `S : Finset ℤ` supporting all weights of `W` (`∑ n ∈ S, P n = id`).
   let bW := Module.finBasis k W
   have hW_fin_supp : ∃ S : Finset ℤ, (∀ n ∉ S, P n = 0) ∧ ∑ n ∈ S, P n = LinearMap.id := by
     have hsupp_tensor : ∀ z : W ⊗[k] GmHopf k, ∃ T : Finset ℤ,
@@ -1619,21 +1621,21 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
       exact LinearMap.congr_fun W₀.toComodule.counit (bW i)
   obtain ⟨S, hS_out, hS_sum⟩ := hW_fin_supp
   -- Key relation: for `u ∈ uniSubgroup k k c` (`polyT ψ = orbitHom c u`, `evalZeroT ψ = ε`),
-  -- let `L := W₀.toComodule.toAutHom u`! For all `m, n : ℤ`:
-  -- `P m ∘ₗ L ∘ₗ P n = act (fn m ⋆ u ⋆ fn n)`!
+  -- let `L := W₀.toComodule.toAutHom u`. For all `m, n : ℤ`:
+  -- `P m ∘ₗ L ∘ₗ P n = act (fn m ⋆ u ⋆ fn n)`.
   -- And what is `(fn m ⋆ u ⋆ fn n)` vs `(orbitHom k k c u).coeff (m - n)`?!
-  -- Actually, compute `P m ∘ₗ act (coeffL (m - n) ∘ₗ (orbitHom k k c u)) ∘ₗ P n`!!
+  -- Compute `P m ∘ₗ act (coeffL (m - n) ∘ₗ (orbitHom k k c u)) ∘ₗ P n`.
   -- Since `orbitHom k k c u = cocharT c * u * (cocharT c)⁻¹`:
-  -- `((orbitHom k k c u).ofConv a).coeff q = ∑_{a, b, c} ...`!
-  -- Wait: use `hact_mul` directly on `f_orbit q := coeffL q ∘ₗ (orbitHom k k c u).ofConv.toLinearMap`!
-  -- Let's compute `fn m ⋆ f_orbit q ⋆ fn n`? NO, even simpler:
-  -- For ANY `t : kˣ`, `W₀.toComodule.toAutHom (c(t)) = ∑ n ∈ S, (t : k)^n • P n`!
+  -- `((orbitHom k k c u).ofConv a).coeff q = ∑_{a, b, c} ...`.
+  -- Use `hact_mul` directly on `f_orbit q := coeffL q ∘ₗ (orbitHom k k c u).ofConv.toLinearMap`.
+  -- Let's compute `fn m ⋆ f_orbit q ⋆ fn n`? no, even simpler:
+  -- For any `t : kˣ`, `W₀.toComodule.toAutHom (c(t)) = ∑ n ∈ S, (t : k)^n • P n`.
   -- And `W₀.toComodule.toAutHom (c(t) * u * c(t)⁻¹) = (∑ m ∈ S, t^m • P m) ∘ L ∘ (∑ n ∈ S, t^{-n} • P n)`
-  -- `= ∑ m ∈ S, ∑ n ∈ S, t^{m - n} • (P m ∘ L ∘ P n)`!
-  -- On the other hand, `polyT ψ = orbitHom c u` gives for EVERY `t : kˣ`:
-  -- `W₀.toComodule.toAutHom (c(t) * u * c(t)⁻¹) = act (aeval (t : k) ∘ ψ)`!
+  -- `= ∑ m ∈ S, ∑ n ∈ S, t^{m - n} • (P m ∘ L ∘ P n)`.
+  -- On the other hand, `polyT ψ = orbitHom c u` gives for every `t : kˣ`:
+  -- `W₀.toComodule.toAutHom (c(t) * u * c(t)⁻¹) = act (aeval (t : k) ∘ ψ)`.
   obtain ⟨ψ, hψ_zero, hψ_poly⟩ := hu
-  -- Define `ψr r : A →ₗ[k] k` = `r`-th polynomial coefficient of `ψ`!
+  -- Define `ψr r : A →ₗ[k] k` = `r`-th polynomial coefficient of `ψ`.
   let ψr : ℕ → (A →ₗ[k] k) := fun r =>
     { toFun := fun a => (ψ.ofConv a).coeff r
       map_add' := fun a b => by simp [map_add]
@@ -1645,7 +1647,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
     have h := AlgHom.congr_fun (congrArg WithConv.ofConv (MonoidHom.mem_ker.mp hψ_zero)) a
     rw [convPost_ofConv_apply] at h
     simpa [ψr, evalZeroT, Polynomial.coeff_zero_eq_eval_zero] using h
-  -- Evaluate `hψ_poly` at ANY `t : kˣ` using `GmHopf.evalUnit k t`!
+  -- Evaluate `hψ_poly` at any `t : kˣ` using `GmHopf.evalUnit k t`.
   let evT : kˣ → (GmHopf k →ₐ[k] k) := fun t => GmHopf.evalUnit k t
   let ct : kˣ → WithConv (A →ₐ[k] k) := fun t => convPost k A (evT t) (cocharT k k c)
   have hct_act : ∀ t : kˣ, (W₀.toComodule.toAutHom (ct t)).toLinearMap =
@@ -1727,7 +1729,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
     rw [hinv, hct_act t⁻¹]
     refine Finset.sum_congr rfl fun n _ => ?_
     simp [zpow_neg]
-  -- Now compare `P m ∘ₗ (c(t) * u * c(t)⁻¹) ∘ₗ P n` on both sides for every `t : kˣ`!
+  -- Now compare `P m ∘ₗ (c(t) * u * c(t)⁻¹) ∘ₗ P n` on both sides for every `t : kˣ`.
   let L : W →ₗ[k] W := (W₀.toComodule.toAutHom u).toLinearMap
   have hconj_t : ∀ (t : kˣ) (m n : ℤ),
       ((t : k) ^ (m - n)) • (P m ∘ₗ L ∘ₗ P n) =
@@ -1790,7 +1792,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
         rw [div_eq_mul_inv, mul_comm]
       · simp only [hn, ↓reduceIte, hS_out n hn, smul_zero, LinearMap.comp_zero]
     · simp only [hm, ↓reduceIte, hS_out m hm, smul_zero, LinearMap.zero_comp]
-  -- Express RHS of `hconj_t` as a polynomial in `t`: pick a uniform degree bound `D : ℕ` for `ψ` on `W`!
+  -- Express RHS of `hconj_t` as a polynomial in `t`: pick a uniform degree bound `D : ℕ` for `ψ` on `W`.
   have hpoly_rhs : ∃ D : ℕ, ∀ (t : kˣ),
       act ((Polynomial.aeval (t : k)).toLinearMap ∘ₗ ψ.ofConv.toLinearMap) =
         ∑ r ∈ Finset.range (D + 1), ((t : k) ^ r) • act (ψr r) := by
@@ -1823,7 +1825,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
     rw [LinearMap.sum_apply]
     exact hdi i D (Finset.le_sup (Finset.mem_univ i)) (t : k)
   obtain ⟨D, hD⟩ := hpoly_rhs
-  -- Now compare polynomials over the infinite field `k`!
+  -- Now compare polynomials over the infinite field `k`.
   have hlt_zero : ∀ m n : ℤ, m < n → P m ∘ₗ L ∘ₗ P n = 0 := by
     intro m n hmn
     have hk : ∃ k' : ℕ, 0 < k' ∧ n - m = (k' : ℤ) := ⟨(n - m).toNat, by omega, by omega⟩
@@ -1930,7 +1932,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
       rw [hψ0, hact_counit, LinearMap.id_comp, hP_proj]
       simp
     simpa [cL, Module.Basis.coord_apply] using h0.trans hcR0
-  -- Deduce `IsNilpotent (L - 1)`!
+  -- Deduce `IsNilpotent (L - 1)`.
   let N : Module.End k W := L - LinearMap.id
   have hN_strict : ∀ m n : ℤ, m ≤ n → P m ∘ₗ N ∘ₗ P n = 0 := by
     intro m n hmn
@@ -1987,10 +1989,10 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
 
 /-- **Unipotence of `U_G(c)`**: for any reduced finite-type Hopf algebra `A` over `k = k̄` and
 any cocharacter `c : 𝔾_m → G`, `U_G(c) = Spec (A ⧸ dynamicUnipotentIdeal k A c)` is a unipotent
-algebraic group (`IsUnipotent k (dynamicUnipotentScheme k A c).carrier`)! -/
+algebraic group (`IsUnipotent k (dynamicUnipotentScheme k A c).carrier`). -/
 theorem isUnipotent_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    IsUnipotent k ((Spec ↧(A ⧸ dynamicUnipotentIdeal k A c)).asOver (Spec ↧k)) := by
+    (c : Cocharacter k (Spec[k] A)) :
+    IsUnipotent k (Spec[k] (A ⧸ dynamicUnipotentIdeal k A c)) := by
   let IU := dynamicUnipotentIdeal k A c
   have _ : Algebra.FiniteType k (A ⧸ IU) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k IU) Ideal.Quotient.mk_surjective
@@ -2005,7 +2007,7 @@ theorem isUnipotent_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_
   have hu_unip : IsUnipotentPoint u :=
     isUnipotentPoint_of_mem_uniSubgroup c ((killsIdeal_unipotent_iff k u).mp hu_kills)
   -- Push unipotence along the surjective bialgebra hom `π` (actually `uQ ↦ u` is injective on points,
-  -- and `jordan_map_bialgHom π uQ` gives `uQ = jordanUnipotent uQ` from `u = jordanUnipotent u`!)
+  -- and `jordan_map_bialgHom π uQ` gives `uQ = jordanUnipotent uQ` from `u = jordanUnipotent u`)
   have hmap := (jordan_map_bialgHom π uQ).2
   have hpush_inj : ∀ g₁ g₂ : WithConv ((A ⧸ IU) →ₐ[k] k),
       WithConv.toConv (g₁.ofConv.comp π.toAlgHom) = WithConv.toConv (g₂.ofConv.comp π.toAlgHom) →
@@ -2016,7 +2018,7 @@ theorem isUnipotent_dynamicUnipotent [IsAlgClosed k] [Algebra.FiniteType k A] [_
 
 end DynamicUnipotentConnected
 
-/-! ### Section 4: Lie Algebra Weight Decomposition & Dimension Sums -/
+/-! ### Lie Algebra Weight Decomposition & Dimension Sums -/
 
 section LieWeightDecomposition
 
@@ -2025,7 +2027,7 @@ open scoped MonObj
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
 /-- Helper: `cocharAlg k c.neg = (GmHopf.powAlgHom k (-1)).comp (cocharAlg k c)`. -/
-lemma cocharAlg_neg (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+lemma cocharAlg_neg (c : Cocharacter k (Spec[k] A)) :
     cocharAlg k c.neg = (GmHopf.powAlgHom k (-1)).comp (cocharAlg k c) := by
   apply WithConv.toConv_injective
   apply (Spec.mapMulEquiv (R := k) (S := A) (T := GmHopf k)).injective
@@ -2079,9 +2081,9 @@ lemma gmInvAlgHom_coeff {k T : Type u} [CommRing k] [CommRing T] [Algebra k T]
     · have h' : -n ≠ m := fun heq => h (by omega)
       rw [Finsupp.single_eq_of_ne h, Finsupp.single_eq_of_ne h']
 
-/-- `orbitHom` for `-c` is obtained by composing `orbitHom` for `c` with `gmInvAlgHom` (`T ↦ T⁻¹`)! -/
+/-- `orbitHom` for `-c` is obtained by composing `orbitHom` for `c` with `gmInvAlgHom` (`T ↦ T⁻¹`). -/
 lemma orbitHom_neg (T : Type u) [CommRing T] [Algebra k T]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (g : WithConv (A →ₐ[k] T)) :
+    (c : Cocharacter k (Spec[k] A)) (g : WithConv (A →ₐ[k] T)) :
     orbitHom k T c.neg g = convPost k A (gmInvAlgHom k T) (orbitHom k T c g) := by
   dsimp only [orbitHom, MonoidHom.coe_mk, OneHom.coe_mk]
   rw [map_mul, map_mul, map_inv]
@@ -2108,16 +2110,16 @@ lemma orbitHom_neg (T : Type u) [CommRing T] [Algebra k T]
     rw [gmInvAlgHom_single, neg_zero]
   rw [hchar, ← hconst]
 
-/-- **Negation identity for `dynCoeff`**: `dynCoeff k c.neg n a = dynCoeff k c (-n) a`! -/
-lemma dynCoeff_neg (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) (a : A) :
+/-- **Negation identity for `dynCoeff`**: `dynCoeff k c.neg n a = dynCoeff k c (-n) a`. -/
+lemma dynCoeff_neg (c : Cocharacter k (Spec[k] A)) (n : ℤ) (a : A) :
     dynCoeff k c.neg n a = dynCoeff k c (-n) a := by
   change ((orbitHom k A c.neg (WithConv.toConv (AlgHom.id k A))).ofConv a).coeff n =
     ((orbitHom k A c (WithConv.toConv (AlgHom.id k A))).ofConv a).coeff (-n)
   rw [orbitHom_neg, convPost_ofConv_apply, gmInvAlgHom_coeff]
 
 /-- **Completeness of `dynCoeff`**: summing `dynCoeff k c n a` over all `n` in the support of the
-universal orbit recovers `a`! -/
-lemma dynCoeff_sum (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (a : A) :
+universal orbit recovers `a`. -/
+lemma dynCoeff_sum (c : Cocharacter k (Spec[k] A)) (a : A) :
     ∑ n ∈ ((orbitHom k A c (WithConv.toConv (AlgHom.id k A))).ofConv a).coeff.support,
       dynCoeff k c n a = a := by
   let ev1 : GmHopf A →ₐ[k] A :=
@@ -2183,14 +2185,14 @@ lemma dynCoeff_sum (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (a : A) 
   exact h1
 
 /-- **Idempotence & orthogonality of `dynCoeff`**:
-`dynCoeff k c n (dynCoeff k c m a) = if m = n then dynCoeff k c m a else 0`! -/
-lemma dynCoeff_comp (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (m n : ℤ) (a : A) :
+`dynCoeff k c n (dynCoeff k c m a) = if m = n then dynCoeff k c m a else 0`. -/
+lemma dynCoeff_comp (c : Cocharacter k (Spec[k] A)) (m n : ℤ) (a : A) :
     dynCoeff k c n (dynCoeff k c m a) = if m = n then dynCoeff k c m a else 0 := by
   let R₁ := GmHopf A
   let R₂ := GmHopf R₁
   let idA : WithConv (A →ₐ[k] A) := WithConv.toConv (AlgHom.id k A)
   let orbA : WithConv (A →ₐ[k] R₁) := orbitHom k A c idA
-  -- Define `mulTT : GmHopf A →ₐ[k] GmHopf (GmHopf A)` sending `single q x ↦ single q (single q x)`!
+  -- Define `mulTT : GmHopf A →ₐ[k] GmHopf (GmHopf A)` sending `single q x ↦ single q (single q x)`.
   let τ₁ : R₁ →ₐ[k] R₂ := AddMonoidAlgebra.singleZeroAlgHom
   let τ₂ : R₁ →ₐ[k] R₂ := AddMonoidAlgebra.mapAlgHom ℤ AddMonoidAlgebra.singleZeroAlgHom
   let mulTTG : Multiplicative ℤ →* R₂ :=
@@ -2241,7 +2243,7 @@ lemma dynCoeff_comp (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (m n : 
         split_ifs
         · rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne hmq]
         · rfl
-  -- Verify `orbitHom k R₁ c orbA = convPost k A mulTT orbA`!
+  -- Verify `orbitHom k R₁ c orbA = convPost k A mulTT orbA`.
   let φc := cocharBialgHom c
   have hmul_c : convPost k A mulTT (cocharT k A c) =
       convPost k A τ₂ (cocharT k A c) * convPost k A τ₁ (cocharT k A c) := by
@@ -2318,8 +2320,8 @@ lemma dynCoeff_comp (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (m n : 
   rw [orbitHom_coeff, orbitHom_coeff, convPost_ofConv_apply, hmulTT_coeff] at hcoeff
   exact hcoeff
 
-/-- Weight-`n` projection `pdWeightProj c n` on `PointDerivation k A`, sending `D ↦ D ∘ dynCoeff k c n`! -/
-noncomputable def pdWeightProj (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) :
+/-- Weight-`n` projection `pdWeightProj c n` on `PointDerivation k A`, sending `D ↦ D ∘ dynCoeff k c n`. -/
+noncomputable def pdWeightProj (c : Cocharacter k (Spec[k] A)) (n : ℤ) :
     PointDerivation k A →ₗ[k] PointDerivation k A where
   toFun D :=
     { toLinearMap := D.toLinearMap ∘ₗ diagConjCoeff (cocharULift c) (ULift.up n)
@@ -2382,13 +2384,13 @@ noncomputable def pdWeightProj (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k
       r * D (diagConjCoeff (cocharULift c) (ULift.up n) a)
     rfl
 
-lemma pdWeightProj_apply (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ)
+lemma pdWeightProj_apply (c : Cocharacter k (Spec[k] A)) (n : ℤ)
     (D : PointDerivation k A) (a : A) :
     pdWeightProj c n D a = D (dynCoeff k c n a) := by
   change D (diagConjCoeff (cocharULift c) (ULift.up n) a) = D (dynCoeff k c n a)
   rw [dynCoeff_eq_diagConjCoeff]
 
-lemma pdWeightProj_comp (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (m n : ℤ)
+lemma pdWeightProj_comp (c : Cocharacter k (Spec[k] A)) (m n : ℤ)
     (D : PointDerivation k A) :
     pdWeightProj c m (pdWeightProj c n D) = if m = n then pdWeightProj c n D else 0 := by
   ext a
@@ -2398,7 +2400,7 @@ lemma pdWeightProj_comp (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (m 
   · simp
 
 lemma exists_finset_pdWeightProj_eq_zero [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     ∃ S : Finset ℤ, ∀ (D : PointDerivation k A) (n : ℤ), n ∉ S → pdWeightProj c n D = 0 := by
   classical
   obtain ⟨T, hT⟩ := ‹Algebra.FiniteType k A›.out
@@ -2420,7 +2422,7 @@ lemma exists_finset_pdWeightProj_eq_zero [Algebra.FiniteType k A]
   ext a
   exact hzero a (hT.symm ▸ Algebra.mem_top)
 
-lemma pdWeightProj_sum (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma pdWeightProj_sum (c : Cocharacter k (Spec[k] A))
     {S : Finset ℤ} (hS : ∀ (D : PointDerivation k A) (n : ℤ), n ∉ S → pdWeightProj c n D = 0)
     (D : PointDerivation k A) :
     ∑ n ∈ S, pdWeightProj c n D = D := by
@@ -2446,7 +2448,7 @@ lemma pdWeightProj_sum (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
   simp_rw [pdWeightProj_apply]
   rw [← map_sum, dynCoeff_sum]
 
-lemma mem_pointDerivationKill_dynamicLevi_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma mem_pointDerivationKill_dynamicLevi_iff (c : Cocharacter k (Spec[k] A))
     (D : PointDerivation k A) :
     D ∈ pointDerivationKill (k := k) (dynamicLeviIdeal k A c) ↔
       ∀ n : ℤ, n ≠ 0 → pdWeightProj c n D = 0 := by
@@ -2468,7 +2470,7 @@ lemma mem_pointDerivationKill_dynamicLevi_iff (c : Cocharacter k ((Spec ↧A).as
         (killsIdeal_levi_iff (T := k) (1 : WithConv (A →ₐ[k] k))).mpr (one_mem _) y hy_mem
       rw [hy0, mul_zero]
 
-lemma mem_pointDerivationKill_dynamicParabolic_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma mem_pointDerivationKill_dynamicParabolic_iff (c : Cocharacter k (Spec[k] A))
     (D : PointDerivation k A) :
     D ∈ pointDerivationKill (k := k) (dynamicParabolicIdeal k A c) ↔
       ∀ n : ℤ, n < 0 → pdWeightProj c n D = 0 := by
@@ -2490,7 +2492,7 @@ lemma mem_pointDerivationKill_dynamicParabolic_iff (c : Cocharacter k ((Spec ↧
         (killsIdeal_parabolic_iff (T := k) (1 : WithConv (A →ₐ[k] k))).mpr (one_mem _) y hy_mem
       rw [hy0, mul_zero]
 
-lemma mem_pointDerivationKill_dynamicUnipotent_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma mem_pointDerivationKill_dynamicUnipotent_iff (c : Cocharacter k (Spec[k] A))
     (D : PointDerivation k A) :
     D ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) ↔
       ∀ n : ℤ, n ≤ 0 → pdWeightProj c n D = 0 := by
@@ -2518,7 +2520,7 @@ lemma mem_pointDerivationKill_dynamicUnipotent_iff (c : Cocharacter k ((Spec ↧
         (killsIdeal_unipotent_iff (T := k) (1 : WithConv (A →ₐ[k] k))).mpr (one_mem _) y hy_mem
       rw [hy0, mul_zero]
 
-lemma mem_pointDerivationKill_dynamicUnipotent_neg_iff (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma mem_pointDerivationKill_dynamicUnipotent_neg_iff (c : Cocharacter k (Spec[k] A))
     (D : PointDerivation k A) :
     D ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c.neg) ↔
       ∀ n : ℤ, 0 ≤ n → pdWeightProj c n D = 0 := by
@@ -2539,9 +2541,9 @@ lemma mem_pointDerivationKill_dynamicUnipotent_neg_iff (c : Cocharacter k ((Spec
     rw [dynCoeff_neg]
     exact ha
 
-/-- **Lie algebra triangular decomposition** `Lie(G) ≃ₗ[k] Lie(U_G(-c)) × Lie(L_G(c)) × Lie(U_G(c))`! -/
-noncomputable def pointDerivation_dynamic_equiv [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+/-- **Lie algebra triangular decomposition** `Lie(G) ≃ₗ[k] Lie(U_G(-c)) × Lie(L_G(c)) × Lie(U_G(c))`. -/
+noncomputable def pointDerivationDynamicEquiv [Algebra.FiniteType k A]
+    (c : Cocharacter k (Spec[k] A)) :
     PointDerivation k A ≃ₗ[k]
       PointDerivation k (A ⧸ dynamicUnipotentIdeal k A c.neg) ×
       PointDerivation k (A ⧸ dynamicLeviIdeal k A c) ×
@@ -2673,9 +2675,9 @@ noncomputable def pointDerivation_dynamic_equiv [Algebra.FiniteType k A]
   exact eKill.trans (e1.prodCongr (e2.prodCongr e3))
 
 /-- **Dimension sum for the open cell**: for any reduced finite-type Hopf algebra `A` over `k = k̄`,
-`algDim U_G(-c) + algDim L_G(c) + algDim U_G(c) = algDim G`! -/
+`algDim U_G(-c) + algDim L_G(c) + algDim U_G(c) = algDim G`. -/
 theorem algDim_dynamicUnipotent_neg_add_levi_add_pos [IsAlgClosed k] [Algebra.FiniteType k A]
-    [_root_.IsReduced A] (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    [_root_.IsReduced A] (c : Cocharacter k (Spec[k] A)) :
     algDim (A ⧸ dynamicUnipotentIdeal k A c.neg) +
       algDim (A ⧸ dynamicLeviIdeal k A c) +
       algDim (A ⧸ dynamicUnipotentIdeal k A c) = algDim A := by
@@ -2696,13 +2698,13 @@ theorem algDim_dynamicUnipotent_neg_add_levi_add_pos [IsAlgClosed k] [Algebra.Fi
   have hdimL := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicLeviIdeal k A c)
   have hfinUp : Module.Finite k (PointDerivation k (A ⧸ dynamicUnipotentIdeal k A c)) := inferInstance
   have hdimUp := algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ dynamicUnipotentIdeal k A c)
-  have heq := (pointDerivation_dynamic_equiv (k := k) c).finrank_eq
+  have heq := (pointDerivationDynamicEquiv (k := k) c).finrank_eq
   rw [Module.finrank_prod, Module.finrank_prod] at heq
   omega
 
 end LieWeightDecomposition
 
-/-! ### Section 5: The Open Cell and Connectedness of `L_G(c)` and `P_G(c)` -/
+/-! ### The Open Cell and Connectedness of `L_G(c)` and `P_G(c)` -/
 
 section OpenCellAndConnectedness
 
@@ -2710,9 +2712,9 @@ open scoped MonObj
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
-/-- Direct algebraic proof that `U_G(-c)(k) ∩ P_G(c)(k) = {1}`! -/
+/-- Direct algebraic proof that `U_G(-c)(k) ∩ P_G(c)(k) = {1}`. -/
 lemma eq_one_of_mem_uniSubgroup_neg_of_mem_parSubgroup
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     {g : WithConv (A →ₐ[k] k)}
     (hu : g ∈ uniSubgroup k k c.neg) (hp : g ∈ parSubgroup k k c) : g = 1 := by
   obtain ⟨hu_neg, hu_zero⟩ := (mem_uniSubgroup_iff k k c.neg g).mp hu
@@ -2740,9 +2742,9 @@ lemma eq_one_of_mem_uniSubgroup_neg_of_mem_parSubgroup
     rw [hc0, map_zero] at hzero_0
     rw [hsum0, hzero_0]
 
-/-- Direct algebraic proof that `L_G(c)(k) ∩ U_G(c)(k) = {1}`! -/
+/-- Direct algebraic proof that `L_G(c)(k) ∩ U_G(c)(k) = {1}`. -/
 lemma eq_one_of_mem_leviSubgroup_of_mem_uniSubgroup
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     {g : WithConv (A →ₐ[k] k)}
     (hl : g ∈ leviSubgroup k k c) (hu : g ∈ uniSubgroup k k c) : g = 1 := by
   have hl_ne := (mem_leviSubgroup_iff k k c g).mp hl
@@ -2763,9 +2765,9 @@ lemma eq_one_of_mem_leviSubgroup_of_mem_uniSubgroup
     rw [hsum0]
     simpa using hε
 
-/-- `L_G(c)(k)` normalizes `U_G(-c)(k)`! -/
+/-- `L_G(c)(k)` normalises `U_G(-c)(k)`. -/
 lemma mem_uniSubgroup_neg_conj_of_mem_leviSubgroup
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     {l u : WithConv (A →ₐ[k] k)}
     (hl : l ∈ leviSubgroup k k c) (hu : u ∈ uniSubgroup k k c.neg) :
     l * u * l⁻¹ ∈ uniSubgroup k k c.neg := by
@@ -2793,7 +2795,7 @@ lemma mem_uniSubgroup_neg_conj_of_mem_leviSubgroup
 /-- Abstract open-cell dominance lemma for a triple product `Spec B₁ × Spec B₂ × Spec B₃ → Spec A`
 (avoids typeclass unfolding on nested quotients): if the multiplication map is injective on
 `k`-points and `algDim B₁ + algDim B₂ + algDim B₃ = algDim A`, its image contains a nonempty
-basic open `D(f)` of `G(k)`! -/
+basic open `D(f)` of `G(k)`. -/
 private lemma exists_basicOpen_of_triple_mul [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
     {B₁ B₂ B₃ : Type u}
     [CommRing B₁] [IsDomain B₁] [Algebra k B₁] [Algebra.FiniteType k B₁]
@@ -2922,9 +2924,9 @@ private lemma exists_basicOpen_of_triple_mul [IsAlgClosed k] [Algebra.FiniteType
 
 /-- **Connectedness of `L_G(c)`**: for any connected reduced finite-type Hopf algebra `A`
 (`IsDomain A`) over `k = k̄` and any cocharacter `c : 𝔾_m → G`, `L_G(c) = Spec (A ⧸ dynamicLeviIdeal k A c)`
-is connected (`IsDomain (A ⧸ dynamicLeviIdeal k A c)`)! -/
+is connected (`IsDomain (A ⧸ dynamicLeviIdeal k A c)`). -/
 theorem isDomain_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     IsDomain (A ⧸ dynamicLeviIdeal k A c) := by
   let IUm := dynamicUnipotentIdeal k A c.neg
   let IL := dynamicLeviIdeal k A c
@@ -2950,7 +2952,7 @@ theorem isDomain_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain 
   let πL : A →ₐ[k] AL := Ideal.Quotient.mkₐ k IL
   let πL0 : A →ₐ[k] AL0 := (Ideal.Quotient.mkₐ k pL).comp πL
   let πUp : A →ₐ[k] AUp := Ideal.Quotient.mkₐ k IUp
-  -- Uniqueness of decomposition `u⁻ * l * u⁺` for `u⁻ ∈ U_G(-c)(k)`, `l ∈ L_G(c)(k)`, `u⁺ ∈ U_G(c)(k)`!
+  -- Uniqueness of decomposition `u⁻ * l * u⁺` for `u⁻ ∈ U_G(-c)(k)`, `l ∈ L_G(c)(k)`, `u⁺ ∈ U_G(c)(k)`.
   have huniq_decomp : ∀ {u₁m u₂m l₁ l₂ u₁p u₂p : WithConv (A →ₐ[k] k)},
       u₁m ∈ uniSubgroup k k c.neg → u₂m ∈ uniSubgroup k k c.neg →
       l₁ ∈ leviSubgroup k k c → l₂ ∈ leviSubgroup k k c →
@@ -2989,7 +2991,7 @@ theorem isDomain_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain 
     subst hl_eq
     have hu_eq : u₁p = u₂p := mul_left_cancel hlu
     exact ⟨rfl, rfl, hu_eq⟩
-  -- Apply the open-cell dominance lemma!
+  -- Apply the open-cell dominance lemma.
   have hdim_sum : algDim AUm + algDim AL0 + algDim AUp = algDim A := by
     rw [algDim_quotient_identityComponentIdeal (k := k) (A := AL)]
     exact algDim_dynamicUnipotent_neg_add_levi_add_pos c
@@ -3016,7 +3018,7 @@ theorem isDomain_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain 
       exact AlgHom.congr_fun (congrArg WithConv.ofConv h2) a
     · apply Ideal.Quotient.algHom_ext; apply AlgHom.ext; intro a
       exact AlgHom.congr_fun (congrArg WithConv.ofConv h3) a)
-  -- Step 4: Every `k`-point `lB` of `AL = A / IL` kills `pL = identityComponentIdeal k AL`!
+  -- Step 4: Every `k`-point `lB` of `AL = A / IL` kills `pL = identityComponentIdeal k AL`.
   apply isDomain_of_forall_kPoint_kills_identityComponent (k := k) (A := AL)
   intro lB
   let l : WithConv (A →ₐ[k] k) := WithConv.toConv (lB.ofConv.comp πL)
@@ -3079,11 +3081,11 @@ theorem isDomain_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain 
   have hl_eq : l₁ = l * l₂ :=
     (huniq_decomp hu₁m_mem (mem_uniSubgroup_neg_conj_of_mem_leviSubgroup c hl_levi hu₂m_mem)
       hl₁_mem (mul_mem hl_levi hl₂_mem) hu₁p_mem hu₂p_mem (hg_eq1'.symm.trans hg_eq2')).2.1
-  -- Pull `l₁ = l * l₂` back to `AL`: `lB = l₁B * l₂B⁻¹`!
+  -- Pull `l₁ = l * l₂` back to `AL`: `lB = l₁B * l₂B⁻¹`.
   let πLB : A →ₐc[k] AL := Bialgebra.Quotient.mkBialgHom IL
   have hlB_eq : l₁B = lB * l₂B := by
     have hmul_comp : (WithConv.toConv ((lB * l₂B).ofConv.comp πLB.toAlgHom)) = l * l₂ := by
-      -- Pullback along a bialgebra hom is a group homomorphism!
+      -- Pullback along a bialgebra hom is a group homomorphism.
       let pullback : WithConv (AL →ₐ[k] k) →* WithConv (A →ₐ[k] k) :=
         { toFun := fun z => WithConv.toConv (z.ofConv.comp πLB.toAlgHom)
           map_one' := by
@@ -3105,7 +3107,7 @@ theorem isDomain_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain 
       exact pullback.map_mul lB l₂B
     apply WithConv.ext; apply Ideal.Quotient.algHom_ext; apply AlgHom.ext; intro a
     exact AlgHom.congr_fun (congrArg WithConv.ofConv (hl_eq.trans hmul_comp.symm)) a
-  -- Both `l₁B` and `l₂B` factor through `AL0 = AL ⧸ pL`, so `lB = l₁B * l₂B⁻¹` kills `pL`!
+  -- Both `l₁B` and `l₂B` factor through `AL0 = AL ⧸ pL`, so `lB = l₁B * l₂B⁻¹` kills `pL`.
   let π0 : AL →ₐc[k] AL0 := Bialgebra.Quotient.mkBialgHom pL
   have h10 : lB = WithConv.toConv ((l₁B0 * l₂B0⁻¹).ofConv.comp π0.toAlgHom) := by
     let pullback0 : WithConv (AL0 →ₐ[k] k) →* WithConv (AL →ₐ[k] k) :=
@@ -3138,9 +3140,9 @@ theorem isDomain_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain 
 
 /-- **Connectedness of `P_G(c)`**: for any connected reduced finite-type Hopf algebra `A`
 (`IsDomain A`) over `k = k̄` and any cocharacter `c : 𝔾_m → G`, `P_G(c) = Spec (A ⧸ dynamicParabolicIdeal k A c)`
-is connected (`IsDomain (A ⧸ dynamicParabolicIdeal k A c)`)! -/
+is connected (`IsDomain (A ⧸ dynamicParabolicIdeal k A c)`). -/
 theorem isDomain_dynamicParabolic [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     IsDomain (A ⧸ dynamicParabolicIdeal k A c) := by
   let IP := dynamicParabolicIdeal k A c
   let IL := dynamicLeviIdeal k A c
@@ -3154,7 +3156,7 @@ theorem isDomain_dynamicParabolic [IsAlgClosed k] [Algebra.FiniteType k A] [IsDo
   have _ : IsDomain AL := isDomain_dynamicLevi c
   have _ : IsDomain AU := isDomain_dynamicUnipotent c
   have _ : IsDomain (AL ⊗[k] AU) := isDomain_tensorProduct_of_isAlgClosed
-  -- Build multiplication hom `μP : AP →ₐ[k] AL ⊗[k] AU`!
+  -- Build multiplication hom `μP : AP →ₐ[k] AL ⊗[k] AU`.
   let ιL : AL →ₐ[k] AL ⊗[k] AU := Algebra.TensorProduct.includeLeft
   let ιU : AU →ₐ[k] AL ⊗[k] AU := Algebra.TensorProduct.includeRight
   let gL : WithConv (A →ₐ[k] AL ⊗[k] AU) := WithConv.toConv (ιL.comp (Ideal.Quotient.mkₐ k IL))
@@ -3172,7 +3174,7 @@ theorem isDomain_dynamicParabolic [IsAlgClosed k] [Algebra.FiniteType k A] [IsDo
   have hprod_kills : KillsIdeal k A IP (gL * gU) :=
     (killsIdeal_parabolic_iff (AL ⊗[k] AU) (gL * gU)).mpr (mul_mem hgL_par hgU_par)
   let μP : AP →ₐ[k] AL ⊗[k] AU := Ideal.Quotient.liftₐ IP (gL * gU).ofConv hprod_kills
-  -- Show `μP` is INJECTIVE because `AP` is reduced and every `k`-point of `P_G(c)` factors as `l * u`!
+  -- Show `μP` is INJECTIVE because `AP` is reduced and every `k`-point of `P_G(c)` factors as `l * u`.
   have hμP_inj : Function.Injective μP := by
     rw [injective_iff_map_eq_zero]
     intro b hb
@@ -3182,7 +3184,7 @@ theorem isDomain_dynamicParabolic [IsAlgClosed k] [Algebra.FiniteType k A] [IsDo
     have hp_par : p ∈ parSubgroup k k c := (killsIdeal_parabolic_iff k p).mp fun a ha => by
       change p0 (Ideal.Quotient.mk IP a) = 0
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha, map_zero]
-    -- Factor `p = l' * u'` directly using `evalZeroT` and `dynCoeff_comp`!
+    -- Factor `p = l' * u'` directly using `evalZeroT` and `dynCoeff_comp`.
     obtain ⟨ψ, hψ⟩ := hp_par
     let l' : WithConv (A →ₐ[k] k) := convPost k A (evalZeroT k k) ψ
     let u' : WithConv (A →ₐ[k] k) := l'⁻¹ * p
@@ -3251,7 +3253,7 @@ theorem isDomain_dynamicParabolic [IsAlgClosed k] [Algebra.FiniteType k A] [IsDo
 
 end OpenCellAndConnectedness
 
-/-! ### Section 6: Generic Cocharacter for a Split Torus and Connectedness of `C_G(S)` -/
+/-! ### Generic Cocharacter for a Split Torus and Connectedness of `C_G(S)` -/
 
 section TorusCentralizerConnected
 
@@ -3260,7 +3262,7 @@ open scoped MonObj
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
 /-- Geometric-series bound used for base-`N` weight separation: for `B ≥ 1` and `N = 2*B + 1`,
-`∑_{t < d} B * N^t < N^d`! -/
+`∑_{t < d} B * N^t < N^d`. -/
 private lemma sum_baseN_lt (B d : ℕ) (hB : 1 ≤ B) :
     ∑ t ∈ Finset.range d, (B : ℤ) * ((2 * B + 1 : ℕ) : ℤ) ^ t < ((2 * B + 1 : ℕ) : ℤ) ^ d := by
   induction d with
@@ -3275,18 +3277,18 @@ private lemma sum_baseN_lt (B d : ℕ) (hB : 1 ≤ B) :
 
 /-- Given any `φ : A →ₐc[k] DiagHopf k (DiagM.{u} r)` (a homomorphism from a split torus `S` to `G`),
 there exists a cocharacter `c : 𝔾_m → G` factoring through `S` such that
-`diagCentralizerIdeal k A φ = dynamicLeviIdeal k A c`! -/
-theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k A]
+`diagCentraliserIdeal k A φ = dynamicLeviIdeal k A c`. -/
+theorem exists_cochar_diagCentraliserIdeal_eq_dynamicLevi [Algebra.FiniteType k A]
     {r : ℕ} (φ : A →ₐc[k] DiagHopf k (DiagM.{u} r)) :
-    ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
-      diagCentralizerIdeal k A φ = dynamicLeviIdeal k A c := by
+    ∃ c : Cocharacter k (Spec[k] A),
+      diagCentraliserIdeal k A φ = dynamicLeviIdeal k A c := by
   classical
   obtain ⟨T, hT⟩ := ‹Algebra.FiniteType k A›.out
   let W : Finset (DiagM.{u} r) := T.biUnion fun a => (diagUnivOrbit φ a).coeff.support
   let B0 : ℕ := (∑ m ∈ W, ∑ i : Fin r, (m.down i).natAbs) + 1
   let B : ℕ := 2 * B0
   let N : ℕ := 2 * B + 1
-  -- Linear form `χ : DiagM.{u} r →+ ℤ`, `m ↦ ∑ i : Fin r, m.down i * N ^ (i : ℕ)`!
+  -- Linear form `χ : DiagM.{u} r →+ ℤ`, `m ↦ ∑ i : Fin r, m.down i * N ^ (i : ℕ)`.
   let χ : DiagM.{u} r →+ ℤ :=
     { toFun := fun m => ∑ i : Fin r, m.down i * (N : ℤ) ^ (i : ℕ)
       map_zero' := by simp
@@ -3295,7 +3297,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
         refine Finset.sum_congr rfl fun i _ => ?_
         change (m₁.down i + m₂.down i) * _ = _
         ring }
-  -- Key separation property: `χ` is INJECTIVE on `insert 0 W`!
+  -- Key separation property: `χ` is INJECTIVE on `insert 0 W`.
   have hχ_inj : ∀ m₁ ∈ insert (0 : DiagM.{u} r) W, ∀ m₂ ∈ insert (0 : DiagM.{u} r) W,
       χ m₁ = χ m₂ → m₁ = m₂ := by
     intro m₁ hm₁ m₂ hm₂ heq
@@ -3336,7 +3338,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
       by_contra hne
       have hmem : i ∈ S_nz := Finset.mem_filter.mpr ⟨Finset.mem_univ i, hne⟩
       exact not_le_of_gt hi (Finset.le_max' S_nz i hmem)
-    -- Split `χ d = d.down j * N^j + ∑_{i < j} d.down i * N^i`!
+    -- Split `χ d = d.down j * N^j + ∑_{i < j} d.down i * N^i`.
     have hsplit : χ d = d.down j * (N : ℤ) ^ (j : ℕ) +
         ∑ i ∈ Finset.univ.filter (· < j), d.down i * (N : ℤ) ^ (i : ℕ) := by
       change ∑ i : Fin r, d.down i * (N : ℤ) ^ (i : ℕ) = _
@@ -3380,7 +3382,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
           -(∑ i ∈ Finset.univ.filter (· < j), d.down i * (N : ℤ) ^ (i : ℕ)) := by linarith
       rw [hneg, abs_neg]
     linarith
-  -- Construct the bialgebra hom `ψχ : DiagHopf k (DiagM.{u} r) →ₐc[k] GmHopf k` induced by `χ`!
+  -- Construct the bialgebra hom `ψχ : DiagHopf k (DiagM.{u} r) →ₐc[k] GmHopf k` induced by `χ`.
   let mapχT : ∀ (R : Type u) [CommRing R] [Algebra k R],
       AddMonoidAlgebra R (DiagM.{u} r) →ₐ[k] GmHopf R := fun R _ _ =>
     AddMonoidAlgebra.liftNCAlgHom (AddMonoidAlgebra.singleZeroAlgHom (R := k) (A := R))
@@ -3421,7 +3423,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
         simp only [AddMonoidAlgebra.lsingle_apply, AlgHom.toLinearMap_apply]
         rw [hmapχT_single] }
   let ψc : A →ₐc[k] GmHopf k := ψχ.comp φ
-  let c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) :=
+  let c : Cocharacter k (Spec[k] A) :=
     ⟨hopfSpecHom k (CommHopfAlgCat.ofHom ψc)⟩
   have hcochar_eq : cocharBialgHom c = ψc := by
     apply BialgHom.ext; intro a
@@ -3433,7 +3435,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
       rw [mapMulEquiv_cocharAlg]
       ext1; rfl
     exact AlgHom.congr_fun h1 a
-  -- Compare `orbitHom k R c g` with `convPost k A (mapχT R) (diagOrbitHom R φ g)`!
+  -- Compare `orbitHom k R c g` with `convPost k A (mapχT R) (diagOrbitHom R φ g)`.
   have horb_map : ∀ (R : Type u) [CommRing R] [Algebra k R] (g : WithConv (A →ₐ[k] R)),
       orbitHom k R c g = convPost k A (mapχT R) (diagOrbitHom R φ g) := fun R _ _ g => by
     dsimp only [orbitHom, diagOrbitHom, MonoidHom.coe_mk, OneHom.coe_mk]
@@ -3463,10 +3465,10 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
         mapχT R (AddMonoidAlgebra.single (0 : DiagM.{u} r) (g.ofConv a))
       rw [hmapχT_single, map_zero]
     rw [hchar, hconst]
-  -- Now prove `diagCentralizerIdeal k A φ = dynamicLeviIdeal k A c`!
+  -- Now prove `diagCentraliserIdeal k A φ = dynamicLeviIdeal k A c`.
   refine ⟨c, le_antisymm ?_ ?_⟩
-  · -- `diagCentralizerIdeal k A φ ≤ dynamicLeviIdeal k A c`:
-    -- Check that the universal point `π : A →ₐ[k] A ⧸ dynamicLeviIdeal k A c` kills `diagCentralizerIdeal`!
+  · -- `diagCentraliserIdeal k A φ ≤ dynamicLeviIdeal k A c`:
+    -- Check that the universal point `π : A →ₐ[k] A ⧸ dynamicLeviIdeal k A c` kills `diagCentraliserIdeal`.
     let IL := dynamicLeviIdeal k A c
     let B := A ⧸ IL
     let π : WithConv (A →ₐ[k] B) := WithConv.toConv (Ideal.Quotient.mkₐ k IL)
@@ -3476,7 +3478,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
         exact Ideal.Quotient.eq_zero_iff_mem.mpr hx
     have hπ_diag : diagOrbitHom B φ π = convPost k A AddMonoidAlgebra.singleZeroAlgHom π := by
       apply WithConv.ext
-      -- Two `k`-algebra homs out of `A` agree everywhere iff they agree on the generating set `T`!
+      -- Two `k`-algebra homs out of `A` agree everywhere iff they agree on the generating set `T`.
       have hsub : Algebra.adjoin k (T : Set A) ≤
           AlgHom.equalizer (diagOrbitHom B φ π).ofConv
             (convPost k A AddMonoidAlgebra.singleZeroAlgHom π).ofConv := by
@@ -3484,7 +3486,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
         intro a haT
         rw [SetLike.mem_coe, AlgHom.mem_equalizer, convPost_ofConv_apply]
         change (diagOrbitHom B φ π).ofConv a = AddMonoidAlgebra.single (0 : DiagM.{u} r) (π.ofConv a)
-        -- Step A: For every `m ≠ 0`, `((diagOrbitHom B φ π).ofConv a).coeff m = 0`!
+        -- Step A: For every `m ≠ 0`, `((diagOrbitHom B φ π).ofConv a).coeff m = 0`.
         have hcoeff_ne : ∀ m : DiagM.{u} r, m ≠ 0 →
             ((diagOrbitHom B φ π).ofConv a).coeff m = 0 := fun m hm => by
           rw [diagOrbitHom_coeff]
@@ -3492,7 +3494,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
           · have hmW : m ∈ W := Finset.mem_biUnion.mpr ⟨a, haT, hms⟩
             have hχm_ne : χ m ≠ 0 := fun h0 =>
               hm (hχ_inj m (Finset.mem_insert_of_mem hmW) 0 (Finset.mem_insert_self _ _) (h0.trans (map_zero χ).symm))
-            -- Compute `dynCoeff k c (χ m) a = diagConjCoeff φ m a`!
+            -- Compute `dynCoeff k c (χ m) a = diagConjCoeff φ m a`.
             have hdyn_eq : dynCoeff k c (χ m) a = diagConjCoeff φ m a := by
               change ((orbitHom k A c (WithConv.toConv (AlgHom.id k A))).ofConv a).coeff (χ m) =
                 (diagUnivOrbit φ a).coeff m
@@ -3540,7 +3542,7 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
             exact (mem_leviSubgroup_iff k B c π).mp hπ_levi a (χ m) hχm_ne
           · change π.ofConv ((diagUnivOrbit φ a).coeff m) = 0
             rw [Finsupp.notMem_support_iff.mp hms, map_zero]
-        -- Step B: Deduce `((diagOrbitHom B φ π).ofConv a).coeff 0 = π.ofConv a` by evaluating at `1`!
+        -- Step B: Deduce `((diagOrbitHom B φ π).ofConv a).coeff 0 = π.ofConv a` by evaluating at `1`.
         let ev1 : AddMonoidAlgebra B (DiagM.{u} r) →ₐ[k] B :=
           AddMonoidAlgebra.liftNCAlgHom (AlgHom.id k B) (1 : Multiplicative (DiagM.{u} r) →* B)
             (fun _ _ => Commute.all _ _)
@@ -3605,15 +3607,15 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
         rw [hsingle0, hev1_a]
       apply AlgHom.ext; intro a
       exact hsub (hT.symm ▸ Algebra.mem_top)
-    have hkill := (killsIdeal_diagCentralizerIdeal_iff B φ π).mpr hπ_diag
+    have hkill := (killsIdeal_diagCentraliserIdeal_iff B φ π).mpr hπ_diag
     intro x hx
     exact Ideal.Quotient.eq_zero_iff_mem.mp (hkill x hx)
-  · -- `dynamicLeviIdeal k A c ≤ diagCentralizerIdeal k A φ`: always holds since `c` factors through `S`!
-    let ID := diagCentralizerIdeal k A φ
+  · -- `dynamicLeviIdeal k A c ≤ diagCentraliserIdeal k A φ`: always holds since `c` factors through `S`.
+    let ID := diagCentraliserIdeal k A φ
     let B := A ⧸ ID
     let π : WithConv (A →ₐ[k] B) := WithConv.toConv (Ideal.Quotient.mkₐ k ID)
     have hπ_diag : diagOrbitHom B φ π = convPost k A AddMonoidAlgebra.singleZeroAlgHom π :=
-      (killsIdeal_diagCentralizerIdeal_iff B φ π).mp fun x hx => by
+      (killsIdeal_diagCentraliserIdeal_iff B φ π).mp fun x hx => by
         change Ideal.Quotient.mk ID x = 0
         exact Ideal.Quotient.eq_zero_iff_mem.mpr hx
     have hπ_levi : orbitHom k B c π = convPost k A (laurentConst k B) π := by
@@ -3627,23 +3629,23 @@ theorem exists_cochar_diagCentralizerIdeal_eq_dynamicLevi [Algebra.FiniteType k 
     intro x hx
     exact Ideal.Quotient.eq_zero_iff_mem.mp (hkill x hx)
 
-/-- **Torus centralizers are dynamic Levis**: for any finite-type Hopf algebra `A` over `k` and
+/-- **Torus centralisers are dynamic Levis**: for any finite-type Hopf algebra `A` over `k` and
 any split torus closed subgroup `S = Spec (A ⧸ J)` (`e : (A ⧸ J) ≃ₐc[k] DiagHopf k (DiagM.{u} r)`),
-there exists a cocharacter `c : 𝔾_m → G` such that `centralizerIdeal k A J = dynamicLeviIdeal k A c`! -/
-theorem exists_cochar_centralizer_splitTorus_eq_dynamicLevi [Algebra.FiniteType k A]
+there exists a cocharacter `c : 𝔾_m → G` such that `centraliserIdeal k A J = dynamicLeviIdeal k A c`. -/
+theorem exists_cochar_centraliser_splitTorus_eq_dynamicLevi [Algebra.FiniteType k A]
     (J : Ideal A) [J.IsHopfIdeal k] {r : ℕ} (e : (A ⧸ J) ≃ₐc[k] DiagHopf k (DiagM.{u} r)) :
-    ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
-      centralizerIdeal k A J = dynamicLeviIdeal k A c := by
-  rw [centralizerIdeal_eq_diagCentralizerIdeal J e]
-  exact exists_cochar_diagCentralizerIdeal_eq_dynamicLevi _
+    ∃ c : Cocharacter k (Spec[k] A),
+      centraliserIdeal k A J = dynamicLeviIdeal k A c := by
+  rw [centraliserIdeal_eq_diagCentraliserIdeal J e]
+  exact exists_cochar_diagCentraliserIdeal_eq_dynamicLevi _
 
-/-- **Connectedness & smoothness of torus centralizers**: for any connected smooth affine group
+/-- **Connectedness & smoothness of torus centralisers**: for any connected smooth affine group
 `G = Spec A` (`[IsDomain A]`) over `k = k̄` and any split torus closed subgroup `S = Spec (A ⧸ J)`,
-`C_G(S) = Spec (A ⧸ centralizerIdeal k A J)` is connected (`IsDomain`), smooth, and reduced! -/
-theorem isDomain_centralizer_of_splitTorus [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
+`C_G(S) = Spec (A ⧸ centraliserIdeal k A J)` is connected (`IsDomain`), smooth, and reduced. -/
+theorem isDomain_centraliser_of_splitTorus [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
     (J : Ideal A) [J.IsHopfIdeal k] {r : ℕ} (e : (A ⧸ J) ≃ₐc[k] DiagHopf k (DiagM.{u} r)) :
-    IsDomain (A ⧸ centralizerIdeal k A J) := by
-  obtain ⟨c, hc⟩ := exists_cochar_centralizer_splitTorus_eq_dynamicLevi J e
+    IsDomain (A ⧸ centraliserIdeal k A J) := by
+  obtain ⟨c, hc⟩ := exists_cochar_centraliser_splitTorus_eq_dynamicLevi J e
   rw [hc]
   exact isDomain_dynamicLevi c
 
@@ -3652,22 +3654,22 @@ section TorusBialgEquiv
 open scoped MonoidalCategory
 
 /-- Extract a bialgebra equivalence `B ≃ₐc[k] DiagHopf k (DiagM.{u} r)` from `IsTorus k (Spec B)`
-over an algebraically closed field `k`! -/
+over an algebraically closed field `k`. -/
 theorem exists_bialgEquiv_diagHopf_of_isTorus [IsAlgClosed k]
     {B : Type u} [CommRing B] [HopfAlgebra k B]
-    (hT : IsTorus k ((Spec ↧B).asOver (Spec ↧k))) :
+    (hT : IsTorus k (Spec[k] B)) :
     ∃ r : ℕ, Nonempty (B ≃ₐc[k] DiagHopf k (DiagM.{u} r)) := by
-  obtain ⟨r, e, he⟩ := (isTorus_iff_isSplitTorus_of_isAlgClosed ((Spec ↧B).asOver (Spec ↧k))).mp hT
+  obtain ⟨r, e, he⟩ := (isTorus_iff_isSplitTorus_of_isAlgClosed (Spec[k] B)).mp hT
   have _ : IsMonHom e.hom := he
-  -- `e.inv` is also a group scheme homomorphism (`IsMonHom e.inv`)!
+  -- `e.inv` is also a group scheme homomorphism (`IsMonHom e.inv`).
   have _ : IsMonHom e.inv :=
     { one_hom := by
-        have h1 : η[(Spec ↧B).asOver (Spec ↧k)] ≫ e.hom = η[SplitTorus k r] := IsMonHom.one_hom e.hom
+        have h1 : η[Spec[k] B] ≫ e.hom = η[SplitTorus k r] := IsMonHom.one_hom e.hom
         calc η[SplitTorus k r] ≫ e.inv
-            = (η[(Spec ↧B).asOver (Spec ↧k)] ≫ e.hom) ≫ e.inv := by rw [h1]
-          _ = η[(Spec ↧B).asOver (Spec ↧k)] := by rw [Category.assoc, e.hom_inv_id, Category.comp_id]
+            = (η[Spec[k] B] ≫ e.hom) ≫ e.inv := by rw [h1]
+          _ = η[Spec[k] B] := by rw [Category.assoc, e.hom_inv_id, Category.comp_id]
       mul_hom := by
-        have h1 : μ[(Spec ↧B).asOver (Spec ↧k)] ≫ e.hom = (e.hom ⊗ₘ e.hom) ≫ μ[SplitTorus k r] :=
+        have h1 : μ[Spec[k] B] ≫ e.hom = (e.hom ⊗ₘ e.hom) ≫ μ[SplitTorus k r] :=
           IsMonHom.mul_hom e.hom
         calc μ[SplitTorus k r] ≫ e.inv
             = (𝟙 _ ⊗ₘ 𝟙 _) ≫ μ[SplitTorus k r] ≫ e.inv := by
@@ -3676,8 +3678,8 @@ theorem exists_bialgEquiv_diagHopf_of_isTorus [IsAlgClosed k]
                 rw [e.inv_hom_id]
           _ = (e.inv ⊗ₘ e.inv) ≫ ((e.hom ⊗ₘ e.hom) ≫ μ[SplitTorus k r]) ≫ e.inv := by
                 rw [← MonoidalCategory.tensorHom_comp_tensorHom, Category.assoc, Category.assoc]
-          _ = (e.inv ⊗ₘ e.inv) ≫ (μ[(Spec ↧B).asOver (Spec ↧k)] ≫ e.hom) ≫ e.inv := by rw [← h1]
-          _ = (e.inv ⊗ₘ e.inv) ≫ μ[(Spec ↧B).asOver (Spec ↧k)] := by
+          _ = (e.inv ⊗ₘ e.inv) ≫ (μ[Spec[k] B] ≫ e.hom) ≫ e.inv := by rw [← h1]
+          _ = (e.inv ⊗ₘ e.inv) ≫ μ[Spec[k] B] := by
                 rw [Category.assoc, e.hom_inv_id, Category.comp_id] }
   let φ : CommHopfAlgCat.of k (DiagHopf k (DiagM.{u} r)) ⟶ CommHopfAlgCat.of k B :=
     hopfSpecPreimage k e.hom
@@ -3713,35 +3715,35 @@ theorem exists_bialgEquiv_diagHopf_of_isTorus [IsAlgClosed k]
 
 end TorusBialgEquiv
 
-/-- **Torus centralizers are dynamic Levis (using `IsTorus`)**: for any torus closed subgroup
+/-- **Torus centralisers are dynamic Levis (using `IsTorus`)**: for any torus closed subgroup
 `S = Spec (A ⧸ J)` in a finite-type affine group `G = Spec A` over `k = k̄`,
-there exists a cocharacter `c : 𝔾_m → G` with `centralizerIdeal k A J = dynamicLeviIdeal k A c`! -/
-theorem exists_cochar_centralizer_isTorus_eq_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A]
+there exists a cocharacter `c : 𝔾_m → G` with `centraliserIdeal k A J = dynamicLeviIdeal k A c`. -/
+theorem exists_cochar_centraliser_isTorus_eq_dynamicLevi [IsAlgClosed k] [Algebra.FiniteType k A]
     (J : Ideal A) [J.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k))) :
-    ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
-      centralizerIdeal k A J = dynamicLeviIdeal k A c := by
+    (hT : IsTorus k (Spec[k] (A ⧸ J))) :
+    ∃ c : Cocharacter k (Spec[k] A),
+      centraliserIdeal k A J = dynamicLeviIdeal k A c := by
   obtain ⟨r, ⟨e⟩⟩ := exists_bialgEquiv_diagHopf_of_isTorus hT
-  exact exists_cochar_centralizer_splitTorus_eq_dynamicLevi J e
+  exact exists_cochar_centraliser_splitTorus_eq_dynamicLevi J e
 
-/-- **Connectedness of torus centralizers (using `IsTorus`)**: for any connected smooth affine
+/-- **Connectedness of torus centralisers (using `IsTorus`)**: for any connected smooth affine
 group `G = Spec A` (`[IsDomain A]`) over `k = k̄` and any torus closed subgroup `S = Spec (A ⧸ J)`,
-`C_G(S) = Spec (A ⧸ centralizerIdeal k A J)` is connected (`IsDomain`), smooth, and reduced! -/
-theorem isDomain_centralizer_of_isTorus [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
+`C_G(S) = Spec (A ⧸ centraliserIdeal k A J)` is connected (`IsDomain`), smooth, and reduced. -/
+theorem isDomain_centraliser_of_isTorus [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
     (J : Ideal A) [J.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k))) :
-    IsDomain (A ⧸ centralizerIdeal k A J) := by
+    (hT : IsTorus k (Spec[k] (A ⧸ J))) :
+    IsDomain (A ⧸ centraliserIdeal k A J) := by
   obtain ⟨r, ⟨e⟩⟩ := exists_bialgEquiv_diagHopf_of_isTorus hT
-  exact isDomain_centralizer_of_splitTorus J e
+  exact isDomain_centraliser_of_splitTorus J e
 
-/-- **Smoothness of torus centralizers (using `IsTorus`)**. -/
-theorem formallySmooth_centralizer_of_isTorus [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
+/-- **Smoothness of torus centralisers (using `IsTorus`)**. -/
+theorem formallySmooth_centraliser_of_isTorus [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
     (J : Ideal A) [J.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k))) :
-    Algebra.FormallySmooth k (A ⧸ centralizerIdeal k A J) := by
+    (hT : IsTorus k (Spec[k] (A ⧸ J))) :
+    Algebra.FormallySmooth k (A ⧸ centraliserIdeal k A J) := by
   have _ : Algebra.Smooth k A := smooth_of_reduced_hopfAlgebra
   obtain ⟨r, ⟨e⟩⟩ := exists_bialgEquiv_diagHopf_of_isTorus hT
-  exact formallySmooth_centralizer_of_diagEquiv J e
+  exact formallySmooth_centraliser_of_diagEquiv J e
 
 end TorusCentralizerConnected
 

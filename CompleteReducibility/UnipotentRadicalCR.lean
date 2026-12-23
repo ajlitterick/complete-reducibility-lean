@@ -1,4 +1,9 @@
-import AlgGroups.Structure.UnipotentRadicalRelative
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Radical.UnipotentRadicalRelative
 import CompleteReducibility.LeviConjugacyCR
 
 /-!
@@ -32,9 +37,9 @@ for every `c ∈ Y(K)` with `H ≤ P_c(G)` there is `u ∈ R_u(P_c(K))` with `H 
 Here `P_c(K)(k) = P_c(G)(k) ∩ K(k)`, and `R_u(P_c(K)) = U_c(G) ∩ K` by
 `dynamicUnipotent_inf_pointsSubgroup_eq_unipotentRadicalOfPoints`. -/
 theorem isRelativelyGCompletelyReducible_iff_exists_mem_unipotentRadical
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    (K : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧k))) (hK : K.IsReductive k)
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧k)) (baseSpec k))) :
+    (hred : IsReductive k (Spec[k] A))
+    (K : ClosedSubgroupScheme (Spec[k] A)) (hK : K.IsReductive k)
+    (H : Subgroup (Points (Spec[k] A) (baseSpec k))) :
     IsRelativelyGCompletelyReducible k A K H ↔
       ∀ c : Cocharacter k K.carrier, H ≤ dynamicParabolic k A (K.cocharacter k c) →
         ∃ u ∈ unipotentRadicalOfPoints (dynamicParabolic k A (K.cocharacter k c) ⊓

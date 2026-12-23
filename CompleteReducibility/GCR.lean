@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Foundations.HopfPoints
 import AlgGroups.Structure.Dynamic.RParabolic
 
 /-!
@@ -56,17 +62,17 @@ some R-Levi subgroup `L` of `P`. The definition makes sense for any affine group
 commutative ring; its agreement with Serre's original definition (for `G` reductive over an
 algebraically closed field, using parabolic subgroups) is not proved here. -/
 def IsGCompletelyReducible
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=
-  ∀ c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)),
+    (H : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
+  ∀ c : Cocharacter R (Spec[R] A),
     H ≤ dynamicParabolic R A c →
-      ∃ L : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)),
+      ∃ L : Subgroup (Points (Spec[R] A) (baseSpec R)),
         IsRLeviOf R A L (dynamicParabolic R A c) ∧ H ≤ L
 
 /-- Serre's `G`-irreducibility: a subgroup `H ≤ G(R)` is `G`-irreducible if it is not
 contained in any proper R-parabolic subgroup of `G`. -/
 def IsGIrreducible
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=
-  ∀ c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)),
+    (H : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
+  ∀ c : Cocharacter R (Spec[R] A),
     H ≤ dynamicParabolic R A c → dynamicParabolic R A c = ⊤
 
 /-- The unipotent-conjugacy condition. Given a set `S` of cocharacters and a subgroup `K ≤ G(R)`,
@@ -81,15 +87,15 @@ their Lemma 2.6(ii); it implies the published one
 (`isRelativelyGCompletelyReducible_of_unipotent_conj`), and the converse is Lemma 2.6(ii) for
 reductive `K` (`leviConjugacyImpliesUnipotentConjCondition_of_isReductive` in `CompleteReducibility.LeviConjugacyCR`). -/
 def UnipotentConjCondition
-    (S : Set (Cocharacter R ((Spec ↧A).asOver (Spec ↧R))))
-    (K H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) : Prop :=
+    (S : Set (Cocharacter R (Spec[R] A)))
+    (K H : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
   ∀ c ∈ S, H ≤ dynamicParabolic R A c →
     ∃ u ∈ dynamicUnipotent R A c ⊓ K,
       H ≤ dynamicLevi R A (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ u) c)
 
 /-- Every `G`-irreducible subgroup is `G`-completely reducible. -/
 theorem isGCompletelyReducible_of_isGIrreducible
-    {H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))}
+    {H : Subgroup (Points (Spec[R] A) (baseSpec R))}
     (h : IsGIrreducible R A H) : IsGCompletelyReducible R A H := by
   intro c hle
   have htop : dynamicParabolic R A c = ⊤ := h c hle
@@ -107,7 +113,7 @@ theorem isGCompletelyReducible_top : IsGCompletelyReducible R A ⊤ :=
 
 /-- The unipotent-conjugacy condition for `(Set.univ, ⊤)` implies `G`-complete reducibility. -/
 theorem isGCompletelyReducible_of_unipotentConjCondition
-    {H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))}
+    {H : Subgroup (Points (Spec[R] A) (baseSpec R))}
     (h : UnipotentConjCondition R A Set.univ ⊤ H) :
     IsGCompletelyReducible R A H := by
   intro c hle
@@ -118,11 +124,11 @@ theorem isGCompletelyReducible_of_unipotentConjCondition
 
 /-- Conjugation invariance of `G`-irreducibility. -/
 theorem isGIrreducible_conj_iff
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) :
+    (g : Points (Spec[R] A) (baseSpec R))
+    (H : Subgroup (Points (Spec[R] A) (baseSpec R))) :
     IsGIrreducible R A (conjSubgroup g H) ↔ IsGIrreducible R A H := by
-  have hdir : ∀ (g' : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))
-      (H' : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))),
+  have hdir : ∀ (g' : Points (Spec[R] A) (baseSpec R))
+      (H' : Subgroup (Points (Spec[R] A) (baseSpec R))),
       IsGIrreducible R A H' → IsGIrreducible R A (conjSubgroup g' H') := by
     intro g' H' hH' c hle
     let c' := Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ g'⁻¹) c
@@ -146,11 +152,11 @@ theorem isGIrreducible_conj_iff
 
 /-- Conjugation invariance of `G`-complete reducibility. -/
 theorem isGCompletelyReducible_conj_iff
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))
-    (H : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))) :
+    (g : Points (Spec[R] A) (baseSpec R))
+    (H : Subgroup (Points (Spec[R] A) (baseSpec R))) :
     IsGCompletelyReducible R A (conjSubgroup g H) ↔ IsGCompletelyReducible R A H := by
-  have hdir : ∀ (g' : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))
-      (H' : Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))),
+  have hdir : ∀ (g' : Points (Spec[R] A) (baseSpec R))
+      (H' : Subgroup (Points (Spec[R] A) (baseSpec R))),
       IsGCompletelyReducible R A H' → IsGCompletelyReducible R A (conjSubgroup g' H') := by
     intro g' H' hH' c hle
     let c' := Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ g'⁻¹) c
@@ -189,8 +195,8 @@ variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
 `lim_{t → 0} c(t) p c(t)⁻¹ = u⁻¹ p u`. (A consequence of the properties of `limitMap` and
 `limitRetract`; not the Hilbert–Mumford theorem.) -/
 theorem mem_dynamicLevi_conj_unipotent_iff_limitMap_eq
-    (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    {p u : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)}
+    (c : Cocharacter R (Spec[R] A))
+    {p u : Points (Spec[R] A) (baseSpec R)}
     (hp : p ∈ dynamicParabolic R A c)
     (hu : u ∈ dynamicUnipotent R A c) :
     p ∈ dynamicLevi R A (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ u) c) ↔
@@ -463,10 +469,9 @@ theorem GL.exists_conj_cocharOfWeights (c : Cocharacter K (GLScheme K n)) :
   have hg_lin : Matrix.toLin' gMat = B.equivFun.symm.toLinearMap := by
     apply (Pi.basisFun K n).ext; intro j
     funext i
-    simp only [gMat, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Pi.basisFun_apply,
-      LinearEquiv.coe_toLinearMap, Module.Basis.equivFun_symm_apply, Matrix.of_apply, Pi.single_apply,
-      mul_ite, mul_one, mul_zero, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
-      Finset.mem_univ, ↓reduceIte, Finset.sum_apply]
+    simp only [gMat, Pi.basisFun_apply,
+      LinearEquiv.coe_toLinearMap, Module.Basis.equivFun_symm_apply, Pi.single_apply,
+      ite_smul, one_smul, zero_smul, Finset.sum_apply]
     symm
     rw [Finset.sum_eq_single j]
     · simp
@@ -575,9 +580,9 @@ private def elementaryTransvection {a b : n} (hab : a ≠ b) :
 private lemma toLinearEquivHom_apply (M : Matrix.GeneralLinearGroup n K) (v : n → K) :
     GL.toLinearEquivHom K n M v = M.val.mulVec v := rfl
 
-/-- Helper: if `W ≤ (n → K)` is stabilized by `P_{GL_n}(w)` for weights `w : n → ℤ`, then `W` is
+/-- Helper: if `W ≤ (n → K)` is stabilised by `P_{GL_n}(w)` for weights `w : n → ℤ`, then `W` is
 a direct sum of full `w`-weight spaces, so the span of `{e_i | e_i ∉ W}` is a complement of `W`
-stabilized by `L_{GL_n}(w)`. -/
+stabilised by `L_{GL_n}(w)`. -/
 private lemma exists_levi_invariant_compl_of_parabolic_le_stab
     (w : n → ℤ) (W : Submodule K (n → K))
     (hP : ∀ M : Matrix.GeneralLinearGroup n K,
@@ -790,7 +795,7 @@ private lemma exists_levi_invariant_compl_of_parabolic_le_stab
     have hjI : j ∈ I := hI_weight hiI hw
     exact (hmem_W'_iff v).mp hvW' j hvj hjI
 
-/-- Helper: given a finite weight flag `F_m = span {e_i | m ≤ w i}` stabilized by `H ≤ GL(n, K)`,
+/-- Helper: given a finite weight flag `F_m = span {e_i | m ≤ w i}` stabilised by `H ≤ GL(n, K)`,
 if `H` is linearly completely reducible then there exists `u ∈ GL(n, K)` in `P_{GL_n}(w)` such that
 `u⁻¹ H u ≤ L_{GL_n}(w)`. -/
 private lemma exists_parabolic_conj_into_levi_of_linearly_cr
@@ -1069,10 +1074,9 @@ theorem GL.isGCompletelyReducible_iff_isLinearlyCompletelyReducible
     have hg_lin : Matrix.toLin' gMat = B.equivFun.symm.toLinearMap := by
       apply (Pi.basisFun K n).ext; intro j
       funext i
-      simp only [gMat, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Pi.basisFun_apply,
-        LinearEquiv.coe_toLinearMap, Module.Basis.equivFun_symm_apply, Matrix.of_apply, Pi.single_apply,
-        mul_ite, mul_one, mul_zero, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
-        Finset.mem_univ, ↓reduceIte, Finset.sum_apply]
+      simp only [gMat, Pi.basisFun_apply,
+        LinearEquiv.coe_toLinearMap, Module.Basis.equivFun_symm_apply, Pi.single_apply,
+        ite_smul, one_smul, zero_smul, Finset.sum_apply]
       symm
       rw [Finset.sum_eq_single j]
       · simp
@@ -1190,11 +1194,11 @@ theorem GL.isGCompletelyReducible_iff_isLinearlyCompletelyReducible
       exact (hP_eq_stab M).mpr (fun v hv => hW_inv ⟨M, hM⟩ v hv)
     -- By `GL_n`-complete reducibility, there is a cocharacter `c'` with `P(c') = P(c)` and `HG ≤ L(c')`
     obtain ⟨L, ⟨c', hc'_P, rfl⟩, hHG_L⟩ := hGcr c hHG_le
-    -- Diagonalize `c' = g' · cocharOfWeights w'`
+    -- Diagonalise `c' = g' · cocharOfWeights w'`
     obtain ⟨g', w', hc'_eq⟩ := GL.exists_conj_cocharOfWeights K c'
     let g'Equiv : (n → K) ≃ₗ[K] (n → K) := GL.toLinearEquivHom K n g'
     let W'std : Submodule K (n → K) := W.comap g'Equiv.toLinearMap
-    -- Verify `P_{GL_n}(w')` stabilizes `W'std`
+    -- Verify `P_{GL_n}(w')` stabilises `W'std`
     have hP'_stab : ∀ M : Matrix.GeneralLinearGroup n K,
         (∀ i j : n, w' i < w' j → M.val i j = 0) → ∀ v ∈ W'std, M.val.mulVec v ∈ W'std := by
       intro M hM v hv
@@ -1325,6 +1329,12 @@ theorem GL.isGCompletelyReducible_iff_isLinearlyCompletelyReducible
       exact hu_levi (g⁻¹ * h * g) hh'
 
 end GLCompleteReducibility
+
+/-- `X ≤ G(k)` is `G`-completely reducible. This is `IsGCompletelyReducible` for `X` as a group of algebra maps
+`A → k` and not of morphisms `Spec k ⟶ Spec A`. -/
+def IsGCR {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
+    (X : Subgroup (GPoints k A)) : Prop :=
+  IsGCompletelyReducible k A (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)
 
 end GroupScheme
 

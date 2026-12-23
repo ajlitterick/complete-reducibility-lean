@@ -1,4 +1,8 @@
-import AlgGroups.Structure.BialgEquivTransport
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.MatrixGroup.ChangeOfBasis
 import AlgGroups.Structure.Classical.SymplecticConnected
 import AlgGroups.Structure.Classical.SymplecticType
@@ -46,9 +50,9 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A B : Type u} [CommRing A] [Hop
   {I : Ideal B} [I.IsHopfIdeal k] [IsDomain (B ⧸ I)]
 
 include E in
-theorem isOfDynkinType_of_bialgEquiv {hredA : IsReductive k ((Spec ↧A).asOver (Spec ↧k))}
+theorem isOfDynkinType_of_bialgEquiv {hredA : IsReductive k (Spec[k] A)}
     {hT₀ : IsMaxTorusIdeal k A I₀} {t : SimpleDynkinType} (h : IsOfDynkinType I₀ hredA hT₀ t)
-    (hredB : IsReductive k ((Spec ↧B).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k B I) :
+    (hredB : IsReductive k (Spec[k] B)) (hT : IsMaxTorusIdeal k B I) :
     IsOfDynkinType I hredB hT t := by
   have hopf := isHopfIdeal_map_bialgEquiv E I₀
   have hiff := mem_map_bialgEquiv_iff' E I₀
@@ -57,9 +61,9 @@ theorem isOfDynkinType_of_bialgEquiv {hredA : IsReductive k ((Spec ↧A).asOver 
     (isOfDynkinType_of_iff E I₀ _ hiff _ _ _ _ h)
 
 include E in
-theorem isSimplyConnected_of_bialgEquiv {hredA : IsReductive k ((Spec ↧A).asOver (Spec ↧k))}
+theorem isSimplyConnected_of_bialgEquiv {hredA : IsReductive k (Spec[k] A)}
     {hT₀ : IsMaxTorusIdeal k A I₀} (h : IsSimplyConnected I₀ hredA hT₀)
-    (hredB : IsReductive k ((Spec ↧B).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k B I) :
+    (hredB : IsReductive k (Spec[k] B)) (hT : IsMaxTorusIdeal k B I) :
     IsSimplyConnected I hredB hT := by
   have hopf := isHopfIdeal_map_bialgEquiv E I₀
   have hiff := mem_map_bialgEquiv_iff' E I₀
@@ -88,7 +92,7 @@ theorem exists_charLattice_equiv_of_bialgEquiv (hT₀ : IsMaxTorusIdeal k A I₀
   rw [h1, Set.image_image, Set.image_image]; rfl
 
 /-- Changing the name and the numbering of a Dynkin type. -/
-lemma IsOfDynkinType.relabel {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))}
+lemma IsOfDynkinType.relabel {hred : IsReductive k (Spec[k] A)}
     {hT : IsMaxTorusIdeal k A I₀} {t t' : SimpleDynkinType} (h : IsOfDynkinType I₀ hred hT t)
     (f : Fin t'.rank ≃ Fin t.rank) (hf : t.cartanMatrix.submatrix f f = t'.cartanMatrix) :
     IsOfDynkinType I₀ hred hT t' := by
@@ -214,7 +218,7 @@ theorem isDomain_sp (hω : ω.IsAlt) (hnd : ω.Nondegenerate) :
 
 /-- **`Sp(ω)` is reductive.** -/
 theorem isReductive_sp (hω : ω.IsAlt) (hnd : ω.Nondegenerate) :
-    IsReductive k ((Spec ↧(GLHopf k n ⧸ spIdeal k n ω)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k n ⧸ spIdeal k n ω)) := by
   obtain ⟨m, -, ⟨E⟩⟩ := exists_sp_bialgEquiv hω hnd
   have := isDomain_sp hω hnd
   exact (isReductive_iff_of_bialgEquiv E).1 (isReductive_spConn k m)
@@ -303,7 +307,7 @@ lemma nonempty_so_odd_bialgEquiv (hq : q.IsNonsingular) {m : ℕ} (hm : Fintype.
 
 /-- **`SO(q)` is reductive**, in every dimension. (It is connected by definition.) -/
 theorem isReductive_so (hq : q.IsNonsingular) :
-    IsReductive k ((Spec ↧(GLHopf k n ⧸ soIdeal k n q)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (GLHopf k n ⧸ soIdeal k n q)) := by
   obtain ⟨m, ⟨-, ⟨E⟩⟩ | ⟨-, ⟨E⟩⟩⟩ := exists_so_bialgEquiv hq
   · exact (isReductive_iff_of_bialgEquiv E).1 (isReductive_soD_all m)
   · exact (isReductive_iff_of_bialgEquiv E).1 (isReductive_soB_all m)

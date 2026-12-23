@@ -1,5 +1,9 @@
-import AlgGroups.Structure.Dynamic.Dynamic
-import AlgGroups.Foundations.Subgroup
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Foundations.HopfPoints
 import AlgGroups.RootData.PrimeTables
 import AlgGroups.Structure.Dynamic.RParabolic
 
@@ -100,11 +104,6 @@ end ConvGroup
 section HopfIdealCriterion
 
 variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
-
-/-- `g : A →ₐ[R] T` kills the ideal `I`. -/
-def KillsIdeal (I : Ideal A) {T : Type u} [CommRing T] [Algebra R T]
-    (g : WithConv (A →ₐ[R] T)) : Prop :=
-  ∀ x ∈ I, g.ofConv x = 0
 
 /-- A criterion for an ideal `I` of a commutative Hopf algebra `A` to be a Hopf ideal: for every
 commutative `R`-algebra `T`, the set of `g ∈ WithConv (A →ₐ[R] T)` killing `I` is a subgroup. -/
@@ -221,24 +220,24 @@ lemma laurentMap_comp_const {S T : Type u} [CommRing S] [CommRing T] [Algebra R 
 variable {A}
 
 /-- The comorphism `A →ₐ[R] R[t, t⁻¹]` of a cocharacter `c : 𝔾ₘ ⟶ Spec A`. -/
-noncomputable def cocharAlg (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def cocharAlg (c : Cocharacter R (Spec[R] A)) :
     A →ₐ[R] GmHopf R :=
   ((Spec.mapMulEquiv (R := R) (S := A) (T := GmHopf R)).symm c.hom).ofConv
 
-lemma mapMulEquiv_cocharAlg (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+lemma mapMulEquiv_cocharAlg (c : Cocharacter R (Spec[R] A)) :
     Spec.mapMulEquiv (WithConv.toConv (cocharAlg R c)) = c.hom :=
   (Spec.mapMulEquiv (R := R) (S := A) (T := GmHopf R)).apply_symm_apply c.hom
 
 variable (T : Type u) [CommRing T] [Algebra R T]
 
 /-- The cocharacter `c`, as an element of `WithConv (A →ₐ[R] T[t, t⁻¹])`. -/
-noncomputable def cocharT (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def cocharT (c : Cocharacter R (Spec[R] A)) :
     WithConv (A →ₐ[R] GmHopf T) :=
   WithConv.toConv ((laurentMap R (Algebra.ofId R T)).comp (cocharAlg R c))
 
 /-- The conjugation orbit map `WithConv (A →ₐ[R] T) →* WithConv (A →ₐ[R] T[t, t⁻¹])`,
 `g ↦ c(t) · g · c(t)⁻¹`. -/
-noncomputable def orbitHom (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def orbitHom (c : Cocharacter R (Spec[R] A)) :
     WithConv (A →ₐ[R] T) →* WithConv (A →ₐ[R] GmHopf T) where
   toFun g := cocharT R T c * convPost R A (laurentConst R T) g * (cocharT R T c)⁻¹
   map_one' := by rw [map_one, mul_one, mul_inv_cancel]
@@ -247,16 +246,16 @@ noncomputable def orbitHom (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) 
     group
 
 /-- The universal orbit `A →ₐ[R] A[t, t⁻¹]`: the orbit map applied to the identity of `A`. -/
-noncomputable def univOrbit (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def univOrbit (c : Cocharacter R (Spec[R] A)) :
     A →ₐ[R] GmHopf A :=
   (orbitHom R A c (WithConv.toConv (AlgHom.id R A))).ofConv
 
 /-- The `n`-th coefficient of the universal orbit: `c(t) a c(t)⁻¹ = ∑ₙ tⁿ · dynCoeff n a`. -/
-noncomputable def dynCoeff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (n : ℤ) (a : A) : A :=
+noncomputable def dynCoeff (c : Cocharacter R (Spec[R] A)) (n : ℤ) (a : A) : A :=
   ((univOrbit R c) a).coeff n
 
 /-- Naturality of the orbit map in `T`. -/
-lemma orbitHom_eq_convPost (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma orbitHom_eq_convPost (c : Cocharacter R (Spec[R] A))
     (g : WithConv (A →ₐ[R] T)) :
     orbitHom R T c g = convPost R A (laurentMap R g.ofConv)
       (orbitHom R A c (WithConv.toConv (AlgHom.id R A))) := by
@@ -279,7 +278,7 @@ lemma orbitHom_eq_convPost (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
   rfl
 
 /-- The coefficients of the orbit of `g` are the values of `g` on the universal coefficients. -/
-lemma orbitHom_coeff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma orbitHom_coeff (c : Cocharacter R (Spec[R] A))
     (g : WithConv (A →ₐ[R] T)) (a : A) (n : ℤ) :
     ((orbitHom R T c g).ofConv a).coeff n = g.ofConv (dynCoeff R c n a) := by
   rw [orbitHom_eq_convPost]
@@ -358,7 +357,7 @@ lemma convPost_ofConv_apply {T₁ T₂ : Type u} [CommRing T₁] [CommRing T₂]
   rfl
 
 /-- The comorphism of a cocharacter preserves the counit, i.e. `c(1) = 1`. -/
-lemma counit_cocharAlg (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) (a : A) :
+lemma counit_cocharAlg (c : Cocharacter R (Spec[R] A)) (a : A) :
     Coalgebra.counit (R := R) (cocharAlg R c a) = Coalgebra.counit (R := R) a := by
   have := c.isMonHom
   let hc_bialg := (hopfSpecPreimage R c.hom).hom
@@ -396,7 +395,7 @@ lemma evalOneT_comp_const : (evalOneT R T).comp (laurentConst R T) = AlgHom.id R
   rw [this, AlgHom.commutes]
   rfl
 
-lemma convPost_evalOneT_cocharT (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+lemma convPost_evalOneT_cocharT (c : Cocharacter R (Spec[R] A)) :
     convPost R A (evalOneT R T) (cocharT R T c) = 1 := by
   rw [cocharT, convPost_apply, ← AlgHom.comp_assoc, evalOneT_comp_laurentMap, AlgHom.comp_assoc]
   apply WithConv.ofConv_injective
@@ -406,7 +405,7 @@ lemma convPost_evalOneT_cocharT (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧
   rw [counit_cocharAlg]
   rfl
 
-lemma convPost_evalOneT_orbitHom (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma convPost_evalOneT_orbitHom (c : Cocharacter R (Spec[R] A))
     (g : WithConv (A →ₐ[R] T)) :
     convPost R A (evalOneT R T) (orbitHom R T c g) = g := by
   change convPost R A (evalOneT R T)
@@ -425,28 +424,28 @@ lemma eq_const_of_coeff_eq_zero (x : GmHopf T) (h : ∀ n : ℤ, n ≠ 0 → x.c
   · simp only [hn, ite_false]; exact h n hn
 
 /-- The dynamic parabolic subgroup of `WithConv (A →ₐ[R] T)`. -/
-noncomputable def parSubgroup (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def parSubgroup (c : Cocharacter R (Spec[R] A)) :
     Subgroup (WithConv (A →ₐ[R] T)) :=
   (convPost R A (polyT R T)).range.comap (orbitHom R T c)
 
 /-- The dynamic Levi subgroup of `WithConv (A →ₐ[R] T)`. -/
-noncomputable def leviSubgroup (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def leviSubgroup (c : Cocharacter R (Spec[R] A)) :
     Subgroup (WithConv (A →ₐ[R] T)) :=
   MonoidHom.eqLocus (orbitHom R T c) (convPost R A (laurentConst R T))
 
 /-- The dynamic unipotent subgroup of `WithConv (A →ₐ[R] T)`. -/
-noncomputable def uniSubgroup (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def uniSubgroup (c : Cocharacter R (Spec[R] A)) :
     Subgroup (WithConv (A →ₐ[R] T)) :=
   ((convPost R A (evalZeroT R T)).ker.map (convPost R A (polyT R T))).comap (orbitHom R T c)
 
-lemma mem_parSubgroup_iff_negSucc (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma mem_parSubgroup_iff_negSucc (c : Cocharacter R (Spec[R] A))
     (g : WithConv (A →ₐ[R] T)) :
     g ∈ parSubgroup R T c ↔
       ∀ (a : A) (k : ℕ), ((orbitHom R T c g).ofConv a).coeff (Int.negSucc k) = 0 :=
   mem_range_convPost_polyT_iff R T _
 
 /-- `g ∈ G(T)` lies in `P_G(c)(T)` iff `g` kills all `γₙ(a)` with `n < 0`. -/
-lemma mem_parSubgroup_iff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma mem_parSubgroup_iff (c : Cocharacter R (Spec[R] A))
     (g : WithConv (A →ₐ[R] T)) :
     g ∈ parSubgroup R T c ↔
       ∀ (a : A) (n : ℤ), n < 0 → g.ofConv (dynCoeff R c n a) = 0 := by
@@ -463,7 +462,7 @@ lemma mem_parSubgroup_iff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
     exact h a n hn
 
 /-- `g ∈ G(T)` lies in `L_G(c)(T)` iff `g` kills all `γₙ(a)` with `n ≠ 0`. -/
-lemma mem_leviSubgroup_iff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma mem_leviSubgroup_iff (c : Cocharacter R (Spec[R] A))
     (g : WithConv (A →ₐ[R] T)) :
     g ∈ leviSubgroup R T c ↔
       ∀ (a : A) (n : ℤ), n ≠ 0 → g.ofConv (dynCoeff R c n a) = 0 := by
@@ -498,7 +497,7 @@ lemma mem_leviSubgroup_iff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
     exact hx'
 
 /-- `g ∈ G(T)` lies in `U_G(c)(T)` iff `g` kills all `γₙ(a)` with `n < 0` and `g (γ₀ a) = ε(a)`. -/
-lemma mem_uniSubgroup_iff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma mem_uniSubgroup_iff (c : Cocharacter R (Spec[R] A))
     (g : WithConv (A →ₐ[R] T)) :
     g ∈ uniSubgroup R T c ↔
       (∀ (a : A) (n : ℤ), n < 0 → g.ofConv (dynCoeff R c n a) = 0) ∧
@@ -531,7 +530,7 @@ end Subgroups
 section Ideals
 
 variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
-  (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+  (c : Cocharacter R (Spec[R] A))
 
 /-- The generators `dynCoeff n a` for `n < 0`, `a ∈ A`. -/
 def dynamicNegGens : Set A := {x | ∃ (a : A) (n : ℤ), n < 0 ∧ x = dynCoeff R c n a}
@@ -642,7 +641,7 @@ variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
 lemma mem_pointsSubgroup_ofHopfIdeal_mapMulEquiv_iff (I : Ideal A) [I.IsHopfIdeal R]
     (T : Type u) [CommRing T] [Algebra R T] (f : WithConv (A →ₐ[R] T)) :
     Spec.mapMulEquiv f ∈
-        (ClosedSubgroupScheme.ofHopfIdeal R A I).pointsSubgroup ((Spec ↧T).asOver (Spec ↧R)) ↔
+        (ClosedSubgroupScheme.ofHopfIdeal R A I).pointsSubgroup (Spec[R] T) ↔
       KillsIdeal R A I f := by
   constructor
   · rintro ⟨h, hh⟩
@@ -674,19 +673,19 @@ end PointsOfHopfIdeal
 section Schemes
 
 variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
-  (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+  (c : Cocharacter R (Spec[R] A))
 
 /-- The dynamic parabolic subgroup scheme `P_G(c) = Spec (A ⧸ I_P)` of `G = Spec A`. -/
-noncomputable abbrev dynamicParabolicScheme : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)) :=
+noncomputable abbrev dynamicParabolicScheme : ClosedSubgroupScheme (Spec[R] A) :=
   ClosedSubgroupScheme.ofHopfIdeal R A (dynamicParabolicIdeal R A c)
 
 /-- The dynamic Levi subgroup scheme `L_G(c) = Spec (A ⧸ I_L)` of `G = Spec A`. -/
-noncomputable abbrev dynamicLeviScheme : ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)) :=
+noncomputable abbrev dynamicLeviScheme : ClosedSubgroupScheme (Spec[R] A) :=
   ClosedSubgroupScheme.ofHopfIdeal R A (dynamicLeviIdeal R A c)
 
 /-- The dynamic unipotent subgroup scheme `U_G(c) = Spec (A ⧸ I_U)` of `G = Spec A`. -/
 noncomputable abbrev dynamicUnipotentScheme :
-    ClosedSubgroupScheme ((Spec ↧A).asOver (Spec ↧R)) :=
+    ClosedSubgroupScheme (Spec[R] A) :=
   ClosedSubgroupScheme.ofHopfIdeal R A (dynamicUnipotentIdeal R A c)
 
 @[simp] lemma dynamicParabolicScheme_eq :
@@ -707,7 +706,7 @@ end Schemes
 section Comparison
 
 variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
-  (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+  (c : Cocharacter R (Spec[R] A))
 
 lemma polyT_self : polyT R R = polyToLaurent R := rfl
 
@@ -825,34 +824,34 @@ variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
 
 /-- For the trivial cocharacter, the orbit map is the inclusion of constants. -/
 lemma orbitHom_trivial (T : Type u) [CommRing T] [Algebra R T] (g : WithConv (A →ₐ[R] T)) :
-    orbitHom R T (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R))) g =
+    orbitHom R T (trivialCocharacter R (Spec[R] A)) g =
       convPost R A (laurentConst R T) g := by
-  have h1 : WithConv.toConv (cocharAlg R (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R)))) =
+  have h1 : WithConv.toConv (cocharAlg R (trivialCocharacter R (Spec[R] A))) =
       1 := by
     apply (Spec.mapMulEquiv (R := R) (S := A) (T := GmHopf R)).injective
     rw [mapMulEquiv_cocharAlg, map_one]
     rfl
-  have h2 : cocharT R T (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R))) = 1 := by
+  have h2 : cocharT R T (trivialCocharacter R (Spec[R] A)) = 1 := by
     rw [cocharT, ← convPost_apply R A (laurentMap R (Algebra.ofId R T)), h1, map_one]
   change cocharT R T _ * _ * (cocharT R T _)⁻¹ = _
   rw [h2, inv_one, one_mul, mul_one]
 
 lemma dynCoeff_trivial (n : ℤ) (hn : n ≠ 0) (a : A) :
-    dynCoeff R (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R))) n a = 0 := by
+    dynCoeff R (trivialCocharacter R (Spec[R] A)) n a = 0 := by
   unfold dynCoeff univOrbit
   rw [orbitHom_trivial, convPost_ofConv_apply, laurentConst_coeff]
   simp only [hn, ite_false]
 
 /-- For the trivial cocharacter the parabolic ideal is zero. -/
 lemma dynamicParabolicIdeal_trivial :
-    dynamicParabolicIdeal R A (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R))) = ⊥ := by
+    dynamicParabolicIdeal R A (trivialCocharacter R (Spec[R] A)) = ⊥ := by
   rw [dynamicParabolicIdeal, Ideal.span_eq_bot]
   rintro x ⟨a, n, hn, rfl⟩
   exact dynCoeff_trivial R A n hn.ne a
 
 /-- For the trivial cocharacter the Levi ideal is zero. -/
 lemma dynamicLeviIdeal_trivial :
-    dynamicLeviIdeal R A (trivialCocharacter R ((Spec ↧A).asOver (Spec ↧R))) = ⊥ := by
+    dynamicLeviIdeal R A (trivialCocharacter R (Spec[R] A)) = ⊥ := by
   rw [dynamicLeviIdeal, Ideal.span_eq_bot]
   rintro x ⟨a, n, hn, rfl⟩
   exact dynCoeff_trivial R A n hn a

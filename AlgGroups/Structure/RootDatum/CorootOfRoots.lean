@@ -1,4 +1,9 @@
-import AlgGroups.Structure.RootDatumBridge
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.RootDatum.RootDatumBridge
 
 /-!
 # Coroots are determined by the root set
@@ -48,7 +53,7 @@ open CategoryTheory
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- **The coroots of `reductiveRootDatum` are determined by the root set.** If the root set of
 `G` with respect to `T` is a finite set `Φ` spanning `X(T)` rationally, then any `a : X(T) →+ ℤ`

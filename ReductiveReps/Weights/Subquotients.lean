@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.TopWeight
 import ReductiveReps.Weights.Intervals
 
@@ -146,12 +151,13 @@ end Lattice
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
 
 /-- The dimension of the `μ`-weight space of `X`. -/
 noncomputable def mult (μ : CharLattice k I) (X : Subrepresentation ρ) : ℕ := Module.finrank k ↥(X.toSubmodule ⊓ wt I ρ μ)
 
+omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 theorem isRational_subquot (hρ : IsRational ρ) (X Y : Subrepresentation ρ) : IsRational (subquotRep X Y) := (hρ.sub _ _).quot _ _
 
 include hT in
@@ -185,6 +191,7 @@ theorem mult_sup_add_mult_inf [FiniteDimensional k V] (hρ : IsRational ρ) (μ 
   rw [mult, mult, h4, h5]
   exact Submodule.finrank_sup_add_finrank_inf_eq _ _
 
+omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 theorem mult_mono [FiniteDimensional k V] (μ : CharLattice k I) {X Y : Subrepresentation ρ} (h : X ≤ Y) : mult μ X ≤ mult μ Y :=
   Submodule.finrank_mono (inf_le_inf_right _ h)
 

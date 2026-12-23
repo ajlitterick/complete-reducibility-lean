@@ -1,8 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.TypeB
 import ReductiveReps.Weights.MinusOne
-import AlgGroups.Structure.CitedIsogeny
-import AlgGroups.Structure.G2RootData
-import AlgGroups.Structure.RootSubgroups.WeylElements
+import AlgGroups.Structure.Cited.CitedIsogeny
 
 /-!
 # The element `-1` for groups of type `B_r` and `G_2`
@@ -24,7 +27,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- The reflections lie in the Weyl group. -/
 theorem exists_weyl_refl (i : rootSet I hT.isTorus) : ∃ w : WeylGroup k I, ∀ x : CharLattice k I,
@@ -52,7 +55,7 @@ variable {n : ℕ} {b : (reductiveRootDatum I hred hT).Base} {α : Fin (n + 1) �
   (h : IsTypeB (WeylGroup k I) (reductiveRootDatum I hred hT) b α)
 include h
 
-theorem exists_actsAsNeg_B : ∃ n : normalizerPoints k I, ActsAsNeg n := by
+theorem exists_actsAsNeg_B : ∃ n : normaliserPoints k I, ActsAsNeg n := by
   let := isReduced_reductiveRootDatum I hred hT
   let := finite_rootSet_subtype I hT
   obtain ⟨w, hw⟩ := exists_smul_coord h (c := fun _ => -1) (fun _ => .inr rfl) 1
@@ -73,7 +76,7 @@ theorem exists_root_eps (i : Fin (n + 1)) : ∃ j, coord (reductiveRootDatum I h
   rw [hj, sB_last, sp_eps, Equiv.symm_swap, Equiv.swap_apply_right, one_smul]
 
 /-- A character with even coordinates lies in the root lattice, so takes the value `1` at `n ^ 2`. -/
-theorem torusVal_sq_of_even {m : normalizerPoints k I} (hm : ActsAsNeg m) {x : CharLattice k I}
+theorem torusVal_sq_of_even {m : normaliserPoints k I} (hm : ActsAsNeg m) {x : CharLattice k I}
     (hx : ∀ i, (2 : ℤ) ∣ coord (reductiveRootDatum I hred hT) α x i) : torusVal x ⟨_, sq_mem_of_neg hred hT hm⟩ = 1 := by
   let := isReduced_reductiveRootDatum I hred hT
   let := finite_rootSet_subtype I hT
@@ -149,7 +152,7 @@ theorem exists_G2_coords : ∃ i j : rootSet I hT.isTorus, (reductiveRootDatum I
   | add a c _ _ ha hc => rw [AddMonoidHom.add_apply, ha, hc, add_zero]
   | smul n a _ ha => rw [AddMonoidHom.smul_apply, ha, smul_zero]
 
-theorem exists_actsAsNeg_G2 : ∃ n : normalizerPoints k I, ActsAsNeg n := by
+theorem exists_actsAsNeg_G2 : ∃ n : normaliserPoints k I, ActsAsNeg n := by
   obtain ⟨i, j, h1, h2, h3⟩ := exists_G2_coords hred hT hss hG
   set P := reductiveRootDatum I hred hT with hP
   obtain ⟨s, hs⟩ := exists_weyl_refl hred hT i
@@ -170,7 +173,7 @@ theorem exists_actsAsNeg_G2 : ∃ n : normalizerPoints k I, ActsAsNeg n := by
   simp only [mul_smul]
   refine h3 _ ?_ ?_ <;> rw [map_add] <;> simp only [e1, e2, e3, e4] <;> ring
 
-theorem torusVal_sq_G2 {m : normalizerPoints k I} (hm : ActsAsNeg m) (x : CharLattice k I) : torusVal x ⟨_, sq_mem_of_neg hred hT hm⟩ = 1 := by
+theorem torusVal_sq_G2 {m : normaliserPoints k I} (hm : ActsAsNeg m) (x : CharLattice k I) : torusVal x ⟨_, sq_mem_of_neg hred hT hm⟩ = 1 := by
   obtain ⟨i, j, h1, h2, h3⟩ := exists_G2_coords hred hT hss hG
   set P := reductiveRootDatum I hred hT with hP
   have hii : P.coroot i i.1 = 2 := (weylRootDatum I hred hT).coroot_self i.2

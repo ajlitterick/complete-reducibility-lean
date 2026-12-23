@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.AlgebraicGeometry.Morphisms.FlatMono
 import Mathlib.Algebra.Category.Ring.Epi
 import AlgGroups.Foundations.Dimension
@@ -155,9 +160,9 @@ theorem injective_of_epi_of_algDim_eq {k A C : Type u} [Field k] [IsAlgClosed k]
     simp only [mul_assoc, ← map_pow, ← map_mul, ← pow_add]
     rw [add_comm m n, h2, ← h, mul_comm]
   have hquot : algDim (A ⧸ K) = algDim A := by
-    rw [← algDim_localization_away (k := k) hf,
+    rw [← algDim_localisation_away (k := k) hf,
       algDim_eq_of_ringEquiv (RingEquiv.ofBijective g ⟨hginj, hgsurj⟩),
-      algDim_localization_away (k := k) hψf, hdim]
+      algDim_localisation_away (k := k) hψf, hdim]
   have hK : K = ⊥ := eq_bot_of_algDim_quotient_eq (k := k) (Ideal.IsPrime.ne_top (I := K) inferInstance) hquot
   exact (RingHom.injective_iff_ker_eq_bot φ.toRingHom).mpr hK
 

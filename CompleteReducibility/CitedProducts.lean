@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CitedResults
 import AlgGroups.Structure.SimpleFactors.Projection
 
@@ -29,8 +34,6 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 variable (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A] [IsDomain A]
 
@@ -59,9 +62,9 @@ Encoding: BMR's `Z` is `Z(G)°` (the radical, `radicalPoints`), its `G_i` are ou
 maximal torus `T`, on which the family of simple factors does not depend
 (`exists_simpleFactorIdeal_eq_of_isMaxTorusIdeal`). -/
 def ProductCRViaIsogeny : Prop :=
-  ∀ (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (I : Ideal A) [I.IsHopfIdeal k]
+  ∀ (hred : IsReductive k (Spec[k] A)) (I : Ideal A) [I.IsHopfIdeal k]
     [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I) (K : Ideal A) [K.IsHopfIdeal k]
-    [IsDomain (A ⧸ K)], IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k)) →
+    [IsDomain (A ⧸ K)], IsReductive k (Spec[k] (A ⧸ K)) →
       (IsGCompletelyReducible k A
           ((killSubgroup (k := k) K).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ↔
         ∀ C : GroupRootComponent I hred hT,

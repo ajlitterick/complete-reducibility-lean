@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Kempf.BruhatDecomposition
 import AlgGroups.Structure.Kempf.QuadraticMin
-import AlgGroups.Structure.RootDatumBridge
 
 /-!
 # Kempf's theorem for functions with finitely many states
@@ -40,25 +44,16 @@ section General
 
 variable [IsAlgClosed k]
 
-/-- A cocharacter is determined by its values on `kˣ`. -/
-lemma cocharacter_ext_cocharEval {c c' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    (h : ∀ t : kˣ, cocharEval (k := k) c t = cocharEval (k := k) c' t) : c = c' := by
-  have halg : cocharAlg k c = cocharAlg k c' := AlgHom.ext fun a => sub_eq_zero.mp <|
-    eq_zero_of_forall_laurentEvalT_eq_zero _ fun lam => by
-      rw [map_sub, ← cocharEval_apply, ← cocharEval_apply, h lam, sub_self]
-  apply Cocharacter.ext k
-  rw [← mapMulEquiv_cocharAlg k c, ← mapMulEquiv_cocharAlg k c', halg]
-
-lemma cocharConj_cocharConj (x y : WithConv (A →ₐ[k] k)) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    cocharConj x (cocharConj y c) = cocharConj (x * y) c := cocharacter_ext_cocharEval fun t => by
+lemma cocharConj_cocharConj (x y : WithConv (A →ₐ[k] k)) (c : Cocharacter k (Spec[k] A)) :
+    cocharConj x (cocharConj y c) = cocharConj (x * y) c := cochar_ext_eval fun t => by
   simp only [cocharEval_cocharConj]; group
 
-lemma cocharConj_one (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) : cocharConj 1 c = c := cocharacter_ext_cocharEval fun t => by
+lemma cocharConj_one (c : Cocharacter k (Spec[k] A)) : cocharConj 1 c = c := cochar_ext_eval fun t => by
   simp only [cocharEval_cocharConj]; group
 
 omit [IsAlgClosed k] in
 /-- `P_{pγp⁻¹} = P_γ` for `p ∈ P_γ`. -/
-lemma parSubgroup_cocharConj_of_mem {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
+lemma parSubgroup_cocharConj_of_mem {γ : Cocharacter k (Spec[k] A)} {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
     parSubgroup k k (cocharConj p γ) = parSubgroup k k γ := by
   ext x
   rw [mem_parSubgroup_conj_iff]
@@ -70,35 +65,30 @@ end General
 
 /-- `m : Y(G) → ℤ` has finitely many states with respect to the subgroup `T = Spec (A ⧸ I)` (a maximal torus in all applications), and does not decrease under conjugation of `γ` by
 `P_γ(k)`. See the module docstring. -/
-structure IsStateFunction (I : Ideal A) [I.IsHopfIdeal k] (m : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℤ) : Prop where
+structure IsStateFunction (I : Ideal A) [I.IsHopfIdeal k] (m : Cocharacter k (Spec[k] A) → ℤ) : Prop where
   /-- Finitely many states. -/
   states : ∃ Φ₀ : Finset (CharLattice k I), ∀ g : WithConv (A →ₐ[k] k), ∃ S ⊆ Φ₀,
-    ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I (cocharConj g γ)),
+    ∀ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I (cocharConj g γ)),
       (∀ χ ∈ S, m γ ≤ cocharLatticeOf I _ hγ χ) ∧ ∃ χ ∈ S, m γ = cocharLatticeOf I _ hγ χ
   /-- Conjugation by `P_γ(k)`. -/
-  parabolic : ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))), ∀ p ∈ parSubgroup k k γ, m γ ≤ m (cocharConj p γ)
-
-/-- `γ` is nontrivial and maximises `m/N` among the nontrivial cocharacters. -/
-def IsOptimalFor (N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ) (m : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℤ)
-    (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) : Prop :=
-  γ ≠ trivialCocharacter k _ ∧ ∀ γ', γ' ≠ trivialCocharacter k _ → (m γ' : ℝ) / N γ' ≤ m γ / N γ
+  parabolic : ∀ (γ : Cocharacter k (Spec[k] A)), ∀ p ∈ parSubgroup k k γ, m γ ≤ m (cocharConj p γ)
 
 variable [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
 variable {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
 omit [Algebra.FiniteType k A] [IsDomain A] in
 variable (I) in
-lemma free_cocharLattice' (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) [Algebra.FiniteType k A] : Module.Free ℤ (CocharLattice k I) := by
+lemma free_cocharLattice' (hT : IsTorus k (Spec[k] (A ⧸ I))) [Algebra.FiniteType k A] : Module.Free ℤ (CocharLattice k I) := by
   have _ : Module.Finite ℤ (CharLattice k I) := moduleFinite_charLattice I hT
   have _ : Module.Free ℤ (CharLattice k I) := free_charLattice I hT
   exact Module.Free.of_equiv (addMonoidHomLequivInt (B := ℤ) ℤ (A := CharLattice k I)).symm
 
 namespace IsStateFunction
 
-variable {m : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℤ}
+variable {m : Cocharacter k (Spec[k] A) → ℤ}
 
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
-lemma eq_cocharConj (hm : IsStateFunction I m) {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {p : WithConv (A →ₐ[k] k)}
+lemma eq_cocharConj (hm : IsStateFunction I m) {γ : Cocharacter k (Spec[k] A)} {p : WithConv (A →ₐ[k] k)}
     (hp : p ∈ parSubgroup k k γ) : m (cocharConj p γ) = m γ := by
   refine le_antisymm ?_ (hm.parabolic γ p hp)
   have h := hm.parabolic (cocharConj p γ) p⁻¹ (by rw [parSubgroup_cocharConj_of_mem hp]; exact inv_mem hp)
@@ -106,7 +96,7 @@ lemma eq_cocharConj (hm : IsStateFunction I m) {γ : Cocharacter k ((Spec ↧A).
 
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- A cocharacter at which `m` is positive is nontrivial. -/
-lemma ne_trivial (hm : IsStateFunction I m) {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (h : 0 < m γ) :
+lemma ne_trivial (hm : IsStateFunction I m) {γ : Cocharacter k (Spec[k] A)} (h : 0 < m γ) :
     γ ≠ trivialCocharacter k _ := by
   rintro rfl
   obtain ⟨Φ₀, hΦ⟩ := hm.states
@@ -117,10 +107,10 @@ lemma ne_trivial (hm : IsStateFunction I m) {γ : Cocharacter k ((Spec ↧A).asO
 
 section Kempf
 
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {b : LinearMap.BilinForm ℤ (CocharLattice k I)} (hbs : ∀ y z, b y z = b z y) (hb : ∀ y, y ≠ 0 → 0 < b y y)
-variable {N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ} (hN : IsConjInvariantLength k A N)
-variable (hNb : ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hg : CocharFactorsThrough I γ),
+variable {N : Cocharacter k (Spec[k] A) → ℝ} (hN : IsConjInvariantLength k A N)
+variable (hNb : ∀ (γ : Cocharacter k (Spec[k] A)) (hg : CocharFactorsThrough I γ),
   N γ ^ 2 = ((b (cocharLatticeOf I γ hg) (cocharLatticeOf I γ hg) : ℤ) : ℝ))
 
 include hT hbs hb hN hNb in
@@ -187,7 +177,7 @@ theorem exists_isOptimalFor (hm : IsStateFunction I m) (hpos : ∃ μ, 0 < m μ)
       · rw [e]; exact h4' χ (hg'.symm ▸ hχ)
     have h4 := h1 _ h2 (by rw [h3]; exact hγ'm)
     rwa [h3, hNc, hNc] at h4
-  have _ : Nonempty (Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) := ⟨trivialCocharacter k _⟩
+  have _ : Nonempty (Cocharacter k (Spec[k] A)) := ⟨trivialCocharacter k _⟩
   choose! γ₀ hγ₀ hγ₀' using hkey
   obtain ⟨g₀, hg₀⟩ := exists_cocharFactorsThrough_cocharConj μ hT
   obtain ⟨X, hX, hmax⟩ := (Φ₀.powerset.filter Q).exists_max_image (fun X => (m (γ₀ X) : ℝ) / N (γ₀ X))
@@ -206,7 +196,7 @@ theorem exists_isOptimalFor (hm : IsStateFunction I m) (hpos : ∃ μ, 0 < m μ)
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 include hN in
 /-- The optimal cocharacters are stable under conjugation by `P_γ(k)`. -/
-theorem isOptimalFor_cocharConj (hm : IsStateFunction I m) {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (h : IsOptimalFor N m γ)
+theorem isOptimalFor_cocharConj (hm : IsStateFunction I m) {γ : Cocharacter k (Spec[k] A)} (h : IsOptimalFor N m γ)
     {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) : IsOptimalFor N m (cocharConj p γ) := by
   have hNc : N (cocharConj p γ) = N γ := hN.2.2 _ γ
   refine ⟨fun h0 => h.1 (eq_trivialCocharacter_of_cocharConj_eq p h0), fun γ' hγ' => ?_⟩
@@ -216,7 +206,7 @@ theorem isOptimalFor_cocharConj (hm : IsStateFunction I m) {γ : Cocharacter k (
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 include hb hN hNb hT in
 /-- **Uniqueness of the optimal ray in a torus.** If `g γ g⁻¹` and `g γ' g⁻¹` lie in `T` then `m(γ') γ = m(γ) γ'` in `Y(T)`. -/
-theorem smul_eq_smul_of_isOptimalFor (hm : IsStateFunction I m) (hpos : ∃ μ, 0 < m μ) {γ γ' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem smul_eq_smul_of_isOptimalFor (hm : IsStateFunction I m) (hpos : ∃ μ, 0 < m μ) {γ γ' : Cocharacter k (Spec[k] A)}
     (ho : IsOptimalFor N m γ) (ho' : IsOptimalFor N m γ') (g : WithConv (A →ₐ[k] k)) (hγ : CocharFactorsThrough I (cocharConj g γ))
     (hγ' : CocharFactorsThrough I (cocharConj g γ')) :
     0 < m γ ∧ 0 < m γ' ∧ m γ' • cocharLatticeOf I _ hγ = m γ • cocharLatticeOf I _ hγ' := by
@@ -282,7 +272,7 @@ theorem smul_eq_smul_of_isOptimalFor (hm : IsStateFunction I m) (hpos : ∃ μ, 
 
 include hred hT hb hN hNb in
 /-- **All optimal cocharacters have the same parabolic subgroup**, and two of the same length are conjugate under it. -/
-theorem parSubgroup_eq_of_isOptimalFor (hm : IsStateFunction I m) (hpos : ∃ μ, 0 < m μ) {γ γ' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem parSubgroup_eq_of_isOptimalFor (hm : IsStateFunction I m) (hpos : ∃ μ, 0 < m μ) {γ γ' : Cocharacter k (Spec[k] A)}
     (ho : IsOptimalFor N m γ) (ho' : IsOptimalFor N m γ') :
     parSubgroup k k γ = parSubgroup k k γ' ∧ (N γ = N γ' → ∃ p ∈ parSubgroup k k γ, cocharConj p γ = γ') := by
   obtain ⟨g, p, hp, q, hq, h1, h2⟩ := exists_common_maxTorus I hred hT γ γ'

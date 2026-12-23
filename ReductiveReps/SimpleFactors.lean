@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.Factors
 import ReductiveReps.ReductiveModule
 import ReductiveReps.CommutingOperators
@@ -21,7 +26,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
   {V : Type*} [AddCommGroup V] [Module k V]
 
 /-- **A module which is semisimple for each simple factor is semisimple.** -/
-theorem Comodule.isSemisimpleRepresentation_of_simpleFactors (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem Comodule.isSemisimpleRepresentation_of_simpleFactors (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) [FiniteDimensional k V] (ρ : Comodule k A V)
     (h : ∀ C, (ρ.rep.restrict (simpleFactorPoints I hred hT C)).IsSemisimpleRepresentation) : ρ.rep.IsSemisimpleRepresentation := by
   refine ρ.isSemisimpleRepresentation_of_derivedPoints hred ?_

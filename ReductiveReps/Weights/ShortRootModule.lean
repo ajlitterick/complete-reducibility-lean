@@ -1,6 +1,10 @@
-import ReductiveReps.Weights.Orbits
-import ReductiveReps.Weights.TypeBGroup
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.SmallModules
+import Mathlib.Data.Nat.Choose.Lucas
 
 /-!
 # Modules whose nonzero weights are multiples of short roots
@@ -26,7 +30,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
 
 /-! ### Root operators -/
@@ -82,7 +86,7 @@ theorem proj_rootPt {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) {
   · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
 
 /-- Conjugation of the operators by elements of `N_G(T)`. -/
-theorem exists_conj_rX {α β : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) (hβ : β ∈ rootSet I hT.isTorus) (n : normalizerPoints k I)
+theorem exists_conj_rX {α β : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) (hβ : β ∈ rootSet I hT.isTorus) (n : normaliserPoints k I)
     (h : (QuotientGroup.mk n : WeylGroup k I) • α = β) : ∃ d : k, d ≠ 0 ∧ ∀ (j : ℕ) (v : V),
       ρ n.1 (rX hred hT hρ hα j v) = d ^ j • rX hred hT hρ hβ j (ρ n.1 v) := by
   have := IsAlgClosed.instInfinite (K := k)
@@ -101,7 +105,7 @@ theorem exists_conj_rX {α β : CharLattice k I} (hα : α ∈ rootSet I hT.isTo
   exact sub_eq_zero.1 (coeff_eq_zero_of_forall_sum_pow key (by omega))
 
 /-- An element of `N_G(T)` over the reflection in `α`, as a product of root elements. -/
-theorem exists_refl_elt {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) : ∃ (s : k) (n : normalizerPoints k I), s ≠ 0 ∧
+theorem exists_refl_elt {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) : ∃ (s : k) (n : normaliserPoints k I), s ≠ 0 ∧
     n.1 = rootPt I hred hT hα 1 * rootPt I hred hT (neg_mem_rootSet I hred hT hα) s * rootPt I hred hT hα 1 ∧
     ∀ x : CharLattice k I, (QuotientGroup.mk n : WeylGroup k I) • x = x - cor hred hT α x • α := by
   obtain ⟨c, hc, hm, -, h, -⟩ := exists_steinM_weyl I hred hT hα
@@ -151,7 +155,7 @@ theorem induction {P : CharLattice k I → Prop} (h1 : ∀ a ∈ O, P a → P (-
 
 omit h in
 /-- Positive multiples of roots. -/
-theorem eq_of_smul (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I) {a b : CharLattice k I} (ha : a ∈ rootSet I hT.isTorus)
+theorem eq_of_smul (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I) {a b : CharLattice k I} (ha : a ∈ rootSet I hT.isTorus)
     (hb : b ∈ rootSet I hT.isTorus) {m n : ℤ} (hm : 0 < m) (hn : 0 < n) (h : m • b = n • a) : b = a ∧ m = n := by
   have := isAddTorsionFree_charLattice (k := k) hT
   rcases eq_or_eq_neg_of_mem_rootSet_of_zsmul_eq' I hred hT ha hb hm.ne' h with rfl | rfl
@@ -177,7 +181,7 @@ theorem fix_zero {b : CharLattice k I} (hb : b ∈ rootSet I hT.isTorus) (hbO : 
   rootPt_apply_of_wt hred hT hρ hb hu (fun n hn => by rw [zero_add]; exact h.wt_smul_eq_bot hb hn (.inl hbO)) t
 
 include hρ in
-theorem fix_zero_refl {b : CharLattice k I} (hb : b ∈ rootSet I hT.isTorus) (hbO : b ∉ O) : ∃ n : normalizerPoints k I,
+theorem fix_zero_refl {b : CharLattice k I} (hb : b ∈ rootSet I hT.isTorus) (hbO : b ∉ O) : ∃ n : normaliserPoints k I,
     (∀ x : CharLattice k I, (QuotientGroup.mk n : WeylGroup k I) • x = x - cor hred hT b x • b) ∧ ∀ u ∈ wt I ρ 0, ρ n.1 u = u := by
   obtain ⟨s, n, -, h1, h2⟩ := exists_refl_elt hred hT hb
   refine ⟨n, h2, fun u hu => ?_⟩

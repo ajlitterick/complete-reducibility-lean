@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Existence.ChevalleyAlgebra
 import ReductiveReps.Existence.DiagonalTorus
-import ReductiveReps.Existence.LatticeModel
+import AlgGroups.Structure.MatrixGroup.RootDatumOfModel
 
 /-!
 # The automorphism group of the Chevalley algebra of an even unimodular root lattice
@@ -527,7 +532,7 @@ instance isDomain_autG : IsDomain (GLHopf k F.Ix ⧸ autIdeal F k) :=
 
 variable (F k) in
 /-- **The identity component of the automorphism group is reductive.** -/
-theorem isReductive_autG : IsReductive k ((Spec ↧(GLHopf k F.Ix ⧸ autIdeal F k)).asOver (Spec ↧k)) := by
+theorem isReductive_autG : IsReductive k (Spec[k] (GLHopf k F.Ix ⧸ autIdeal F k)) := by
   refine isReductive_of_semisimple_natural (autIdeal F k) ?_
   intro W hW
   have hstab : ∀ g : Matrix.GeneralLinearGroup F.Ix k, KillsIdeal k (GLHopf k F.Ix) (autIdeal F k) (GLHopf.glPoint g) →

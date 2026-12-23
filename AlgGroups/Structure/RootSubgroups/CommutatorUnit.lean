@@ -1,7 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.WeylAction
 import AlgGroups.Structure.RootSubgroups.WeylElements
 import AlgGroups.Structure.RootSubgroups.Commutator
-import AlgGroups.Structure.RootDatumBridge
 import AlgGroups.RootData.ChainPairing
 
 /-!
@@ -32,8 +36,9 @@ section CommutatorUnit
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
+omit [IsDomain (A ⧸ I)] in
 /-- `x_α` only depends on the root `α`. -/
 lemma rootPt_congr_root {β β' : CharLattice k I} (e : β = β') (h1 : β ∈ rootSet I hT.isTorus)
     (h2 : β' ∈ rootSet I hT.isTorus) (x : k) :
@@ -61,7 +66,7 @@ lemma ofFn_prod_eq_of_forall_ne {M : Type*} [Monoid M] {N : ℕ} (g : Fin N → 
 
 /-- Transport of `exists_conj_rootPt_smul` along `w α = β`. -/
 theorem exists_conj_rootPt_of_smul_eq {α β : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-    (hβ : β ∈ rootSet I hT.isTorus) (n : normalizerPoints k I)
+    (hβ : β ∈ rootSet I hT.isTorus) (n : normaliserPoints k I)
     (h : (QuotientGroup.mk n : WeylGroup k I) • α = β) :
     ∃ c : k, c ≠ 0 ∧ ∀ u : k, n.1 * rootPt I hred hT hα u * n.1⁻¹ =
       rootPt I hred hT hβ (c * u) := by
@@ -76,7 +81,7 @@ include hsum in
 (`⟨ρ, α^∨⟩ = -1`, `α + ρ` a root, no other `iα + jρ` with `i, j > 0` a root),
 `[x_α(a), x_ρ(b)] = x_{α+ρ}(ε a b)` for some `ε ∈ k`. -/
 theorem exists_commutator_rootPt_add_aux
-    (hpair : (rootDatum I hred hT (hasReflections I hred hT)).coroot α ρ = -1)
+    (hpair : (weylRootDatum I hred hT).coroot α ρ = -1)
     (hno : ∀ i j : ℕ, 0 < i → 0 < j → (i, j) ≠ (1, 1) →
       (i : ℤ) • α + (j : ℤ) • ρ ∉ rootSet I hT.isTorus) :
     ∃ ε : k, ∀ a b : k, rootPt I hred hT hα a * rootPt I hred hT hρ b *
@@ -84,7 +89,7 @@ theorem exists_commutator_rootPt_add_aux
         rootPt I hred hT hsum (ε * a * b) := by
   have hne : ρ ≠ α := by
     rintro rfl
-    have h2 := (rootDatum I hred hT (hasReflections I hred hT)).coroot_self hρ
+    have h2 := (weylRootDatum I hred hT).coroot_self hρ
     rw [hpair] at h2
     omega
   have hne' : ρ ≠ -α := by
@@ -136,7 +141,7 @@ The nonvanishing of `ε`: otherwise `U_α` and, after conjugating by a represent
 `U_{-α}` commute with `U_ρ`, hence so does `α^∨(r) = n_α(r) n_α(1)⁻¹`, contradicting that
 `α^∨(r)` scales `x_ρ` by `r^{-1}`. -/
 theorem exists_commutator_rootPt_add
-    (hpair : (rootDatum I hred hT (hasReflections I hred hT)).coroot α ρ = -1)
+    (hpair : (weylRootDatum I hred hT).coroot α ρ = -1)
     (hno : ∀ i j : ℕ, 0 < i → 0 < j → (i, j) ≠ (1, 1) →
       (i : ℤ) • α + (j : ℤ) • ρ ∉ rootSet I hT.isTorus) :
     ∃ ε : k, ε ≠ 0 ∧ ∀ a b : k, rootPt I hred hT hα a * rootPt I hred hT hρ b *
@@ -145,7 +150,7 @@ theorem exists_commutator_rootPt_add
   obtain ⟨ε, hε⟩ := exists_commutator_rootPt_add_aux I hred hT hα hρ hsum hpair hno
   refine ⟨ε, ?_, hε⟩
   intro hε0
-  set D := rootDatum I hred hT (hasReflections I hred hT) with hD
+  set D := weylRootDatum I hred hT with hD
   have hcomm : ∀ a b : k, Commute (rootPt I hred hT hα a) (rootPt I hred hT hρ b) := by
     intro a b
     have h := hε a b
@@ -173,7 +178,7 @@ theorem exists_commutator_rootPt_add
       (commutator_rootPt_eq_one I hred hT hα hsum hne hne' hno' a b)
   -- the Weyl element
   obtain ⟨c, hc, hm, hms, hsx, hrest⟩ := exists_steinM_weyl I hred hT hα
-  set n : normalizerPoints k I := ⟨steinM I hred hT hα c 1, hm⟩ with hn
+  set n : normaliserPoints k I := ⟨steinM I hred hT hα c 1, hm⟩ with hn
   set w : WeylGroup k I := QuotientGroup.mk n with hw
   have hw1 : w • α = -α := by
     rw [hsx, D.coroot_self hα]; simp only [two_smul]; abel
@@ -240,8 +245,8 @@ theorem exists_commutator_rootPt_add'
       (rootPt I hred hT hα a)⁻¹ * (rootPt I hred hT hρ b)⁻¹ =
         rootPt I hred hT hsum (ε * a * b) := by
   refine exists_commutator_rootPt_add I hred hT hα hρ hsum ?_ hno
-  letI := finite_rootSet_subtype I hT
-  haveI := isReduced_reductiveRootDatum I hred hT
+  let := finite_rootSet_subtype I hT
+  have := isReduced_reductiveRootDatum I hred hT
   have hp := (reductiveRootDatum I hred hT).pairing_eq_neg_one_of_string
     (i := ⟨α, hα⟩) (j := ⟨ρ, hρ⟩) ?_ ?_ ?_
   · exact hp
@@ -254,7 +259,7 @@ theorem exists_commutator_rootPt_add'
     refine hno 2 1 (by norm_num) (by norm_num) (by simp) ?_
     have h : (l : CharLattice k I) = ρ + (2 : ℕ) • α := hl
     have h2 : (2 : ℤ) • α + (1 : ℤ) • ρ = l := by
-      rw [h]; simp only [natCast_zsmul, one_smul]; abel
+      rw [h]; simp only [one_smul]; abel
     exact h2 ▸ l.2
 
 end CommutatorUnit

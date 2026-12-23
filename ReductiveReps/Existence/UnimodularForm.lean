@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib
 
 /-!
@@ -265,7 +270,7 @@ theorem root_induction {P : (Fin r → ℤ) → Prop} (h1 : ∀ i, P (Pi.single 
       · by_cases hj : j = i
         · subst hj; simp only [Pi.sub_apply, Pi.single_eq_same]; omega
         · simpa [Pi.single_eq_of_ne hj] using hpos j
-      · simp only [Pi.sub_apply, Finset.sum_sub_distrib, Finset.sum_pi_single', Finset.mem_univ, if_true]
+      · simp only [Pi.sub_apply, Finset.sum_sub_distrib, Finset.sum_pi_single', Finset.mem_univ, ite_true]
         push_cast at hs; omega
     · rw [← eq_of_B ha (isRoot_single i) h]; exact h1 i
 

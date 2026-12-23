@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.HighestWeight.Premet
 import ReductiveReps.HighestWeight.PAdic
-import ReductiveReps.HighestWeight.Divide
-import ReductiveReps.Weights.TypeB2
 import ReductiveReps.Weights.SmallModules
 
 /-!
@@ -30,7 +33,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V W : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V] [AddCommGroup W] [Module k W] [FiniteDimensional k W]
   {ρ : Representation k (WithConv (A →ₐ[k] k)) V} {σ : Representation k (WithConv (A →ₐ[k] k)) W}
 
@@ -194,7 +197,7 @@ end Char
 
 section Cell
 
-variable (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable (c : Cocharacter k (Spec[k] A))
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 /-- For `q ∈ P_c(k)` with limit `m`, the function `q ↦ e(m⁻¹ q)` is regular. -/
@@ -279,7 +282,7 @@ variable (p : ℕ) [Fact p.Prime] [CharP k p] {hred hT}
 
 omit [IsDomain (A ⧸ I)] in
 /-- The matrix coefficients on a unipotent radical `U_c(k)` are `p`-th powers of regular functions, if the operators for the roots are zero. -/
-theorem InfTriv.exists_pow_unipotent (hρ : IsRational ρ) (h : InfTriv hred hT ρ) {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem InfTriv.exists_pow_unipotent (hρ : IsRational ρ) (h : InfTriv hred hT ρ) {c : Cocharacter k (Spec[k] A)}
     (hc : CocharFactorsThrough I c) (f : Module.Dual k V) (v : V) :
     ∃ e : A, ∀ x, KillsIdeal k A (dynamicUnipotentIdeal k A c) x → f (ρ x v) = x.ofConv e ^ p := by
   have := IsAlgClosed.instInfinite (K := k)
@@ -782,7 +785,7 @@ theorem tmul_mem_infHom (hρ : IsRational ρ) (hχ : IsRational χ) (h : InfTriv
   rw [rootOp_tprod hred hT hρ hχ, h g]; simp
 
 /-- The evaluation map `L ⊗ infHom(L, E) → E`. -/
-noncomputable def evalMap (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+noncomputable def evalMap (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
     (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (ε : Representation k (WithConv (A →ₐ[k] k)) E) : V ⊗[k] infHom hred hT ρ ε →ₗ[k] E :=
   TensorProduct.lift (infHom hred hT ρ ε).subtype.flip
 

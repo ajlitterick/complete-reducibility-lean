@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.Projection
-import AlgGroups.Structure.Lie.Weights
-import AlgGroups.Structure.LeviTorus
-import AlgGroups.Structure.SubgroupClass
+import AlgGroups.Structure.Subgroups.SubgroupClass
 
 /-!
 # Fixed points and parabolics under the projection to a simple factor
@@ -84,7 +87,7 @@ section Projection
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- **`M_C` acts trivially on `Lie(H_C)`.** -/
 theorem Ad_eq_self_of_mem_complementPoints (C : GroupRootComponent I hred hT)
@@ -248,7 +251,7 @@ theorem lieFixed_inf_simpleFactorLie_eq_connectedProjection (C : GroupRootCompon
 
 /-- `M_C ≤ L_G(c)` for a cocharacter `c` with values in `H_C`. -/
 theorem complementPoints_le_leviSubgroup (C : GroupRootComponent I hred hT)
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+    {c : Cocharacter k (Spec[k] A)}
     (hc : ∀ lam : kˣ, cocharEval (k := k) c lam ∈ simpleFactorPoints I hred hT C) :
     complementPoints I hred hT C ≤ leviSubgroup k k c := fun m hm =>
   (killsIdeal_levi_iff k m).mp ((killsIdeal_dynamicLeviIdeal_iff_commute c m).mpr fun lam =>
@@ -256,7 +259,7 @@ theorem complementPoints_le_leviSubgroup (C : GroupRootComponent I hred hT)
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 /-- `L_G(c)(k) ≤ P_G(c)(k)`. -/
-lemma leviSubgroup_le_parSubgroup_kPoints (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+lemma leviSubgroup_le_parSubgroup_kPoints (c : Cocharacter k (Spec[k] A)) :
     leviSubgroup k k c ≤ parSubgroup k k c :=
   fun g hg => (mem_parSubgroup_iff k k c g).mpr fun a n hn =>
     (mem_leviSubgroup_iff k k c g).mp hg a n hn.ne
@@ -264,7 +267,7 @@ lemma leviSubgroup_le_parSubgroup_kPoints (c : Cocharacter k ((Spec ↧A).asOver
 /-- **Parabolic subgroups**: for a cocharacter `c` with values in `H_C`,
 `p_C(φ⁻¹K) ≤ P_G(c)` implies `K ≤ P_G(c)`. -/
 theorem le_parSubgroup_of_projectionImage_le (C : GroupRootComponent I hred hT)
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+    {c : Cocharacter k (Spec[k] A)}
     (hc : ∀ lam : kˣ, cocharEval (k := k) c lam ∈ simpleFactorPoints I hred hT C)
     {K : Subgroup (WithConv (A →ₐ[k] k))} (h : projectionImage I hred hT C K ≤ parSubgroup k k c) :
     K ≤ parSubgroup k k c :=
@@ -274,7 +277,7 @@ theorem le_parSubgroup_of_projectionImage_le (C : GroupRootComponent I hred hT)
 /-- **Parabolic subgroups (connected form)**: for `K` closed connected and `c` with values in
 `H_C`, `π_C(K) ≤ P_G(c)` implies `K ≤ P_G(c)`. -/
 theorem le_parSubgroup_of_connectedProjection_le (C : GroupRootComponent I hred hT)
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+    {c : Cocharacter k (Spec[k] A)}
     (hc : ∀ lam : kˣ, cocharEval (k := k) c lam ∈ simpleFactorPoints I hred hT C)
     {K : Subgroup (WithConv (A →ₐ[k] k))} (hK : IsConnectedClosedPoints K)
     (h : killSubgroup (k := k) (connectedProjection I hred hT C K) ≤ parSubgroup k k c) :
@@ -287,9 +290,9 @@ theorem le_parSubgroup_of_connectedProjection_le (C : GroupRootComponent I hred 
 cocharacters valued in `L(k) ∩ H_C(k)`. -/
 theorem projectionImage_irreducible_of_irreducible (C : GroupRootComponent I hred hT)
     {K L : Subgroup (WithConv (A →ₐ[k] k))}
-    (hirr : ∀ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (hirr : ∀ c : Cocharacter k (Spec[k] A),
       (∀ lam : kˣ, cocharEval (k := k) c lam ∈ L) → K ≤ parSubgroup k k c → L ≤ parSubgroup k k c)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hcL : ∀ lam : kˣ, cocharEval (k := k) c lam ∈ L)
     (hcC : ∀ lam : kˣ, cocharEval (k := k) c lam ∈ simpleFactorPoints I hred hT C)
     (h : projectionImage I hred hT C K ≤ parSubgroup k k c) : L ≤ parSubgroup k k c :=
@@ -299,9 +302,9 @@ theorem projectionImage_irreducible_of_irreducible (C : GroupRootComponent I hre
 `projectionImage_irreducible_of_irreducible`, for `K` closed connected and `π_C(K)`. -/
 theorem connectedProjection_irreducible_of_irreducible (C : GroupRootComponent I hred hT)
     {K L : Subgroup (WithConv (A →ₐ[k] k))} (hK : IsConnectedClosedPoints K)
-    (hirr : ∀ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (hirr : ∀ c : Cocharacter k (Spec[k] A),
       (∀ lam : kˣ, cocharEval (k := k) c lam ∈ L) → K ≤ parSubgroup k k c → L ≤ parSubgroup k k c)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     (hcL : ∀ lam : kˣ, cocharEval (k := k) c lam ∈ L)
     (hcC : ∀ lam : kˣ, cocharEval (k := k) c lam ∈ simpleFactorPoints I hred hT C)
     (h : killSubgroup (k := k) (connectedProjection I hred hT C K) ≤ parSubgroup k k c) :

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.FlagVarietyCharts
 
 /-!
@@ -36,7 +41,7 @@ namespace GroupScheme
 
 /-- A property of morphisms that is local on the source holds for `f : X ⟶ Y` if it holds on the
 members of a jointly surjective family of open immersions into `X`. -/
-private lemma of_forall_exists_isOpenImmersion {P : MorphismProperty Scheme.{u}}
+lemma of_forall_exists_isOpenImmersion {P : MorphismProperty Scheme.{u}}
     [IsZariskiLocalAtSource P] {X Y : Scheme.{u}} (f : X ⟶ Y)
     (h : ∀ x : X, ∃ (W : Scheme.{u}) (i : W ⟶ X), IsOpenImmersion i ∧ x ∈ Set.range i ∧
       P (i ≫ f)) : P f := by
@@ -46,13 +51,13 @@ private lemma of_forall_exists_isOpenImmersion {P : MorphismProperty Scheme.{u}}
     (Scheme.Cover.mkOfCovers X W i (fun x => ⟨x, hx x⟩) hi) hP
 
 /-- The composite of morphisms of `S`-schemes, on points. -/
-private lemma left_comp_apply {S : Scheme.{u}} {Y Z W : Over S} {f : Y ⟶ Z} {g : Z ⟶ W}
+lemma left_comp_apply {S : Scheme.{u}} {Y Z W : Over S} {f : Y ⟶ Z} {g : Z ⟶ W}
     {h : Y ⟶ W} (hfg : f ≫ g = h) (y : Y.left) : g.left (f.left y) = h.left y := by
   rw [← hfg, Over.comp_left, Scheme.Hom.comp_apply]
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-  {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+  {c : Cocharacter k (Spec[k] A)}
+  {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
 
 /-- If `J ≤ L_λ(k)` then `J ≤ L_{-λ}(k)`, as `L_{-λ} = L_λ`. -/
 private lemma le_leviSubgroup_neg {J : Subgroup (WithConv (A →ₐ[k] k))}
@@ -63,21 +68,21 @@ private lemma le_leviSubgroup_neg {J : Subgroup (WithConv (A →ₐ[k] k))}
 /-- **Smoothness of `C_{U_λ}(J)`**: let `k` be algebraically closed and let `J ≤ L_λ(k)`. Then
 `C_{U_λ}(J)` is smooth over `k` if and only if `dim C_{U_λ}(J) = dim Lie(U_λ)^J`. -/
 theorem smooth_unipotentFixedScheme_iff [IsAlgClosed k] [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (c : Cocharacter k (Spec[k] A))
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c) :
     Smooth (unipotentFixedScheme c J).carrier.hom ↔
-      algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
+      algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
         Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
           (dynamicUnipotentIdeal k A c) : Submodule k (PointDerivation k A)) := by
-  have : Algebra.FiniteType k (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) :=
+  have : Algebra.FiniteType k (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k _) (Ideal.Quotient.mkₐ_surjective k _)
   exact (isSmooth_spec_iff_isReduced_of_isAlgClosed (k := k)
-    (A := A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J))).trans
+    (A := A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J))).trans
     (algDim_cellFixed_eq_iff_isReduced c J hJ).symm
 
 /-- `Spec A` is locally of finite type over `k` if `A` is a finitely generated `k`-algebra. -/
 private lemma locallyOfFiniteType_spec (B : Type u) [CommRing B] [Algebra k B]
-    [Algebra.FiniteType k B] : LocallyOfFiniteType ((Spec ↧B).asOver (Spec ↧k)).hom := by
+    [Algebra.FiniteType k B] : LocallyOfFiniteType (Spec[k] B).hom := by
   change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap k B)))
   rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
   exact (RingHom.finiteType_algebraMap (A := k) (B := B)).mpr inferInstance
@@ -87,11 +92,11 @@ finite type and `U_{-ν} × P_ν ⟶ G` is an open immersion for all `ν`: the o
 `gU_{-λ}P_λ/P_λ`, for `g ∈ G(k)`, cover `G/P_λ`, and they are isomorphic to `U_{-λ}`. -/
 theorem IsQuotient.locallyOfFiniteType [IsAlgClosed k] [Algebra.FiniteType k A]
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
-    (hopen : ∀ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (hopen : ∀ ν : Cocharacter k (Spec[k] A),
       IsOpenImmersion (((dynamicUnipotentScheme k A ν.neg).incl ⊗ₘ
-        (dynamicParabolicScheme k A ν).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)]).left) :
+        (dynamicParabolicScheme k A ν).incl) ≫ μ[Spec[k] A]).left) :
     LocallyOfFiniteType X.hom := by
-  have hG : LocallyOfFiniteType ((Spec ↧A).asOver (Spec ↧k)).hom := locallyOfFiniteType_spec A
+  have hG : LocallyOfFiniteType (Spec[k] A).hom := locallyOfFiniteType_spec A
   have key : ∀ g : WithConv (A →ₐ[k] k), ∃ (W : Over (Spec ↧k)) (i : W ⟶ X)
       (e : 𝟙_ (Over (Spec ↧k)) ⟶ W), IsOpenImmersion i.left ∧ LocallyOfFiniteType W.hom ∧
         e ≫ i = ratPt g ≫ π := fun g => by
@@ -104,10 +109,10 @@ theorem IsQuotient.locallyOfFiniteType [IsAlgClosed k] [Algebra.FiniteType k A]
     rw [← Category.assoc, IsMonHom.one_hom, ← Category.assoc, comp_lift, Category.comp_id,
       ← Category.assoc η, toUnit_unique (η ≫ toUnit _) (𝟙 _), Category.id_comp, ← Category.assoc]
     congr 1
-    have h1 : (η : 𝟙_ (Over (Spec ↧k)) ⟶ (Spec ↧A).asOver (Spec ↧k)) =
-      (1 : Points ((Spec ↧A).asOver (Spec ↧k)) (𝟙_ (Over (Spec ↧k)))) := (kPoints_one _).symm
+    have h1 : (η : 𝟙_ (Over (Spec ↧k)) ⟶ Spec[k] A) =
+      (1 : Points (Spec[k] A) (𝟙_ (Over (Spec ↧k)))) := (kPoints_one _).symm
     rw [h1]
-    exact one_mul (ratPt g : Points ((Spec ↧A).asOver (Spec ↧k)) (𝟙_ (Over (Spec ↧k))))
+    exact one_mul (ratPt g : Points (Spec[k] A) (𝟙_ (Over (Spec ↧k))))
   choose W i e hi hW he using key
   have htop : π.left ⁻¹ᵁ (⨆ g, (i g).left.opensRange) = ⊤ := by
     refine opens_eq_top_of_forall_kPoints_mem _ fun x => ?_
@@ -126,9 +131,9 @@ theorem IsQuotient.locallyOfFiniteType [IsAlgClosed k] [Algebra.FiniteType k A]
 /-- **`(G/P_λ)^J` is locally of finite type** over `k`, being closed in `G/P_λ`. -/
 theorem IsQuotient.locallyOfFiniteType_fixed [IsAlgClosed k] [Algebra.FiniteType k A]
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
-    (hopen : ∀ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (hopen : ∀ ν : Cocharacter k (Spec[k] A),
       IsOpenImmersion (((dynamicUnipotentScheme k A ν.neg).incl ⊗ₘ
-        (dynamicParabolicScheme k A ν).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)]).left)
+        (dynamicParabolicScheme k A ν).incl) ≫ μ[Spec[k] A]).left)
     (J : Subgroup (WithConv (A →ₐ[k] k))) : LocallyOfFiniteType (hq.fixed J).hom := by
   have := hq.locallyOfFiniteType hopen
   rw [← Over.w (hq.action.fixedByIncl (ratPt '' (J : Set (WithConv (A →ₐ[k] k)))))]
@@ -145,19 +150,19 @@ private lemma smooth_hom_of_isOpenImmersion {S : Scheme.{u}} {Y Z : Over S} (i :
 `(G/P_λ)^J` is smooth if and only if `dim C_{U_{-ν}}(J) = dim Lie(U_{-ν})^J` for all `g ∈ G(k)` and
 all cocharacters `ν` with `P_ν = gP_λg⁻¹` and `J ≤ L_ν(k)`. -/
 theorem IsQuotient.smooth_fixed_iff_of_cell [IsAlgClosed k] [Algebra.FiniteType k A]
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
-    (hopen : ∀ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (hopen : ∀ ν : Cocharacter k (Spec[k] A),
       IsOpenImmersion (((dynamicUnipotentScheme k A ν.neg).incl ⊗ₘ
-        (dynamicParabolicScheme k A ν).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)]).left)
+        (dynamicParabolicScheme k A ν).incl) ≫ μ[Spec[k] A]).left)
     {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : IsGCompletelyReducible k A
       (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
     Smooth (hq.fixed J).hom ↔
-      ∀ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))),
+      ∀ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k (Spec[k] A)),
         dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A (cocharConj g c) →
         J ≤ leviSubgroup k k ν →
-        algDim (A ⧸ (dynamicUnipotentIdeal k A ν.neg ⊔ centralizerPtsIdeal J)) =
+        algDim (A ⧸ (dynamicUnipotentIdeal k A ν.neg ⊔ centraliserPtsIdeal J)) =
           Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
             (dynamicUnipotentIdeal k A ν.neg) : Submodule k (PointDerivation k A)) := by
   refine ⟨fun hs g ν hν hJν => ?_, fun h => ?_⟩
@@ -187,12 +192,12 @@ all `ν`. If `(G/P_λ)^J` is smooth, then `dim C_{U_{-λ}}(J) = dim Lie(U_{-λ})
 `C_{U_{-λ}}(J)` is an open neighbourhood of the base point in `(G/P_λ)^J`. -/
 theorem IsQuotient.smooth_unipotentFixed_of_smooth_fixed [IsAlgClosed k] [Algebra.FiniteType k A]
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
-    (hopen : ∀ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    (hopen : ∀ ν : Cocharacter k (Spec[k] A),
       IsOpenImmersion (((dynamicUnipotentScheme k A ν.neg).incl ⊗ₘ
-        (dynamicParabolicScheme k A ν).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)]).left)
+        (dynamicParabolicScheme k A ν).incl) ≫ μ[Spec[k] A]).left)
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c)
     (hs : Smooth (hq.fixed J).hom) :
-    algDim (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centralizerPtsIdeal J)) =
+    algDim (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
         (dynamicUnipotentIdeal k A c.neg) : Submodule k (PointDerivation k A)) := by
   obtain ⟨i, hi, -⟩ := hq.exists_chart_basePoint_of_isOpenImmersion

@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.SimpleFactorType
-import AlgGroups.Structure.DerivedGroupType
-import AlgGroups.Structure.TorusIndependenceSemisimple
-import AlgGroups.Structure.E8Form
+import AlgGroups.Structure.Radical.DerivedGroupType
+import AlgGroups.Structure.Tori.TorusIndependenceSemisimple
+import AlgGroups.Structure.RootDatum.E8Form
 
 /-!
 # The simple factors of a connected reductive group have irreducible root systems
@@ -39,7 +44,7 @@ section Irreducible
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- In a semisimple group a rational cocharacter vanishing on the simple roots is zero. -/
 private lemma eq_zero_of_simple_roots (hss : IsSemisimpleGroup I hred hT)
@@ -174,7 +179,7 @@ section Transport
 /-- `Spec D` is connected semisimple of type `t` at some maximal torus. -/
 private def SemisimpleOfType (D : Type u) [CommRing D] [HopfAlgebra k D] [Algebra.FiniteType k D]
     (t : SimpleDynkinType) : Prop :=
-  ∃ (_ : IsDomain D) (hred : IsReductive k ((Spec ↧D).asOver (Spec ↧k))) (IT : Ideal D)
+  ∃ (_ : IsDomain D) (hred : IsReductive k (Spec[k] D)) (IT : Ideal D)
     (_ : IT.IsHopfIdeal k) (_ : IsDomain (D ⧸ IT)) (hT : IsMaxTorusIdeal k D IT),
     IsSemisimpleGroup IT hred hT ∧ IsOfDynkinType IT hred hT t
 
@@ -209,7 +214,7 @@ private lemma SemisimpleOfType.of_ideal_eq {A : Type u} [CommRing A] [HopfAlgebr
 private lemma SemisimpleOfType.exists_rootsIrreducible {D : Type u} [CommRing D]
     [HopfAlgebra k D] [Algebra.FiniteType k D] {t : SimpleDynkinType} (ht : t.IsCanonical)
     (h : SemisimpleOfType (k := k) D t) :
-    ∃ (_ : IsDomain D) (hred : IsReductive k ((Spec ↧D).asOver (Spec ↧k))) (TK : Ideal D)
+    ∃ (_ : IsDomain D) (hred : IsReductive k (Spec[k] D)) (TK : Ideal D)
       (_ : TK.IsHopfIdeal k) (_ : IsDomain (D ⧸ TK)) (hTK : IsMaxTorusIdeal k D TK),
       RootsIrreducible TK hred hTK ∧ t.rank ≤ Module.finrank ℤ (CocharLattice k TK) := by
   obtain ⟨h1, hred, I, h2, h3, hT, hss, hty⟩ := h
@@ -224,7 +229,7 @@ section Factor
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- **The simple factor `H_C(k)` is perfect.** -/
 theorem simpleFactorPoints_le_commutator (C : GroupRootComponent I hred hT) :
@@ -297,7 +302,7 @@ private lemma isCanonical_simpleFactorType (b : (reductiveRootDatum I hred hT).B
 
 /-- **The simple factor `H_C` is semisimple of type `simpleFactorType b C`**, at a suitable maximal torus. -/
 theorem exists_isSemisimpleGroup_simpleFactor (b : (reductiveRootDatum I hred hT).Base) (C : GroupRootComponent I hred hT) :
-    ∃ (hKred : IsReductive k ((Spec ↧(A ⧸ simpleFactorIdeal I hred hT C)).asOver (Spec ↧k)))
+    ∃ (hKred : IsReductive k (Spec[k] (A ⧸ simpleFactorIdeal I hred hT C)))
       (TK : Ideal (A ⧸ simpleFactorIdeal I hred hT C)) (_ : TK.IsHopfIdeal k)
       (_ : IsDomain ((A ⧸ simpleFactorIdeal I hred hT C) ⧸ TK))
       (hTK : IsMaxTorusIdeal k (A ⧸ simpleFactorIdeal I hred hT C) TK),
@@ -309,7 +314,7 @@ theorem exists_isSemisimpleGroup_simpleFactor (b : (reductiveRootDatum I hred hT
 `simpleFactorType b C`, at a suitable maximal torus. -/
 theorem exists_rootsIrreducible_simpleFactor (b : (reductiveRootDatum I hred hT).Base)
     (C : GroupRootComponent I hred hT) :
-    ∃ (hKred : IsReductive k ((Spec ↧(A ⧸ simpleFactorIdeal I hred hT C)).asOver (Spec ↧k)))
+    ∃ (hKred : IsReductive k (Spec[k] (A ⧸ simpleFactorIdeal I hred hT C)))
       (TK : Ideal (A ⧸ simpleFactorIdeal I hred hT C)) (_ : TK.IsHopfIdeal k)
       (_ : IsDomain ((A ⧸ simpleFactorIdeal I hred hT C) ⧸ TK))
       (hTK : IsMaxTorusIdeal k (A ⧸ simpleFactorIdeal I hred hT C) TK),
@@ -328,7 +333,7 @@ section Comap
 variable {B : Type u} [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B]
 variable (L : Ideal B) [L.IsHopfIdeal k] [IsDomain (B ⧸ L)]
 variable (I : Ideal (B ⧸ L)) [I.IsHopfIdeal k] [IsDomain ((B ⧸ L) ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧(B ⧸ L)).asOver (Spec ↧k)))
+variable (hred : IsReductive k (Spec[k] (B ⧸ L)))
   (hT : IsMaxTorusIdeal k (B ⧸ L) I)
 
 /-- **The simple factor `H_C` of a connected reductive subgroup `H = Spec (B ⧸ L)` of `Spec B`,
@@ -338,8 +343,8 @@ theorem exists_rootsIrreducible_comap_simpleFactor (b : (reductiveRootDatum I hr
     (C : GroupRootComponent I hred hT) :
     ∃ (_ : ((simpleFactorIdeal I hred hT C).comap (Ideal.Quotient.mk L)).IsHopfIdeal k)
       (_ : IsDomain (B ⧸ (simpleFactorIdeal I hred hT C).comap (Ideal.Quotient.mk L)))
-      (hKred : IsReductive k ((Spec ↧(B ⧸ (simpleFactorIdeal I hred hT C).comap
-        (Ideal.Quotient.mk L))).asOver (Spec ↧k)))
+      (hKred : IsReductive k (Spec[k] (B ⧸ (simpleFactorIdeal I hred hT C).comap
+        (Ideal.Quotient.mk L))))
       (TK : Ideal (B ⧸ (simpleFactorIdeal I hred hT C).comap (Ideal.Quotient.mk L)))
       (_ : TK.IsHopfIdeal k)
       (_ : IsDomain ((B ⧸ (simpleFactorIdeal I hred hT C).comap (Ideal.Quotient.mk L)) ⧸ TK))
@@ -360,8 +365,8 @@ theorem exists_rootsIrreducible_comap_simpleFactor_of_three_le
     (h3 : 3 ≤ (simpleFactorType I hred hT b C).rank) :
     ∃ (_ : ((simpleFactorIdeal I hred hT C).comap (Ideal.Quotient.mk L)).IsHopfIdeal k)
       (_ : IsDomain (B ⧸ (simpleFactorIdeal I hred hT C).comap (Ideal.Quotient.mk L)))
-      (hKred : IsReductive k ((Spec ↧(B ⧸ (simpleFactorIdeal I hred hT C).comap
-        (Ideal.Quotient.mk L))).asOver (Spec ↧k)))
+      (hKred : IsReductive k (Spec[k] (B ⧸ (simpleFactorIdeal I hred hT C).comap
+        (Ideal.Quotient.mk L))))
       (TK : Ideal (B ⧸ (simpleFactorIdeal I hred hT C).comap (Ideal.Quotient.mk L)))
       (_ : TK.IsHopfIdeal k)
       (_ : IsDomain ((B ⧸ (simpleFactorIdeal I hred hT C).comap (Ideal.Quotient.mk L)) ⧸ TK))

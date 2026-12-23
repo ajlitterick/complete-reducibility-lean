@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.RootOperators
-import AlgGroups.Structure.RootSubgroups.Commutator
 import AlgGroups.Structure.Dynamic.OpenCell
-import AlgGroups.Structure.SemisimpleAut
 
 /-!
 # Highest weights
@@ -24,7 +27,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
 
 /-- `μ` is the highest weight of `ρ` with respect to `y`. -/
@@ -33,6 +36,7 @@ structure IsTop (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (y : Cochar
   lt : ∀ ν, wt I ρ ν ≠ ⊥ → ν ≠ μ → y ν < y μ
 
 omit [IsDomain (A ⧸ I)] in
+omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 theorem IsTop.eq_bot {y : CocharLattice k I} {μ ν : CharLattice k I} (h : IsTop ρ y μ) (h1 : y μ ≤ y ν) (h2 : ν ≠ μ) : wt I ρ ν = ⊥ := by
   by_contra h0
   exact absurd (h.lt ν h0 h2) (not_lt.2 h1)

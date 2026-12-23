@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.RootData.ClassicalRoots
 import AlgGroups.RootData.DynkinType
 import Mathlib.LinearAlgebra.RootSystem.Base
@@ -35,6 +40,7 @@ def coord (P : RootPairing ι ℤ X (X →+ ℤ)) (α : Fin (n + 1) → ι) : X 
   map_zero' := by ext i; simp
   map_add' x y := by ext i; simp [mul_add, Finset.sum_add_distrib]
 
+omit [Finite ι] [P.IsReduced] in
 theorem coord_apply (α : Fin (n + 1) → ι) (x : X) (i : Fin (n + 1)) :
     coord P α x i = ∑ j, (if i ≤ j then (if j = Fin.last n then 1 else 2) else 0) * P.coroot (α j) x := rfl
 
@@ -92,11 +98,12 @@ theorem coord_simple (i : Fin (n + 1)) : coord P α (P.root (α i)) = (2 : ℤ) 
         smul_eq_mul]
       split_ifs <;> omega
   · rw [coord_sub, h.cartan]
-    simp only [CartanMatrix.B, Matrix.of_apply, Pi.smul_apply, sB, simpleB, epsN, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ, smul_eq_mul]
+    simp only [CartanMatrix.B, Matrix.of_apply, Pi.smul_apply, sB, simpleB, Fin.ext_iff, Fin.val_castSucc, smul_eq_mul]
     have := i.2
     have := j.2
     split_ifs <;> simp_all [Pi.sub_apply, epsN] <;> (try split_ifs) <;> (try omega)
 
+omit [Finite ι] [P.IsReduced] in
 theorem coroot_eq_zero (x : X) (hx : ∀ j, P.coroot (α j) x = 0) : x = 0 := by
   refine h.ss x fun i => ?_
   suffices h' : ∀ z ∈ Submodule.span ℤ (P.coroot '' b.support), z x = 0 from h' _ (b.coroot_mem_span_int i)
@@ -183,7 +190,7 @@ theorem exists_smul_flip (i : Fin (n + 1)) : ∃ w : W, ∀ x, coord P α (w •
   congr 1
   · funext j
     have : Equiv.swap i (Fin.last n) j = Fin.last n ↔ j = i := by
-      rw [Equiv.apply_eq_iff_eq_symm_apply, Equiv.symm_swap, Equiv.swap_apply_right]
+      rw [← Equiv.eq_symm_apply, Equiv.symm_swap, Equiv.swap_apply_right]
     simp [this]
   · simp
 

@@ -1,4 +1,8 @@
-import AlgGroups.Structure.Classical.Orthogonal
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.OrthogonalRoots
 import AlgGroups.Structure.MatrixGroup.MaxTorus
 
@@ -173,7 +177,7 @@ lemma diag_of_commute (w : ι → (Fin r → ℤ)) (hw : ∀ a b, a ≠ b → w 
   obtain ⟨t, htk, hent⟩ := exists_torusPoint k w u
   have h1 := congrArg (fun m : Matrix.GeneralLinearGroup ι k => (m : Matrix ι ι k) i j) (hc t htk)
   simp only [Units.val_mul, Matrix.mul_apply] at h1
-  rw [Finset.sum_eq_single i, Finset.sum_eq_single j, hent, hent, if_pos rfl, if_pos rfl] at h1
+  rw [Finset.sum_eq_single i, Finset.sum_eq_single j, hent, hent, ite_eq_left rfl, ite_eq_left rfl] at h1
   · have h2 : (((∏ i', u i' ^ w i i' : kˣ) : k) - ((∏ i', u i' ^ w j i' : kˣ) : k)) *
         (g : Matrix ι ι k) i j = 0 := by linear_combination h1
     rcases mul_eq_zero.1 h2 with h3 | h3
@@ -187,10 +191,10 @@ lemma diag_of_commute (w : ι → (Fin r → ℤ)) (hw : ∀ a b, a ≠ b → w 
       rw [h5, h4, div_self']
     · exact hne h3
   · intro b _ hb
-    rw [hent, if_neg hb, mul_zero]
+    rw [hent, ite_eq_right hb, mul_zero]
   · intro h; exact absurd (Finset.mem_univ _) h
   · intro b _ hb
-    rw [hent, if_neg hb.symm, zero_mul]
+    rw [hent, ite_eq_right hb.symm, zero_mul]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 end Generic
@@ -206,21 +210,21 @@ lemma orthWeightsD_injective (n : ℕ) : Function.Injective (orthWeightsD n) := 
   · by_contra hij
     have hij' : i ≠ j := fun e => hij (by rw [e])
     have := congrFun h i
-    simp [ClassicalRoots.eps, Pi.single_apply, hij'] at this
+    simp [ClassicalRoots.eps, hij'] at this
   · have := congrFun h i
     by_cases hij : i = j
     · subst hij
       simp [ClassicalRoots.eps] at this
-    · simp [ClassicalRoots.eps, Pi.single_apply, hij] at this
+    · simp [ClassicalRoots.eps, hij] at this
   · have := congrFun h i
     by_cases hij : i = j
     · subst hij
       simp [ClassicalRoots.eps] at this
-    · simp [ClassicalRoots.eps, Pi.single_apply, hij] at this
+    · simp [ClassicalRoots.eps, hij] at this
   · by_contra hij
     have hij' : i ≠ j := fun e => hij (by rw [e])
     have := congrFun h i
-    simp [ClassicalRoots.eps, Pi.single_apply, hij'] at this
+    simp [ClassicalRoots.eps, hij'] at this
 
 lemma orthWeightsB_ne (n : ℕ) (a b : Option (Fin n ⊕ Fin n)) (hab : a ≠ b) :
     orthWeightsB n a ≠ orthWeightsB n b := by
@@ -259,6 +263,7 @@ lemma mem_oGroup_of_kills_B {n : ℕ} (g : Matrix.GeneralLinearGroup (Option (Fi
   simp only [map_sub, map_add, map_pow, map_sum, map_mul, ofConv_linForm, AlgHom.commutes,
     qB_apply, Algebra.algebraMap_self, RingHom.id_apply]
 
+omit [IsAlgClosed k] in
 lemma diag_pair_D {l : Type} [Fintype l] [DecidableEq l]
     (g : Matrix.GeneralLinearGroup (l ⊕ l) k) (hg : g ∈ oGroup k (l ⊕ l) (qD l k))
     (hoff : ∀ a b, a ≠ b → (g : Matrix (l ⊕ l) (l ⊕ l) k) a b = 0) (i : l) :
@@ -269,6 +274,7 @@ lemma diag_pair_D {l : Type} [Fintype l] [DecidableEq l]
   rw [mulVec_of_diag _ hoff, qD_apply, qD_apply] at h
   simpa [Pi.single_apply] using h
 
+omit [IsAlgClosed k] in
 lemma diag_none_B {l : Type} [Fintype l] [DecidableEq l]
     (g : Matrix.GeneralLinearGroup (Option (l ⊕ l)) k) (hg : g ∈ oGroup k (Option (l ⊕ l)) (qB l k))
     (hoff : ∀ a b, a ≠ b → (g : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k) a b = 0) :
@@ -277,6 +283,7 @@ lemma diag_none_B {l : Type} [Fintype l] [DecidableEq l]
   rw [mulVec_of_diag _ hoff, qB_apply, qB_apply] at h
   simpa [Pi.single_apply] using h
 
+omit [IsAlgClosed k] in
 lemma diag_pair_B {l : Type} [Fintype l] [DecidableEq l]
     (g : Matrix.GeneralLinearGroup (Option (l ⊕ l)) k) (hg : g ∈ oGroup k (Option (l ⊕ l)) (qB l k))
     (hoff : ∀ a b, a ≠ b → (g : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k) a b = 0) (i : l) :
@@ -293,7 +300,7 @@ lemma prod_eps {n : ℕ} (u : Fin n → kˣ) (i : Fin n) :
   rw [Finset.prod_eq_single i]
   · simp [ClassicalRoots.eps]
   · intro j _ hj
-    simp [ClassicalRoots.eps, Pi.single_apply, hj]
+    simp [ClassicalRoots.eps, hj]
   · simp
 
 omit [IsAlgClosed k] in
@@ -325,12 +332,12 @@ theorem hfin_D (n : ℕ) :
     rw [hent]
     by_cases hab : a = b
     · subst hab
-      rw [if_pos rfl, prod_orthD k]
+      rw [ite_eq_left rfl, prod_orthD k]
       rcases a with i | i
       · rfl
       · simp only [Sum.elim_inr, Units.val_inv_eq_inv_val]
         exact (eq_inv_of_mul_eq_one_right (hpair i)).symm
-    · rw [if_neg hab, hoff a b hab]
+    · rw [ite_eq_right hab, hoff a b hab]
   exact ⟨t, htk, by rw [htg]; simp⟩
 
 /-- The diagonal matrix `diag(c, 1, …, 1)` (`c = g_{00}`), as an element of `GL`, for `c² = 1`. -/
@@ -369,7 +376,7 @@ theorem hfin_B (n : ℕ) :
   have htd : ∀ b : Fin n ⊕ Fin n, (t : Matrix (Option (Fin n ⊕ Fin n)) (Option (Fin n ⊕ Fin n)) k) (some b) (some b) =
       (g : Matrix (Option (Fin n ⊕ Fin n)) (Option (Fin n ⊕ Fin n)) k) (some b) (some b) := by
     intro b
-    rw [hent, if_pos rfl]
+    rw [hent, ite_eq_left rfl]
     change ((∏ j, u j ^ orthWeightsD n b j : kˣ) : k) = _
     rw [prod_orthD k]
     rcases b with i | i
@@ -377,13 +384,13 @@ theorem hfin_B (n : ℕ) :
     · simp only [Sum.elim_inr, Units.val_inv_eq_inv_val]
       exact (eq_inv_of_mul_eq_one_right (hpair i)).symm
   have htn : (t : Matrix (Option (Fin n ⊕ Fin n)) (Option (Fin n ⊕ Fin n)) k) none none = 1 := by
-    rw [hent, if_pos rfl]
+    rw [hent, ite_eq_left rfl]
     change ((∏ j, u j ^ (0 : Fin n → ℤ) j : kˣ) : k) = 1
     simp
   have hgtf : g = t * f := by
     apply Units.ext
     rw [Units.val_mul, eq_diagonal_of_off k (g : Matrix (Option (Fin n ⊕ Fin n)) (Option (Fin n ⊕ Fin n)) k) hoff,
-      eq_diagonal_of_off k (t : Matrix (Option (Fin n ⊕ Fin n)) (Option (Fin n ⊕ Fin n)) k) (fun a b hab => by rw [hent, if_neg hab])]
+      eq_diagonal_of_off k (t : Matrix (Option (Fin n ⊕ Fin n)) (Option (Fin n ⊕ Fin n)) k) (fun a b hab => by rw [hent, ite_eq_right hab])]
     change _ = _ * Matrix.diagonal fun a => if a = none then _ else 1
     rw [Matrix.diagonal_mul_diagonal]
     congr 1; funext a

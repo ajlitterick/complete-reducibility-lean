@@ -1,8 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.FourWeights
-import ReductiveReps.Weights.Symplectic
-import ReductiveReps.Weights.PlaneSets
-import ReductiveReps.Weights.NonsplitTensor
-import AlgGroups.Structure.CitedGaribaldi
+import ReductiveReps.Weights.Splitting
+import AlgGroups.Structure.Cited.CitedGaribaldi
 
 /-!
 # Modules of dimension three and eight
@@ -24,7 +27,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- The coroots as a function on the character lattice. -/
 noncomputable abbrev cor (β : CharLattice k I) : CharLattice k I →+ ℤ := (weylRootDatum I hred hT).coroot β
@@ -32,6 +35,7 @@ noncomputable abbrev cor (β : CharLattice k I) : CharLattice k I →+ ℤ := (w
 theorem cor_self {β : CharLattice k I} (hβ : β ∈ rootSet I hT.isTorus) : cor hred hT β β = 2 := (weylRootDatum I hred hT).coroot_self hβ
 
 include hT in
+omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 theorem isAddTorsionFree_charLattice : IsAddTorsionFree (CharLattice k I) := by
   have : Module.Free ℤ (CharLattice k I) := free_charLattice I hT.isTorus
   have : Module.IsTorsionFree ℤ (CharLattice k I) := inferInstance

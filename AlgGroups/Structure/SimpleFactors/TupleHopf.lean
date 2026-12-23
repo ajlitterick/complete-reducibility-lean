@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.GIT.Tuples
 
 /-!
@@ -241,7 +246,7 @@ lemma tupleAntipode_single (i : ι) (a : A) :
       tupleSingle i (HopfAlgebra.antipode k a) :=
   tupleMap_single _ i a
 
-/-- **L15**: the `k`-points of `G^ι` form the direct product of `ι` copies of `G(k)`. -/
+/-- The `k`-points of `G^ι` form the direct product of `ι` copies of `G(k)`. -/
 noncomputable def tuplePointsMulEquiv :
     WithConv (T →ₐ[k] k) ≃* (ι → WithConv (A →ₐ[k] k)) where
   toEquiv := (WithConv.equiv _).trans tuplePointsEquiv

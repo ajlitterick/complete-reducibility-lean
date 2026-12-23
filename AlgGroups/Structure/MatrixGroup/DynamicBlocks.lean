@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.MatrixGroup.WeightTorus
-import AlgGroups.Structure.UnipotentRadicalParabolic
-import AlgGroups.Structure.Regular
-import AlgGroups.Structure.Dynamic.Dynamic
+import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
 
 /-!
 # Dynamic parabolics, Levis and unipotent radicals of matrix groups: block form
@@ -177,7 +180,7 @@ closed subgroup `G` containing the torus `wtTorusIdeal w`. -/
 noncomputable def cocharOfWeightsWt {w : n → (Fin r → ℤ)} (y : Fin r → ℤ) (ν : n → ℤ)
     (hν : ∀ i, ν i = ∑ l, y l * w i l) (J : Ideal (GLHopf k n)) [J.IsHopfIdeal k]
     (hJ : J ≤ wtTorusIdeal.{u} k w) :
-    Cocharacter k ((Spec ↧(GLHopf k n ⧸ J)).asOver (Spec ↧k)) :=
+    Cocharacter k (Spec[k] (GLHopf k n ⧸ J)) :=
   cocharRestrict J (GL.cocharOfWeights k ν) (cocharFactorsThrough_cocharOfWeights_wt y ν hν J hJ)
 
 section Final
@@ -197,7 +200,7 @@ theorem killsIdeal_dynamicParabolicIdeal_wt_iff :
       ∀ i j : n, ν i < ν j → x.ofConv (Ideal.Quotient.mk J (glX k n i j)) = 0 := by
   rw [cocharOfWeightsWt, ← map_mk_dynamicParabolicIdeal J _
       (cocharFactorsThrough_cocharOfWeights_wt y ν hν J hJ),
-    killsIdeal_map_mk_iff_pull, killsIdeal_dynamicParabolicIdeal_cocharOfWeights_iff]
+    killsIdeal_map_mk_iff, killsIdeal_dynamicParabolicIdeal_cocharOfWeights_iff]
   rfl
 
 /-- **`L_λ(G)(k)`**: `x(X_ij) = 0` whenever `ν_i ≠ ν_j` (block diagonal). -/
@@ -207,7 +210,7 @@ theorem killsIdeal_dynamicLeviIdeal_wt_iff :
       ∀ i j : n, ν i ≠ ν j → x.ofConv (Ideal.Quotient.mk J (glX k n i j)) = 0 := by
   rw [cocharOfWeightsWt, ← map_mk_dynamicLeviIdeal J _
       (cocharFactorsThrough_cocharOfWeights_wt y ν hν J hJ),
-    killsIdeal_map_mk_iff_pull, killsIdeal_dynamicLeviIdeal_cocharOfWeights_iff]
+    killsIdeal_map_mk_iff, killsIdeal_dynamicLeviIdeal_cocharOfWeights_iff]
   rfl
 
 /-- **`U_λ(G)(k)`**: block unitriangular: `x(X_ij) = 0` whenever `ν_i < ν_j`, and `x(X_ij) = δ_ij`
@@ -220,7 +223,7 @@ theorem killsIdeal_dynamicUnipotentIdeal_wt_iff :
           x.ofConv (Ideal.Quotient.mk J (glX k n i j)) = if i = j then 1 else 0 := by
   rw [cocharOfWeightsWt, ← map_mk_dynamicUnipotentIdeal J _
       (cocharFactorsThrough_cocharOfWeights_wt y ν hν J hJ),
-    killsIdeal_map_mk_iff_pull, killsIdeal_dynamicUnipotentIdeal_cocharOfWeights_iff]
+    killsIdeal_map_mk_iff, killsIdeal_dynamicUnipotentIdeal_cocharOfWeights_iff]
   rfl
 
 end Final

@@ -1,9 +1,11 @@
-import CompleteReducibility.CitedSubgroupStructure
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.BialgEquivTransportCR
-import AlgGroups.Structure.LeviComponentType
+import AlgGroups.Structure.Levi.LeviComponentType
 import AlgGroups.Structure.RootSubgroups.G2Calculus
-import AlgGroups.Structure.SimpleFactors.Generation
-import AlgGroups.Structure.ReductiveDecomposition
 
 /-!
 # The simple factor `H_C` is connected reductive of type `simpleFactorType b C`
@@ -56,7 +58,7 @@ section Reductive
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- A reductive group whose type (at some base) is an indecomposable Cartan matrix has a single
 root component. -/

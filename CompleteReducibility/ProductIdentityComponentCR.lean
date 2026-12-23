@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CitedCommuting
-import CompleteReducibility.DisconnectedKempf
 import CompleteReducibility.LinearlyReductiveExtension
 
 /-!
@@ -18,8 +22,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
@@ -64,7 +66,7 @@ theorem gcrProductIffIdentityComponent : GCRProductIffIdentityComponent k A := b
     obtain ⟨m, hm⟩ := Subgroup.relIndex_dvd_of_le_left Γ hΔN
     exact hidx (by rw [hm, Nat.cast_mul, h, zero_mul])
   rw [isGCompletelyReducible_iff_of_vanishingIdeal_eq hv]
-  exact ⟨isGCompletelyReducible_of_normalizes_disc hred inf_le_right hN, isGCompletelyReducible_of_relIndex_ne_zero hred inf_le_right hN hNi⟩
+  exact ⟨isGCompletelyReducible_of_normalises hred inf_le_right hN, isGCompletelyReducible_of_relIndex_ne_zero hred inf_le_right hN hNi⟩
 
 end GroupScheme
 end AlgebraicGeometry

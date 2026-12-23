@@ -1,5 +1,8 @@
-import AlgGroups.Structure.CentralizerE
-import AlgGroups.Structure.CocharImage
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Isogeny.Cocharacters
 
 /-!
@@ -23,15 +26,13 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
-attribute [local instance] finiteType_quotient
-
 section
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
 /-- A cocharacter of `G` with image fixed by `σ` is a cocharacter of `(G^σ)°`. -/
-theorem cocharFactorsThrough_fixedIdentityIdeal (σ : A →ₐc[k] A) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (hc : ∀ s : kˣ, pullPts σ k (cocharEval (k := k) c s) = cocharEval (k := k) c s) : CocharFactorsThrough (fixedIdentityIdeal σ) c := by
+theorem cocharFactorsThrough_fixedIdentityIdeal (σ : A →ₐc[k] A) (c : Cocharacter k (Spec[k] A))
+    (hc : ∀ s : kˣ, pointsPullHom σ k (cocharEval (k := k) c s) = cocharEval (k := k) c s) : CocharFactorsThrough (fixedIdentityIdeal σ) c := by
   rw [cocharFactorsThrough_iff_le_cocharImageIdeal]
   have hp : (cocharImageIdeal k c).IsPrime := RingHom.ker_isPrime _
   refine comap_identityComponentIdeal_le _ _ (fun a ha => ?_) (killsIdeal_one _)
@@ -44,29 +45,29 @@ variable [IsDomain A]
 theorem killsIdeal_borel_of_unipotentRadical {J : Ideal A} (hB : IsBorelIdeal k A J) {u : WithConv (A →ₐ[k] k)}
     (hu : KillsIdeal k A (unipotentRadicalIdeal k A) u) : KillsIdeal k A J u := by
   obtain ⟨hdom, hnorm, hunip, _⟩ := unipotentRadical_spec (k := k) (A := A)
-  have hunip' : IsUnipotent k ((Spec ↧(A ⧸ unipotentRadicalIdeal k A)).asOver (Spec ↧k)) := hunip
+  have hunip' : IsUnipotent k (Spec[k] (A ⧸ unipotentRadicalIdeal k A)) := hunip
   obtain ⟨J', hB', hle⟩ := exists_borelIdeal_le_of_solvable (k := k) (unipotentRadicalIdeal k A) (isSolvable_of_isUnipotent hunip')
   obtain ⟨g, rfl⟩ := borelIdeals_conjugate hB' hB
-  rw [killsIdeal_comap_conj_iff]
+  rw [killsIdeal_comap_conjAlgEquiv_iff]
   have h := killsIdeal_conj_of_isNormal (unipotentRadicalIdeal k A) hnorm g⁻¹ hu
   rw [inv_inv] at h
   exact fun a ha => h a (hle ha)
 
 omit [IsDomain A] in
 /-- A connected closed subgroup of `P_G(c)` is solvable if `L_G(c)` is a torus. -/
-theorem isSolvable_of_dynamicParabolicIdeal_le [_root_.IsReduced A] (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-    (hL : IsTorus k ((Spec ↧(A ⧸ dynamicLeviIdeal k A c)).asOver (Spec ↧k))) {B : Type u} [CommRing B] [HopfAlgebra k B] (f : A →ₐc[k] B)
+theorem isSolvable_of_dynamicParabolicIdeal_le [_root_.IsReduced A] (c : Cocharacter k (Spec[k] A))
+    (hL : IsTorus k (Spec[k] (A ⧸ dynamicLeviIdeal k A c))) {B : Type u} [CommRing B] [HopfAlgebra k B] (f : A →ₐc[k] B)
     (hf : Function.Surjective f) (hle : ∀ a ∈ dynamicParabolicIdeal k A c, f a = 0) : Group.IsSolvable (WithConv (B →ₐ[k] k)) := by
   have h1 := isSolvable_dynamicParabolic_of_levi_isTorus c hL
   let F : (A ⧸ dynamicParabolicIdeal k A c) →ₐc[k] B := quotLiftBialgHom _ f hle
-  refine Group.isSolvable_of_isSolvable_injective (f := pullPts F k) fun x y h => ?_
+  refine Group.isSolvable_of_isSolvable_injective (f := pointsPullHom F k) fun x y h => ?_
   apply WithConv.ofConv_injective; apply AlgHom.ext; intro b
   obtain ⟨a, rfl⟩ := hf b
   exact AlgHom.congr_fun (congrArg WithConv.ofConv h) (Ideal.Quotient.mk _ a)
 
 /-- Let `B` be a Borel subgroup of `G` containing the image of the regular cocharacter `c` of `T`. Then `T ≤ B`. -/
-theorem borel_le_of_regular (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c) (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc))
+theorem borel_le_of_regular (hred : IsReductive k (Spec[k] A)) {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c) (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc))
     {J : Ideal A} (hB : IsBorelIdeal k A J) (hcJ : CocharFactorsThrough J c) : J ≤ I := by
   have _ := hB.choose
   have _ : IsDomain (A ⧸ J) := hB.choose_spec.1
@@ -87,13 +88,13 @@ theorem borel_le_of_regular (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k
     intro s
     have h1 := hg s
     rw [cocharEval_cocharConj] at h1
-    rw [killsIdeal_comap_conj_iff, inv_inv]
+    rw [killsIdeal_comap_conjAlgEquiv_iff, inv_inv]
     exact h1
   have hL := dynamicLeviIdeal_eq_of_isRegularCochar I hred hT c hc hreg
   have h1 : I = Ideal.comap (conjAlgEquiv h⁻¹).toRingHom I₀ :=
     hT'.eq_of_le I hT.toIsTorusIdeal (hL ▸ dynamicLeviIdeal_le_of_cocharFactorsThrough hT'.toIsTorusIdeal hcT')
   refine le_of_forall_killsIdeal (k := k) _ _ fun x hx => ?_
-  rw [h1, killsIdeal_comap_conj_iff, inv_inv] at hx
+  rw [h1, killsIdeal_comap_conjAlgEquiv_iff, inv_inv] at hx
   have h2 : KillsIdeal k A J (h * x * h⁻¹) := fun a ha => hx a (hBT₀ ha)
   rw [← mem_killSubgroup_iff] at h2 hgJ ⊢
   have h3 := mul_mem (mul_mem (inv_mem hgJ) h2) hgJ
@@ -101,17 +102,17 @@ theorem borel_le_of_regular (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k
 
 /-- **`R_u((G^σ)°) ≤ P_G(c)`** for a regular cocharacter `c` of `T` fixed by `σ`, if every `P_G(d)`, `d` a cocharacter of `T`, containing `(G^σ)° ∩ P_G(c)`
 contains `P_G(c)`. -/
-theorem fixedRadical_mem_parSubgroup (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    (hT : IsMaxTorusIdeal k A I) (σ : A →ₐc[k] A) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
-    (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc)) (hσ : ∀ s : kˣ, pullPts σ k (cocharEval (k := k) c s) = cocharEval (k := k) c s)
-    (hbig : ∀ (d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hd : CocharFactorsThrough I d),
+theorem fixedRadical_mem_parSubgroup (hred : IsReductive k (Spec[k] A)) {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hT : IsMaxTorusIdeal k A I) (σ : A →ₐc[k] A) (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
+    (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc)) (hσ : ∀ s : kˣ, pointsPullHom σ k (cocharEval (k := k) c s) = cocharEval (k := k) c s)
+    (hbig : ∀ (d : Cocharacter k (Spec[k] A)) (hd : CocharFactorsThrough I d),
       (∀ u, KillsIdeal k A (fixedIdentityIdeal σ) u → u ∈ parSubgroup k k c → u ∈ parSubgroup k k d) →
       ∀ α ∈ rootSet I hT.isTorus, 0 ≤ cocharLatticeOf I c hc α → 0 ≤ cocharLatticeOf I d hd α)
     {u : WithConv (A →ₐ[k] k)} (hu : KillsIdeal k A (fixedRadicalIdeal σ) u) : u ∈ parSubgroup k k c := by
   set J := fixedIdentityIdeal σ with hJ
   have hcJ := cocharFactorsThrough_fixedIdentityIdeal σ c hσ
   have hL := dynamicLeviIdeal_eq_of_isRegularCochar I hred hT c hc hreg
-  have hLt : IsTorus k ((Spec ↧(A ⧸ dynamicLeviIdeal k A c)).asOver (Spec ↧k)) := isTorus_quotient_of_eq hL.symm hT.isTorus
+  have hLt : IsTorus k (Spec[k] (A ⧸ dynamicLeviIdeal k A c)) := isTorus_quotient_of_eq hL.symm hT.isTorus
   let c' := cocharRestrict J c hcJ
   let K := dynamicParabolicIdeal k (A ⧸ J) c'
   have _ : IsDomain ((A ⧸ J) ⧸ K) := isDomain_dynamicParabolic c'
@@ -159,16 +160,16 @@ theorem fixedRadical_mem_parSubgroup (hred : IsReductive k ((Spec ↧A).asOver (
 
 /-- **A criterion for `(G^σ)°` to be reductive.** Let `c` be a regular cocharacter of `T` fixed by `σ`. Suppose that every `P_G(d)`, `d` a cocharacter of `T`,
 containing `(G^σ)° ∩ P_G(c)` contains `P_G(c)`, and likewise for `-c`. Then `(G^σ)°` is reductive. -/
-theorem isReductive_fixedIdentity_of_regular (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    (hT : IsMaxTorusIdeal k A I) (σ : A →ₐc[k] A) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
-    (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc)) (hσ : ∀ s : kˣ, pullPts σ k (cocharEval (k := k) c s) = cocharEval (k := k) c s)
-    (hbig : ∀ (d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hd : CocharFactorsThrough I d),
+theorem isReductive_fixedIdentity_of_regular (hred : IsReductive k (Spec[k] A)) {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hT : IsMaxTorusIdeal k A I) (σ : A →ₐc[k] A) (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
+    (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc)) (hσ : ∀ s : kˣ, pointsPullHom σ k (cocharEval (k := k) c s) = cocharEval (k := k) c s)
+    (hbig : ∀ (d : Cocharacter k (Spec[k] A)) (hd : CocharFactorsThrough I d),
       (∀ u, KillsIdeal k A (fixedIdentityIdeal σ) u → u ∈ parSubgroup k k c → u ∈ parSubgroup k k d) →
       ∀ α ∈ rootSet I hT.isTorus, 0 ≤ cocharLatticeOf I c hc α → 0 ≤ cocharLatticeOf I d hd α)
-    (hbig' : ∀ (d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hd : CocharFactorsThrough I d),
+    (hbig' : ∀ (d : Cocharacter k (Spec[k] A)) (hd : CocharFactorsThrough I d),
       (∀ u, KillsIdeal k A (fixedIdentityIdeal σ) u → u ∈ parSubgroup k k c.neg → u ∈ parSubgroup k k d) →
       ∀ α ∈ rootSet I hT.isTorus, cocharLatticeOf I c hc α ≤ 0 → 0 ≤ cocharLatticeOf I d hd α) :
-    IsReductive k ((Spec ↧(A ⧸ fixedIdentityIdeal σ)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (A ⧸ fixedIdentityIdeal σ)) := by
   have hL := dynamicLeviIdeal_eq_of_isRegularCochar I hred hT c hc hreg
   have hcn : CocharFactorsThrough I c.neg := hc.neg
   have hn : ∀ α, cocharLatticeOf I c.neg hcn α = -cocharLatticeOf I c hc α := fun α => by rw [cocharLatticeOf_neg I c hc]

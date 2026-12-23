@@ -1,5 +1,8 @@
-import AlgGroups.Structure.RankOne
-import AlgGroups.Structure.RootSubgroups.Cotangent
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Transporter.Cell
 import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.RingTheory.Ideal.Height
@@ -14,13 +17,13 @@ compute the two invariants which decide whether `H` is smooth at the identity.
 
 ## Main results
 
-* `bijective_mapCotangent_localization`: for a maximal ideal `𝔪` of any commutative ring `R` and a
+* `bijective_mapCotangent_localisation`: for a maximal ideal `𝔪` of any commutative ring `R` and a
   localisation `S` of `R` at `𝔪`, with maximal ideal `𝔫`, the natural map `𝔪/𝔪² → 𝔫/𝔫²` is
   bijective.
-* `finrank_cotangentSpace_localization_augIdeal`: the cotangent space of `S` has dimension
+* `finrank_cotangentSpace_localisation_augIdeal`: the cotangent space of `S` has dimension
   `dim Lie H`.
-* `ringKrullDim_localization_augIdeal`: over `k = k̄`, the Krull dimension of `S` is `dim H`.
-* `finrank_cotangentSpace_localization_cellFixed`, `ringKrullDim_localization_cellFixed`: the case
+* `ringKrullDim_localisation_augIdeal`: over `k = k̄`, the Krull dimension of `S` is `dim H`.
+* `finrank_cotangentSpace_localisation_cellFixed`, `ringKrullDim_localisation_cellFixed`: the case
   `H = C_Q(J)`, where `Q = U_G(λ)` and `J ≤ G(k)`. The two numbers are `dim (Lie G)^J ∩ Lie Q` and
   `dim C_Q(J)`.
 -/
@@ -39,15 +42,15 @@ variable {R : Type u} [CommRing R] (m : Ideal R) [m.IsMaximal]
   (S : Type v) [CommRing S] [Algebra R S] [IsLocalRing S] [IsLocalization.AtPrime S m]
 
 /-- The maximal ideal of a localisation of `R` at `𝔪` lies over `𝔪`. -/
-lemma le_comap_maximalIdeal_localization :
+lemma le_comap_maximalIdeal_localisation :
     m ≤ (IsLocalRing.maximalIdeal S).comap (Algebra.ofId R S) := fun x hx =>
   (IsLocalization.AtPrime.to_map_mem_maximal_iff S m x).2 hx
 
 /-- **Cotangent spaces and localisation.** For a localisation `S` of `R` at a maximal ideal `𝔪`,
 with maximal ideal `𝔫`, the natural map `𝔪/𝔪² → 𝔫/𝔫²` is bijective. -/
-theorem bijective_mapCotangent_localization :
+theorem bijective_mapCotangent_localisation :
     Function.Bijective (Ideal.mapCotangent m (IsLocalRing.maximalIdeal S) (Algebra.ofId R S)
-      (le_comap_maximalIdeal_localization m S)) := by
+      (le_comap_maximalIdeal_localisation m S)) := by
   constructor
   · rw [injective_iff_map_eq_zero]
     intro x hx
@@ -86,7 +89,7 @@ variable (k B) in
 /-- **The cotangent space at the identity.** For `H = Spec B` an affine group scheme of finite type
 over a field `k` and `S` a localisation of `B` at the augmentation ideal, the cotangent space of `S`
 over its residue field has dimension `dim Lie H`. -/
-theorem finrank_cotangentSpace_localization_augIdeal [Algebra.FiniteType k B]
+theorem finrank_cotangentSpace_localisation_augIdeal [Algebra.FiniteType k B]
     (S : Type v) [CommRing S] [Algebra B S] [IsLocalRing S]
     [IsLocalization.AtPrime S (augIdeal k B)] :
     Module.finrank (IsLocalRing.ResidueField S) (IsLocalRing.CotangentSpace S) =
@@ -107,13 +110,13 @@ theorem finrank_cotangentSpace_localization_augIdeal [Algebra.FiniteType k B]
     simp
   let j : (augIdeal k B).Cotangent ≃+ IsLocalRing.CotangentSpace S :=
     AddEquiv.ofBijective (Ideal.mapCotangent (augIdeal k B) (IsLocalRing.maximalIdeal S)
-      (Algebra.ofId B S) (le_comap_maximalIdeal_localization _ S)).toAddMonoidHom
-      (bijective_mapCotangent_localization (augIdeal k B) S)
+      (Algebra.ofId B S) (le_comap_maximalIdeal_localisation _ S)).toAddMonoidHom
+      (bijective_mapCotangent_localisation (augIdeal k B) S)
   have hj : ∀ (r : k) (x : (augIdeal k B).Cotangent), j (r • x) = i r • j x := by
     intro r x
     rw [← algebraMap_smul B r x]
     refine (map_smul (Ideal.mapCotangent (augIdeal k B) (IsLocalRing.maximalIdeal S)
-      (Algebra.ofId B S) (le_comap_maximalIdeal_localization _ S)) (algebraMap k B r) x).trans ?_
+      (Algebra.ofId B S) (le_comap_maximalIdeal_localisation _ S)) (algebraMap k B r) x).trans ?_
     exact (algebraMap_smul S (algebraMap k B r) _).symm
   have h := lift_rank_eq_of_equiv_equiv i j hi hj
   simpa [Module.finrank] using (congrArg Cardinal.toNat h).symm
@@ -121,7 +124,7 @@ theorem finrank_cotangentSpace_localization_augIdeal [Algebra.FiniteType k B]
 variable (k B) in
 /-- **The local dimension at the identity.** For `H = Spec B` an affine group scheme of finite type
 over `k = k̄` and `S` a localisation of `B` at the augmentation ideal, `dim S = dim H`. -/
-theorem ringKrullDim_localization_augIdeal [IsAlgClosed k] [Algebra.FiniteType k B]
+theorem ringKrullDim_localisation_augIdeal [IsAlgClosed k] [Algebra.FiniteType k B]
     (S : Type v) [CommRing S] [Algebra B S] [IsLocalization.AtPrime S (augIdeal k B)] :
     ringKrullDim S = algDim B := by
   have : Nontrivial B := (Bialgebra.counitAlgHom k B).toRingHom.domain_nontrivial
@@ -134,42 +137,42 @@ end Identity
 section CellFixed
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (J : Subgroup (WithConv (A →ₐ[k] k)))
+  (c : Cocharacter k (Spec[k] A)) (J : Subgroup (WithConv (A →ₐ[k] k)))
 
 omit [Algebra.FiniteType k A] in
 /-- **`Lie C_Q(J) = (Lie G)^J ∩ Lie Q`** (dimensions), for `Q = U_G(λ)` and `J ≤ G(k)`. -/
 theorem finrank_pointDerivation_cellFixed :
     Module.finrank k
-        (PointDerivation k (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J))) =
+        (PointDerivation k (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J))) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
         (dynamicUnipotentIdeal k A c) : Submodule k (PointDerivation k A)) := by
   rw [(pointDerivationQuotEquiv (k := k)
-      (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)).finrank_eq,
-    pointDerivationKill_sup, pointDerivationKill_centralizerPtsIdeal, inf_comm]
+      (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)).finrank_eq,
+    pointDerivationKill_sup, pointDerivationKill_centraliserPtsIdeal, inf_comm]
 
 /-- **The cotangent space of `C_Q(J)` at the identity**, for `Q = U_G(λ)` and `J ≤ G(k)`: it has
 dimension `dim (Lie G)^J ∩ Lie Q`. Here `S` is any localisation of `k[C_Q(J)]` at the augmentation
 ideal. -/
-theorem finrank_cotangentSpace_localization_cellFixed (S : Type v) [CommRing S]
-    [Algebra (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) S] [IsLocalRing S]
+theorem finrank_cotangentSpace_localisation_cellFixed (S : Type v) [CommRing S]
+    [Algebra (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) S] [IsLocalRing S]
     [IsLocalization.AtPrime S
-      (augIdeal k (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)))] :
+      (augIdeal k (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)))] :
     Module.finrank (IsLocalRing.ResidueField S) (IsLocalRing.CotangentSpace S) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
         (dynamicUnipotentIdeal k A c) : Submodule k (PointDerivation k A)) := by
-  rw [finrank_cotangentSpace_localization_augIdeal k
-    (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) S,
+  rw [finrank_cotangentSpace_localisation_augIdeal k
+    (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) S,
     finrank_pointDerivation_cellFixed]
 
 /-- **The local dimension of `C_Q(J)` at the identity** is `dim C_Q(J)`, for `k = k̄`,
 `Q = U_G(λ)` and `J ≤ G(k)`. -/
-theorem ringKrullDim_localization_cellFixed [IsAlgClosed k] (S : Type v) [CommRing S]
-    [Algebra (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) S]
+theorem ringKrullDim_localisation_cellFixed [IsAlgClosed k] (S : Type v) [CommRing S]
+    [Algebra (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) S]
     [IsLocalization.AtPrime S
-      (augIdeal k (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)))] :
-    ringKrullDim S = algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) :=
-  ringKrullDim_localization_augIdeal k
-    (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) S
+      (augIdeal k (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)))] :
+    ringKrullDim S = algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) :=
+  ringKrullDim_localisation_augIdeal k
+    (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) S
 
 end CellFixed
 

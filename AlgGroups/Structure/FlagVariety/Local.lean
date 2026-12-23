@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.FlagVariety.BasePoint
 import AlgGroups.Structure.FlagVariety.LocalRing
 
@@ -14,7 +19,7 @@ the local ring at the given point are those computed in
 
 ## Main results
 
-* `exists_isLocalization_stalk_of_isOpenImmersion`: for a Hopf algebra `B` and an open immersion
+* `exists_isLocalisation_stalk_of_isOpenImmersion`: for a Hopf algebra `B` and an open immersion
   `i : Spec B ⟶ Y`, the stalk of `Y` at `i(1)` is a localisation of `B` at the augmentation ideal.
 * `finrank_cotangentSpace_and_ringKrullDim_stalk`: if `i : C_{U_{-ν}}(J) ⟶ Y` is an open immersion
   and `y = i(1)`, then the tangent space of `Y` at `y` has dimension `dim (Lie G)^J ∩ Lie U_{-ν}`,
@@ -36,7 +41,7 @@ variable {k B : Type u} [Field k] [CommRing B] [HopfAlgebra k B]
 
 /-- The identity of `Spec B`, as a point of the underlying space, is the augmentation ideal. -/
 private lemma asIdeal_one_left (z : (𝟙_ (Over (Spec ↧k))).left) :
-    PrimeSpectrum.asIdeal ((η[(Spec ↧B).asOver (Spec ↧k)]).left z : Spec ↧B) = augIdeal k B := by
+    PrimeSpectrum.asIdeal ((η[Spec[k] B]).left z : Spec ↧B) = augIdeal k B := by
   have hz : z = IsLocalRing.closedPoint k := Subsingleton.elim (α := PrimeSpectrum k) _ _
   subst hz
   change (IsLocalRing.maximalIdeal k).comap (Bialgebra.counitAlgHom k B).toRingHom = _
@@ -45,7 +50,7 @@ private lemma asIdeal_one_left (z : (𝟙_ (Over (Spec ↧k))).left) :
 
 /-- Let `f : Spec R ⟶ Z` be an open immersion and `b` a point of `Spec R` with prime ideal `𝔭`. Then
 the stalk of `Z` at `f(b)` is a localisation of `R` at `𝔭`. -/
-private lemma exists_isLocalization_stalk {R : Type u} [CommRing R] {Z : Scheme.{u}}
+private lemma exists_isLocalisation_stalk {R : Type u} [CommRing R] {Z : Scheme.{u}}
     (f : Spec ↧R ⟶ Z) [IsOpenImmersion f] (b : Spec ↧R) (p : Ideal R) [hp : p.IsPrime]
     (hb : PrimeSpectrum.asIdeal b = p) :
     ∃ _ : Algebra R (Z.presheaf.stalk (f b)),
@@ -64,14 +69,14 @@ private lemma exists_isLocalization_stalk {R : Type u} [CommRing R] {Z : Scheme.
 /-- **The local ring at the identity of a chart.** Let `Spec B` be an affine group scheme over a
 field and `i : Spec B ⟶ Y` an open immersion. Then the stalk of `Y` at `y = i(1)` is a localisation
 of `B` at the augmentation ideal. -/
-theorem exists_isLocalization_stalk_of_isOpenImmersion {Y : Over (Spec ↧k)}
-    (i : (Spec ↧B).asOver (Spec ↧k) ⟶ Y) (hi : IsOpenImmersion i.left) (y : Y.left)
-    (hy : y ∈ Set.range (η[(Spec ↧B).asOver (Spec ↧k)] ≫ i).left) :
+theorem exists_isLocalisation_stalk_of_isOpenImmersion {Y : Over (Spec ↧k)}
+    (i : Spec[k] B ⟶ Y) (hi : IsOpenImmersion i.left) (y : Y.left)
+    (hy : y ∈ Set.range (η[Spec[k] B] ≫ i).left) :
     ∃ _ : Algebra B (Y.left.presheaf.stalk y),
       IsLocalization.AtPrime (Y.left.presheaf.stalk y) (augIdeal k B) := by
   obtain ⟨z, rfl⟩ := hy
   have : IsOpenImmersion (Y := Y.left) (X := Spec ↧B) i.left := hi
-  exact exists_isLocalization_stalk (Z := Y.left) i.left _ (augIdeal k B) (asIdeal_one_left z)
+  exact exists_isLocalisation_stalk (Z := Y.left) i.left _ (augIdeal k B) (asIdeal_one_left z)
 
 end Stalk
 
@@ -93,7 +98,7 @@ variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
 The first statement is an equality of dimensions only: no identification of the tangent space with
 `Lie(U_{-ν})^J` is claimed. -/
 theorem finrank_cotangentSpace_and_ringKrullDim_stalk
-    {ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+    {ν : Cocharacter k (Spec[k] A)}
     {J : Subgroup (WithConv (A →ₐ[k] k))} {Y : Over (Spec ↧k)}
     (i : (unipotentFixedScheme ν.neg J).carrier ⟶ Y) [IsOpenImmersion i.left]
     (x : 𝟙_ (Over (Spec ↧k)) ⟶ Y) (hx : η ≫ i = x) (y : Y.left) (hy : y ∈ Set.range x.left) :
@@ -102,13 +107,13 @@ theorem finrank_cotangentSpace_and_ringKrullDim_stalk
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
         (dynamicUnipotentIdeal k A ν.neg) : Submodule k (PointDerivation k A)) ∧
     ringKrullDim (Y.left.presheaf.stalk y) =
-      algDim (A ⧸ (dynamicUnipotentIdeal k A ν.neg ⊔ centralizerPtsIdeal J)) := by
+      algDim (A ⧸ (dynamicUnipotentIdeal k A ν.neg ⊔ centraliserPtsIdeal J)) := by
   subst hx
-  obtain ⟨_, _⟩ := exists_isLocalization_stalk_of_isOpenImmersion (k := k)
-    (B := A ⧸ (dynamicUnipotentIdeal k A ν.neg ⊔ centralizerPtsIdeal J)) i
+  obtain ⟨_, _⟩ := exists_isLocalisation_stalk_of_isOpenImmersion (k := k)
+    (B := A ⧸ (dynamicUnipotentIdeal k A ν.neg ⊔ centraliserPtsIdeal J)) i
     ‹IsOpenImmersion i.left› y hy
-  exact ⟨finrank_cotangentSpace_localization_cellFixed ν.neg J _,
-    ringKrullDim_localization_cellFixed ν.neg J _⟩
+  exact ⟨finrank_cotangentSpace_localisation_cellFixed ν.neg J _,
+    ringKrullDim_localisation_cellFixed ν.neg J _⟩
 
 end Chart
 

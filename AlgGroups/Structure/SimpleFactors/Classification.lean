@@ -1,8 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.Factors
-import AlgGroups.Structure.Lie.FixedUnipotent
-import AlgGroups.Structure.TorusCent
-import AlgGroups.Structure.Regular
-import AlgGroups.Structure.RootSubgroups.Steinberg
 
 /-!
 # Classification of the simple factors of a connected reductive group
@@ -18,23 +19,23 @@ closed subgroup `N` of `[H, H]` that is normal in `H`; this is the notion of BMR
 
 ## Main results
 
-* L10 `killSubgroup_eq_bot_of_le_torus`: a connected normal subgroup of `H` lying in `[H, H]` and in
+* `killSubgroup_eq_bot_of_le_torus`: a connected normal subgroup of `H` lying in `[H, H]` and in
   `T` is trivial.
 * `rootSubgroupIdeal_ge_of_pdWeightSpace_le`: a connected closed subgroup `K ⊇ T` with
   `𝔤_β ⊆ Lie K` contains `U_β` (Springer 8.1.12(1)(a)).
-* L11 `exists_rootPt_mem_of_isNormal`: a nontrivial connected normal subgroup `N ≤ [H, H]`
+* `exists_rootPt_mem_of_isNormal`: a nontrivial connected normal subgroup `N ≤ [H, H]`
   contains some root subgroup `U_β`.
-* L12 `simpleFactorPoints_le_of_rootPt_mem`: a normal subgroup of `H(k)` containing `U_β(k)`
+* `simpleFactorPoints_le_of_rootPt_mem`: a normal subgroup of `H(k)` containing `U_β(k)`
   contains `H_{C(β)}(k)`.
-* L13 `isSimpleFactor_iff` (`IsSimpleFactor N ↔ ∃ C, N = simpleFactorIdeal C`),
+* `isSimpleFactor_iff` (`IsSimpleFactor N ↔ ∃ C, N = simpleFactorIdeal C`),
   `simpleFactorIdeal_injective`, `finite_setOf_isSimpleFactor`, and independence of the torus
   `exists_simpleFactorIdeal_eq_of_isMaxTorusIdeal`.
-* L14 `isReductive_simpleFactor` (`H_C` is connected reductive) and `simpleFactorType`, the type of
+* `isReductive_simpleFactor` (`H_C` is connected reductive) and `simpleFactorType`, the type of
   `H_C`, defined as the Dynkin type (`compDynkinType`) of the component `C` of `Φ(H, T)`.
 
-Route for L11 (instead of Springer's proof via 7.3.3 / 7.6.4(ii)): let `K = ⟨N, T⟩ = N T`. If
+Proof of `exists_rootPt_mem_of_isNormal` (instead of Springer's proof via 7.3.3 / 7.6.4(ii)): let `K = ⟨N, T⟩ = N T`. If
 `Lie K` contains no root space then `Lie K ⊆ Lie T`, so `dim K ≤ dim T`, `K = T` and `N ⊆ T`, which
-L10 excludes. So `𝔤_β ⊆ Lie K` for a root `β`, hence `U_β ⊆ K = N T`, and
+`killSubgroup_eq_bot_of_le_torus` excludes. So `𝔤_β ⊆ Lie K` for a root `β`, hence `U_β ⊆ K = N T`, and
 `[T, U_β] = U_β ⊆ N` since `T` normalises `N`.
 -/
 
@@ -124,14 +125,14 @@ section Reductive
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-! ### `Z(H)(k) ∩ [H, H](k)` is finite -/
 
 include hred hT in
 /-- The central `k`-points of `H` lying in `[H, H]` form a finite set (they are `k`-points of the
 finite group scheme `Z([H, H])`). -/
-theorem finite_center_inf_derivedPoints :
+theorem finite_centre_inf_derivedPoints :
     ((Subgroup.center (WithConv (A →ₐ[k] k)) ⊓ derivedPoints k A :
       Subgroup (WithConv (A →ₐ[k] k))) : Set (WithConv (A →ₐ[k] k))).Finite := by
   classical
@@ -142,11 +143,11 @@ theorem finite_center_inf_derivedPoints :
   obtain ⟨I', hT', hle⟩ := exists_maxTorus_derived_le I hT
   have := hT'.isHopfIdeal
   have := hT'.isDomain
-  have : Finite (WithConv ((B ⧸ centerIdeal k B) →ₐ[k] k)) :=
-    (derived_center_divisibility I hred hT I' hT' hle).2.1
-  let f : WithConv ((B ⧸ centerIdeal k B) →ₐ[k] k) → WithConv (A →ₐ[k] k) := fun x =>
+  have : Finite (WithConv ((B ⧸ centreIdeal k B) →ₐ[k] k)) :=
+    (derived_centre_divisibility I hred hT I' hT' hle).2.1
+  let f : WithConv ((B ⧸ centreIdeal k B) →ₐ[k] k) → WithConv (A →ₐ[k] k) := fun x =>
     kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) D)
-      (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (centerIdeal k B)) x)
+      (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (centreIdeal k B)) x)
   refine (Set.finite_range f).subset ?_
   rintro g ⟨hgZ, hgD⟩
   have hgD : KillsIdeal k A D g := (killsIdeal_derivedIdeal_iff g).mpr hgD
@@ -156,11 +157,11 @@ theorem finite_center_inf_derivedPoints :
     (Ideal.isRadical_iff_quotient_reduced ⊥).mp (fun x hx => by
       obtain ⟨n, hn⟩ := hx
       exact Ideal.mem_bot.mpr (IsReduced.eq_zero x ⟨n, Ideal.mem_bot.mp hn⟩))
-  have hy : KillsIdeal k B (centerIdeal k B) y := by
-    refine (killsIdeal_centralizerIdeal_kPoints_iff k B ⊥ y).mpr fun h _ => ?_
+  have hy : KillsIdeal k B (centreIdeal k B) y := by
+    refine (killsIdeal_centraliserIdeal_kPoints_iff k B ⊥ y).mpr fun h _ => ?_
     apply kPointsPullHom_mk_injective D
     rw [map_mul, map_mul, map_inv, ← hgZ, mul_inv_cancel_right]
-  obtain ⟨x, rfl⟩ := exists_kPointsPullHom_mk_eq (centerIdeal k B) hy
+  obtain ⟨x, rfl⟩ := exists_kPointsPullHom_mk_eq (centreIdeal k B) hy
   exact ⟨x, rfl⟩
 
 /-! ### Torus points and root elements -/
@@ -191,10 +192,10 @@ lemma torusPt_commutator_rootPt {β : CharLattice k I} (hβ : β ∈ rootSet I h
   congr 1
   ring
 
-/-! ### L10: connected normal subgroups of `[H, H]` inside `T` are trivial -/
+/-! ### Connected normal subgroups of `[H, H]` inside `T` are trivial -/
 
 include hred hT in
-/-- **L10.** A connected closed subgroup `N` of `H` with `N(k)` normal in `H(k)`, contained in
+/-- A connected closed subgroup `N` of `H` with `N(k)` normal in `H(k)`, contained in
 `[H, H](k)` and in `T(k)`, is trivial. (Each `n ∈ N(k)` commutes with every `x_α(a)`, since
 `[n, x_α(1)] = x_α(α(n) - 1) ∈ U_α(k) ∩ T(k) = 1`; so `N(k)` is central, hence finite.) -/
 theorem killSubgroup_eq_bot_of_le_torus (N : Ideal A) [N.IsHopfIdeal k] [IsDomain (A ⧸ N)]
@@ -202,7 +203,7 @@ theorem killSubgroup_eq_bot_of_le_torus (N : Ideal A) [N.IsHopfIdeal k] [IsDomai
     (hNT : killSubgroup (k := k) N ≤ killSubgroup (k := k) I) :
     killSubgroup (k := k) N = ⊥ := by
   apply killSubgroup_eq_bot_of_finite
-  refine (finite_center_inf_derivedPoints I hred hT).subset fun n hn => ⟨?_, hD hn⟩
+  refine (finite_centre_inf_derivedPoints I hred hT).subset fun n hn => ⟨?_, hD hn⟩
   have hnT := hNT hn
   have hn' : ∀ a ∈ I, n.ofConv a = 0 := (mem_killSubgroup_iff I n).mp hnT
   have htop : (⊤ : Subgroup (WithConv (A →ₐ[k] k))) ≤ Subgroup.centralizer {n} := by
@@ -319,10 +320,10 @@ theorem pointDerivationKill_le_of_forall_not_pdWeightSpace_le (J : Ideal A) [J.I
   exact (iSup₂_le fun β (hβ : β = 0) => hβ ▸ le_rfl :
     (⨆ β, ⨆ (_ : β = 0), pdWeightSpace I hT.isTorus β) ≤ pdWeightSpace I hT.isTorus 0) h0
 
-/-! ### L11: a nontrivial connected normal subgroup of `[H, H]` contains a root subgroup -/
+/-! ### A nontrivial connected normal subgroup of `[H, H]` contains a root subgroup -/
 
 include hred hT in
-/-- **L11.** A nontrivial connected closed subgroup `N` of `H` with `N(k)` normal in `H(k)` and
+/-- A nontrivial connected closed subgroup `N` of `H` with `N(k)` normal in `H(k)` and
 contained in `[H, H](k)` contains a root subgroup `U_β`. -/
 theorem exists_rootPt_mem_of_isNormal (N : Ideal A) [N.IsHopfIdeal k] [IsDomain (A ⧸ N)]
     (hnorm : (killSubgroup (k := k) N).Normal) (hD : killSubgroup (k := k) N ≤ derivedPoints k A)
@@ -407,7 +408,7 @@ theorem exists_rootPt_mem_of_isNormal (N : Ideal A) [N.IsHopfIdeal k] [IsDomain 
   rw [e]
   exact mul_mem (hnorm.conj_mem n hn t) (inv_mem hn)
 
-/-! ### L12: a normal subgroup containing `U_β` contains `H_{C(β)}` -/
+/-! ### A normal subgroup containing `U_β` contains `H_{C(β)}` -/
 
 include hred hT in
 /-- If a normal subgroup `Γ` of `H(k)` contains `U_β(k)` and `⟨δ, β^∨⟩ ≠ 0`, then
@@ -425,7 +426,7 @@ theorem rootPt_mem_of_coroot_ne_zero (Γ : Subgroup (WithConv (A →ₐ[k] k))) 
     exact hΓ.conj_mem _ (h _) _
   have hM : ∀ s : k, steinM I hred hT hβ c s ∈ Γ := fun s => mul_mem (mul_mem (h s) (hY _)) (h s)
   obtain ⟨γ, hγ, hγβ⟩ := exists_cocharLatticeOf_eq I hT.isTorus
-    ((rootDatum I hred hT (hasReflections I hred hT)).coroot β)
+    ((weylRootDatum I hred hT).coroot β)
   have hcor : ∀ t : kˣ, cocharEval (k := k) γ t ∈ Γ := fun t => by
     rw [← ((hcal γ hγ hγβ).1 t).2]
     exact mul_mem (hM _) (inv_mem (hM 1))
@@ -437,7 +438,7 @@ theorem rootPt_mem_of_coroot_ne_zero (Γ : Subgroup (WithConv (A →ₐ[k] k))) 
   rw [← h1]
   exact commutator_mem_of_mem_normal hΓ (hcor t) _
 
-/-- **L12.** A normal subgroup `Γ` of `H(k)` containing `U_β(k)` contains `H_{C(β)}(k)`, where
+/-- A normal subgroup `Γ` of `H(k)` containing `U_β(k)` contains `H_{C(β)}(k)`, where
 `C(β)` is the component of `β`. -/
 theorem simpleFactorPoints_le_of_rootPt_mem (Γ : Subgroup (WithConv (A →ₐ[k] k)))
     (hΓ : Γ.Normal) {β : CharLattice k I} (hβ : β ∈ rootSet I hT.isTorus)
@@ -460,7 +461,7 @@ theorem simpleFactorPoints_le_of_rootPt_mem (Γ : Subgroup (WithConv (A →ₐ[k
   rintro _ ⟨δ, hδ, a, hC, rfl⟩
   exact (key ⟨β, hβ⟩ ⟨δ, hδ⟩ (rootComp_eq_iff.mp hC.symm)).mp h a
 
-/-! ### L13: the simple factors are the `H_C` -/
+/-! ### The simple factors are the `H_C` -/
 
 variable (k A) in
 /-- `N` is (the ideal of) a **nontrivial connected closed subgroup of `[H, H]` normal in `H`**:
@@ -507,7 +508,7 @@ theorem rootCompOf_eq_of_rootPt_mem {C : GroupRootComponent I hred hT} {β : Cha
       rootPt I hred hT hβ u ∈ simpleFactorPoints I hred hT C ⊓ complementPoints I hred hT C))
     (finite_simpleFactor_inf_complement I hred hT C)
 
-/-- **L13 (one direction).** Each `H_C` is a simple factor. -/
+/-- Each `H_C` is a simple factor. -/
 theorem isSimpleFactor_simpleFactorIdeal (C : GroupRootComponent I hred hT) :
     IsSimpleFactor k A (simpleFactorIdeal I hred hT C) := by
   refine ⟨isConnectedNormalDerived_simpleFactorIdeal I hred hT C, ?_⟩
@@ -519,7 +520,7 @@ theorem isSimpleFactor_simpleFactorIdeal (C : GroupRootComponent I hred hT) :
   rw [hC] at hle'
   exact (mem_killSubgroup_iff N' g).mp (hle' ((killsIdeal_simpleFactorIdeal_iff I hred hT C g).mp hg))
 
-/-- **L13.** The simple factors of `H` are exactly the `H_C`, `C` a component of `Φ(H, T)`. -/
+/-- The simple factors of `H` are exactly the `H_C`, `C` a component of `Φ(H, T)`. -/
 theorem isSimpleFactor_iff (N : Ideal A) :
     IsSimpleFactor k A N ↔ ∃ C : GroupRootComponent I hred hT, N = simpleFactorIdeal I hred hT C := by
   constructor
@@ -535,7 +536,7 @@ theorem isSimpleFactor_iff (N : Ideal A) :
   · rintro ⟨C, rfl⟩
     exact isSimpleFactor_simpleFactorIdeal I hred hT C
 
-/-- **L13.** Distinct components give distinct simple factors. -/
+/-- Distinct components give distinct simple factors. -/
 theorem simpleFactorIdeal_injective : Function.Injective (simpleFactorIdeal I hred hT) := by
   intro C C' h
   obtain ⟨α, hα, rfl⟩ := rootCompOf_surjective C
@@ -545,13 +546,13 @@ theorem simpleFactorIdeal_injective : Function.Injective (simpleFactorIdeal I hr
     (rootPt_mem_simpleFactorPoints I hred hT hα u)
 
 include hred hT in
-/-- **L13.** `H` has finitely many simple factors. -/
+/-- `H` has finitely many simple factors. -/
 theorem finite_setOf_isSimpleFactor : {N : Ideal A | IsSimpleFactor k A N}.Finite := by
   refine (Set.finite_range (simpleFactorIdeal I hred hT)).subset fun N hN => ?_
   obtain ⟨C, rfl⟩ := (isSimpleFactor_iff I hred hT N).mp hN
   exact ⟨C, rfl⟩
 
-/-- **L13.** The set of simple factors does not depend on the maximal torus: each `H_C` for `T`
+/-- The set of simple factors does not depend on the maximal torus: each `H_C` for `T`
 is some `H_{C'}` for any other maximal torus `T'`. -/
 theorem exists_simpleFactorIdeal_eq_of_isMaxTorusIdeal (I' : Ideal A) [I'.IsHopfIdeal k]
     [IsDomain (A ⧸ I')] (hT' : IsMaxTorusIdeal k A I') (C : GroupRootComponent I hred hT) :
@@ -560,7 +561,7 @@ theorem exists_simpleFactorIdeal_eq_of_isMaxTorusIdeal (I' : Ideal A) [I'.IsHopf
   obtain ⟨C', h⟩ := (isSimpleFactor_iff I' hred hT' _).mp (isSimpleFactor_simpleFactorIdeal I hred hT C)
   exact ⟨C', h.symm⟩
 
-/-! ### L14: `H_C` is reductive; its type -/
+/-! ### `H_C` is reductive; its type -/
 
 include hred in
 /-- **A connected closed subgroup normal in a connected reductive group is reductive.** Here
@@ -568,7 +569,7 @@ include hred in
 connected unipotent normal subgroup of `H`, hence trivial. -/
 theorem isReductive_of_conjAlgEquiv_mem (J : Ideal A) [J.IsHopfIdeal k] [IsDomain (A ⧸ J)]
     (hconj : ∀ (g : WithConv (A →ₐ[k] k)) (a : A), a ∈ J → conjAlgEquiv g a ∈ J) :
-    IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (A ⧸ J)) := by
   have : Algebra.FiniteType k (A ⧸ J) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k J) Ideal.Quotient.mk_surjective
   -- conjugation by `g` descends to `A ⧸ J`
@@ -595,10 +596,10 @@ theorem isReductive_of_conjAlgEquiv_mem (J : Ideal A) [J.IsHopfIdeal k] [IsDomai
   have hJ_dom : IsDomain (A ⧸ J') :=
     Function.Injective.isDomain eJ.toAlgEquiv.toRingEquiv.toRingHom eJ.injective
   have hJ_unip : IsUnipotent k (ClosedSubgroupScheme.ofHopfIdeal k A J').carrier := by
-    have hV : IsUnipotent k ((Spec ↧((A ⧸ J) ⧸ Iu)).asOver (Spec ↧k)) := hIu_unip
+    have hV : IsUnipotent k (Spec[k] ((A ⧸ J) ⧸ Iu)) := hIu_unip
     have : IsClosedImmersion (ofBialgHom eJ.symm.toBialgHom).left :=
       isClosedImmersion_ofBialgHom_of_surjective _ eJ.symm.surjective
-    have hW : IsUnipotent k ((Spec ↧(A ⧸ J')).asOver (Spec ↧k)) :=
+    have hW : IsUnipotent k (Spec[k] (A ⧸ J')) :=
       isUnipotent_of_closedImmersion (ofBialgHom eJ.symm.toBialgHom) hV
     exact hW
   have hJ_normal : (ClosedSubgroupScheme.ofHopfIdeal k A J').IsNormal := by
@@ -634,16 +635,16 @@ theorem isReductive_of_conjAlgEquiv_mem (J : Ideal A) [J.IsHopfIdeal k] [IsDomai
       exact hz
     exact hle ha
 
-/-- **L14.** Each simple factor `H_C` is a connected reductive group. -/
+/-- Each simple factor `H_C` is a connected reductive group. -/
 theorem isReductive_simpleFactor (C : GroupRootComponent I hred hT) :
-    IsReductive k ((Spec ↧(A ⧸ simpleFactorIdeal I hred hT C)).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (A ⧸ simpleFactorIdeal I hred hT C)) := by
   refine isReductive_of_conjAlgEquiv_mem hred _ fun g a ha x hx => ?_
   have h1 := AlgHom.congr_fun (comp_conjAlgEquiv x g) a
   change x.ofConv (conjAlgEquiv g a) = (g * x * g⁻¹).ofConv a at h1
   rw [h1]
   exact ha _ ((simpleFactorPoints_normal I hred hT C).conj_mem x hx g)
 
-/-- **L14.** The **type** of the simple factor `H_C`, for a base `b` of `Φ(H, T)`: the Dynkin type
+/-- The **type** of the simple factor `H_C`, for a base `b` of `Φ(H, T)`: the Dynkin type
 `compDynkinType b` of the component of the Dynkin diagram of `b` corresponding to `C` (the
 ambient component; that this is the intrinsic type of `H_C` is not proved here). -/
 noncomputable def simpleFactorType (b : (reductiveRootDatum I hred hT).Base)

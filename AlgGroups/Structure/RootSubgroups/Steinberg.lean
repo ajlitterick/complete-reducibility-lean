@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Bruhat
 
 /-!
-# Steinberg calculus on `k`-points in `C_α` (P4)
+# Steinberg calculus on `k`-points in `C_α`
 
 Setting: `k = k̄`, `G = Spec A` connected reductive, `T = Spec (A ⧸ I)` a maximal torus, `α` a root,
 `x_α = rootPt`, `x_{-α}` the root map of `-α`, `C_α = Spec (A ⧸ rootLeviIdeal I hT α)`, and `α^∨` the
@@ -15,12 +20,12 @@ For `c ∈ k` put `y(b) = x_{-α}(c b)` (`steinY`) and `m(t) = x_α(t) y(-t⁻¹
 ## Main results
 
 * `rootPt_add`, `rootPt_neg`: `x_α` is a homomorphism `k → G(k)`.
-* `exists_steinM_mem_normalizerPoints`, `exists_steinberg_normalised` (a): there is `c ≠ 0`
+* `exists_steinM_mem_normaliserPoints`, `exists_steinberg_normalised` (a): there is `c ≠ 0`
   such that `m ∈ N_G(T)(k) ∩ C_α(k)` represents `s_α`, `m x_α(a) m⁻¹ = y(-a)` and
   `m y(b) m⁻¹ = x_α(-b)` (the conjugation formulas for any such `c`:
   `steinM_mul_rootPt_mul_inv`, `steinM_mul_steinY_mul_inv`).
 * `weyl_mul_coroot_mul_inv`: `n α^∨(r) n⁻¹ = α^∨(r)⁻¹` for `n` representing `s_α`.
-* `steinM_mul_inv_steinM_one`, `steinM_mem_normalizerPoints` (b): for such `c` and `t ∈ kˣ`,
+* `steinM_mul_inv_steinM_one`, `steinM_mem_normaliserPoints` (b): for such `c` and `t ∈ kˣ`,
   `m(t) ∈ N_G(T)(k)` and `m(t) m(1)⁻¹ = α^∨(t)`.
 * `rootPt_mul_steinY` (c): for such `c` and `1 + ab ≠ 0`,
   `x_α(a) y(b) = y(b/(1+ab)) α^∨(1+ab) x_α(a/(1+ab))`.
@@ -69,7 +74,7 @@ lemma gaHopf_toConv_aeval_mul (a b : k) :
 
 omit [IsDomain (A ⧸ I)] in
 /-- `x_α(a + b) = x_α(a) x_α(b)`. -/
-theorem rootPt_add (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem rootPt_add (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) (a b : k) :
     rootPt I hred hT hα (a + b) = rootPt I hred hT hα a * rootPt I hred hT hα b := by
   let ψ : A →ₐc[k] GaHopf k :=
@@ -81,14 +86,14 @@ theorem rootPt_add (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
 
 omit [IsDomain (A ⧸ I)] in
 /-- `x_α(-a) = x_α(a)⁻¹`. -/
-theorem rootPt_neg (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem rootPt_neg (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) (a : k) :
     rootPt I hred hT hα (-a) = (rootPt I hred hT hα a)⁻¹ := by
   apply eq_inv_of_mul_eq_one_left
   rw [← rootPt_add, neg_add_cancel, rootPt_zero]
 
 /-- `t x_{-α}(b) t⁻¹ = x_{-α}(α(t)⁻¹ b)` for `t ∈ T(k)`. -/
-theorem torusPt_mul_rootPt_neg_mul_inv (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem torusPt_mul_rootPt_neg_mul_inv (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) (b : k) :
     t * rootPt I hred hT (neg_mem_rootSet I hred hT hα) b * t⁻¹ =
@@ -105,7 +110,7 @@ open ReflectionParabolic
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
 
 /-- The renormalised negative root map `y(b) = x_{-α}(c b)`. -/
@@ -143,19 +148,19 @@ lemma steinM_one_inv (c : k) :
 
 include hα in
 /-- `α(α^∨(r)) = r²`. -/
-lemma torusPtChar_coroot {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma torusPtChar_coroot {γ : Cocharacter k (Spec[k] A)}
     (hγ : CocharFactorsThrough I γ)
-    (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+    (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α)
     (r : kˣ) :
     torusPtChar I (cocharEval (k := k) γ r) (cocharEval_kills I γ hγ r)
       (Multiplicative.ofAdd α) = (r : k) ^ 2 := by
-  rw [torusPtChar_cocharEval I γ hγ, hγα, (rootDatum I hred hT (hasReflections I hred hT)).coroot_self hα]
+  rw [torusPtChar_cocharEval I γ hγ, hγα, (weylRootDatum I hred hT).coroot_self hα]
   norm_num
 
 /-- `α^∨(s)⁻¹ x_α(v) α^∨(s) = x_α(v / s²)`, in the form `x_α(v) α^∨(s) = α^∨(s) x_α(v / s²)`. -/
-lemma rootPt_mul_coroot {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma rootPt_mul_coroot {γ : Cocharacter k (Spec[k] A)}
     (hγ : CocharFactorsThrough I γ)
-    (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+    (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α)
     (s : kˣ) (v : k) :
     rootPt I hred hT hα v * cocharEval (k := k) γ s =
       cocharEval (k := k) γ s * rootPt I hred hT hα (v / (s : k) ^ 2) := by
@@ -170,10 +175,10 @@ lemma rootPt_mul_coroot {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
 include hα in
 /-- **Weyl action on the coroot.** If `n ∈ N_G(T)(k)` represents `s_α`, then
 `n α^∨(r) n⁻¹ = α^∨(r)⁻¹` (as `s_α α^∨ = -α^∨`). -/
-theorem weyl_mul_coroot_mul_inv (n : normalizerPoints k I)
-    (hn : (QuotientGroup.mk n : WeylGroup k I) = (rootDatum I hred hT (hasReflections I hred hT)).s α)
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
-    (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+theorem weyl_mul_coroot_mul_inv (n : normaliserPoints k I)
+    (hn : (QuotientGroup.mk n : WeylGroup k I) = (weylRootDatum I hred hT).s α)
+    {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
+    (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α)
     (r : kˣ) :
     n.1 * cocharEval (k := k) γ r * n.1⁻¹ = (cocharEval (k := k) γ r)⁻¹ := by
   rw [← cocharEval_neg]
@@ -181,54 +186,54 @@ theorem weyl_mul_coroot_mul_inv (n : normalizerPoints k I)
     (cocharFactorsThrough_neg I hγ) ?_ r).symm
   refine AddMonoidHom.ext fun x => ?_
   rw [cocharLatticeOf_neg I γ hγ, weylGroup_smul_cocharLattice_apply, hn, hγα,
-    (rootDatum I hred hT (hasReflections I hred hT)).s_inv_smul hα,
-    (rootDatum I hred hT (hasReflections I hred hT)).s_smul hα, map_sub, map_zsmul,
-    (rootDatum I hred hT (hasReflections I hred hT)).coroot_self hα]
+    (weylRootDatum I hred hT).s_inv_smul hα,
+    (weylRootDatum I hred hT).s_smul hα, map_sub, map_zsmul,
+    (weylRootDatum I hred hT).coroot_self hα]
   simp only [smul_eq_mul]
   ring
 
 include hred hT in
 /-- `T(k) ⊆ N_G(T)(k)`. -/
-lemma mem_normalizerPoints_of_torus {t : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t) :
-    t ∈ normalizerPoints k I := by
-  have h : t ∈ centralizerPoints k I := by
-    rw [centralizerPoints_eq_killSubgroup_of_isReductive I hred hT, mem_killSubgroup_iff]
+lemma mem_normaliserPoints_of_torus {t : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t) :
+    t ∈ normaliserPoints k I := by
+  have h : t ∈ centraliserPoints k I := by
+    rw [centraliserPoints_eq_killSubgroup_of_isReductive I hred hT, mem_killSubgroup_iff]
     exact ht
-  rw [centralizerPoints, mem_killSubgroup_iff] at h
-  rw [normalizerPoints, mem_killSubgroup_iff]
-  exact fun z hz => h z (normalizerIdeal_le_centralizerIdeal k A I hz)
+  rw [centraliserPoints, mem_killSubgroup_iff] at h
+  rw [normaliserPoints, mem_killSubgroup_iff]
+  exact fun z hz => h z (normaliserIdeal_le_centraliserIdeal k A I hz)
 
 include hred hT in
 /-- A point of `T(k)` has trivial class in `W(G, T)`. -/
-lemma mk_eq_one_of_torus (t : normalizerPoints k I) (ht : KillsIdeal k A I t.1) :
+lemma mk_eq_one_of_torus (t : normaliserPoints k I) (ht : KillsIdeal k A I t.1) :
     (QuotientGroup.mk t : WeylGroup k I) = 1 := by
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf,
-    centralizerPoints_eq_killSubgroup_of_isReductive I hred hT, mem_killSubgroup_iff]
+    centraliserPoints_eq_killSubgroup_of_isReductive I hred hT, mem_killSubgroup_iff]
   exact ht
 
 include hred hT hα in
 /-- `s_α⁻¹ = s_α` in `W(G, T)`. -/
 lemma rootDatum_s_inv :
-    ((rootDatum I hred hT (hasReflections I hred hT)).s α)⁻¹ =
-      (rootDatum I hred hT (hasReflections I hred hT)).s α := by
+    ((weylRootDatum I hred hT).s α)⁻¹ =
+      (weylRootDatum I hred hT).s α := by
   have _ : FaithfulSMul (WeylGroup k I) (CocharLattice k I) :=
     faithfulSMul_weylGroup_cocharLattice I hT.isTorus
   apply eq_of_smul_eq_smul (α := CocharLattice k I)
   intro y
   refine AddMonoidHom.ext fun x => ?_
   rw [weylGroup_smul_cocharLattice_apply, weylGroup_smul_cocharLattice_apply, inv_inv,
-    (rootDatum I hred hT (hasReflections I hred hT)).s_inv_smul hα]
+    (weylRootDatum I hred hT).s_inv_smul hα]
 
 /-- **(a) Normalisation.** There is `c ≠ 0` such that, with `y(b) = x_{-α}(c b)`, the element
 `m = x_α(1) y(-1) x_α(1)` lies in `N_G(T)(k) ∩ C_α(k)` and represents `s_α`. -/
-theorem exists_steinM_mem_normalizerPoints :
-    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I,
+theorem exists_steinM_mem_normaliserPoints :
+    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I,
       KillsIdeal k A (rootLeviIdeal I hT α) (steinM I hred hT hα c 1) ∧
-      (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-        (rootDatum I hred hT (hasReflections I hred hT)).s α := by
+      (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+        (weylRootDatum I hred hT).s α := by
   obtain ⟨μ, hμ, hμL, hpos, n₀, hnJ, hs, hbr⟩ := rankOne_bruhat I hred hT hα
   set J := rootLeviIdeal I hT α with hJdef
-  set D := rootDatum I hred hT (hasReflections I hred hT) with hD
+  set D := weylRootDatum I hred hT with hD
   have hα' : -α ∈ rootSet I hT.isTorus := neg_mem_rootSet I hred hT hα
   set x := rootPt I hred hT hα with hxdef
   set z := rootPt I hred hT hα' with hzdef
@@ -278,30 +283,30 @@ theorem exists_steinM_mem_normalizerPoints :
   have hTJ : ∀ t : WithConv (A →ₐ[k] k), KillsIdeal k A I t → KillsIdeal k A J t :=
     fun t ht w hw => ht w (rootLeviIdeal_le I hT α hw)
   -- admissible Weyl elements swap `U_α` and `U_{-α}`
-  have hsw : ∀ M : normalizerPoints k I, KillsIdeal k A J M.1 →
+  have hsw : ∀ M : normaliserPoints k I, KillsIdeal k A J M.1 →
       (QuotientGroup.mk M : WeylGroup k I) = D.s α →
       ∀ v, KillsIdeal k A (rootSubgroupIdeal I hT (-α)) (M.1⁻¹ * x v * M.1) := by
     intro M hMJ hMs v
     have hw' : (QuotientGroup.mk M⁻¹ : WeylGroup k I) • α = -α := by
       rw [QuotientGroup.mk_inv, hMs, rootDatum_s_inv I hred hT hα]
       exact D.s_smul_self hα
-    have hMJ' : KillsIdeal k A J (M⁻¹ : normalizerPoints k I).1 := by
+    have hMJ' : KillsIdeal k A J (M⁻¹ : normaliserPoints k I).1 := by
       rw [← hJmem] at hMJ ⊢
       exact inv_mem hMJ
     have h := killsIdeal_conj_rootSubgroupIdeal I hred hT hα M⁻¹ hMJ' hw'
       (killsIdeal_rootPt I hred hT hα v)
     simpa only [Subgroup.coe_inv, inv_inv] using h
   -- the class of an element of `T(k)` in `W` is trivial; equal classes differ by `T(k)`
-  have hTcl : ∀ M M' : normalizerPoints k I,
+  have hTcl : ∀ M M' : normaliserPoints k I,
       (QuotientGroup.mk M : WeylGroup k I) = QuotientGroup.mk M' →
       KillsIdeal k A I (M.1⁻¹ * M'.1) := by
     intro M M' h
     have h1 := QuotientGroup.eq.mp h
-    rw [Subgroup.mem_subgroupOf, centralizerPoints_eq_killSubgroup_of_isReductive I hred hT,
+    rw [Subgroup.mem_subgroupOf, centraliserPoints_eq_killSubgroup_of_isReductive I hred hT,
       mem_killSubgroup_iff] at h1
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h1
   -- uniqueness of the first coordinate in `x_α(p) M x_α(q)`
-  have huniq : ∀ (p q p' q' : k) (M M' : normalizerPoints k I), KillsIdeal k A J M.1 →
+  have huniq : ∀ (p q p' q' : k) (M M' : normaliserPoints k I), KillsIdeal k A J M.1 →
       (QuotientGroup.mk M : WeylGroup k I) = D.s α →
       (QuotientGroup.mk M' : WeylGroup k I) = D.s α →
       x p * M.1 * x q = x p' * M'.1 * x q' → p = p' := by
@@ -348,9 +353,9 @@ theorem exists_steinM_mem_normalizerPoints :
     exact (CommutingCocharacters.killsIdeal_sup_iff (R := k) (T := k) _ _ v).mpr ⟨hvJ, hv⟩
   obtain ⟨d, rfl⟩ := exists_rootPt_eq_of_killsIdeal I hred hT hα hvU
   -- `M₀ = n₀ l = x_α(-a) x_{-α}(1) x_α(-d)`
-  let L : normalizerPoints k I := ⟨l, mem_normalizerPoints_of_torus I hred hT hl⟩
+  let L : normaliserPoints k I := ⟨l, mem_normaliserPoints_of_torus I hred hT hl⟩
   have hL1 : (QuotientGroup.mk L : WeylGroup k I) = 1 := mk_eq_one_of_torus I hred hT L hl
-  set M₀ : normalizerPoints k I := n₀ * L with hM₀
+  set M₀ : normaliserPoints k I := n₀ * L with hM₀
   have hM₀s : (QuotientGroup.mk M₀ : WeylGroup k I) = D.s α := by
     rw [hM₀, QuotientGroup.mk_mul, hL1, mul_one, hs]
   have hM₀J : KillsIdeal k A J M₀.1 := by
@@ -364,9 +369,9 @@ theorem exists_steinM_mem_normalizerPoints :
   generalize -d = q at hM₀eq
   -- `p = q`
   obtain ⟨t₀, ht₀, hαt₀⟩ := exists_torusPtChar_eq I hT.isTorus hα.1 (-1)
-  let T₀ : normalizerPoints k I := ⟨t₀, mem_normalizerPoints_of_torus I hred hT ht₀⟩
+  let T₀ : normaliserPoints k I := ⟨t₀, mem_normaliserPoints_of_torus I hred hT ht₀⟩
   have hT₀1 : (QuotientGroup.mk T₀ : WeylGroup k I) = 1 := mk_eq_one_of_torus I hred hT T₀ ht₀
-  set M₁ : normalizerPoints k I := T₀ * M₀⁻¹ * T₀⁻¹ with hM₁
+  set M₁ : normaliserPoints k I := T₀ * M₀⁻¹ * T₀⁻¹ with hM₁
   have hM₁s : (QuotientGroup.mk M₁ : WeylGroup k I) = D.s α := by
     rw [hM₁, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
       QuotientGroup.mk_inv, hT₀1, hM₀s, inv_one, one_mul, mul_one, rootDatum_s_inv I hred hT hα]
@@ -400,7 +405,7 @@ theorem exists_steinM_mem_normalizerPoints :
     exact one_ne_zero (xinj h3)
   -- rescale by `t₁` with `α(t₁) = p⁻¹`
   obtain ⟨t₁, ht₁, hαt₁⟩ := exists_torusPtChar_eq I hT.isTorus hα.1 (Units.mk0 p⁻¹ (inv_ne_zero hp))
-  let T₁ : normalizerPoints k I := ⟨t₁, mem_normalizerPoints_of_torus I hred hT ht₁⟩
+  let T₁ : normaliserPoints k I := ⟨t₁, mem_normaliserPoints_of_torus I hred hT ht₁⟩
   have hT₁1 : (QuotientGroup.mk T₁ : WeylGroup k I) = 1 := mk_eq_one_of_torus I hred hT T₁ ht₁
   refine ⟨-p, neg_ne_zero.mpr hp, ?_⟩
   have heq : steinM I hred hT hα (-p) 1 = (T₁ * M₀ * T₁⁻¹).1 := by
@@ -412,23 +417,23 @@ theorem exists_steinM_mem_normalizerPoints :
     rw [e, xT t₁ ht₁, zT t₁ ht₁, hαt₁, steinM, steinY]
     simp only [Units.val_mk0, inv_inv, mul_one, inv_one]
     rw [inv_mul_cancel₀ hp, neg_mul_neg, mul_one]
-  have hm : steinM I hred hT hα (-p) 1 ∈ normalizerPoints k I := heq ▸ (T₁ * M₀ * T₁⁻¹).2
+  have hm : steinM I hred hT hα (-p) 1 ∈ normaliserPoints k I := heq ▸ (T₁ * M₀ * T₁⁻¹).2
   refine ⟨hm, ?_, ?_⟩
   · rw [heq, ← hJmem]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, T₁]
     have h₁ := (hJmem t₁).mpr (hTJ t₁ ht₁)
     exact mul_mem (mul_mem h₁ ((hJmem _).mpr hM₀J)) (inv_mem h₁)
-  · have e : (⟨_, hm⟩ : normalizerPoints k I) = T₁ * M₀ * T₁⁻¹ := Subtype.ext heq
+  · have e : (⟨_, hm⟩ : normaliserPoints k I) = T₁ * M₀ * T₁⁻¹ := Subtype.ext heq
     rw [e, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hT₁1, hM₀s,
       inv_one, one_mul, mul_one]
 
 section Normalised
 
-variable (c : k) (hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I)
-  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-    (rootDatum I hred hT (hasReflections I hred hT)).s α)
-  {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
-  (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+variable (c : k) (hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I)
+  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+    (weylRootDatum I hred hT).s α)
+  {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
+  (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α)
 
 include hms hγα in
 /-- `m(t) = α^∨(t) m(1)`, provided `m(1) ∈ N_G(T)(k)` represents `s_α`. -/
@@ -469,10 +474,10 @@ theorem steinM_mul_inv_steinM_one (t : kˣ) :
 
 include hms hγα in
 /-- **(b)** `m(t) ∈ N_G(T)(k)` for `t ∈ kˣ`. -/
-theorem steinM_mem_normalizerPoints (t : kˣ) :
-    steinM I hred hT hα c t ∈ normalizerPoints k I := by
+theorem steinM_mem_normaliserPoints (t : kˣ) :
+    steinM I hred hT hα c t ∈ normaliserPoints k I := by
   rw [steinM_eq_coroot_mul I hred hT hα c hm hms hγ hγα]
-  exact mul_mem (mem_normalizerPoints_of_torus I hred hT (cocharEval_kills I γ hγ t)) hm
+  exact mul_mem (mem_normaliserPoints_of_torus I hred hT (cocharEval_kills I γ hγ t)) hm
 
 include hms hγα in
 /-- `y(b) = x_α(1/b) α^∨(-1/b) m x_α(1/b)` for `b ≠ 0`. -/
@@ -685,50 +690,50 @@ end Normalised
 `m = x_α(1) y(-1) x_α(1)` lies in `N_G(T)(k) ∩ C_α(k)`, represents `s_α`, and
 `m x_α(a) m⁻¹ = y(-a)`, `m y(b) m⁻¹ = x_α(-b)` for all `a, b ∈ k`. -/
 theorem exists_steinberg_normalised :
-    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I,
+    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I,
       KillsIdeal k A (rootLeviIdeal I hT α) (steinM I hred hT hα c 1) ∧
-      (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-        (rootDatum I hred hT (hasReflections I hred hT)).s α ∧
+      (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+        (weylRootDatum I hred hT).s α ∧
       (∀ a : k, steinM I hred hT hα c 1 * rootPt I hred hT hα a * (steinM I hred hT hα c 1)⁻¹ =
         steinY I hred hT hα c (-a)) ∧
       (∀ b : k, steinM I hred hT hα c 1 * steinY I hred hT hα c b *
         (steinM I hred hT hα c 1)⁻¹ = rootPt I hred hT hα (-b)) := by
-  obtain ⟨c, hc, hm, hmJ, hms⟩ := exists_steinM_mem_normalizerPoints I hred hT hα
+  obtain ⟨c, hc, hm, hmJ, hms⟩ := exists_steinM_mem_normaliserPoints I hred hT hα
   obtain ⟨γ, hγ, hγα⟩ := exists_cocharLatticeOf_eq I hT.isTorus
-    ((rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+    ((weylRootDatum I hred hT).coroot α)
   exact ⟨c, hc, hm, hmJ, hms, steinM_mul_rootPt_mul_inv I hred hT hα c hm hms hγ hγα,
     steinM_mul_steinY_mul_inv I hred hT hα c hm hms hγ hγα⟩
 
-/-- **Steinberg calculus in `C_α` (P4).** There is `c ∈ kˣ` such that, with `y(b) = x_{-α}(c b)`,
+/-- **Steinberg calculus in `C_α`.** There is `c ∈ kˣ` such that, with `y(b) = x_{-α}(c b)`,
 `m(t) = x_α(t) y(-t⁻¹) x_α(t)` and `m = m(1)`:
 (a) `m ∈ N_G(T)(k) ∩ C_α(k)` represents `s_α`, `m x_α(a) m⁻¹ = y(-a)`, `m y(b) m⁻¹ = x_α(-b)`;
 and for every cocharacter `γ` through `T` with class the coroot `α^∨` of `rootDatum`:
 (b) `m(t) ∈ N_G(T)(k)` and `m(t) m⁻¹ = γ(t)` for `t ∈ kˣ`;
 (c) `x_α(a) y(b) = y(b/(1+ab)) γ(1+ab) x_α(a/(1+ab))` whenever `1 + ab ≠ 0`. -/
 theorem steinberg_calculus :
-    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I,
+    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I,
       KillsIdeal k A (rootLeviIdeal I hT α) (steinM I hred hT hα c 1) ∧
-      (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-        (rootDatum I hred hT (hasReflections I hred hT)).s α ∧
+      (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+        (weylRootDatum I hred hT).s α ∧
       (∀ a : k, steinM I hred hT hα c 1 * rootPt I hred hT hα a * (steinM I hred hT hα c 1)⁻¹ =
         steinY I hred hT hα c (-a)) ∧
       (∀ b : k, steinM I hred hT hα c 1 * steinY I hred hT hα c b *
         (steinM I hred hT hα c 1)⁻¹ = rootPt I hred hT hα (-b)) ∧
-      ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ),
-        cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α →
-        (∀ t : kˣ, steinM I hred hT hα c t ∈ normalizerPoints k I ∧
+      ∀ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ),
+        cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α →
+        (∀ t : kˣ, steinM I hred hT hα c t ∈ normaliserPoints k I ∧
           steinM I hred hT hα c t * (steinM I hred hT hα c 1)⁻¹ = cocharEval (k := k) γ t) ∧
         ∀ (a b : k) (h : 1 + a * b ≠ 0),
           rootPt I hred hT hα a * steinY I hred hT hα c b =
             steinY I hred hT hα c (b / (1 + a * b)) * cocharEval (k := k) γ (Units.mk0 _ h) *
               rootPt I hred hT hα (a / (1 + a * b)) := by
-  obtain ⟨c, hc, hm, hmJ, hms⟩ := exists_steinM_mem_normalizerPoints I hred hT hα
+  obtain ⟨c, hc, hm, hmJ, hms⟩ := exists_steinM_mem_normaliserPoints I hred hT hα
   obtain ⟨γ₀, hγ₀, hγα₀⟩ := exists_cocharLatticeOf_eq I hT.isTorus
-    ((rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+    ((weylRootDatum I hred hT).coroot α)
   refine ⟨c, hc, hm, hmJ, hms, steinM_mul_rootPt_mul_inv I hred hT hα c hm hms hγ₀ hγα₀,
     steinM_mul_steinY_mul_inv I hred hT hα c hm hms hγ₀ hγα₀, fun γ hγ hγα => ⟨fun t => ⟨?_, ?_⟩,
       rootPt_mul_steinY I hred hT hα c hm hms hγ hγα⟩⟩
-  · exact steinM_mem_normalizerPoints I hred hT hα c hm hms hγ hγα t
+  · exact steinM_mem_normaliserPoints I hred hT hα c hm hms hγ hγα t
   · exact steinM_mul_inv_steinM_one I hred hT hα c hm hms hγ hγα t
 
 end Calculus

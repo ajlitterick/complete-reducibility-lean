@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.RootData.RootLength
 import Mathlib.LinearAlgebra.RootSystem.Finite.G2
 import Mathlib.RingTheory.Localization.Module
@@ -98,42 +103,8 @@ theorem exists_span_eq_top_of_form_coroot_eq_three_mul (φ : N →+ V) (ρ : ι 
   have rel := P.two_mul_form_coroot_eq_pairing_mul φ Q hinv
   have hsymm : ∀ x y, Q x y = Q y x := fun x y => by simpa using hQ.eq x y
   -- a coroot of the same length as `β^∨` not orthogonal to `η^∨`
-  obtain ⟨j, hjℓ, hj⟩ : ∃ j, ℓ j = ℓ β ∧ Q (c η) (c j) ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    let W := Submodule.span ℚ {v | ∃ j, ℓ j = ℓ β ∧ v = c j}
-    have hstab : ∀ i, ∀ v ∈ W, v - ρ i v • c i ∈ W := by
-      intro i v hv
-      let f : V →ₗ[ℚ] V := LinearMap.id - (ρ i).smulRight (c i)
-      have hle : W ≤ W.comap f := by
-        refine Submodule.span_le.mpr ?_
-        rintro _ ⟨l, hl, rfl⟩
-        have hf : f (c l) = c (P.reflectionPerm i l) := by
-          simp only [f, hc, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smulRight_apply, hρ,
-            root_coroot_eq_pairing]
-          rw [coroot_reflectionPerm, coreflection_apply_coroot, map_sub, map_zsmul,
-            Int.cast_smul_eq_zsmul]
-        change f (c l) ∈ W
-        rw [hf]
-        refine Submodule.subset_span ⟨_, ?_, rfl⟩
-        rw [← hl]
-        exact hinv i l l
-      exact hle hv
-    have hW : W = ⊤ := by
-      refine hirr W hstab ?_
-      intro h0
-      have hmem : c β ∈ W := Submodule.subset_span ⟨β, rfl, rfl⟩
-      rw [h0, Submodule.mem_bot] at hmem
-      have : ℓ β = 0 := by simp [hℓ, hmem]
-      exact absurd this (ne_of_gt hβ)
-    have hker : W ≤ LinearMap.ker (Q (c η)) := by
-      refine Submodule.span_le.mpr ?_
-      rintro _ ⟨l, hl, rfl⟩
-      exact hcon l hl
-    rw [hW] at hker
-    have h0 : ℓ η = 0 := hker Submodule.mem_top
-    change ℓ η = 3 * ℓ β at h3
-    linarith
+  obtain ⟨j, hjℓ, hj⟩ : ∃ j, ℓ j = ℓ β ∧ Q (c η) (c j) ≠ 0 :=
+    P.exists_form_coroot_eq_and_ne_zero φ ρ hρ Q hinv hirr β η hβ (by rw [h3]; exact ne_of_gt (by linarith))
   have h1 := rel j η
   have h2 := rel η j
   change 2 * Q (c η) (c j) = _ * ℓ j at h1

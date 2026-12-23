@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Dynamic.CommutingFiltrations
 import AlgGroups.Structure.Dynamic.CocharacterDescent
 
@@ -92,11 +97,11 @@ lemma rightConv_semi (γ : k ≃ₐ[F] k) {f g : k ⊗[F] A₀ →ₗ[k] k} (h :
   exact Finset.sum_congr rfl fun i _ => by rw [semi_tmul, h]
 
 /-- The comorphism of the conjugate of `c`. -/
-noncomputable def twAlg (γ : k ≃ₐ[F] k) (c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))) : k ⊗[F] A₀ →ₐ[k] GmHopf k :=
+noncomputable def twAlg (γ : k ≃ₐ[F] k) (c : Cocharacter k (Spec[k] (k ⊗[F] A₀))) : k ⊗[F] A₀ →ₐ[k] GmHopf k :=
   Algebra.TensorProduct.lift (Algebra.ofId k (GmHopf k))
     (((laurentMap F γ.toAlgHom).comp ((cocharAlg (A := k ⊗[F] A₀) k c).restrictScalars F)).comp Algebra.TensorProduct.includeRight) fun _ _ => Commute.all _ _
 
-lemma twAlg_one_tmul (γ : k ≃ₐ[F] k) (c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))) (a : A₀) :
+lemma twAlg_one_tmul (γ : k ≃ₐ[F] k) (c : Cocharacter k (Spec[k] (k ⊗[F] A₀))) (a : A₀) :
     twAlg γ c (1 ⊗ₜ a) = laurentMap F γ.toAlgHom (cocharAlg (A := k ⊗[F] A₀) k c (1 ⊗ₜ a)) := by
   refine (Algebra.TensorProduct.lift_tmul _ _ (fun _ _ => Commute.all _ _) _ _).trans ?_
   rw [map_one, one_mul]
@@ -114,8 +119,8 @@ private lemma counit_laurentMap (γ : k ≃ₐ[F] k) (x : GmHopf k) : Coalgebra.
     rw [h1, hs, hs]
 
 /-- **The conjugate of a cocharacter.** -/
-theorem exists_conjugate (γ : k ≃ₐ[F] k) (c : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))) :
-    ∃ d : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k)), ∀ n x, wtProj d n (semi γ x) = semi γ (wtProj c n x) := by
+theorem exists_conjugate (γ : k ≃ₐ[F] k) (c : Cocharacter k (Spec[k] (k ⊗[F] A₀))) :
+    ∃ d : Cocharacter k (Spec[k] (k ⊗[F] A₀)), ∀ n x, wtProj d n (semi γ x) = semi γ (wtProj c n x) := by
   have hcoef : ∀ (n : ℤ) (a : A₀), (lcoef n ∘ₗ (twAlg γ c).toLinearMap) (1 ⊗ₜ a) = γ (wtFun c n (1 ⊗ₜ a)) := fun n a => by
     change (twAlg γ c (1 ⊗ₜ a)).coeff n = _
     rw [twAlg_one_tmul, laurentMap_coeff]; rfl
@@ -139,7 +144,7 @@ theorem exists_conjugate (γ : k ≃ₐ[F] k) (c : Cocharacter k ((Spec ↧(k �
   refine ⟨d, fun n x => ?_⟩
   rw [← hproj, wtProj, wtFun, hd]
 
-variable {γ : k ≃ₐ[F] k} {c d : Cocharacter k ((Spec ↧(k ⊗[F] A₀)).asOver (Spec ↧k))}
+variable {γ : k ≃ₐ[F] k} {c d : Cocharacter k (Spec[k] (k ⊗[F] A₀))}
 
 lemma mem_wtFil_conjugate_iff (hd : ∀ n x, wtProj d n (semi γ x) = semi γ (wtProj c n x)) {i : ℤ} {x : k ⊗[F] A₀} : semi γ x ∈ wtFil d i ↔ x ∈ wtFil c i := by
   rw [mem_wtFil, mem_wtFil]

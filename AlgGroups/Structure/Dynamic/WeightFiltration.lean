@@ -1,6 +1,8 @@
-import AlgGroups.Structure.CocharImage
-import AlgGroups.Structure.Lie.Weights
-import AlgGroups.Structure.RootSubgroups.Graded
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.SubtorusWeights
 
 /-!
@@ -83,7 +85,7 @@ end RightConv
 
 section Weights
 
-variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] (c : Cocharacter k (Spec[k] A))
 
 /-- The coefficient of `tⁿ`, as a linear functional on `k[t, t⁻¹]`. -/
 noncomputable def lcoef (n : ℤ) : GmHopf k →ₗ[k] k where
@@ -163,7 +165,7 @@ the convolution product is the comorphism of a cocharacter. -/
 theorem exists_cocharacter_of_coeff (f : A →ₐ[k] GmHopf k) (h0 : ∀ a, Coalgebra.counit (R := k) (f a) = Coalgebra.counit (R := k) a)
     (h : ∀ (m n : ℤ) (a : A), LinearMap.mul' k k (TensorProduct.map (lcoef m ∘ₗ f.toLinearMap) (lcoef n ∘ₗ f.toLinearMap) (Coalgebra.comul (R := k) a)) =
       if m = n then (f a).coeff n else 0) :
-    ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), cocharAlg k c = f := by
+    ∃ c : Cocharacter k (Spec[k] A), cocharAlg k c = f := by
   let F : A →ₐc[k] GmHopf k :=
     { f with
       map_smul' := fun r x => map_smul f r x
@@ -177,7 +179,7 @@ theorem exists_cocharacter_of_coeff (f : A →ₐ[k] GmHopf k) (h0 : ∀ a, Coal
         rw [← h m n a, TensorProduct.map_comp]
         rfl }
   refine ⟨⟨hopfSpecHom k (CommHopfAlgCat.ofHom F)⟩, ?_⟩
-  have h1 : cocharAlg k (⟨hopfSpecHom k (CommHopfAlgCat.ofHom F)⟩ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) = F.toAlgHom := by
+  have h1 : cocharAlg k (⟨hopfSpecHom k (CommHopfAlgCat.ofHom F)⟩ : Cocharacter k (Spec[k] A)) = F.toAlgHom := by
     apply WithConv.toConv_injective
     apply (Spec.mapMulEquiv (R := k) (S := A) (T := GmHopf k)).injective
     rw [mapMulEquiv_cocharAlg]
@@ -325,7 +327,7 @@ end Weights
 
 section Points
 
-variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] {c : Cocharacter k (Spec[k] A)}
 
 /-- Translation by `c(t)` is the value of the coaction at `t`. -/
 lemma rightTrans_cocharEval (t : kˣ) (a : A) : rightTransAlgHom (cocharEval (k := k) c t) a = laurentEvalT (k := k) A t (wtHom c a) := by

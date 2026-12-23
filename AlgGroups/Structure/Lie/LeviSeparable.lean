@@ -1,14 +1,18 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.FixedUnipotent
-import AlgGroups.Structure.Regular
 
 /-!
 # Fixed points and centralisers on the group side
 
 For `k = k̄`, `A` of finite type, a cocharacter `λ` and `J ≤ L_λ(k)`:
 
-* `algDim_centralizer_eq_add_add`: `dim C_G(J) = dim Q_{-λ}^J + dim C_L(J) + dim Q_λ^J`, where
+* `algDim_centraliser_eq_add_add`: `dim C_G(J) = dim Q_{-λ}^J + dim C_L(J) + dim Q_λ^J`, where
   `X^J = X ∩ C_G(J)` scheme-theoretically.
-* `finrank_lieFixed_sub_algDim_centralizer`: the defect `dim (Lie G)^J - dim C_G(J)` is the sum of
+* `finrank_lieFixed_sub_algDim_centraliser`: the defect `dim (Lie G)^J - dim C_G(J)` is the sum of
   the defects `dim (Lie X)^J - dim X^J` over `X = Q_{-λ}, L_λ, Q_λ`.
 * `isSeparablePts_iff_levi`: if `dim Q_{±λ}^J = dim (Lie Q_{±λ})^J`, then `J` is separable in `G`
   iff `dim (Lie L_λ)^J = dim C_L(J)`.
@@ -43,7 +47,7 @@ variable [IsAlgClosed k] [Algebra.FiniteType k A]
 /-- **Open cell in a closed subgroup.** For a reduced closed subgroup `H = Spec (A ⧸ I)` through
 which `λ` factors: `dim H = dim (H ∩ U_G(-λ)) + dim (H ∩ L_G(λ)) + dim (H ∩ U_G(λ))`. -/
 theorem algDim_quot_eq_add_add (I : Ideal A) [I.IsHopfIdeal k] [_root_.IsReduced (A ⧸ I)]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c) :
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c) :
     algDim (A ⧸ I) =
       algDim (A ⧸ (I ⊔ dynamicUnipotentIdeal k A c.neg)) +
         algDim (A ⧸ (I ⊔ dynamicLeviIdeal k A c)) +
@@ -59,37 +63,37 @@ theorem algDim_quot_eq_add_add (I : Ideal A) [I.IsHopfIdeal k] [_root_.IsReduced
 
 /-- **Dimension of `C_G(J)`.** For `J ≤ L_λ(k)`:
 `dim C_G(J) = dim Q_{-λ}^J + dim C_L(J) + dim Q_λ^J`. -/
-theorem algDim_centralizer_eq_add_add
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+theorem algDim_centraliser_eq_add_add
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c) :
-    algDim (A ⧸ centralizerPtsIdeal J) =
-      algDim (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centralizerPtsIdeal J)) +
-        algDim (A ⧸ (dynamicLeviIdeal k A c ⊔ centralizerPtsIdeal J)) +
-        algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) := by
-  have _ : _root_.IsReduced (A ⧸ (centralizerPtsIdeal J).radical) :=
+    algDim (A ⧸ centraliserPtsIdeal J) =
+      algDim (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centraliserPtsIdeal J)) +
+        algDim (A ⧸ (dynamicLeviIdeal k A c ⊔ centraliserPtsIdeal J)) +
+        algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) := by
+  have _ : _root_.IsReduced (A ⧸ (centraliserPtsIdeal J).radical) :=
     (Ideal.isRadical_iff_quotient_reduced _).mp (Ideal.radical_isRadical _)
-  rw [← algDim_quotient_radical (centralizerPtsIdeal J),
-    algDim_sup_eq_radical_sup (centralizerPtsIdeal J) (dynamicUnipotentIdeal k A c.neg),
-    algDim_sup_eq_radical_sup (centralizerPtsIdeal J) (dynamicLeviIdeal k A c),
-    algDim_sup_eq_radical_sup (centralizerPtsIdeal J) (dynamicUnipotentIdeal k A c)]
-  exact algDim_quot_eq_add_add _ c (cocharFactorsThrough_radical_centralizerPtsIdeal hJ)
+  rw [← algDim_quotient_radical (centraliserPtsIdeal J),
+    algDim_sup_eq_radical_sup (centraliserPtsIdeal J) (dynamicUnipotentIdeal k A c.neg),
+    algDim_sup_eq_radical_sup (centraliserPtsIdeal J) (dynamicLeviIdeal k A c),
+    algDim_sup_eq_radical_sup (centraliserPtsIdeal J) (dynamicUnipotentIdeal k A c)]
+  exact algDim_quot_eq_add_add _ c (cocharFactorsThrough_radical_centraliserPtsIdeal hJ)
 
 /-- **The separability defect.** For `J ≤ L_λ(k)`, the defect `dim (Lie G)^J - dim C_G(J)` is the
 sum of the defects `dim (Lie X)^J - dim X^J` for `X = Q_{-λ}, L_λ, Q_λ`. -/
-theorem finrank_lieFixed_sub_algDim_centralizer
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+theorem finrank_lieFixed_sub_algDim_centraliser
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c) :
-    (Module.finrank k (lieFixed J) : ℤ) - algDim (A ⧸ centralizerPtsIdeal J) =
+    (Module.finrank k (lieFixed J) : ℤ) - algDim (A ⧸ centraliserPtsIdeal J) =
       ((Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
           (dynamicUnipotentIdeal k A c.neg) : Submodule k (PointDerivation k A)) : ℤ) -
-        algDim (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centralizerPtsIdeal J))) +
+        algDim (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centraliserPtsIdeal J))) +
       ((Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
           (dynamicLeviIdeal k A c) : Submodule k (PointDerivation k A)) : ℤ) -
-        algDim (A ⧸ (dynamicLeviIdeal k A c ⊔ centralizerPtsIdeal J))) +
+        algDim (A ⧸ (dynamicLeviIdeal k A c ⊔ centraliserPtsIdeal J))) +
       ((Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
           (dynamicUnipotentIdeal k A c) : Submodule k (PointDerivation k A)) : ℤ) -
-        algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J))) := by
-  rw [finrank_lieFixed_eq_add_add hJ, algDim_centralizer_eq_add_add hJ]
+        algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J))) := by
+  rw [finrank_lieFixed_eq_add_add hJ, algDim_centraliser_eq_add_add hJ]
   push_cast
   ring
 
@@ -97,20 +101,20 @@ theorem finrank_lieFixed_sub_algDim_centralizer
 the action of `J` on `G` is separable iff
 `dim (Lie L_λ)^J = dim C_L(J)`. -/
 theorem isSeparablePts_iff_levi
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {J : Subgroup (WithConv (A →ₐ[k] k))}
+    {c : Cocharacter k (Spec[k] A)} {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c)
-    (hneg : algDim (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centralizerPtsIdeal J)) =
+    (hneg : algDim (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
         (dynamicUnipotentIdeal k A c.neg) : Submodule k (PointDerivation k A)))
-    (hpos : algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J)) =
+    (hpos : algDim (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)) =
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
         (dynamicUnipotentIdeal k A c) : Submodule k (PointDerivation k A))) :
     IsSeparablePts J ↔
       Module.finrank k (lieFixed J ⊓ pointDerivationKill (k := k)
         (dynamicLeviIdeal k A c) : Submodule k (PointDerivation k A)) =
-        algDim (A ⧸ (dynamicLeviIdeal k A c ⊔ centralizerPtsIdeal J)) := by
+        algDim (A ⧸ (dynamicLeviIdeal k A c ⊔ centraliserPtsIdeal J)) := by
   rw [isSeparablePts_iff_algDim_eq_finrank, algDim_quotient_radical,
-    algDim_centralizer_eq_add_add hJ, finrank_lieFixed_eq_add_add hJ, hneg, hpos]
+    algDim_centraliser_eq_add_add hJ, finrank_lieFixed_eq_add_add hJ, hneg, hpos]
   omega
 
 end LeviSeparable

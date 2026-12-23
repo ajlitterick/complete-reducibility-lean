@@ -1,4 +1,9 @@
-import AlgGroups.Structure.GammaPoints
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Subgroups.GammaPoints
 import AlgGroups.Foundations.Quotient
 import AlgGroups.Foundations.QuotientAtlas
 import AlgGroups.Structure.Dynamic.OpenCell
@@ -45,13 +50,13 @@ variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
 /-- **The opposite cell** `U_{-λ} ⟶ G/P_λ`, `u ↦ uP_λ`, is an open immersion. -/
 theorem IsQuotient.isOpenImmersion_cell [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+    {c : Cocharacter k (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
     (hq : IsQuotient (dynamicParabolicScheme k A c) π) :
     IsOpenImmersion ((dynamicUnipotentScheme k A c.neg).incl ≫ π).left :=
   hq.isOpenImmersion_comp _ (isOpenImmersion_cellMul c)
 
-variable (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable (c : Cocharacter k (Spec[k] A))
 
 /-! ### The pieces `g U_{-λ} P_λ` on points -/
 
@@ -70,10 +75,10 @@ private lemma comp_cellSec {T : Over (Spec ↧k)} (u : T ⟶ cellU c) :
   rw [cellSec, comp_lift, Category.comp_id, MonObj.comp_one]
 
 /-- `g u (x y) = (g u x) y`. -/
-private lemma lift_mul_cellTranslate (g : kPoints ((Spec ↧A).asOver (Spec ↧k)))
+private lemma lift_mul_cellTranslate (g : kPoints (Spec[k] A))
     {T : Over (Spec ↧k)} (u : T ⟶ cellU c) (x y : Points (cellP c) T) :
     lift u (x * y) ≫ cellTranslate c g =
-      (lift u x ≫ cellTranslate c g : Points ((Spec ↧A).asOver (Spec ↧k)) T) *
+      (lift u x ≫ cellTranslate c g : Points (Spec[k] A) T) *
         (dynamicParabolicScheme k A c).pointsHom T y := by
   rw [lift_cellTranslate, lift_cellTranslate,
     mul_assoc _ _ ((dynamicParabolicScheme k A c).pointsHom T y)]
@@ -84,7 +89,7 @@ private lemma eq_lift {T : Over (Spec ↧k)} (a : T ⟶ cellU c ⊗ cellP c) :
     a = lift (a ≫ fst _ _) (a ≫ snd _ _) := by
   rw [← comp_lift, lift_fst_snd, Category.comp_id]
 
-private lemma sat_over (g g' : kPoints ((Spec ↧A).asOver (Spec ↧k))) {T : Over (Spec ↧k)}
+private lemma sat_over (g g' : kPoints (Spec[k] A)) {T : Over (Spec ↧k)}
     (a b : T ⟶ cellU c ⊗ cellP c) (h : a ≫ cellTranslate c g = b ≫ cellTranslate c g') :
     ∃ b' : T ⟶ cellU c ⊗ cellP c,
       b' ≫ cellTranslate c g' = a ≫ fst _ _ ≫ cellSec c ≫ cellTranslate c g ∧
@@ -96,7 +101,7 @@ private lemma sat_over (g g' : kPoints ((Spec ↧A).asOver (Spec ↧k))) {T : Ov
     rw [mul_inv_cancel, ← comp_cellSec, Category.assoc]
   rw [reassoc_of% h1, lift_mul_cellTranslate, lift_mul_cellTranslate, ← eq_lift, ← eq_lift, h]
 
-private lemma sat_over' (g g' : kPoints ((Spec ↧A).asOver (Spec ↧k))) {T : Over (Spec ↧k)}
+private lemma sat_over' (g g' : kPoints (Spec[k] A)) {T : Over (Spec ↧k)}
     (a b' : T ⟶ cellU c ⊗ cellP c)
     (h : b' ≫ cellTranslate c g' = a ≫ fst _ _ ≫ cellSec c ≫ cellTranslate c g) :
     ∃ b : T ⟶ cellU c ⊗ cellP c, b ≫ cellTranslate c g' = a ≫ cellTranslate c g := by
@@ -145,8 +150,8 @@ private lemma comp_hom_eq {Y Y' Z : Over (Spec ↧k)} (f : Y ⟶ Z) (f' : Y' ⟶
 variable [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
 
 /-- The atlas of `G/P_λ`: the pieces `g U_{-λ} P_λ` for `g ∈ G(k)`. -/
-private noncomputable def flagAtlas : QuotientAtlas ((Spec ↧A).asOver (Spec ↧k)).left where
-  «ι» := kPoints ((Spec ↧A).asOver (Spec ↧k))
+private noncomputable def flagAtlas : QuotientAtlas (Spec[k] A).left where
+  «ι» := kPoints (Spec[k] A)
   W _ := (cellU c ⊗ cellP c).left
   j g := (cellTranslate c g).left
   open_j g := isOpenImmersion_cellTranslate c g
@@ -174,23 +179,23 @@ private noncomputable def flagAtlas : QuotientAtlas ((Spec ↧A).asOver (Spec �
 
 private lemma flagAtlas_base (g : (flagAtlas c).ι) :
     (flagAtlas c).p g ≫ (cellU c).hom =
-      (flagAtlas c).j g ≫ ((Spec ↧A).asOver (Spec ↧k)).hom :=
+      (flagAtlas c).j g ≫ (Spec[k] A).hom :=
   (Over.w (fst (cellU c) (cellP c))).trans (Over.w (cellTranslate c g)).symm
 
 /-- `G/P_λ` as a scheme over `k`. -/
 private noncomputable def flagX : Over (Spec ↧k) :=
-  Over.mk ((flagAtlas c).descOfBase ((Spec ↧A).asOver (Spec ↧k)).hom
+  Over.mk ((flagAtlas c).descOfBase (Spec[k] A).hom
     (fun _ => (cellU c).hom) (flagAtlas_base c))
 
 /-- The quotient map `G ⟶ G/P_λ`. -/
-private noncomputable def flagπ : (Spec ↧A).asOver (Spec ↧k) ⟶ flagX c :=
-  Over.homMk (flagAtlas c).π ((flagAtlas c).π_descOfBase ((Spec ↧A).asOver (Spec ↧k)).hom
+private noncomputable def flagπ : Spec[k] A ⟶ flagX c :=
+  Over.homMk (flagAtlas c).π ((flagAtlas c).π_descOfBase (Spec[k] A).hom
     (fun _ => (cellU c).hom) (flagAtlas_base c))
 
 /-! ### The fibres -/
 
 /-- `(g u x) P_λ` depends only on `g` and `u`. -/
-private lemma cellTranslate_flagπ (g : kPoints ((Spec ↧A).asOver (Spec ↧k)))
+private lemma cellTranslate_flagπ (g : kPoints (Spec[k] A))
     {T : Over (Spec ↧k)} (a b : T ⟶ cellU c ⊗ cellP c) (h : a ≫ fst _ _ = b ≫ fst _ _) :
     a ≫ cellTranslate c g ≫ flagπ c = b ≫ cellTranslate c g ≫ flagπ c := by
   apply Over.OverMorphism.ext
@@ -204,9 +209,9 @@ private lemma cellTranslate_flagπ (g : kPoints ((Spec ↧A).asOver (Spec ↧k))
   rw [h1, reassoc_of% h2]
 
 /-- The fibres of `π` on points of the pieces. -/
-private lemma comp_flagπ_iff (g g' : kPoints ((Spec ↧A).asOver (Spec ↧k)))
+private lemma comp_flagπ_iff (g g' : kPoints (Spec[k] A))
     {T : Over (Spec ↧k)} (a b : T ⟶ cellU c ⊗ cellP c)
-    {x y : Points ((Spec ↧A).asOver (Spec ↧k)) T}
+    {x y : Points (Spec[k] A) T}
     (hx : a ≫ cellTranslate c g = x) (hy : b ≫ cellTranslate c g' = y) :
     x ≫ flagπ c = y ≫ flagπ c ↔ x⁻¹ * y ∈ (dynamicParabolicScheme k A c).pointsSubgroup T := by
   constructor
@@ -237,23 +242,23 @@ private lemma comp_flagπ_iff (g g' : kPoints ((Spec ↧A).asOver (Spec ↧k)))
 
 /-- Every `T`-point of `G` lies, locally on `T`, in one of the pieces. -/
 private lemma exists_cover {T : Over (Spec ↧k)}
-    (x y : Points ((Spec ↧A).asOver (Spec ↧k)) T) :
-    ∃ 𝒰 : T.left.OpenCover.{u}, ∀ i, ∃ (g g' : kPoints ((Spec ↧A).asOver (Spec ↧k)))
+    (x y : Points (Spec[k] A) T) :
+    ∃ 𝒰 : T.left.OpenCover.{u}, ∀ i, ∃ (g g' : kPoints (Spec[k] A))
       (a b : Over.mk (𝒰.f i ≫ T.hom) ⟶ cellU c ⊗ cellP c),
         a ≫ cellTranslate c g = (Over.homMk (𝒰.f i) rfl : Over.mk (𝒰.f i ≫ T.hom) ⟶ T) ≫ x ∧
         b ≫ cellTranslate c g' = (Over.homMk (𝒰.f i) rfl : Over.mk (𝒰.f i ≫ T.hom) ⟶ T) ≫ y := by
-  have hopen : ∀ g : kPoints ((Spec ↧A).asOver (Spec ↧k)),
+  have hopen : ∀ g : kPoints (Spec[k] A),
       IsOpenImmersion (cellTranslate c g).left := isOpenImmersion_cellTranslate c
-  have hcov : ∀ z : ((Spec ↧A).asOver (Spec ↧k)).left,
-      ∃ g : kPoints ((Spec ↧A).asOver (Spec ↧k)), z ∈ Set.range (cellTranslate c g).left :=
+  have hcov : ∀ z : (Spec[k] A).left,
+      ∃ g : kPoints (Spec[k] A), z ∈ Set.range (cellTranslate c g).left :=
     fun z => (exists_mem_range_cellTranslate c z).imp' _ fun _ h => h
   choose r hr using fun t => hcov (x.left t)
   choose s hs using fun t => hcov (y.left t)
   let O : T.left → T.left.Opens := fun t =>
     x.left ⁻¹ᵁ (cellTranslate c (r t)).left.opensRange ⊓
       y.left ⁻¹ᵁ (cellTranslate c (s t)).left.opensRange
-  have key : ∀ (z : Points ((Spec ↧A).asOver (Spec ↧k)) T)
-      (g : kPoints ((Spec ↧A).asOver (Spec ↧k))) (V : T.left.Opens)
+  have key : ∀ (z : Points (Spec[k] A) T)
+      (g : kPoints (Spec[k] A)) (V : T.left.Opens)
       (_ : V ≤ z.left ⁻¹ᵁ (cellTranslate c g).left.opensRange),
       ∃ a : Over.mk (V.ι ≫ T.hom) ⟶ cellU c ⊗ cellP c,
         a ≫ cellTranslate c g = (Over.homMk V.ι rfl : Over.mk (V.ι ≫ T.hom) ⟶ T) ≫ z := by
@@ -276,7 +281,7 @@ private lemma exists_cover {T : Over (Spec ↧k)}
 algebraically closed field `k` and a cocharacter `λ` of `G`, there is a `k`-scheme `X` and a
 quotient map `π : G ⟶ X` by `P_λ`. -/
 theorem exists_isQuotient_dynamicParabolicScheme :
-    ∃ (X : Over (Spec ↧k)) (π : (Spec ↧A).asOver (Spec ↧k) ⟶ X),
+    ∃ (X : Over (Spec ↧k)) (π : Spec[k] A ⟶ X),
       IsQuotient (dynamicParabolicScheme k A c) π := by
   refine ⟨flagX c, flagπ c, (flagAtlas c).flat_π fun _ => flat_fst c, (flagAtlas c).surjective_π,
     (flagAtlas c).locallyOfFinitePresentation_π fun _ => lfp_fst c, fun {T} x y => ?_⟩

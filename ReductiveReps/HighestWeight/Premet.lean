@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.HighestWeight.Restricted
 
 /-!
@@ -209,7 +214,7 @@ theorem jet_linPart {k : Type*} [Field k] {f : MvPolynomial (Fin 2) k} (hf : ∀
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V : Type*} [AddCommGroup V] [Module k V] (ρ : Representation k (WithConv (A →ₐ[k] k)) V)
 
 open Classical in
@@ -285,7 +290,7 @@ theorem exists_conj_rootOp_neg [FiniteDimensional k V] (hρ : IsRational ρ) {a 
       rootOp hred hT ρ (-a) v + (c * t * ((weylRootDatum I hred hT).coroot a ν : k)) • v - (c * t ^ 2) • rootOp hred hT ρ a v := by
   have := IsAlgClosed.instInfinite (K := k)
   obtain ⟨c, hc, -, -, -, -, -, h⟩ := steinberg_calculus I hred hT ha
-  obtain ⟨γ, hγ, hγa⟩ := exists_cocharLatticeOf_eq I hT.isTorus ((rootDatum I hred hT (hasReflections I hred hT)).coroot a)
+  obtain ⟨γ, hγ, hγa⟩ := exists_cocharLatticeOf_eq I hT.isTorus ((weylRootDatum I hred hT).coroot a)
   have hst := (h γ hγ hγa).2
   refine ⟨c⁻¹, fun t ν v hv => ?_⟩
   set m := (weylRootDatum I hred hT).coroot a ν with hm
@@ -330,7 +335,7 @@ theorem exists_conj_rootOp_neg [FiniteDimensional k V] (hρ : IsRational ρ) {a 
       group
     have h7 := congrArg (fun g => ρ g (π w)) h5
     simp only [map_mul, mul_apply_eq_comp] at h7
-    have h8 : (rootDatum I hred hT (hasReflections I hred hT)).coroot a ν = m := rfl
+    have h8 : (weylRootDatum I hred hT).coroot a ν = m := rfl
     rw [hw _ (cocharEval_kills I γ hγ _), torusPtChar_cocharEval I γ hγ, hγa, h8] at h7
     rw [h7]; simp
 
@@ -933,7 +938,7 @@ theorem sgnE_opp (e : ι → CharLattice k I) (a : ι × Bool) : sgnE e (opp a) 
   obtain ⟨i, s⟩ := a; cases s <;> simp [sgnE, opp]
 
 /-- The signed coordinates. -/
-noncomputable def sgnC (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I) (e : ι → CharLattice k I) (a : ι × Bool) :
+noncomputable def sgnC (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I) (e : ι → CharLattice k I) (a : ι × Bool) :
     CharLattice k I →+ ℤ :=
   if a.2 then (weylRootDatum I hred hT).coroot (e a.1) else -(weylRootDatum I hred hT).coroot (e a.1)
 

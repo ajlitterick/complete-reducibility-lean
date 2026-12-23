@@ -1,8 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.ProjectionReductive
-import AlgGroups.Structure.SubgroupClass
 import ReductiveReps.ReductiveModule
 import Mathlib.RingTheory.Bialgebra.TensorProduct
-import Mathlib.RingTheory.HopfAlgebra.TensorProduct
 import Mathlib.RepresentationTheory.Basic
 
 /-!
@@ -264,7 +267,7 @@ private theorem tensorCover_aux [Algebra.FiniteType k R] [Nonempty m] [Nonempty 
       stdRep σ y (e (u ⊗ₜ w)) = e (t u ⊗ₜ s w)) :
     ∃ (A : Type u) (_ : CommRing A) (_ : HopfAlgebra k A) (_ : Algebra.FiniteType k A) (_ : IsDomain A)
       (φ : GLHopf k m →ₐc[k] A) (ψ : GLHopf k d →ₐc[k] A),
-      IsReductive k ((Spec ↧A).asOver (Spec ↧k)) ∧
+      IsReductive k (Spec[k] A) ∧
       radicalIdeal k A = RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom ∧
       (∀ g, ∃ y ∈ Y, ∀ u w, stdRep σ y (e (u ⊗ₜ w)) = e (stdRep φ g u ⊗ₜ stdRep ψ g w)) ∧
       ((stdRep φ).tprod (stdRep ψ)).IsSemisimpleRepresentation ∧
@@ -328,7 +331,7 @@ private theorem tensorCover_aux [Algebra.FiniteType k R] [Nonempty m] [Nonempty 
     · exact ⟨⟨kPointsPullHom (q.comp i₃) g, (hpt g).1⟩, (c3 g).symm⟩
   have hten : ((stdRep φ₀).tprod (stdRep ψ₀)).IsSemisimpleRepresentation := hV.of_injective e he hact
   -- `Γ°` is reductive
-  have hred : IsReductive k ((Spec ↧(P ⧸ J)).asOver (Spec ↧k)) := by
+  have hred : IsReductive k (Spec[k] (P ⧸ J)) := by
     rw [isReductive_iff_unipotentRadical_trivial]
     refine unipotentRadicalPoints_eq_bot_iff.1 (eq_bot_iff.2 fun g hg => Subgroup.mem_bot.2 ?_)
     have hu := unipotentRadicalPoints_normal_and_unipotent.2 g hg
@@ -434,7 +437,7 @@ theorem exists_semisimple_tensorCover [Algebra.FiniteType k R] [Nonempty m] [Non
       stdRep σ y (e (u ⊗ₜ w)) = e (t u ⊗ₜ s w)) :
     ∃ (A : Type u) (_ : CommRing A) (_ : HopfAlgebra k A) (_ : Algebra.FiniteType k A) (_ : IsDomain A)
       (φ : GLHopf k m →ₐc[k] A) (ψ : GLHopf k d →ₐc[k] A),
-      IsReductive k ((Spec ↧A).asOver (Spec ↧k)) ∧
+      IsReductive k (Spec[k] A) ∧
       radicalIdeal k A = RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom ∧
       (∀ g, ∃ y ∈ Y, ∀ u w, stdRep σ y (e (u ⊗ₜ w)) = e (stdRep φ g u ⊗ₜ stdRep ψ g w)) ∧
       ((stdRep φ).tprod (stdRep ψ)).IsSemisimpleRepresentation ∧

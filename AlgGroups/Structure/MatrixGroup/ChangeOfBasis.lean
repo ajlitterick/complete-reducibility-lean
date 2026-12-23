@@ -1,4 +1,9 @@
-import AlgGroups.Structure.BialgEquivTransport
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.RootDatum.BialgEquivTransport
 import AlgGroups.Foundations.MatrixGroup.Curves
 
 /-!
@@ -144,7 +149,7 @@ variable [IsAlgClosed k]
 
 /-- The bialgebra map `GLHopf k n → GLHopf k m` with `X ↦ Q X P`. -/
 noncomputable def glChangeHom : GLHopf k n →ₐc[k] GLHopf k m :=
-  mkBialgHom_of_kPoints_isMonHom (glChangeAlgHom hPQ hQP)
+  mkBialgHomOfKPointsIsMonHom (glChangeAlgHom hPQ hQP)
     (by
       apply (GLHopf.pointsEquiv k k n).injective
       rw [pointsEquiv_comp_glChangeAlgHom, map_one, map_one, map_one])

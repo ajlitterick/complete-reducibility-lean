@@ -1,6 +1,11 @@
-import AlgGroups.Structure.ImageReductive
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Radical.ImageReductive
 import AlgGroups.Structure.SimpleFactors.Projection
-import AlgGroups.Structure.SubgroupClassSurjective
+import AlgGroups.Structure.Subgroups.SubgroupClassSurjective
 
 /-!
 # Connected projections of reductive subgroups are reductive
@@ -35,8 +40,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 section Generic
 
@@ -93,8 +96,8 @@ connected normal unipotent subgroup of `Spec D`, hence trivial, so `R_u(Spec E)`
 connected. -/
 theorem isReductive_of_isIsogeny {D E : Type u} [CommRing D] [HopfAlgebra k D]
     [Algebra.FiniteType k D] [IsDomain D] [CommRing E] [HopfAlgebra k E] [Algebra.FiniteType k E]
-    [IsDomain E] (hred : IsReductive k ((Spec ↧D).asOver (Spec ↧k))) (f : D →ₐc[k] E)
-    (hf : IsIsogeny f) : IsReductive k ((Spec ↧E).asOver (Spec ↧k)) := by
+    [IsDomain E] (hred : IsReductive k (Spec[k] D)) (f : D →ₐc[k] E)
+    (hf : IsIsogeny f) : IsReductive k (Spec[k] E) := by
   rw [isReductive_iff_unipotentRadical_trivial] at hred ⊢
   obtain ⟨hD, hN, hU, -⟩ := unipotentRadical_spec (k := k) (A := E)
   set U := unipotentRadicalIdeal k E
@@ -112,7 +115,7 @@ theorem isReductive_of_isIsogeny {D E : Type u} [CommRing D] [HopfAlgebra k D]
       rw [show ψ a = 0 from RingHom.mem_ker.mp ha, map_zero]
   -- `Spec (D ⧸ K)` is unipotent
   let ψb : (D ⧸ K) →ₐc[k] E ⧸ U := quotLiftBialgHom K ψ fun a ha => RingHom.mem_ker.mp ha
-  have hUK : IsUnipotent k ((Spec ↧(D ⧸ K)).asOver (Spec ↧k)) := by
+  have hUK : IsUnipotent k (Spec[k] (D ⧸ K)) := by
     rw [isUnipotent_iff_forall_isUnipotentPoint]
     intro y
     have hy : KillsIdeal k (D ⧸ K) (RingHom.ker ψb.toAlgHom.toRingHom) y := by
@@ -171,7 +174,7 @@ section Projection
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- **R7: the connected projection of a connected reductive subgroup is reductive.** If
 `X ≤ H(k)` has `Spec (A ⧸ I(X))` connected reductive (closedness of `X` is not needed), then
@@ -179,8 +182,8 @@ variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxToru
 theorem isReductive_connectedProjection (C : GroupRootComponent I hred hT)
     {X : Subgroup (WithConv (A →ₐ[k] k))}
     [IsDomain (A ⧸ vanishingIdeal k A X)]
-    (hXred : IsReductive k ((Spec ↧(A ⧸ vanishingIdeal k A X)).asOver (Spec ↧k))) :
-    IsReductive k ((Spec ↧(A ⧸ connectedProjection I hred hT C X)).asOver (Spec ↧k)) := by
+    (hXred : IsReductive k (Spec[k] (A ⧸ vanishingIdeal k A X))) :
+    IsReductive k (Spec[k] (A ⧸ connectedProjection I hred hT C X)) := by
   set R := CentralProductRing I hred hT
   set φ := centralProductMul I hred hT
   set p := centralProductProjFactor I hred hT C
@@ -214,7 +217,7 @@ theorem isReductive_connectedProjection (C : GroupRootComponent I hred hT)
     refine (hiso.2.preimage (kPointsPullHom_mk_injective Q).injOn).subset fun y hy => ?_
     change kPointsPullHom (k := k) φ (kPointsPullHom (k := k) mkQ y) = 1
     rw [← hf, MonoidHom.mem_ker.mp hy, map_one]
-  have hY : IsReductive k ((Spec ↧(R ⧸ Q)).asOver (Spec ↧k)) :=
+  have hY : IsReductive k (Spec[k] (R ⧸ Q)) :=
     isReductive_of_isIsogeny hXred f ⟨hsurj, hfin⟩
   -- `p_C : Y → π_C(X)` is surjective on `k`-points
   set cp := connectedProjection I hred hT C X
@@ -281,10 +284,10 @@ and its image on `k`-points is `π_C(X)(k) ≤ H_C(k)`. -/
 theorem connectedProjectionQuotHom_spec (C : GroupRootComponent I hred hT)
     {X : Subgroup (WithConv (A →ₐ[k] k))}
     [IsDomain (A ⧸ vanishingIdeal k A X)]
-    (hXred : IsReductive k ((Spec ↧(A ⧸ vanishingIdeal k A X)).asOver (Spec ↧k))) :
+    (hXred : IsReductive k (Spec[k] (A ⧸ vanishingIdeal k A X))) :
     Function.Surjective (connectedProjectionQuotHom I hred hT C X) ∧
       IsDomain (A ⧸ connectedProjection I hred hT C X) ∧
-      IsReductive k ((Spec ↧(A ⧸ connectedProjection I hred hT C X)).asOver (Spec ↧k)) ∧
+      IsReductive k (Spec[k] (A ⧸ connectedProjection I hred hT C X)) ∧
       (⊤ : Subgroup _).map (kPointsPullHom (k := k) (connectedProjectionQuotHom I hred hT C X)) =
         connectedProjectionInFactor I hred hT C X :=
   ⟨surjective_connectedProjectionQuotHom I hred hT C X, inferInstance,

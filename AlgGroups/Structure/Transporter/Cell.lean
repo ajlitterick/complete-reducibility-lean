@@ -1,8 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Transporter.Basic
 import AlgGroups.Structure.Transporter.Graded
 import AlgGroups.Structure.RootSubgroups.Polynomial
 import AlgGroups.Structure.RootSubgroups.Basic
-import AlgGroups.Structure.Lie.Fixed
 
 /-!
 # The `J`-fixed locus of the opposite cell (chart form)
@@ -29,14 +33,14 @@ The global statement on the scheme `G/P` is in `CompleteReducibility.FlagVariety
 
 ## Main results
 
-* `killsIdeal_centralizerPtsIdeal_iff`: a `T`-point `u` kills `centralizerPtsIdeal J` iff
-  `j_T u j_T⁻¹ = u` for every `j ∈ J`; `isHopfIdeal_centralizerPtsIdeal`.
+* `killsIdeal_centraliserPtsIdeal_iff`: a `T`-point `u` kills `centraliserPtsIdeal J` iff
+  `j_T u j_T⁻¹ = u` for every `j ∈ J`; `isHopfIdeal_centraliserPtsIdeal`.
 * `eq_one_of_mem_leviSubgroup_inf_uniSubgroup` (`L_λ(T) ∩ U_λ(T) = 1`) and
   `conj_mem_uniSubgroup_of_mem_leviSubgroup` (`L_λ(T)` normalises `U_λ(T)`), over any `T`.
 * `killsIdeal_levelTransporterIdeal_iff`, `levelTransporterIdeal_eq` (**fixed locus of the cell**):
-  `levelTransporterIdeal c J = I_Q ⊔ centralizerPtsIdeal J`, i.e. `{u ∈ Q : u⁻¹Ju ≤ L} = Q^J`
+  `levelTransporterIdeal c J = I_Q ⊔ centraliserPtsIdeal J`, i.e. `{u ∈ Q : u⁻¹Ju ≤ L} = Q^J`
   scheme-theoretically.
-* `dynStable_centralizerPtsIdeal`: for `J ≤ L_λ(k)` the ideal of `C_G(J)` is `λ`-homogeneous.
+* `dynStable_centraliserPtsIdeal`: for `J ≤ L_λ(k)` the ideal of `C_G(J)` is `λ`-homogeneous.
 * `finrank_pointDerivationKill_cellFixedIdeal`: `dim Lie(Q^J) = dim (Lie G)^J ∩ Lie Q`.
 * `exists_aeval_bijective_cellFixed` (**`Q^J` is an affine space**): if
   `dim Q^J = dim (Lie G)^J ∩ Lie Q`, then `k[Q^J] ≅ k[X₁, …, X_d]` via homogeneous generators.
@@ -60,12 +64,12 @@ section Points
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
-/-- **Points of `C_G(J)`**: a `T`-point `u` kills `centralizerPtsIdeal J` iff it commutes with
+/-- **Points of `C_G(J)`**: a `T`-point `u` kills `centraliserPtsIdeal J` iff it commutes with
 every `j_T`, `j ∈ J`. -/
-lemma killsIdeal_centralizerPtsIdeal_iff (J : Subgroup (WithConv (A →ₐ[k] k)))
+lemma killsIdeal_centraliserPtsIdeal_iff (J : Subgroup (WithConv (A →ₐ[k] k)))
     {T : Type u} [CommRing T] [Algebra k T] (u : WithConv (A →ₐ[k] T)) :
-    KillsIdeal k A (centralizerPtsIdeal J) u ↔ ∀ g ∈ J, ptT T g * u * (ptT T g)⁻¹ = u := by
-  rw [centralizerPtsIdeal, killsIdeal_span_iff]
+    KillsIdeal k A (centraliserPtsIdeal J) u ↔ ∀ g ∈ J, ptT T g * u * (ptT T g)⁻¹ = u := by
+  rw [centraliserPtsIdeal, killsIdeal_span_iff]
   constructor
   · intro h g hg
     apply WithConv.ofConv_injective
@@ -81,14 +85,14 @@ lemma killsIdeal_centralizerPtsIdeal_iff (J : Subgroup (WithConv (A →ₐ[k] k)
     exact this
 
 /-- The `T`-points of `C_G(J)`, as a subgroup of `G(T)`. -/
-noncomputable def centralizerPtsSubgroup (J : Subgroup (WithConv (A →ₐ[k] k)))
+noncomputable def centraliserPtsSubgroup (J : Subgroup (WithConv (A →ₐ[k] k)))
     (T : Type u) [CommRing T] [Algebra k T] : Subgroup (WithConv (A →ₐ[k] T)) :=
   Subgroup.centralizer ((J.map (convPost k A (Algebra.ofId k T)) : Set _))
 
-lemma mem_centralizerPtsSubgroup_iff (J : Subgroup (WithConv (A →ₐ[k] k)))
+lemma mem_centraliserPtsSubgroup_iff (J : Subgroup (WithConv (A →ₐ[k] k)))
     {T : Type u} [CommRing T] [Algebra k T] (u : WithConv (A →ₐ[k] T)) :
-    u ∈ centralizerPtsSubgroup J T ↔ KillsIdeal k A (centralizerPtsIdeal J) u := by
-  rw [killsIdeal_centralizerPtsIdeal_iff, centralizerPtsSubgroup, Subgroup.mem_centralizer_iff]
+    u ∈ centraliserPtsSubgroup J T ↔ KillsIdeal k A (centraliserPtsIdeal J) u := by
+  rw [killsIdeal_centraliserPtsIdeal_iff, centraliserPtsSubgroup, Subgroup.mem_centralizer_iff]
   constructor
   · intro h g hg
     rw [mul_inv_eq_iff_eq_mul]
@@ -96,19 +100,19 @@ lemma mem_centralizerPtsSubgroup_iff (J : Subgroup (WithConv (A →ₐ[k] k)))
   · rintro h _ ⟨g, hg, rfl⟩
     exact (mul_inv_eq_iff_eq_mul.1 (h g hg))
 
-instance isHopfIdeal_centralizerPtsIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) :
-    (centralizerPtsIdeal J).IsHopfIdeal k :=
+instance isHopfIdeal_centraliserPtsIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) :
+    (centraliserPtsIdeal J).IsHopfIdeal k :=
   isHopfIdeal_of_forall_subgroup k A _ fun T _ _ =>
-    ⟨centralizerPtsSubgroup J T, mem_centralizerPtsSubgroup_iff J⟩
+    ⟨centraliserPtsSubgroup J T, mem_centraliserPtsSubgroup_iff J⟩
 
-variable (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable (c : Cocharacter k (Spec[k] A))
 
 /-- The scheme `Q^J = U_G(λ) ∩ C_G(J)` is a closed subgroup scheme. -/
 instance isHopfIdeal_cellFixed (J : Subgroup (WithConv (A →ₐ[k] k))) :
-    (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J).IsHopfIdeal k :=
+    (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J).IsHopfIdeal k :=
   isHopfIdeal_of_forall_subgroup k A _ fun T _ _ =>
-    ⟨uniSubgroup k T c ⊓ centralizerPtsSubgroup J T, fun u => by
-      rw [killsIdeal_sup_iff, killsIdeal_unipotent_iff, ← mem_centralizerPtsSubgroup_iff]
+    ⟨uniSubgroup k T c ⊓ centraliserPtsSubgroup J T, fun u => by
+      rw [killsIdeal_sup_iff, killsIdeal_unipotent_iff, ← mem_centraliserPtsSubgroup_iff]
       rfl⟩
 
 variable {c}
@@ -177,7 +181,7 @@ end IdealPoints
 section LevelTransporter
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 /-- The ideal of `{u ∈ Q : u⁻¹ j u j⁻¹ ∈ L_λ for all j ∈ J}`, the `J`-fixed locus of the opposite
 cell `Q ≅ Q P_{-λ}/P_{-λ}` (for `j ∈ L_λ`, `u⁻¹ j u j⁻¹ ∈ L_λ` iff `u⁻¹ j u ∈ L_λ`). -/
@@ -193,9 +197,9 @@ theorem killsIdeal_levelTransporterIdeal_iff {J : Subgroup (WithConv (A →ₐ[k
     (hJ : J ≤ leviSubgroup k k c) {T : Type u} [CommRing T] [Algebra k T]
     (u : WithConv (A →ₐ[k] T)) :
     KillsIdeal k A (levelTransporterIdeal c J) u ↔
-      KillsIdeal k A (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J) u := by
+      KillsIdeal k A (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J) u := by
   rw [levelTransporterIdeal, killsIdeal_transporterIdeal_iff, killsIdeal_sup_iff,
-    killsIdeal_centralizerPtsIdeal_iff, killsIdeal_unipotent_iff]
+    killsIdeal_centraliserPtsIdeal_iff, killsIdeal_unipotent_iff]
   refine and_congr_right fun hu => ⟨fun h g hg => ?_, fun h g hg => ?_⟩
   · have hl := (killsIdeal_levi_iff T _).1 (h g hg)
     have hjl := ptT_mem_leviSubgroup T (hJ hg)
@@ -212,10 +216,10 @@ theorem killsIdeal_levelTransporterIdeal_iff {J : Subgroup (WithConv (A →ₐ[k
     exact one_mem _
 
 /-- **The fixed locus of the cell is `Q^J`** (scheme-theoretically): for `J ≤ L_λ(k)`,
-`levelTransporterIdeal c J = I_Q ⊔ centralizerPtsIdeal J`. -/
+`levelTransporterIdeal c J = I_Q ⊔ centraliserPtsIdeal J`. -/
 theorem levelTransporterIdeal_eq {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : J ≤ leviSubgroup k k c) :
-    levelTransporterIdeal c J = dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J :=
+    levelTransporterIdeal c J = dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J :=
   ideal_eq_of_forall_killsIdeal_iff fun _ _ _ u => killsIdeal_levelTransporterIdeal_iff hJ u
 
 end LevelTransporter
@@ -225,11 +229,11 @@ end LevelTransporter
 section Homogeneity
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+  {c : Cocharacter k (Spec[k] A)}
 
-/-- **Homogeneity of `C_G(J)`**: for `J ≤ L_λ(k)`, `centralizerPtsIdeal J` is `γₙ`-stable. -/
-theorem dynStable_centralizerPtsIdeal {J : Subgroup (WithConv (A →ₐ[k] k))}
-    (hJ : J ≤ leviSubgroup k k c) : DynStable c (centralizerPtsIdeal J) := by
+/-- **Homogeneity of `C_G(J)`**: for `J ≤ L_λ(k)`, `centraliserPtsIdeal J` is `γₙ`-stable. -/
+theorem dynStable_centraliserPtsIdeal {J : Subgroup (WithConv (A →ₐ[k] k))}
+    (hJ : J ≤ leviSubgroup k k c) : DynStable c (centraliserPtsIdeal J) := by
   refine dynStable_span _ ?_
   rintro _ ⟨g, hg, a, rfl⟩ n
   have hsub : dynCoeff k c n (conjAlgEquiv g a - a) =
@@ -245,17 +249,17 @@ end Homogeneity
 section CellFixed
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (J : Subgroup (WithConv (A →ₐ[k] k)))
+  (c : Cocharacter k (Spec[k] A)) (J : Subgroup (WithConv (A →ₐ[k] k)))
 
 local notation "I_Q" => dynamicUnipotentIdeal k A c
 
-/-- The ideal of `Q^J` inside `k[Q] = A ⧸ I_Q`: the image of `centralizerPtsIdeal J`. -/
+/-- The ideal of `Q^J` inside `k[Q] = A ⧸ I_Q`: the image of `centraliserPtsIdeal J`. -/
 noncomputable abbrev cellFixedIdeal : Ideal (A ⧸ I_Q) :=
-  (centralizerPtsIdeal J).map (Ideal.Quotient.mkₐ k I_Q : A →+* A ⧸ I_Q)
+  (centraliserPtsIdeal J).map (Ideal.Quotient.mkₐ k I_Q : A →+* A ⧸ I_Q)
 
 variable {c J} in
 lemma exists_of_mem_cellFixedIdeal {x : A ⧸ I_Q} (hx : x ∈ cellFixedIdeal c J) :
-    ∃ a ∈ centralizerPtsIdeal J, Ideal.Quotient.mk I_Q a = x :=
+    ∃ a ∈ centraliserPtsIdeal J, Ideal.Quotient.mk I_Q a = x :=
   (Ideal.mem_map_iff_of_surjective _ (Ideal.Quotient.mkₐ_surjective k _)).1 hx
 
 /-- For `J ≤ L_λ(k)`, the ideal of `Q^J` in `k[Q]` is homogeneous for the grading of `k[Q]`. -/
@@ -265,13 +269,13 @@ theorem isHomogeneous_cellFixedIdeal (hJ : J ≤ leviSubgroup k k c) :
   obtain ⟨a, ha, rfl⟩ := exists_of_mem_cellFixedIdeal hr
   rw [decompose_uniGrade, uniGrade_mk]
   exact Ideal.mem_map_of_mem (Ideal.Quotient.mkₐ k I_Q : A →+* A ⧸ I_Q)
-    (dynStable_centralizerPtsIdeal hJ (i : ℤ) a ha)
+    (dynStable_centraliserPtsIdeal hJ (i : ℤ) a ha)
 
 lemma cellFixedIdeal_le_augIdeal : cellFixedIdeal c J ≤ augIdeal k (A ⧸ I_Q) := by
   intro x hx
   obtain ⟨a, ha, rfl⟩ := exists_of_mem_cellFixedIdeal hx
   rw [mem_augIdeal, Bialgebra.Quotient.counit_mk]
-  exact counit_eq_zero_of_mem_centralizerPtsIdeal J ha
+  exact counit_eq_zero_of_mem_centraliserPtsIdeal J ha
 
 /-- **`Lie (Q^J) = (Lie G)^J ∩ Lie Q`** (dimensions): point derivations of `k[Q]` killing the ideal
 of `Q^J` correspond to `D ∈ Lie G` fixed by `J` and tangent to `Q`. -/
@@ -285,7 +289,7 @@ theorem finrank_pointDerivationKill_cellFixedIdeal :
   have hfa : ∀ D a, f D a = D (Ideal.Quotient.mk I_Q a) := fun _ _ => rfl
   have hmap : (pointDerivationKill (k := k) (cellFixedIdeal c J)).map f =
       lieFixed J ⊓ pointDerivationKill (k := k) I_Q := by
-    rw [← pointDerivationKill_centralizerPtsIdeal, inf_comm, ← pointDerivationKill_sup]
+    rw [← pointDerivationKill_centraliserPtsIdeal, inf_comm, ← pointDerivationKill_sup]
     ext D
     constructor
     · rintro ⟨D₀, hD₀, rfl⟩ x hx
@@ -369,24 +373,24 @@ theorem exists_surjective_cellFixed [Algebra.FiniteType k A] (hJ : J ≤ leviSub
     (fun i => deg (eq i)) (fun i => hy _)
     (fun i => mem_augIdeal_of_mem_uniGradeSubmodule c (hdeg _) (hy _)) ?_
   intro D hDJ hDy
-  set Dv : V := ⟨D, hDJ⟩
-  have hle : Submodule.span k (Set.range bas) ≤ LinearMap.ker (Module.Dual.eval k V Dv) := by
+  set DividedPowerRelations : V := ⟨D, hDJ⟩
+  have hle : Submodule.span k (Set.range bas) ≤ LinearMap.ker (Module.Dual.eval k V DividedPowerRelations) := by
     rw [Submodule.span_le]
     rintro _ ⟨φ, rfl⟩
     rw [SetLike.mem_coe, LinearMap.mem_ker, Module.Dual.eval_apply, Module.Basis.mk_apply, hφ φ,
       hev]
     obtain ⟨i, rfl⟩ := eq.surjective φ
     exact hDy i
-  have hall : ∀ φ : Module.Dual k V, φ Dv = 0 := fun φ =>
+  have hall : ∀ φ : Module.Dual k V, φ DividedPowerRelations = 0 := fun φ =>
     hle (bas.span_eq ▸ Submodule.mem_top : φ ∈ Submodule.span k (Set.range bas))
-  exact congrArg Subtype.val ((Module.forall_dual_apply_eq_zero_iff k Dv).1 hall)
+  exact congrArg Subtype.val ((Module.forall_dual_apply_eq_zero_iff k DividedPowerRelations).1 hall)
 
 /-- `Q^J` is nonempty (it contains `1`), so `k[Q^J] ≠ 0`. -/
-lemma cellFixed_ne_top : I_Q ⊔ centralizerPtsIdeal J ≠ ⊤ := by
+lemma cellFixed_ne_top : I_Q ⊔ centraliserPtsIdeal J ≠ ⊤ := by
   intro h
-  have h1 : KillsIdeal k A (I_Q ⊔ centralizerPtsIdeal J) (1 : WithConv (A →ₐ[k] k)) :=
+  have h1 : KillsIdeal k A (I_Q ⊔ centraliserPtsIdeal J) (1 : WithConv (A →ₐ[k] k)) :=
     (killsIdeal_sup_iff _ _ _).2 ⟨(killsIdeal_unipotent_iff k _).2 (one_mem _),
-      (killsIdeal_centralizerPtsIdeal_iff J _).2 fun g _ => by rw [mul_one, mul_inv_cancel]⟩
+      (killsIdeal_centraliserPtsIdeal_iff J _).2 fun g _ => by rw [mul_one, mul_inv_cancel]⟩
   have := h1 1 (h ▸ Submodule.mem_top)
   rw [map_one] at this
   exact one_ne_zero this
@@ -396,17 +400,17 @@ lemma cellFixed_ne_top : I_Q ⊔ centralizerPtsIdeal J ≠ ⊤ := by
 `k[X₁, …, X_d]`, `d = dim (Lie G)^J ∩ Lie Q`, on the images of homogeneous elements `yᵢ` of
 positive degree of `k[Q]`. -/
 theorem exists_aeval_bijective_cellFixed [Algebra.FiniteType k A] (hJ : J ≤ leviSubgroup k k c)
-    (hdim : algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J)) =
+    (hdim : algDim (A ⧸ (I_Q ⊔ centraliserPtsIdeal J)) =
       Module.finrank k ↥(lieFixed J ⊓ pointDerivationKill (k := k) I_Q)) :
     ∃ (d : ℕ) (y : Fin d → A ⧸ I_Q) (deg : Fin d → ℕ),
       d = Module.finrank k ↥(lieFixed J ⊓ pointDerivationKill (k := k) I_Q) ∧
       (∀ i, 0 < deg i ∧ y i ∈ uniGradeSubmodule c (deg i)) ∧
       Function.Bijective (MvPolynomial.aeval (R := k) fun i =>
-        DoubleQuot.quotQuotEquivQuotSupₐ k I_Q (centralizerPtsIdeal J)
+        DoubleQuot.quotQuotEquivQuotSupₐ k I_Q (centraliserPtsIdeal J)
           (Ideal.Quotient.mk (cellFixedIdeal c J) (y i))) := by
   obtain ⟨y, deg, hy, hs⟩ := exists_surjective_cellFixed c J hJ
   have hd := finrank_pointDerivationKill_cellFixedIdeal c J
-  set e := DoubleQuot.quotQuotEquivQuotSupₐ k I_Q (centralizerPtsIdeal J)
+  set e := DoubleQuot.quotQuotEquivQuotSupₐ k I_Q (centraliserPtsIdeal J)
   refine ⟨_, y, deg, hd, hy, ?_⟩
   have hcomp : (MvPolynomial.aeval (R := k) fun i =>
       e (Ideal.Quotient.mk (cellFixedIdeal c J) (y i))) =
@@ -414,7 +418,7 @@ theorem exists_aeval_bijective_cellFixed [Algebra.FiniteType k A] (hJ : J ≤ le
         (MvPolynomial.aeval (R := k) y) := by
     rw [MvPolynomial.comp_aeval]
     rfl
-  have : Nontrivial (A ⧸ (I_Q ⊔ centralizerPtsIdeal J)) :=
+  have : Nontrivial (A ⧸ (I_Q ⊔ centraliserPtsIdeal J)) :=
     Ideal.Quotient.nontrivial_iff.2 (cellFixed_ne_top c J)
   refine aeval_bijective_of_surjective_of_le_algDim _ ?_ (hd.trans hdim.symm).le
   rw [hcomp]
@@ -427,21 +431,21 @@ the base point of `G/P_{-λ}` is the scheme `Q^J` (`levelTransporterIdeal_eq`), 
 (`exists_aeval_bijective_cellFixed`), in particular smooth. -/
 theorem algDim_cellFixed_eq_iff_isReduced [IsAlgClosed k] [Algebra.FiniteType k A]
     (hJ : J ≤ leviSubgroup k k c) :
-    algDim (A ⧸ (I_Q ⊔ centralizerPtsIdeal J)) =
+    algDim (A ⧸ (I_Q ⊔ centraliserPtsIdeal J)) =
         Module.finrank k ↥(lieFixed J ⊓ pointDerivationKill (k := k) I_Q) ↔
-      _root_.IsReduced (A ⧸ (I_Q ⊔ centralizerPtsIdeal J)) := by
+      _root_.IsReduced (A ⧸ (I_Q ⊔ centraliserPtsIdeal J)) := by
   constructor
   · intro hdim
     obtain ⟨d, y, deg, -, -, hbij⟩ := exists_aeval_bijective_cellFixed c J hJ hdim
     let φ := AlgEquiv.ofBijective _ hbij
-    exact isReduced_of_injective (φ.symm : (A ⧸ (I_Q ⊔ centralizerPtsIdeal J)) →+*
+    exact isReduced_of_injective (φ.symm : (A ⧸ (I_Q ⊔ centraliserPtsIdeal J)) →+*
       MvPolynomial (Fin d) k) φ.symm.injective
   · intro hred
-    have : Algebra.FiniteType k (A ⧸ (I_Q ⊔ centralizerPtsIdeal J)) :=
-      Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k (I_Q ⊔ centralizerPtsIdeal J))
+    have : Algebra.FiniteType k (A ⧸ (I_Q ⊔ centraliserPtsIdeal J)) :=
+      Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k (I_Q ⊔ centraliserPtsIdeal J))
         (Ideal.Quotient.mkₐ_surjective k _)
     rw [← algDim_eq_finrank_pointDerivation (k := k), (pointDerivationQuotEquiv (k := k) _).finrank_eq,
-      pointDerivationKill_sup, pointDerivationKill_centralizerPtsIdeal, inf_comm]
+      pointDerivationKill_sup, pointDerivationKill_centraliserPtsIdeal, inf_comm]
 
 end CellFixed
 

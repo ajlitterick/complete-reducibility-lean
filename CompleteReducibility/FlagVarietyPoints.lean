@@ -1,9 +1,11 @@
-import AlgGroups.Structure.GammaPoints
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Subgroups.GammaPoints
 import AlgGroups.Foundations.Quotient
-import AlgGroups.Structure.CocharImage
-import AlgGroups.Structure.Reflections
 import CompleteReducibility.ReductivePair
-import CompleteReducibility.UnipotentConjugacy
 
 /-!
 # Rational points of `G/P_λ` and completely reducible subgroups fixing them
@@ -120,9 +122,9 @@ private lemma killsIdeal_comap_conjAlgEquiv_iff_of_algebra {R : Type u} [CommRin
 for every `k`-scheme `T` and `x ∈ G(T)` we have `x ∈ P_ν(T)` if and only if `g⁻¹xg ∈ P_λ(T)`. This
 is the hypothesis of `IsQuotient.translate`. -/
 theorem mem_dynamicParabolicScheme_pointsSubgroup_iff_conj
-    {c ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {g : WithConv (A →ₐ[k] k)}
+    {c ν : Cocharacter k (Spec[k] A)} {g : WithConv (A →ₐ[k] k)}
     (h : dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A (cocharConj g c))
-    (T : Over (Spec ↧k)) (x : Points ((Spec ↧A).asOver (Spec ↧k)) T) :
+    (T : Over (Spec ↧k)) (x : Points (Spec[k] A) T) :
     x ∈ (dynamicParabolicScheme k A ν).pointsSubgroup T ↔
       (toUnit T ≫ (baseSpecIsoUnit k).inv ≫
           Spec.mapMulEquiv (R := k) (S := A) (T := k) g : Points _ T)⁻¹ * x *
@@ -139,7 +141,7 @@ end TPoints
 
 /-- `P_{uλu⁻¹} = P_λ` for `u ∈ P_λ(k)`. -/
 private lemma dynamicParabolicIdeal_cocharConj_of_mem
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {u : WithConv (A →ₐ[k] k)}
+    {c : Cocharacter k (Spec[k] A)} {u : WithConv (A →ₐ[k] k)}
     (hu : u ∈ parSubgroup k k c) :
     dynamicParabolicIdeal k A (cocharConj u c) = dynamicParabolicIdeal k A c := by
   rw [dynamicParabolicIdeal_cocharConj']
@@ -157,13 +159,13 @@ reducible, and let `g ∈ G(k)` satisfy `g⁻¹Jg ≤ P_λ(k)`. Then there is a 
 Proof: put `μ = gλg⁻¹`, so `J ≤ P_μ(k)`. As `J` is `G`-completely reducible there is
 `u ∈ R_u(P_μ)(k)` with `uJu⁻¹ ≤ L_μ(k)`; take `ν = u⁻¹μu`. -/
 theorem exists_cocharacter_le_leviSubgroup_of_conj_le_parSubgroup [IsAlgClosed k]
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : IsGCompletelyReducible k A
       (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (g : WithConv (A →ₐ[k] k))
+    (c : Cocharacter k (Spec[k] A)) (g : WithConv (A →ₐ[k] k))
     (hg : ∀ j ∈ J, g⁻¹ * j * g ∈ parSubgroup k k c) :
-    ∃ ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    ∃ ν : Cocharacter k (Spec[k] A),
       dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A (cocharConj g c) ∧
         J ≤ leviSubgroup k k ν := by
   have hJP : J ≤ parSubgroup k k (cocharConj g c) := fun j hj => by

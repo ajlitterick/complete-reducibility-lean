@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.GLInSp
 import AlgGroups.Structure.Classical.OrthogonalType
 
@@ -30,8 +35,6 @@ section Generic
 
 variable {m : Type} [Fintype m] [DecidableEq m] {r : ℕ}
 
-attribute [local instance] finiteType_quotient
-
 /-- Every cocharacter of `GL_m / J`, with maximal torus the diagonal torus of spanning weights `w`,
 is conjugate to a diagonal one. -/
 theorem exists_cocharConj_eq_cocharOfWeightsWt {w : m → (Fin r → ℤ)}
@@ -39,7 +42,7 @@ theorem exists_cocharConj_eq_cocharOfWeightsWt {w : m → (Fin r → ℤ)}
     [IsDomain (GLHopf k m ⧸ J)] (hJ : J ≤ wtTorusIdeal.{u} k w)
     (hT : IsMaxTorusIdeal k (GLHopf k m ⧸ J)
       ((wtTorusIdeal.{u} k w).map (Ideal.Quotient.mk J)))
-    (c : Cocharacter k ((Spec ↧(GLHopf k m ⧸ J)).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] (GLHopf k m ⧸ J))) :
     ∃ (g : WithConv ((GLHopf k m ⧸ J) →ₐ[k] k)) (y : Fin r → ℤ),
       cocharConj g c = cocharOfWeightsWt y (fun i => ∑ l, y l * w i l) (fun _ => rfl) J hJ := by
   obtain ⟨g, hg⟩ := exists_cocharFactorsThrough_cocharConj (k := k) (A := GLHopf k m ⧸ J) c hT

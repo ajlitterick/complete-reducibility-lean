@@ -1,6 +1,10 @@
-import AlgGroups.Structure.WeylLength
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.Weyl.WeylLength
 import AlgGroups.Structure.Lie.TwoRootFixed
-import AlgGroups.Structure.RootSubgroups.ProductIso
 import AlgGroups.Structure.Isogeny.Cocharacters
 
 /-!
@@ -34,20 +38,20 @@ variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
 omit [Algebra.FiniteType k A] [IsDomain A] in
 /-- `T(k) ≤ N_G(T)(k)`. -/
-lemma mem_normalizerPoints_of_killsIdeal {t : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t) [Algebra.FiniteType k A] :
-    t ∈ normalizerPoints k I := by
-  rw [mem_normalizerPoints_iff]
+lemma mem_normaliserPoints_of_killsIdeal {t : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t) [Algebra.FiniteType k A] :
+    t ∈ normaliserPoints k I := by
+  rw [mem_normaliserPoints_iff]
   intro h hh
   simp only [← mem_killSubgroup_iff] at *
   exact ⟨mul_mem (mul_mem ht hh) (inv_mem ht), mul_mem (mul_mem (inv_mem ht) hh) ht⟩
 
 section Bruhat
 
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
-variable {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
+variable {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c)
 
 /-- `n U_β n⁻¹ ≤ B` if `w β` is positive. -/
-private lemma conj_rootPt_mem {β : CharLattice k I} (hβ : β ∈ rootSet I hT.isTorus) (n : normalizerPoints k I)
+private lemma conj_rootPt_mem {β : CharLattice k I} (hβ : β ∈ rootSet I hT.isTorus) (n : normaliserPoints k I)
     (h : 0 < cocharLatticeOf I c hc ((QuotientGroup.mk n : WeylGroup k I) • β)) (a : k) :
     n.1 * rootPt I hred hT hβ a * n.1⁻¹ ∈ parSubgroup k k c := by
   obtain ⟨d, -, hd⟩ := exists_conj_rootPt_smul I hred hT hβ n
@@ -57,13 +61,13 @@ private lemma conj_rootPt_mem {β : CharLattice k I} (hβ : β ∈ rootSet I hT.
 omit [IsDomain A] [I.IsHopfIdeal k] in
 include hT hc in
 /-- `n T n⁻¹ ≤ B`. -/
-private lemma conj_torus_mem {t : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t) (n : normalizerPoints k I) :
+private lemma conj_torus_mem {t : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t) (n : normaliserPoints k I) :
     n.1 * t * n.1⁻¹ ∈ parSubgroup k k c :=
-  leviSubgroup_le_parSubgroup_kPoints c (mem_leviSubgroup_of_torus I hT hc _ ((mem_normalizerPoints_iff I n.1).1 n.2 t ht).1)
+  leviSubgroup_le_parSubgroup_kPoints c (mem_leviSubgroup_of_torus I hT hc _ ((mem_normaliserPoints_iff I n.1).1 n.2 t ht).1)
 
 /-- `B = B' U_α` with `n_α B' n_α⁻¹ ≤ B`, for `α` simple and `n_α` representing `s_α`. -/
 private lemma exists_simple_decomp (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc)) {α : CharLattice k I}
-    (hα : α ∈ (weylRootDatum I hred hT).simple (cocharLatticeOf I c hc)) (n : normalizerPoints k I)
+    (hα : α ∈ (weylRootDatum I hred hT).simple (cocharLatticeOf I c hc)) (n : normaliserPoints k I)
     (hn : (QuotientGroup.mk n : WeylGroup k I) = (weylRootDatum I hred hT).s α) {b : WithConv (A →ₐ[k] k)}
     (hb : b ∈ parSubgroup k k c) :
     ∃ b' a, b = b' * rootPt I hred hT (α := α) hα.1.1 a ∧ n.1 * b' * n.1⁻¹ ∈ parSubgroup k k c := by
@@ -124,27 +128,27 @@ private lemma exists_simple_decomp (hreg : IsRegularCochar I hT.isTorus (cocharL
 
 /-- `x_α(a) ∈ U_{-α} N_G(T) U_{-α}` for `a ≠ 0`. -/
 private lemma exists_rootPt_eq_neg {β : CharLattice k I} (hβ : β ∈ rootSet I hT.isTorus) (hβ' : -β ∈ rootSet I hT.isTorus) {a : k} (ha : a ≠ 0) :
-    ∃ s, ∃ m ∈ normalizerPoints k I, rootPt I hred hT hβ' a = rootPt I hred hT hβ s * m * rootPt I hred hT hβ s := by
-  obtain ⟨d, hd, hm, -, hms⟩ := exists_steinM_mem_normalizerPoints I hred hT hβ
-  obtain ⟨γ, hγ, hγβ⟩ := exists_cocharLatticeOf_eq I hT.isTorus ((rootDatum I hred hT (hasReflections I hred hT)).coroot β)
+    ∃ s, ∃ m ∈ normaliserPoints k I, rootPt I hred hT hβ' a = rootPt I hred hT hβ s * m * rootPt I hred hT hβ s := by
+  obtain ⟨d, hd, hm, -, hms⟩ := exists_steinM_mem_normaliserPoints I hred hT hβ
+  obtain ⟨γ, hγ, hγβ⟩ := exists_cocharLatticeOf_eq I hT.isTorus ((weylRootDatum I hred hT).coroot β)
   let t : kˣ := Units.mk0 (-(d / a)) (neg_ne_zero.2 (div_ne_zero hd ha))
-  refine ⟨-t, _, steinM_mem_normalizerPoints I hred hT hβ d hm hms hγ hγβ t, ?_⟩
+  refine ⟨-t, _, steinM_mem_normaliserPoints I hred hT hβ d hm hms hγ hγβ t, ?_⟩
   have h1 : d * -(t : k)⁻¹ = a := by simp only [t, Units.val_mk0]; field_simp
   rw [steinM, steinY, h1, rootPt_neg]
   group
 
 /-- Left multiplication by a simple `n_α` preserves `B N_G(T) B`. -/
 private lemma simple_mul_mem (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc)) {α : CharLattice k I}
-    (hα : α ∈ (weylRootDatum I hred hT).simple (cocharLatticeOf I c hc)) (n : normalizerPoints k I)
+    (hα : α ∈ (weylRootDatum I hred hT).simple (cocharLatticeOf I c hc)) (n : normaliserPoints k I)
     (hn : (QuotientGroup.mk n : WeylGroup k I) = (weylRootDatum I hred hT).s α) {g : WithConv (A →ₐ[k] k)}
-    (hg : ∃ b ∈ parSubgroup k k c, ∃ m ∈ normalizerPoints k I, ∃ b' ∈ parSubgroup k k c, g = b * m * b') :
-    ∃ b ∈ parSubgroup k k c, ∃ m ∈ normalizerPoints k I, ∃ b' ∈ parSubgroup k k c, n.1 * g = b * m * b' := by
+    (hg : ∃ b ∈ parSubgroup k k c, ∃ m ∈ normaliserPoints k I, ∃ b' ∈ parSubgroup k k c, g = b * m * b') :
+    ∃ b ∈ parSubgroup k k c, ∃ m ∈ normaliserPoints k I, ∃ b' ∈ parSubgroup k k c, n.1 * g = b * m * b' := by
   obtain ⟨b, hb, m, hm, b₂, hb₂, rfl⟩ := hg
   obtain ⟨b₁, a, rfl, hb₁⟩ := exists_simple_decomp I hred hT hc hreg hα n hn hb
   have hα' := neg_mem_rootSet I hred hT hα.1.1
-  set w : WeylGroup k I := QuotientGroup.mk (⟨m, hm⟩ : normalizerPoints k I)⁻¹ with hw
+  set w : WeylGroup k I := QuotientGroup.mk (⟨m, hm⟩ : normaliserPoints k I)⁻¹ with hw
   by_cases hs : 0 < cocharLatticeOf I c hc (w • α)
-  · have h1 := conj_rootPt_mem I hred hT hc hα.1.1 (⟨m, hm⟩ : normalizerPoints k I)⁻¹ hs a
+  · have h1 := conj_rootPt_mem I hred hT hc hα.1.1 (⟨m, hm⟩ : normaliserPoints k I)⁻¹ hs a
     refine ⟨_, hb₁, n.1 * m, mul_mem n.2 hm, _, mul_mem h1 hb₂, ?_⟩
     simp only [InvMemClass.coe_inv]
     group
@@ -167,7 +171,7 @@ private lemma simple_mul_mem (hreg : IsRegularCochar I hT.isTorus (cocharLattice
     have : ∀ (β : CharLattice k I) (hβ : β ∈ rootSet I hT.isTorus), β = α → rootPt I hred hT hβ a = rootPt I hred hT hα.1.1 a := by
       rintro β hβ rfl; rfl
     exact (this _ _ (neg_neg α)).symm
-  have h1 := conj_rootPt_mem I hred hT hc hα' (⟨m, hm⟩ : normalizerPoints k I)⁻¹ hs' s
+  have h1 := conj_rootPt_mem I hred hT hc hα' (⟨m, hm⟩ : normaliserPoints k I)⁻¹ hs' s
   have h2 := conj_rootPt_mem I hred hT hc hα' n (by rw [hw2]; exact hα.1.2) s
   refine ⟨_, mul_mem hb₁ h2, n.1 * m' * m, mul_mem (mul_mem n.2 hm') hm, _, mul_mem h1 hb₂, ?_⟩
   rw [e']
@@ -178,24 +182,24 @@ include hred in
 /-- **Bruhat decomposition**, `G(k) = B(k) N_G(T)(k) B(k)`. Here `G = Spec A` is connected reductive, `T = Spec (A ⧸ I)` a maximal torus and
 `B = P_c` for a regular cocharacter `c` of `T`. -/
 theorem exists_bruhat (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc)) (g : WithConv (A →ₐ[k] k)) :
-    ∃ b ∈ parSubgroup k k c, ∃ m ∈ normalizerPoints k I, ∃ b' ∈ parSubgroup k k c, g = b * m * b' := by
+    ∃ b ∈ parSubgroup k k c, ∃ m ∈ normaliserPoints k I, ∃ b' ∈ parSubgroup k k c, g = b * m * b' := by
   have _ : Finite (WeylGroup k I) := finite_weylGroup I hT.isTorus
   have _ : Module.Finite ℤ (CharLattice k I) := moduleFinite_charLattice I hT.isTorus
   have _ : Module.Free ℤ (CharLattice k I) := free_charLattice I hT.isTorus
   let R : WithConv (A →ₐ[k] k) → Prop := fun g =>
-    ∃ b ∈ parSubgroup k k c, ∃ m ∈ normalizerPoints k I, ∃ b' ∈ parSubgroup k k c, g = b * m * b'
+    ∃ b ∈ parSubgroup k k c, ∃ m ∈ normaliserPoints k I, ∃ b' ∈ parSubgroup k k c, g = b * m * b'
   have hB : ∀ b ∈ parSubgroup k k c, ∀ g, R g → R (b * g) := by
     rintro b hb _ ⟨b₁, hb₁, m, hm, b₂, hb₂, rfl⟩
     exact ⟨_, mul_mem hb hb₁, m, hm, b₂, hb₂, by group⟩
   have hTB : ∀ t, KillsIdeal k A I t → t ∈ parSubgroup k k c := fun t ht =>
     leviSubgroup_le_parSubgroup_kPoints c (mem_leviSubgroup_of_torus I hT hc t ht)
   -- `N_G(T)` preserves `B N_G(T) B`
-  have hW : ∀ w : WeylGroup k I, ∀ n : normalizerPoints k I, (QuotientGroup.mk n : WeylGroup k I) = w → ∀ g, R g → R (n.1 * g) := by
+  have hW : ∀ w : WeylGroup k I, ∀ n : normaliserPoints k I, (QuotientGroup.mk n : WeylGroup k I) = w → ∀ g, R g → R (n.1 * g) := by
     intro w
     have hw : w ∈ Subgroup.closure ((weylRootDatum I hred hT).s '' (weylRootDatum I hred hT).simple (cocharLatticeOf I c hc)) := by
       rw [LatticeReflectionDatum.closure_simple_eq_top (D := weylRootDatum I hred hT) hreg]; trivial
-    have hrep : ∀ v : WeylGroup k I, ∃ n : normalizerPoints k I, (QuotientGroup.mk n : WeylGroup k I) = v := fun v => QuotientGroup.mk_surjective v
-    have hs : ∀ α ∈ (weylRootDatum I hred hT).simple (cocharLatticeOf I c hc), ∀ n : normalizerPoints k I,
+    have hrep : ∀ v : WeylGroup k I, ∃ n : normaliserPoints k I, (QuotientGroup.mk n : WeylGroup k I) = v := fun v => QuotientGroup.mk_surjective v
+    have hs : ∀ α ∈ (weylRootDatum I hred hT).simple (cocharLatticeOf I c hc), ∀ n : normaliserPoints k I,
         (QuotientGroup.mk n : WeylGroup k I) = (weylRootDatum I hred hT).s α → ∀ g, R g → R (n.1 * g) :=
       fun α hα n hn g hg => simple_mul_mem I hred hT hc hreg hα n hn hg
     have hinv : ∀ α ∈ (weylRootDatum I hred hT).simple (cocharLatticeOf I c hc),
@@ -203,8 +207,8 @@ theorem exists_bruhat (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c 
       have := faithfulSMul_weylGroup_charLattice I hT.isTorus
       exact FaithfulSMul.eq_of_smul_eq_smul fun x : CharLattice k I => LatticeReflectionDatum.s_inv_smul (D := weylRootDatum I hred hT) hα.1.1 x
     have hstep : ∀ α ∈ (weylRootDatum I hred hT).simple (cocharLatticeOf I c hc), ∀ v : WeylGroup k I,
-        (∀ n : normalizerPoints k I, (QuotientGroup.mk n : WeylGroup k I) = v → ∀ g, R g → R (n.1 * g)) →
-        ∀ n : normalizerPoints k I, (QuotientGroup.mk n : WeylGroup k I) = (weylRootDatum I hred hT).s α * v → ∀ g, R g → R (n.1 * g) := by
+        (∀ n : normaliserPoints k I, (QuotientGroup.mk n : WeylGroup k I) = v → ∀ g, R g → R (n.1 * g)) →
+        ∀ n : normaliserPoints k I, (QuotientGroup.mk n : WeylGroup k I) = (weylRootDatum I hred hT).s α * v → ∀ g, R g → R (n.1 * g) := by
       intro α hα v ih n hn g hg
       obtain ⟨r, hr⟩ := hrep ((weylRootDatum I hred hT).s α)
       have h1 := hs α hα r hr _ (ih (r⁻¹ * n) (by rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, hr, hn]; group) g hg)
@@ -214,7 +218,7 @@ theorem exists_bruhat (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c 
       intro n hn g hg
       refine hB _ (hTB _ ?_) g hg
       have h1 := (QuotientGroup.eq_one_iff n).1 hn
-      rw [Subgroup.mem_subgroupOf, centralizerPoints_eq_killSubgroup_of_isReductive I hred hT] at h1
+      rw [Subgroup.mem_subgroupOf, centraliserPoints_eq_killSubgroup_of_isReductive I hred hT] at h1
       exact (mem_killSubgroup_iff I _).1 h1
     | mul_left x hx y _ ih =>
       obtain ⟨α, hα, rfl⟩ := hx
@@ -230,7 +234,7 @@ theorem exists_bruhat (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c 
     obtain ⟨n, -, -, -, hn, -⟩ := exists_weyl_rootPt I hred hT hβ
     have h1 := conj_rootPt_mem I hred hT hc hβ n (by rw [hn, map_neg]; have := hreg β hβ; omega) a
     have h2 := hW _ n⁻¹ rfl _ (hB _ h1 _ (hW _ n rfl g hg))
-    have e : (n⁻¹ : normalizerPoints k I).1 * (n.1 * rootPt I hred hT hβ a * n.1⁻¹ * (n.1 * g)) = rootPt I hred hT hβ a * g := by
+    have e : (n⁻¹ : normaliserPoints k I).1 * (n.1 * rootPt I hred hT hβ a * n.1⁻¹ * (n.1 * g)) = rootPt I hred hT hβ a * g := by
       simp only [InvMemClass.coe_inv]; group
     rwa [e] at h2
   have h1 : R 1 := ⟨1, one_mem _, 1, one_mem _, 1, one_mem _, by group⟩
@@ -250,7 +254,7 @@ theorem exists_bruhat (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c 
 
 /-- `B = P_c ≤ P_γ` if `γ` is `c`-dominant. -/
 private lemma parSubgroup_le_of_dominant (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc))
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
+    {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
     (h : ∀ β ∈ rootSet I hT.isTorus, 0 < cocharLatticeOf I c hc β → 0 ≤ cocharLatticeOf I γ hγ β) :
     parSubgroup k k c ≤ parSubgroup k k γ := by
   intro x hx
@@ -262,20 +266,20 @@ private lemma parSubgroup_le_of_dominant (hreg : IsRegularCochar I hT.isTorus (c
 include hred hT in
 /-- **Two parabolic subgroups contain a common maximal torus.** For cocharacters `γ, δ` of the connected reductive group `G` there are
 `p ∈ P_γ(k)`, `q ∈ P_δ(k)` and `g ∈ G(k)` such that `g (p γ p⁻¹) g⁻¹` and `g (q δ q⁻¹) g⁻¹` factor through the given maximal torus `T`. -/
-theorem exists_common_maxTorus (γ δ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+theorem exists_common_maxTorus (γ δ : Cocharacter k (Spec[k] A)) :
     ∃ g, ∃ p ∈ parSubgroup k k γ, ∃ q ∈ parSubgroup k k δ,
       CocharFactorsThrough I (cocharConj g (cocharConj p γ)) ∧ CocharFactorsThrough I (cocharConj g (cocharConj q δ)) := by
   have _ : Finite (WeylGroup k I) := finite_weylGroup I hT.isTorus
   have _ : Module.Finite ℤ (CharLattice k I) := moduleFinite_charLattice I hT.isTorus
   have _ : Module.Free ℤ (CharLattice k I) := free_charLattice I hT.isTorus
-  have hext : ∀ {c c' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))},
+  have hext : ∀ {c c' : Cocharacter k (Spec[k] A)},
       (∀ t : kˣ, cocharEval (k := k) c t = cocharEval (k := k) c' t) → c = c' := fun {c c'} h => by
     have halg : cocharAlg k c = cocharAlg k c' := AlgHom.ext fun a => sub_eq_zero.mp <|
       eq_zero_of_forall_laurentEvalT_eq_zero _ fun lam => by
         rw [map_sub, ← cocharEval_apply, ← cocharEval_apply, h lam, sub_self]
     apply Cocharacter.ext k
     rw [← mapMulEquiv_cocharAlg k c, ← mapMulEquiv_cocharAlg k c', halg]
-  have hmul : ∀ (x y : WithConv (A →ₐ[k] k)) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))),
+  have hmul : ∀ (x y : WithConv (A →ₐ[k] k)) (c : Cocharacter k (Spec[k] A)),
       cocharConj x (cocharConj y c) = cocharConj (x * y) c := fun x y c => hext fun t => by
     simp only [cocharEval_cocharConj]; group
   obtain ⟨g₁, hg₁⟩ := exists_cocharFactorsThrough_cocharConj γ hT
@@ -292,11 +296,11 @@ theorem exists_common_maxTorus (γ δ : Cocharacter k ((Spec ↧A).asOver (Spec 
     exact hyδ _ ⟨smul_mem_rootSet I hT.isTorus _ hβ, by
       have := (hw β hβ).2 h
       rwa [← hn] at this⟩
-  obtain ⟨b, hb, m, hm, b', hb', e⟩ := exists_bruhat I hred hT hc hy (g₁ * ((n⁻¹ : normalizerPoints k I).1 * g₂)⁻¹)
+  obtain ⟨b, hb, m, hm, b', hb', e⟩ := exists_bruhat I hred hT hc hy (g₁ * ((n⁻¹ : normaliserPoints k I).1 * g₂)⁻¹)
   have hb1 := (mem_parSubgroup_conj_iff _ _ _).1 (hBγ hb)
   have hb2 := (mem_parSubgroup_conj_iff _ _ _).1 (hBδ hb')
   rw [mem_parSubgroup_conj_iff] at hb2
-  set r := (n⁻¹ : normalizerPoints k I).1 with hr
+  set r := (n⁻¹ : normaliserPoints k I).1 with hr
   have e2 : g₁ = b * m * b' * (r * g₂) := by rw [← e]; group
   refine ⟨m * b' * (r * g₂), _, hb1, _, inv_mem hb2, ?_, ?_⟩
   · rw [hmul]

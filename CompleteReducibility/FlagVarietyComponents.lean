@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.FlagVariety
-import CompleteReducibility.ReductiveCentralizer
-import AlgGroups.Structure.UnipotentRadicalRelative
+import CompleteReducibility.ReductiveCentraliser
+import AlgGroups.Structure.Radical.UnipotentRadicalRelative
 
 /-!
 # The connected components of `(G/P_λ)^J`
@@ -62,39 +67,25 @@ private lemma IsQuotient.exists_lift_cover {S : Scheme.{u}} {G X : Over S} [GrpO
   · ext1
     exact pullback.condition
 
-/-- A property of morphisms that is local on the source holds for `f : X ⟶ Y` if it holds on the members of a jointly
-surjective family of open immersions into `X`. -/
-private lemma of_forall_exists_isOpenImmersion {P : MorphismProperty Scheme.{u}} [IsZariskiLocalAtSource P]
-    {X Y : Scheme.{u}} (f : X ⟶ Y) (h : ∀ x : X, ∃ (W : Scheme.{u}) (i : W ⟶ X), IsOpenImmersion i ∧
-      x ∈ Set.range i ∧ P (i ≫ f)) : P f := by
-  choose W i hi hx hP using h
-  have := hi
-  exact IsZariskiLocalAtSource.of_openCover
-    (Scheme.Cover.mkOfCovers X W i (fun x => ⟨x, hx x⟩) hi) hP
-
-private lemma left_comp_apply {S : Scheme.{u}} {Y Z W : Over S} {f : Y ⟶ Z} {g : Z ⟶ W}
-    {h : Y ⟶ W} (hfg : f ≫ g = h) (y : Y.left) : g.left (f.left y) = h.left y := by
-  rw [← hfg, Over.comp_left, Scheme.Hom.comp_apply]
-
 section Restrict
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
 /-- The inclusion `Spec (A ⧸ I) ⟶ Spec A`. -/
 noncomputable abbrev quotIncl (I : Ideal A) [I.IsHopfIdeal k] :
-    (Spec ↧(A ⧸ I)).asOver (Spec ↧k) ⟶ (Spec ↧A).asOver (Spec ↧k) :=
+    Spec[k] (A ⧸ I) ⟶ Spec[k] A :=
   (ClosedSubgroupScheme.ofHopfIdeal k A I).incl
 
 instance isMonHom_quotIncl (I : Ideal A) [I.IsHopfIdeal k] : IsMonHom (quotIncl (k := k) I) :=
   (ClosedSubgroupScheme.ofHopfIdeal k A I).isMonHom
 
 private lemma mul_quotIncl (I : Ideal A) [I.IsHopfIdeal k] {T : Over (Spec ↧k)}
-    (y z : Points ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)) T) :
+    (y z : Points (Spec[k] (A ⧸ I)) T) :
     (y * z) ≫ quotIncl (k := k) I = (y ≫ quotIncl (k := k) I : Points _ T) * (z ≫ quotIncl (k := k) I) :=
   map_mul ((ClosedSubgroupScheme.ofHopfIdeal k A I).pointsHom T) y z
 
 private lemma inv_quotIncl (I : Ideal A) [I.IsHopfIdeal k] {T : Over (Spec ↧k)}
-    (y : Points ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)) T) :
+    (y : Points (Spec[k] (A ⧸ I)) T) :
     (y⁻¹) ≫ quotIncl (k := k) I = (y ≫ quotIncl (k := k) I : Points _ T)⁻¹ :=
   map_inv ((ClosedSubgroupScheme.ofHopfIdeal k A I).pointsHom T) y
 
@@ -102,7 +93,7 @@ private lemma inv_quotIncl (I : Ideal A) [I.IsHopfIdeal k] {T : Over (Spec ↧k)
 `Spec (A ⧸ I)` lies in `Spec (A ⧸ K)` iff it lies in `Spec ((A ⧸ I) ⧸ K')`. -/
 private lemma comp_quotIncl_mem_iff (I K : Ideal A) [I.IsHopfIdeal k] [K.IsHopfIdeal k] (K' : Ideal (A ⧸ I))
     [K'.IsHopfIdeal k] (hK : K.map (Ideal.Quotient.mk I) = K') {T : Over (Spec ↧k)}
-    (y : Points ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)) T) :
+    (y : Points (Spec[k] (A ⧸ I)) T) :
     y ≫ quotIncl (k := k) I ∈ (ClosedSubgroupScheme.ofHopfIdeal k A K).pointsSubgroup T ↔
       y ∈ (ClosedSubgroupScheme.ofHopfIdeal k (A ⧸ I) K').pointsSubgroup T := by
   rw [ClosedSubgroupScheme.mem_ofHopfIdeal_pointsSubgroup_iff,
@@ -131,43 +122,43 @@ variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
 
 /-- The ideal of `C_G(J)°`. -/
 private noncomputable abbrev cIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) : Ideal A :=
-  centralizerIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))
+  centraliserIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))
 
-private lemma centralizerPtsIdeal_le_cIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) :
-    centralizerPtsIdeal J ≤ cIdeal J := by
+private lemma centraliserPtsIdeal_le_cIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) :
+    centraliserPtsIdeal J ≤ cIdeal J := by
   refine Ideal.le_radical.trans ?_
-  rw [radical_centralizerPtsIdeal_eq_vanishingIdeal, cIdeal, centralizerIdentityIdeal_eq_closureIdentityIdeal]
+  rw [radical_centraliserPtsIdeal_eq_vanishingIdeal, cIdeal, centraliserIdentityIdeal_eq_closureIdentityIdeal]
   exact vanishingIdeal_le_closureIdentityIdeal _
 
 /-- **`λ ∈ Y(C)`**: for `J ≤ L_λ(k)`, the cocharacter `λ` factors through `C_G(J)°`. -/
-theorem cocharFactorsThrough_centralizerIdentityIdeal {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem cocharFactorsThrough_centraliserIdentityIdeal {c : Cocharacter k (Spec[k] A)}
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c) :
-    CocharFactorsThrough (centralizerIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) c := by
-  have h := cocharFactorsThrough_radical_centralizerPtsIdeal hJ
+    CocharFactorsThrough (centraliserIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) c := by
+  have h := cocharFactorsThrough_radical_centraliserPtsIdeal hJ
   have _ : (RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom).IsHopfIdeal k :=
     isHopfIdeal_ker_bialgHom (cocharBialgHom c)
   have _ : (RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom).IsPrime := RingHom.ker_isPrime _
   have hk : ∀ a, a ∈ RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom ↔ cocharAlg k c a = 0 := fun a => by
     rw [← cocharBialgHom_toAlgHom c]; rfl
-  have hle := centralizerIdentityIdeal_le k A (J : Set (WithConv (A →ₐ[k] k)))
+  have hle := centraliserIdentityIdeal_le k A (J : Set (WithConv (A →ₐ[k] k)))
     (RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom) fun g hg => by
-      have h1 : KillsIdeal k A (centralizerPtsIdeal J).radical g := fun a ha => hg a ((hk a).2 (h a ha))
-      rw [radical_centralizerPtsIdeal_eq_vanishingIdeal] at h1
-      have h2 : KillsIdeal k A (centralizerSetIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) g := fun a ha =>
-        h1 a fun x hx => (killsIdeal_centralizerSetIdeal_kPoints_iff k A _ x).2 hx a ha
-      exact (killsIdeal_centralizerSetIdeal_kPoints_iff k A _ g).1 h2
+      have h1 : KillsIdeal k A (centraliserPtsIdeal J).radical g := fun a ha => hg a ((hk a).2 (h a ha))
+      rw [radical_centraliserPtsIdeal_eq_vanishingIdeal] at h1
+      have h2 : KillsIdeal k A (centraliserSetIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) g := fun a ha =>
+        h1 a fun x hx => (killsIdeal_centraliserSetIdeal_kPoints_iff k A _ x).2 hx a ha
+      exact (killsIdeal_centraliserSetIdeal_kPoints_iff k A _ g).1 h2
   exact fun a ha => (hk a).1 (hle ha)
 
 /-- If the scheme `C_{U_λ}(J)` is reduced, then it is `U_λ ∩ C_G(J)°`. -/
-private lemma sup_cIdeal_eq [_root_.IsReduced A] {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+private lemma sup_cIdeal_eq [_root_.IsReduced A] {c : Cocharacter k (Spec[k] A)}
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c)
-    (hr : _root_.IsReduced (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J))) :
-    dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J = dynamicUnipotentIdeal k A c ⊔ cIdeal J := by
-  set V := (centralizerPtsIdeal J).radical with hV
+    (hr : _root_.IsReduced (A ⧸ (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J))) :
+    dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J = dynamicUnipotentIdeal k A c ⊔ cIdeal J := by
+  set V := (centraliserPtsIdeal J).radical with hV
   have hVe : V = vanishingIdeal k A (Subgroup.centralizer (J : Set (WithConv (A →ₐ[k] k)))) :=
-    radical_centralizerPtsIdeal_eq_vanishingIdeal J
+    radical_centraliserPtsIdeal_eq_vanishingIdeal J
   have _ : V.IsHopfIdeal k := by rw [hVe]; infer_instance
-  have hc : CocharFactorsThrough V c := cocharFactorsThrough_radical_centralizerPtsIdeal hJ
+  have hc : CocharFactorsThrough V c := cocharFactorsThrough_radical_centraliserPtsIdeal hJ
   have _ : _root_.IsReduced (A ⧸ V) := (Ideal.isRadical_iff_quotient_reduced _).mp (Ideal.radical_isRadical _)
   have _ : Algebra.FiniteType k (A ⧸ V) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k V) Ideal.Quotient.mk_surjective
@@ -176,29 +167,29 @@ private lemma sup_cIdeal_eq [_root_.IsReduced A] {c : Cocharacter k ((Spec ↧A)
     rw [← map_mk_dynamicUnipotentIdeal V c hc, comap_map_mk_eq_sup]
   have hprime : (dynamicUnipotentIdeal k (A ⧸ V) (cocharRestrict V c hc)).IsPrime :=
     (Ideal.Quotient.isDomain_iff_prime _).1 (isDomain_dynamicUnipotent _)
-  have hR : dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J = dynamicUnipotentIdeal k A c ⊔ V := by
+  have hR : dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J = dynamicUnipotentIdeal k A c ⊔ V := by
     refine le_antisymm (sup_le_sup_left Ideal.le_radical _) (sup_le le_sup_left ?_)
     exact (Ideal.radical_mono le_sup_right).trans ((Ideal.isRadical_iff_quotient_reduced _).2 hr)
-  have hP : (dynamicUnipotentIdeal k A c ⊔ centralizerPtsIdeal J).IsPrime := by
+  have hP : (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J).IsPrime := by
     rw [hR, hU]; exact Ideal.comap_isPrime _ _
-  refine le_antisymm (sup_le_sup_left (centralizerPtsIdeal_le_cIdeal J) _) (sup_le le_sup_left ?_)
-  refine centralizerIdentityIdeal_le k A _ _ fun g hg => ?_
+  refine le_antisymm (sup_le_sup_left (centraliserPtsIdeal_le_cIdeal J) _) (sup_le le_sup_left ?_)
+  refine centraliserIdentityIdeal_le k A _ _ fun g hg => ?_
   have h1 : KillsIdeal k A V g := fun a ha => hg a (hR ▸ Ideal.mem_sup_right ha)
   rw [hVe] at h1
-  exact (killsIdeal_centralizerSetIdeal_kPoints_iff k A _ g).1 fun a ha =>
-    h1 a fun x hx => (killsIdeal_centralizerSetIdeal_kPoints_iff k A _ x).2 hx a ha
+  exact (killsIdeal_centraliserSetIdeal_kPoints_iff k A _ g).1 fun a ha =>
+    h1 a fun x hx => (killsIdeal_centraliserSetIdeal_kPoints_iff k A _ x).2 hx a ha
 
 /-- `C_G(J)°` centralises `J` on `T`-points. -/
 private lemma commute_of_mem_cIdeal {J : Subgroup (WithConv (A →ₐ[k] k))} {T : Over (Spec ↧k)}
-    {u : Points ((Spec ↧A).asOver (Spec ↧k)) T}
+    {u : Points (Spec[k] A) T}
     (hu : u ∈ (ClosedSubgroupScheme.ofHopfIdeal k A (cIdeal J)).pointsSubgroup T)
     {j : WithConv (A →ₐ[k] k)} (hj : j ∈ J) :
-    (toUnit T ≫ ratPt j : Points ((Spec ↧A).asOver (Spec ↧k)) T) * u = u * (toUnit T ≫ ratPt j) := by
+    (toUnit T ≫ ratPt j : Points (Spec[k] A) T) * u = u * (toUnit T ≫ ratPt j) := by
   let _ := gammaAlgebra T
   obtain ⟨x, rfl⟩ := (pointsEquivGamma (k := k) (A := A) T).surjective u
   rw [pointsEquivGamma_mem_iff] at hu
-  have h := (killsIdeal_centralizerPtsIdeal_iff J x).1
-    (fun a ha => hu a (centralizerPtsIdeal_le_cIdeal J ha)) j hj
+  have h := (killsIdeal_centraliserPtsIdeal_iff J x).1
+    (fun a ha => hu a (centraliserPtsIdeal_le_cIdeal J ha)) j hj
   rw [toUnit_comp_ratPt, ← map_mul, ← map_mul]
   exact congrArg _ (mul_inv_eq_iff_eq_mul.1 h)
 
@@ -210,14 +201,14 @@ variable [_root_.IsReduced A]
 
 /-- **The orbit map on the opposite cell.** Let `J ≤ L_λ(k)`, let `C = C_G(J)°` and suppose that `(G/P_λ)^J` is
 smooth. Then the orbit map `C ⟶ (G/P_λ)^J`, `z ↦ zP_λ`, restricts to an open immersion on `U_{-λ}(C)`. -/
-private lemma isOpenImmersion_orbit_cell {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+private lemma isOpenImmersion_orbit_cell {c : Cocharacter k (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c)
-    (α : Action ((Spec ↧A).asOver (Spec ↧k)) X) (hα : hq.action = α)
+    (α : Action (Spec[k] A) X) (hα : hq.action = α)
     (hs : Smooth (α.fixedBy (ratPt '' (J : Set (WithConv (A →ₐ[k] k))))).hom)
     (hc : CocharFactorsThrough (cIdeal J) c)
-    (f : (Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k) ⟶ α.fixedBy (ratPt '' (J : Set (WithConv (A →ₐ[k] k)))))
+    (f : Spec[k] (A ⧸ cIdeal J) ⟶ α.fixedBy (ratPt '' (J : Set (WithConv (A →ₐ[k] k)))))
     (hf : f ≫ α.fixedByIncl _ = quotIncl (k := k) (cIdeal J) ≫ π) :
     IsOpenImmersion ((dynamicUnipotentScheme k (A ⧸ cIdeal J)
       (cocharRestrict (cIdeal J) c hc).neg).incl ≫ f).left := by
@@ -226,9 +217,9 @@ private lemma isOpenImmersion_orbit_cell {c : Cocharacter k ((Spec ↧A).asOver 
   have hJ' : J ≤ leviSubgroup k k c.neg := (leviSubgroup_neg c k).symm ▸ hJ
   have hsm : Smooth (unipotentFixedScheme c.neg J).carrier.hom := by
     rw [← Over.w i]; infer_instance
-  have hfin : Algebra.FiniteType k (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centralizerPtsIdeal J)) :=
+  have hfin : Algebra.FiniteType k (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centraliserPtsIdeal J)) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k _) (Ideal.Quotient.mkₐ_surjective k _)
-  have hr : _root_.IsReduced (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centralizerPtsIdeal J)) :=
+  have hr : _root_.IsReduced (A ⧸ (dynamicUnipotentIdeal k A c.neg ⊔ centraliserPtsIdeal J)) :=
     (isSmooth_spec_iff_isReduced_of_isAlgClosed (k := k)).1 hsm
   have heq := sup_cIdeal_eq hJ' hr
   have hK : (dynamicUnipotentIdeal k A c.neg).map (Ideal.Quotient.mk (cIdeal J)) =
@@ -236,7 +227,7 @@ private lemma isOpenImmersion_orbit_cell {c : Cocharacter k ((Spec ↧A).asOver 
     rw [← cocharRestrict_neg, map_mk_dynamicUnipotentIdeal]
   set U := dynamicUnipotentScheme k (A ⧸ cIdeal J) (cocharRestrict (cIdeal J) c hc).neg with hU
   let inc := quotIncl (k := k) (cIdeal J)
-  have hmem : ∀ {T : Over (Spec ↧k)} (u : Points ((Spec ↧A).asOver (Spec ↧k)) T),
+  have hmem : ∀ {T : Over (Spec ↧k)} (u : Points (Spec[k] A) T),
       u ∈ (unipotentFixedScheme c.neg J).pointsSubgroup T ↔
         u ∈ (dynamicUnipotentScheme k A c.neg).pointsSubgroup T ∧
           u ∈ (ClosedSubgroupScheme.ofHopfIdeal k A (cIdeal J)).pointsSubgroup T := fun {T} u => by
@@ -265,36 +256,36 @@ private lemma isOpenImmersion_orbit_cell {c : Cocharacter k ((Spec ↧A).asOver 
 
 /-- **The orbit map is an open immersion.** Let `J ≤ L_λ(k)`, let `C = C_G(J)°` and suppose that `(G/P_λ)^J` is
 smooth. Then `zP_λ(C) ↦ zP_λ` is an open immersion `C/P_λ(C) ⟶ (G/P_λ)^J`. -/
-private lemma exists_orbit {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+private lemma exists_orbit {c : Cocharacter k (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
     {J : Subgroup (WithConv (A →ₐ[k] k))} (hJ : J ≤ leviSubgroup k k c)
-    (α : Action ((Spec ↧A).asOver (Spec ↧k)) X) (hα : hq.action = α)
+    (α : Action (Spec[k] A) X) (hα : hq.action = α)
     (hs : Smooth (α.fixedBy (ratPt '' (J : Set (WithConv (A →ₐ[k] k))))).hom)
     (hc : CocharFactorsThrough (cIdeal J) c)
-    {Y : Over (Spec ↧k)} {ρ : (Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k) ⟶ Y}
+    {Y : Over (Spec ↧k)} {ρ : Spec[k] (A ⧸ cIdeal J) ⟶ Y}
     (hρ : IsQuotient (dynamicParabolicScheme k (A ⧸ cIdeal J) (cocharRestrict (cIdeal J) c hc)) ρ) :
     ∃ f : Y ⟶ α.fixedBy (ratPt '' (J : Set (WithConv (A →ₐ[k] k)))), IsOpenImmersion f.left ∧
       ρ ≫ f ≫ α.fixedByIncl _ = quotIncl (k := k) (cIdeal J) ≫ π := by
   let inc := quotIncl (k := k) (cIdeal J)
   -- points of the parabolic subgroups of `C`
-  have hpar : ∀ (ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hν : CocharFactorsThrough (cIdeal J) ν)
-      {T : Over (Spec ↧k)} (y : Points ((Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k)) T),
+  have hpar : ∀ (ν : Cocharacter k (Spec[k] A)) (hν : CocharFactorsThrough (cIdeal J) ν)
+      {T : Over (Spec ↧k)} (y : Points (Spec[k] (A ⧸ cIdeal J)) T),
       y ≫ inc ∈ (dynamicParabolicScheme k A ν).pointsSubgroup T ↔
       y ∈ (dynamicParabolicScheme k (A ⧸ cIdeal J) (cocharRestrict (cIdeal J) ν hν)).pointsSubgroup T :=
     fun ν hν {T} y => comp_quotIncl_mem_iff (cIdeal J) _ _ (map_mk_dynamicParabolicIdeal (cIdeal J) ν hν) y
   -- the orbit map on `C`
-  obtain ⟨f₀, hf₀⟩ : ∃ f₀ : (Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k) ⟶
+  obtain ⟨f₀, hf₀⟩ : ∃ f₀ : Spec[k] (A ⧸ cIdeal J) ⟶
       α.fixedBy (ratPt '' (J : Set (WithConv (A →ₐ[k] k)))), f₀ ≫ α.fixedByIncl _ = inc ≫ π := by
     subst hα
     refine (hq.exists_comp_fixedByIncl_iff J (inc ≫ π)).2 fun j hj => ?_
-    have hcm : (toUnit _ ≫ ratPt j : Points ((Spec ↧A).asOver (Spec ↧k)) _) * inc = inc * (toUnit _ ≫ ratPt j) :=
+    have hcm : (toUnit _ ≫ ratPt j : Points (Spec[k] A) _) * inc = inc * (toUnit _ ≫ ratPt j) :=
       commute_of_mem_cIdeal (incl_mem _) hj
     rw [hq.smulPoints_comp]
     refine (congrArg (· ≫ π) hcm).trans (hq.mul_comp _ _ (toUnit_comp_ratPt_mem (dynamicParabolicIdeal k A c) _ ?_))
     rw [killsIdeal_parabolic_iff, mem_parSubgroup_iff]
     exact fun a n hn => (mem_leviSubgroup_iff k k c j).1 (hJ hj) a n hn.ne
-  have hfib : ∀ {T : Over (Spec ↧k)} (g h : Points ((Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k)) T),
+  have hfib : ∀ {T : Over (Spec ↧k)} (g h : Points (Spec[k] (A ⧸ cIdeal J)) T),
       g ≫ f₀ = h ≫ f₀ ↔ g ≫ ρ = h ≫ ρ := fun {T} g h => by
     rw [← cancel_mono (α.fixedByIncl _), Category.assoc, Category.assoc, hf₀, ← Category.assoc, ← Category.assoc,
       hq.comp_eq_comp_iff, hρ.comp_eq_comp_iff, ← hpar c hc, mul_quotIncl, inv_quotIncl]
@@ -315,12 +306,12 @@ private lemma exists_orbit {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
         e ≫ i = ratPt g ≫ ρ := fun g => by
     obtain ⟨g', hg'⟩ := ratPt_bijective.2 (ratPt g ≫ inc)
     have hgJ : g' ∈ Subgroup.centralizer (J : Set (WithConv (A →ₐ[k] k))) :=
-      mem_centralizer_of_killsIdeal_centralizerIdentityIdeal ((ratPt_mem_iff _ _).1 (hg' ▸ ⟨ratPt g, rfl⟩))
+      mem_centraliser_of_killsIdeal_centraliserIdentityIdeal ((ratPt_mem_iff _ _).1 (hg' ▸ ⟨ratPt g, rfl⟩))
     have hJ' : J ≤ leviSubgroup k k (cocharConj g' c) := fun j hj => by
       rw [← killsIdeal_levi_iff, killsIdeal_dynamicLeviIdeal_cocharConj_iff, killsIdeal_levi_iff, mul_assoc,
         Subgroup.mem_centralizer_iff.1 hgJ j hj, inv_mul_cancel_left]
       exact hJ hj
-    have hc' := cocharFactorsThrough_centralizerIdentityIdeal hJ'
+    have hc' := cocharFactorsThrough_centraliserIdentityIdeal hJ'
     have hcoe : ∀ T : Over (Spec ↧k), toUnit T ≫ ratPt g' = (toUnit T ≫ ratPt g) ≫ inc := fun T => by
       rw [hg', Category.assoc]
     have hq' := hq.translate (ratPt g') (dynamicParabolicScheme k A (cocharConj g' c))
@@ -333,8 +324,8 @@ private lemma exists_orbit {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
     · rw [Category.assoc]
       refine isOpenImmersion_orbit_cell hq' hJ' α ((hq.action_translate _ _ hq').trans hα) hs hc' _ ?_
       have h1 : lift (𝟙 _) (toUnit _ ≫ ratPt g) ≫ μ ≫ inc = inc ≫ lift (𝟙 _) (toUnit _ ≫ ratPt g') ≫ μ := by
-        have h2 := mul_quotIncl (cIdeal J) (𝟙 ((Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k)))
-          (toUnit ((Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k)) ≫ ratPt g)
+        have h2 := mul_quotIncl (cIdeal J) (𝟙 (Spec[k] (A ⧸ cIdeal J)))
+          (toUnit (Spec[k] (A ⧸ cIdeal J)) ≫ ratPt g)
         rw [← hcoe, Hom.mul_def, Hom.mul_def, Category.id_comp, Category.assoc] at h2
         rw [h2, ← Category.assoc inc, comp_lift, Category.comp_id, ← Category.assoc inc,
           toUnit_unique (inc ≫ toUnit _) (toUnit _)]
@@ -345,12 +336,12 @@ private lemma exists_orbit {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
     · rw [← Category.assoc, IsMonHom.one_hom, ← Category.assoc, comp_lift, Category.comp_id,
         ← Category.assoc η, toUnit_unique (η ≫ toUnit _) (𝟙 _), Category.id_comp, ← Category.assoc]
       congr 1
-      have h1 : (η : 𝟙_ (Over (Spec ↧k)) ⟶ (Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k)) =
-        (1 : Points ((Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k)) (𝟙_ (Over (Spec ↧k)))) := (kPoints_one _).symm
+      have h1 : (η : 𝟙_ (Over (Spec ↧k)) ⟶ Spec[k] (A ⧸ cIdeal J)) =
+        (1 : Points (Spec[k] (A ⧸ cIdeal J)) (𝟙_ (Over (Spec ↧k)))) := (kPoints_one _).symm
       rw [h1]
-      exact one_mul (ratPt g : Points ((Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k)) (𝟙_ (Over (Spec ↧k))))
+      exact one_mul (ratPt g : Points (Spec[k] (A ⧸ cIdeal J)) (𝟙_ (Over (Spec ↧k))))
   choose W i e hi hif he using hcell
-  have hlft : LocallyOfFiniteType ((Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k)).hom := by
+  have hlft : LocallyOfFiniteType (Spec[k] (A ⧸ cIdeal J)).hom := by
     change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap k (A ⧸ cIdeal J))))
     rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
     exact (RingHom.finiteType_algebraMap (A := k) (B := A ⧸ cIdeal J)).mpr inferInstance
@@ -407,32 +398,32 @@ private lemma exists_kPoint_mem {F : Over (Spec ↧k)} [LocallyOfFiniteType F.ho
   exact h2
 
 /-- `exists_orbit` at any closed point `x = gP_λ` of `(G/P_λ)^J`, for `J` `G`-completely reducible. -/
-private lemma exists_orbit_at (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+private lemma exists_orbit_at (hred : IsReductive k (Spec[k] A))
+    {c : Cocharacter k (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
     {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : IsGCompletelyReducible k A
       (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
     (hs : Smooth (hq.fixed J).hom) (x : 𝟙_ (Over (Spec ↧k)) ⟶ hq.fixed J) :
-    ∃ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    ∃ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k (Spec[k] A))
       (hν : CocharFactorsThrough (cIdeal J) ν),
       x ≫ hq.action.fixedByIncl _ = ratPt g ≫ π ∧
       dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A (cocharConj g c) ∧
       J ≤ leviSubgroup k k ν ∧
-      ∀ {Y : Over (Spec ↧k)} {ρ : (Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k) ⟶ Y},
+      ∀ {Y : Over (Spec ↧k)} {ρ : Spec[k] (A ⧸ cIdeal J) ⟶ Y},
         IsQuotient (dynamicParabolicScheme k (A ⧸ cIdeal J) (cocharRestrict (cIdeal J) ν hν)) ρ →
         ∃ f : Y ⟶ hq.fixed J, IsOpenImmersion f.left ∧
           ρ ≫ f ≫ hq.action.fixedByIncl _ = quotIncl (k := k) (cIdeal J) ≫ hq.action.orbitMap (ratPt g ≫ π) ∧
           x.left (IsLocalRing.closedPoint k) ∈ Set.range f.left := by
   obtain ⟨g, ν, -, h1, h2, h3, -⟩ := hq.exists_chart hred hJ x
-  have hν := cocharFactorsThrough_centralizerIdentityIdeal h3
+  have hν := cocharFactorsThrough_centraliserIdentityIdeal h3
   have hq' := hq.translate (ratPt g) (dynamicParabolicScheme k A ν)
     (mem_dynamicParabolicScheme_pointsSubgroup_iff_conj h2)
   refine ⟨g, ν, hν, h1, h2, h3, fun {Y ρ} hρ => ?_⟩
   obtain ⟨f, hf, hc⟩ := exists_orbit hq' h3 hq.action (hq.action_translate _ _ hq') hs hν hρ
   have ho : hq.action.orbitMap (ratPt g ≫ π) = lift (𝟙 _) (toUnit _ ≫ ratPt g) ≫ μ ≫ π := by
-    have h := hq.smulPoints_comp (𝟙 ((Spec ↧A).asOver (Spec ↧k)) : Points _ _) (toUnit _ ≫ ratPt g)
+    have h := hq.smulPoints_comp (𝟙 (Spec[k] A) : Points _ _) (toUnit _ ≫ ratPt g)
     rw [Hom.mul_def, Category.assoc, Category.assoc] at h
     exact h
   rw [← ho] at hc
@@ -440,8 +431,8 @@ private lemma exists_orbit_at (hred : IsReductive k ((Spec ↧A).asOver (Spec �
   have hx : η ≫ ρ ≫ f = x := by
     rw [← cancel_mono (hq.action.fixedByIncl _), Category.assoc, Category.assoc, hc, h1, ← Category.assoc,
       IsMonHom.one_hom, Action.comp_orbitMap]
-    have h4 : (η : 𝟙_ (Over (Spec ↧k)) ⟶ (Spec ↧A).asOver (Spec ↧k)) =
-      (1 : Points ((Spec ↧A).asOver (Spec ↧k)) (𝟙_ (Over (Spec ↧k)))) := (kPoints_one _).symm
+    have h4 : (η : 𝟙_ (Over (Spec ↧k)) ⟶ Spec[k] A) =
+      (1 : Points (Spec[k] A) (𝟙_ (Over (Spec ↧k)))) := (kPoints_one _).symm
     rw [h4, Action.smulPoints_one, toUnit_unique (toUnit (𝟙_ (Over (Spec ↧k)))) (𝟙 _), Category.id_comp]
   exact ⟨(η ≫ ρ).left (IsLocalRing.closedPoint k), left_comp_apply (by rw [Category.assoc, hx]) _⟩
 
@@ -450,24 +441,24 @@ private lemma exists_orbit_at (hred : IsReductive k ((Spec ↧A).asOver (Spec �
 point `x` of `(G/P_λ)^J` there are `g ∈ G(k)` and a cocharacter `ν` of `C` with `P_ν(G) = gP_λg⁻¹` and `J ≤ L_ν(G)`
 such that, for every quotient `C/P_ν(C)`, the orbit map `zP_ν(C) ↦ zgP_λ` is an isomorphism from `C/P_ν(C)` to the
 connected component of `(G/P_λ)^J` containing `x`, which is open and closed. -/
-theorem IsQuotient.exists_fixed_component (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
-    {X : Over (Spec ↧k)} {π : (Spec ↧A).asOver (Spec ↧k) ⟶ X}
+theorem IsQuotient.exists_fixed_component (hred : IsReductive k (Spec[k] A))
+    {c : Cocharacter k (Spec[k] A)}
+    {X : Over (Spec ↧k)} {π : Spec[k] A ⟶ X}
     (hq : IsQuotient (dynamicParabolicScheme k A c) π)
     {J : Subgroup (WithConv (A →ₐ[k] k))}
     (hJ : IsGCompletelyReducible k A
       (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
     (hs : Smooth (hq.fixed J).hom) (x : (hq.fixed J).left) :
-    ∃ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-      (hν : CocharFactorsThrough (centralizerIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) ν),
+    ∃ (g : WithConv (A →ₐ[k] k)) (ν : Cocharacter k (Spec[k] A))
+      (hν : CocharFactorsThrough (centraliserIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k)))) ν),
       dynamicParabolicIdeal k A ν = dynamicParabolicIdeal k A (cocharConj g c) ∧
       J ≤ leviSubgroup k k ν ∧
-      ∀ {Y : Over (Spec ↧k)} {ρ : (Spec ↧(A ⧸ centralizerIdentityIdeal k A
-          (J : Set (WithConv (A →ₐ[k] k))))).asOver (Spec ↧k) ⟶ Y},
-        IsQuotient (dynamicParabolicScheme k (A ⧸ centralizerIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k))))
+      ∀ {Y : Over (Spec ↧k)} {ρ : Spec[k] (A ⧸ centraliserIdentityIdeal k A
+          (J : Set (WithConv (A →ₐ[k] k)))) ⟶ Y},
+        IsQuotient (dynamicParabolicScheme k (A ⧸ centraliserIdentityIdeal k A (J : Set (WithConv (A →ₐ[k] k))))
           (cocharRestrict _ ν hν)) ρ →
         ∃ f : Y ⟶ hq.fixed J,
-          ρ ≫ f ≫ hq.action.fixedByIncl _ = quotIncl (k := k) (centralizerIdentityIdeal k A
+          ρ ≫ f ≫ hq.action.fixedByIncl _ = quotIncl (k := k) (centraliserIdentityIdeal k A
             (J : Set (WithConv (A →ₐ[k] k)))) ≫ hq.action.orbitMap (ratPt g ≫ π) ∧
           IsOpenImmersion f.left ∧ IsClosedImmersion f.left ∧ Set.range f.left = connectedComponent x := by
   have hlft := hq.locallyOfFiniteType_fixed (fun ν => isOpenImmersion_cellMul ν) J
@@ -479,7 +470,7 @@ theorem IsQuotient.exists_fixed_component (hred : IsReductive k ((Spec ↧A).asO
     exists_isQuotient_dynamicParabolicScheme (k := k) (cocharRestrict (cIdeal J) (ν y) (hν y))
   choose f hfo hfc hfx using fun y => hf y (hρ y)
   -- closed points on one orbit
-  have hpt : ∀ (y : 𝟙_ (Over (Spec ↧k)) ⟶ hq.fixed J) (a : kPoints ((Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k))),
+  have hpt : ∀ (y : 𝟙_ (Over (Spec ↧k)) ⟶ hq.fixed J) (a : kPoints (Spec[k] (A ⧸ cIdeal J))),
       (a ≫ ρ y ≫ f y) ≫ hq.action.fixedByIncl _ =
         hq.action.smulPoints (a ≫ quotIncl (k := k) (cIdeal J)) (y ≫ hq.action.fixedByIncl _) := fun y a => by
     rw [Category.assoc, Category.assoc, hfc, ← Category.assoc, Action.comp_orbitMap, hx,
@@ -527,14 +518,14 @@ theorem IsQuotient.exists_fixed_component (hred : IsReductive k ((Spec ↧A).asO
   have hr : Set.range f'.left = Set.range (f y).left := by
     have h0 : ρ' ≫ f' = ρ y ≫ f y := by
       rw [← cancel_mono (hq.action.fixedByIncl _), Category.assoc, Category.assoc, hfc', hfc]
-    have h1 : ∀ {Z : Over (Spec ↧k)} (σ : (Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k) ⟶ Z) (φ : Z ⟶ hq.fixed J),
+    have h1 : ∀ {Z : Over (Spec ↧k)} (σ : Spec[k] (A ⧸ cIdeal J) ⟶ Z) (φ : Z ⟶ hq.fixed J),
         Surjective σ.left → Set.range φ.left = Set.range (σ ≫ φ).left := fun σ φ hσ => by
       rw [Over.comp_left, Scheme.Hom.comp_base, TopCat.coe_comp, hσ.surj.range_comp]
     rw [h1 ρ' f' hρ'.surjective, h1 (ρ y) (f y) (hρ y).surjective, h0]
   have hcl : IsClosed (Set.range f'.left) := hr ▸ hclosed y
   refine ⟨f', hfc', hfo', IsClosedImmersion.of_isPreimmersion _ hcl, ?_⟩
   have hxr : x ∈ Set.range f'.left := hr ▸ hy
-  have hirr : IrreducibleSpace ((Spec ↧(A ⧸ cIdeal J)).asOver (Spec ↧k)).left :=
+  have hirr : IrreducibleSpace (Spec[k] (A ⧸ cIdeal J)).left :=
     inferInstanceAs (IrreducibleSpace (PrimeSpectrum (A ⧸ cIdeal J)))
   have hYc : PreconnectedSpace Y'.left := by
     have := hρ'.surjective

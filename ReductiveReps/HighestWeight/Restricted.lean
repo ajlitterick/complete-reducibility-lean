@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.HighestWeight.Basic
-import AlgGroups.Structure.JordanKolchin
 
 /-!
 # Restricted modules
@@ -25,7 +29,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
   {V : Type*} [AddCommGroup V] [Module k V]
 
 omit [IsDomain (A ⧸ I)] in
@@ -92,7 +96,7 @@ theorem IsHighest.wt_sub_eq_bot [FiniteDimensional k V] {lam : CharLattice k I} 
   omega
 
 omit [IsDomain (A ⧸ I)] in
-/-- `X 1 ^ n = n! X n`. -/
+/-- `X 1 ^ n = n. X n`. -/
 theorem IsRootOps.pow_one {α : CharLattice k I} {hα : α ∈ rootSet I hT.isTorus} {N : ℕ} {X : ℕ → Module.End k V} (h : IsRootOps hred hT ρ hα N X) (n : ℕ) (v : V) :
     (X 1 ^ n) v = (n.factorial : k) • X n v := by
   induction n with

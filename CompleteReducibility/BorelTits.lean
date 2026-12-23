@@ -1,13 +1,16 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.LinearlyReductiveExtension
-import CompleteReducibility.KempfConsequences
-import AlgGroups.Structure.CitedMalleTesterman
 
 /-!
 # The Borel–Tits theorem
 
 Let `G = Spec A` be connected reductive over `k = k̄`.
 
-* `exists_cochar_normalizes_uniSubgroup`: if `U ≤ U_c(k)` for some cocharacter `c` and `H ≤ G(k)` normalises `U`, there is a cocharacter `γ` with
+* `exists_cochar_normalises_uniSubgroup`: if `U ≤ U_c(k)` for some cocharacter `c` and `H ≤ G(k)` normalises `U`, there is a cocharacter `γ` with
   `U ≤ U_γ(k)` and `H ≤ P_γ(k)`. The subgroups are abstract.
 * `exists_cochar_borel_unipotent`: a Borel subgroup is `P_c` for some `c` such that its unipotent elements lie in `U_c`.
 * `malleTestermanBorelTits`: the named proposition `MalleTestermanBorelTits k A` holds: a unipotent subgroup `U` of a Borel subgroup lies in the unipotent
@@ -25,8 +28,6 @@ open scoped MonoidalCategory MonObj
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
@@ -96,7 +97,7 @@ end Detect
 variable [IsAlgClosed k]
 
 /-- `u ∈ U_γ(k)` if, for generators `a` of `A`, `(γ(t) u γ(t)⁻¹)(a)` is a polynomial in `t` with constant term `ε(a)`. -/
-lemma mem_uniSubgroup_of_generators (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (u : WithConv (A →ₐ[k] k)) (S : Set A)
+lemma mem_uniSubgroup_of_generators (γ : Cocharacter k (Spec[k] A)) (u : WithConv (A →ₐ[k] k)) (S : Set A)
     (hS : Algebra.adjoin k S = ⊤) (h : ∀ a ∈ S, ∃ q : Polynomial k, q.eval 0 = Coalgebra.counit (R := k) a ∧
       ∀ t : kˣ, (cocharEval (k := k) γ t * u * (cocharEval (k := k) γ t)⁻¹).ofConv a = q.eval (t : k)) : u ∈ uniSubgroup k k γ := by
   have h' : ∀ a : A, ∃ q : Polynomial k, q.eval 0 = Coalgebra.counit (R := k) a ∧
@@ -140,16 +141,16 @@ variable [Algebra.FiniteType k A] [IsDomain A]
 
 /-- **Borel–Tits, cocharacter form.** Let `G = Spec A` be connected reductive, `U ≤ U_c(k)` for some cocharacter `c`, and let `H ≤ G(k)` normalise `U`.
 Then `U ≤ U_γ(k)` and `H ≤ P_γ(k)` for some cocharacter `γ`. -/
-theorem exists_cochar_normalizes_uniSubgroup (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (U H : Subgroup (WithConv (A →ₐ[k] k)))
-    (hHU : ∀ h ∈ H, ∀ u ∈ U, h * u * h⁻¹ ∈ U) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hUc : U ≤ uniSubgroup k k c) :
-    ∃ γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), U ≤ uniSubgroup k k γ ∧ H ≤ parSubgroup k k γ := by
+theorem exists_cochar_normalises_uniSubgroup (hred : IsReductive k (Spec[k] A)) (U H : Subgroup (WithConv (A →ₐ[k] k)))
+    (hHU : ∀ h ∈ H, ∀ u ∈ U, h * u * h⁻¹ ∈ U) (c : Cocharacter k (Spec[k] A)) (hUc : U ≤ uniSubgroup k k c) :
+    ∃ γ : Cocharacter k (Spec[k] A), U ≤ uniSubgroup k k γ ∧ H ≤ parSubgroup k k γ := by
   classical
   obtain ⟨I, hT, hcI⟩ := exists_isMaxTorusIdeal_cocharFactorsThrough c
   have _ := hT.isHopfIdeal
   have _ := hT.isDomain
   obtain ⟨V, _, _, _, ρ, ev, S, hρ, hev, hreg, hev1, hS, hev0⟩ := exists_rationalRep_detecting_one (k := k) (A := A)
   -- a cocharacter with positive weights on `ev u` contracts `u`
-  have hcontr : ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (u : WithConv (A →ₐ[k] k)), WeightGE ρ γ 1 (ev fun _ => u) →
+  have hcontr : ∀ (γ : Cocharacter k (Spec[k] A)) (u : WithConv (A →ₐ[k] k)), WeightGE ρ γ 1 (ev fun _ => u) →
       u ∈ uniSubgroup k k γ := by
     intro γ u hu
     refine mem_uniSubgroup_of_generators γ u S hS fun a ha => ?_
@@ -161,7 +162,7 @@ theorem exists_cochar_normalizes_uniSubgroup (hred : IsReductive k ((Spec ↧A).
     simpa using h1
   by_cases hU1 : ∀ u ∈ U, ev (fun _ => u) = 0
   · -- `U = 1`
-    have h0 : ∀ x, x ∈ parSubgroup k k (trivialCocharacter k ((Spec ↧A).asOver (Spec ↧k))) := fun x => by
+    have h0 : ∀ x, x ∈ parSubgroup k k (trivialCocharacter k (Spec[k] A)) := fun x => by
       rw [← mem_dynamicParabolic_mapMulEquiv_iff, dynamicParabolic_trivial]; trivial
     exact ⟨trivialCocharacter k _, fun u hu => hcontr _ u (by rw [hU1 u hu]; exact fun f => ⟨0, fun t => by simp⟩), fun x _ => h0 x⟩
   push Not at hU1
@@ -204,7 +205,7 @@ theorem exists_cochar_normalizes_uniSubgroup (hred : IsReductive k ((Spec ↧A).
   obtain ⟨b, hbs, hb⟩ := exists_bilinForm_weylNormSq hT
   have hb' : ∀ y, y ≠ 0 → 0 < b y y := fun y hy => by rw [hb]; exact weylNormSq_pos hT hy
   have hN := isConjInvariantLength_weylLength hT
-  have hNb : ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hg : CocharFactorsThrough I γ),
+  have hNb : ∀ (γ : Cocharacter k (Spec[k] A)) (hg : CocharFactorsThrough I γ),
       weylLength hT γ ^ 2 = ((b (cocharLatticeOf I γ hg) (cocharLatticeOf I γ hg) : ℤ) : ℝ) := fun γ hγ => by rw [hb, weylLength_sq hT γ hγ]
   obtain ⟨γ, hγ⟩ := hm.exists_isOptimalFor hT hbs hb' hN hNb hpos
   refine ⟨γ, fun u hu => hcontr γ u ?_, fun h hh => ?_⟩
@@ -240,8 +241,8 @@ theorem exists_cochar_normalizes_uniSubgroup (hred : IsReductive k ((Spec ↧A).
 
 /-- **The unipotent elements of a Borel subgroup lie in its unipotent radical.** Every Borel subgroup of the connected reductive group `G = Spec A` is
 `P_c` for a cocharacter `c` such that all unipotent elements of `P_c(k)` lie in `U_c(k)`. -/
-theorem exists_cochar_borel_unipotent (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {I_B : Ideal A} (hI_B : IsBorelIdeal k A I_B) :
-    ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), dynamicParabolicIdeal k A c = I_B ∧
+theorem exists_cochar_borel_unipotent (hred : IsReductive k (Spec[k] A)) {I_B : Ideal A} (hI_B : IsBorelIdeal k A I_B) :
+    ∃ c : Cocharacter k (Spec[k] A), dynamicParabolicIdeal k A c = I_B ∧
       ∀ x ∈ parSubgroup k k c, IsUnipotentPoint x → x ∈ uniSubgroup k k c := by
   obtain ⟨I, hT⟩ := exists_isMaxTorusIdeal (k := k) A
   have _ := hT.isHopfIdeal
@@ -275,7 +276,7 @@ theorem malleTestermanBorelTits : MalleTestermanBorelTits k A := by
   intro hred J _ _ hJu ⟨I_B, hI_B, hJB⟩
   obtain ⟨c, rfl, hc⟩ := exists_cochar_borel_unipotent hred hI_B
   let H : Subgroup (WithConv (A →ₐ[k] k)) := Subgroup.normalizer (killSubgroup (k := k) J : Set (WithConv (A →ₐ[k] k)))
-  obtain ⟨γ, h1, h2⟩ := exists_cochar_normalizes_uniSubgroup hred (killSubgroup (k := k) J) H
+  obtain ⟨γ, h1, h2⟩ := exists_cochar_normalises_uniSubgroup hred (killSubgroup (k := k) J) H
     (fun h hh u hu => ((Subgroup.mem_normalizer_iff.1 hh) u).1 hu) c
     fun x hx => hc x ((killsIdeal_parabolic_iff k x).1 (hJB x ((mem_killSubgroup_iff _ x).1 hx))) (hJu x ((mem_killSubgroup_iff _ x).1 hx))
   refine ⟨γ, fun y hy => h1 ((mem_killSubgroup_iff _ y).2 hy), fun g hg => h2 (Subgroup.mem_normalizer_iff.2 fun y => ⟨fun hy => ?_, fun hy => ?_⟩)⟩

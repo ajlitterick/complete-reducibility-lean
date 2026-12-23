@@ -1,11 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.WeightSpaceMap
-import AlgGroups.Structure.RootDatum.DominantBase
-import AlgGroups.Structure.Lie.Cochar
+import AlgGroups.RootData.DominantBase
 import AlgGroups.Structure.Lie.SubgroupRoots
 import AlgGroups.Structure.RootSubgroups.Weyl
-import AlgGroups.Structure.LeviCentre
-import AlgGroups.Structure.Roots
-import AlgGroups.Structure.TorusCent
 
 /-!
 # Weight spaces of a subtorus
@@ -82,7 +83,7 @@ omit [IsAlgClosed k] in
 /-- For `S ≤ T` and a cocharacter `γ` through `S`, the class of `γ` in `Y(T)` is
 `χ ↦ ⟨res_S χ, γ⟩`. -/
 theorem cocharLatticeOf_subtorusRes (hle : I_T ≤ I_S)
-    (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I_S γ) :
+    (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I_S γ) :
     cocharLatticeOf I_T γ (hγ.mono hle) =
       (cocharLatticeOf I_S γ hγ).comp (subtorusRes k I_T I_S hle) := by
   refine AddMonoidHom.ext fun x => ?_
@@ -100,18 +101,18 @@ end Res
 section WeightAd
 
 omit [IsAlgClosed k] in
-/-- For `g` centralising the diagonalizable subgroup `φ`, the universal `φ`-conjugation commutes
+/-- For `g` centralising the diagonalisable subgroup `φ`, the universal `φ`-conjugation commutes
 with conjugation by `g`. -/
 private lemma diagUnivOrbit_conjAlgEquiv {M : Type u} [AddCommGroup M]
     (φ : A →ₐc[k] AddMonoidAlgebra k M) {g : WithConv (A →ₐ[k] k)}
-    (hg : KillsIdeal k A (diagCentralizerIdeal k A φ) g) (a : A) :
+    (hg : KillsIdeal k A (diagCentraliserIdeal k A φ) g) (a : A) :
     diagUnivOrbit φ (conjAlgEquiv g a) =
       AddMonoidAlgebra.mapAlgHom M (conjAlgEquiv g).toAlgHom (diagUnivOrbit φ a) := by
   set u : WithConv (A →ₐ[k] A) := WithConv.toConv (AlgHom.id k A)
   set g' : WithConv (A →ₐ[k] A) := convPost k A (Algebra.ofId k A) g
-  have hg' : KillsIdeal k A (diagCentralizerIdeal k A φ) g' := fun b hb => by
+  have hg' : KillsIdeal k A (diagCentraliserIdeal k A φ) g' := fun b hb => by
     rw [convPost_ofConv_apply, hg b hb, map_zero]
-  have hfix := (killsIdeal_diagCentralizerIdeal_iff A φ g').mp hg'
+  have hfix := (killsIdeal_diagCentraliserIdeal_iff A φ g').mp hg'
   have hc : convPost k A AddMonoidAlgebra.singleZeroAlgHom g' =
       convPost k A (Algebra.ofId k (AddMonoidAlgebra A M)) g := by
     rw [convPost_comp]
@@ -140,27 +141,27 @@ omit [IsAlgClosed k] in
 /-- For `g` centralising `φ`, `diagConjCoeff φ m ∘ conj_g = conj_g ∘ diagConjCoeff φ m`. -/
 private lemma diagConjCoeff_conjAlgEquiv {M : Type u} [AddCommGroup M]
     (φ : A →ₐc[k] AddMonoidAlgebra k M) {g : WithConv (A →ₐ[k] k)}
-    (hg : KillsIdeal k A (diagCentralizerIdeal k A φ) g) (m : M) (a : A) :
+    (hg : KillsIdeal k A (diagCentraliserIdeal k A φ) g) (m : M) (a : A) :
     diagConjCoeff φ m (conjAlgEquiv g a) = conjAlgEquiv g (diagConjCoeff φ m a) := by
   change (diagUnivOrbit φ (conjAlgEquiv g a)).coeff m = _
   rw [diagUnivOrbit_conjAlgEquiv φ hg, AddMonoidAlgebra.coeff_mapAlgHom]
   rfl
 
-variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
 
 /-- **`Ad g` commutes with the weight projections of a torus `S` for `g ∈ C_G(S)(k)`.** -/
 theorem torusWeightProj_Ad {g : WithConv (A →ₐ[k] k)}
-    (hg : KillsIdeal k A (centralizerIdeal k A I) g) (α : CharLattice k I)
+    (hg : KillsIdeal k A (centraliserIdeal k A I) g) (α : CharLattice k I)
     (D : PointDerivation k A) :
     torusWeightProj I hT α (Ad g D) = Ad g (torusWeightProj I hT α D) := by
-  rw [centralizerIdeal_eq_diagCentralizerIdeal_torusChar I hT] at hg
+  rw [centraliserIdeal_eq_diagCentraliserIdeal_torusChar I hT] at hg
   ext a
   rw [torusWeightProj_apply, Ad_apply, Ad_apply, torusWeightProj_apply,
     diagConjCoeff_conjAlgEquiv _ hg]
 
 /-- **Each weight space `Lie(G)_χ` of a torus `S` is stable under `Ad g` for `g ∈ C_G(S)(k)`.** -/
 theorem Ad_mem_pdWeightSpace {g : WithConv (A →ₐ[k] k)}
-    (hg : KillsIdeal k A (centralizerIdeal k A I) g) {α : CharLattice k I}
+    (hg : KillsIdeal k A (centraliserIdeal k A I) g) {α : CharLattice k I}
     {D : PointDerivation k A} (hD : D ∈ pdWeightSpace I hT α) :
     Ad g D ∈ pdWeightSpace I hT α := by
   rw [mem_pdWeightSpace_iff] at hD ⊢
@@ -191,13 +192,13 @@ private lemma exists_units_zpow_ne {n m : ℤ} (h : n ≠ m) : ∃ s : kˣ, (s :
     exact ⟨r, fun hrr => hs0 (by rw [← hr, key r hrr])⟩
 
 omit [IsDomain A] [Algebra.FiniteType k A] in
-lemma cocharEval_mem_leviSubgroup (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (s : kˣ) :
+lemma cocharEval_mem_leviSubgroup (γ : Cocharacter k (Spec[k] A)) (s : kˣ) :
     cocharEval (k := k) γ s ∈ leviSubgroup k k γ :=
   (killsIdeal_levi_iff k _).mp ((killsIdeal_dynamicLeviIdeal_iff_commute γ _).mpr fun lam => by
     rw [← cocharEval_mul, ← cocharEval_mul, mul_comm])
 
 /-- `Ad(γ(s)) D = s ^ n • D` for `D` of `γ`-weight `n`. -/
-theorem Ad_cocharEval_of_mem_dynWeightSpace (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+theorem Ad_cocharEval_of_mem_dynWeightSpace (γ : Cocharacter k (Spec[k] A))
     {n : ℤ} {D : PointDerivation k A} (hD : D ∈ dynWeightSpace γ n) (s : kˣ) :
     Ad (cocharEval (k := k) γ s) D = (s : k) ^ n • D := by
   classical
@@ -215,7 +216,7 @@ theorem Ad_cocharEval_of_mem_dynWeightSpace (γ : Cocharacter k ((Spec ↧A).asO
   · rw [map_zero, smul_zero]
 
 /-- A derivation on which `Ad(γ(s))` acts by `s ^ m` has `γ`-weight `m`. -/
-theorem mem_dynWeightSpace_of_Ad (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {m : ℤ}
+theorem mem_dynWeightSpace_of_Ad (γ : Cocharacter k (Spec[k] A)) {m : ℤ}
     {E : PointDerivation k A}
     (h : ∀ s : kˣ, Ad (cocharEval (k := k) γ s) E = (s : k) ^ m • E) :
     E ∈ dynWeightSpace γ m := by
@@ -238,7 +239,7 @@ theorem mem_dynWeightSpace_of_Ad (γ : Cocharacter k ((Spec ↧A).asOver (Spec �
 variable (p : ℕ) [Fact p.Prime] [CharP k p]
 
 /-- The `p`-map sends `𝔤(γ, n)` into `𝔤(γ, p n)`. -/
-theorem pPow_mem_dynWeightSpace_smul (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {n : ℤ}
+theorem pPow_mem_dynWeightSpace_smul (γ : Cocharacter k (Spec[k] A)) {n : ℤ}
     {D : PointDerivation k A} (hD : D ∈ dynWeightSpace γ n) :
     pPow p D ∈ dynWeightSpace γ ((p : ℤ) * n) :=
   mem_dynWeightSpace_of_Ad γ fun s => by
@@ -254,8 +255,8 @@ variable [Algebra.FiniteType k A] [_root_.IsReduced A]
 /-- A vector on which every `γ(s)`, `γ ∈ Y(S)`, acts by `s ^ ⟨χ, γ⟩` has `S`-weight `χ`. -/
 private lemma mem_pdWeightSpace_of_forall_Ad
     (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    (hS : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {χ : CharLattice k I} {E : PointDerivation k A}
-    (h : ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ) (s : kˣ),
+    (hS : IsTorus k (Spec[k] (A ⧸ I))) {χ : CharLattice k I} {E : PointDerivation k A}
+    (h : ∀ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ) (s : kˣ),
       Ad (cocharEval (k := k) γ s) E = (s : k) ^ cocharLatticeOf I γ hγ χ • E) :
     E ∈ pdWeightSpace I hS χ := by
   have h0 : ∀ β, β ≠ χ → torusWeightProj I hS β E = 0 := by
@@ -266,8 +267,8 @@ private lemma mem_pdWeightSpace_of_forall_Ad
       simpa [sub_eq_zero] using hy (β - χ) (Finset.mem_singleton_self _)
     obtain ⟨s, hs⟩ := exists_units_zpow_ne (k := k) hne
     have hk := (cocharFactorsThrough_iff_forall_cocharEval I γ).mp hγ s
-    have hcent : KillsIdeal k A (centralizerIdeal k A I) (cocharEval (k := k) γ s) :=
-      (killsIdeal_centralizerIdeal_kPoints_iff k A I _).mpr fun g hg =>
+    have hcent : KillsIdeal k A (centraliserIdeal k A I) (cocharEval (k := k) γ s) :=
+      (killsIdeal_centraliserIdeal_kPoints_iff k A I _).mpr fun g hg =>
         mul_inv_eq_iff_eq_mul.mpr (mul_comm_of_killsIdeal_isTorus I hS hk hg)
     have h1 := torusWeightProj_Ad I hS hcent β E
     rw [h γ hγ s, map_smul, Ad_cocharEval_of_mem_pdWeightSpace I hS hγ s
@@ -285,7 +286,7 @@ private lemma mem_pdWeightSpace_of_forall_Ad
 /-- Torus form: The `p`-map sends `𝔤_χ` into `𝔤_{pχ}`. `G` need not be connected. -/
 theorem pPow_mem_pdWeightSpace_smul (p : ℕ) [Fact p.Prime] [CharP k p]
     (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {χ : CharLattice k I}
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) {χ : CharLattice k I}
     {D : PointDerivation k A} (hD : D ∈ pdWeightSpace I hT χ) :
     pPow p D ∈ pdWeightSpace I hT (p • χ) :=
   mem_pdWeightSpace_of_forall_Ad I hT fun γ hγ s => by
@@ -300,8 +301,8 @@ section Subtorus
 
 variable [IsDomain A] [Algebra.FiniteType k A]
 variable (I_T I_S : Ideal A) [I_T.IsHopfIdeal k] [I_S.IsHopfIdeal k] (hle : I_T ≤ I_S)
-variable (hT : IsTorus k ((Spec ↧(A ⧸ I_T)).asOver (Spec ↧k)))
-variable (hS : IsTorus k ((Spec ↧(A ⧸ I_S)).asOver (Spec ↧k)))
+variable (hT : IsTorus k (Spec[k] (A ⧸ I_T)))
+variable (hS : IsTorus k (Spec[k] (A ⧸ I_S)))
 
 omit [IsDomain A] [Algebra.FiniteType k A] in
 /-- `S ≤ T → G` is `T → G` followed by `k[X(T)] → k[X(S)]`. -/
@@ -375,9 +376,9 @@ end Subtorus
 /-- If `J ≤ C_G(S)(k)` and `c` factors through the torus `S`, then
 `Lie(G)^J ∩ Lie Q_c ≤ ∑_{⟨χ, c⟩ > 0} Lie(G)^J ∩ 𝔤_χ(S)`. -/
 theorem lieFixed_inf_lieUnipotent_le_iSup_pdWeightSpace [Algebra.FiniteType k A] (J : Subgroup (WithConv (A →ₐ[k] k)))
-    (I_S : Ideal A) [I_S.IsHopfIdeal k] (hS : IsTorus k ((Spec ↧(A ⧸ I_S)).asOver (Spec ↧k)))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I_S c)
-    (hJ : ∀ x ∈ J, KillsIdeal k A (centralizerIdeal k A I_S) x) :
+    (I_S : Ideal A) [I_S.IsHopfIdeal k] (hS : IsTorus k (Spec[k] (A ⧸ I_S)))
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I_S c)
+    (hJ : ∀ x ∈ J, KillsIdeal k A (centraliserIdeal k A I_S) x) :
     lieFixed J ⊓ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) ≤
       ⨆ χ, ⨆ (_ : 0 < cocharLatticeOf I_S c hc χ), lieFixed J ⊓ pdWeightSpace I_S hS χ := by
   intro D hD
@@ -404,7 +405,7 @@ section Restrict
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] (J : Ideal A) [J.IsHopfIdeal k]
 
 /-- The weight spaces of a cocharacter `γ` of `G` through `K` on `Lie K` are those on `Lie G`. -/
-lemma mem_dynWeightSpace_cocharRestrict (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma mem_dynWeightSpace_cocharRestrict (γ : Cocharacter k (Spec[k] A))
     (hγ : CocharFactorsThrough J γ) {D : PointDerivation k (A ⧸ J)} {n : ℤ}
     (h : subgroupLieMap k J D ∈ dynWeightSpace γ n) :
     D ∈ dynWeightSpace (k := k) (A := A ⧸ J) (cocharRestrict J γ hγ) n := by
@@ -422,7 +423,7 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 /-- A vector lies in the weight space of weight `n` iff all other weight projections vanish. -/
 lemma mem_dynWeightSpace_iff_pdWeightProj_eq_zero [Algebra.FiniteType k A]
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℤ) (D : PointDerivation k A) :
+    (c : Cocharacter k (Spec[k] A)) (n : ℤ) (D : PointDerivation k A) :
     D ∈ dynWeightSpace c n ↔ ∀ m, m ≠ n → pdWeightProj c m D = 0 := by
   constructor
   · intro hD m hm
@@ -438,7 +439,7 @@ lemma mem_dynWeightSpace_iff_pdWeightProj_eq_zero [Algebra.FiniteType k A]
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 lemma mem_lieLevi_of_mem_dynWeightSpace_zero [Algebra.FiniteType k A]
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {D : PointDerivation k A}
+    {γ : Cocharacter k (Spec[k] A)} {D : PointDerivation k A}
     (hD : D ∈ dynWeightSpace γ 0) :
     D ∈ pointDerivationKill (k := k) (dynamicLeviIdeal k A γ) := by
   rw [mem_pointDerivationKill_dynamicLevi_iff]
@@ -446,7 +447,7 @@ lemma mem_lieLevi_of_mem_dynWeightSpace_zero [Algebra.FiniteType k A]
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 lemma mem_lieUni_of_mem_dynWeightSpace_pos [Algebra.FiniteType k A]
-    {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {D : PointDerivation k A} {n : ℤ}
+    {γ : Cocharacter k (Spec[k] A)} {D : PointDerivation k A} {n : ℤ}
     (hn : 0 < n) (hD : D ∈ dynWeightSpace γ n) :
     D ∈ pointDerivationKill (k := k) (dynamicUnipotentIdeal k A γ) := by
   rw [mem_pointDerivationKill_dynamicUnipotent_iff]
@@ -454,8 +455,8 @@ lemma mem_lieUni_of_mem_dynWeightSpace_pos [Algebra.FiniteType k A]
 
 omit [Algebra.FiniteType k A] [IsDomain A] in
 lemma mem_dynWeightSpace_of_mem_pdWeightSpace [Algebra.FiniteType k A] (I : Ideal A)
-    [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ)
+    [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ)
     {χ : CharLattice k I} {D : PointDerivation k A} (hD : D ∈ pdWeightSpace I hT χ) :
     D ∈ dynWeightSpace γ (cocharLatticeOf I γ hγ χ) := by
   rw [pdWeightSpace_eq_iInf_dynWeightSpace] at hD
@@ -468,7 +469,7 @@ omit [IsDomain A] in
 /-- A point of a torus acts on a weight vector by a nonzero scalar. -/
 lemma Ad_eq_smul_of_mem_pdWeightSpace [_root_.IsReduced A]
     (I : Ideal A) [I.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {s : WithConv (A →ₐ[k] k)}
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) {s : WithConv (A →ₐ[k] k)}
     (hs : KillsIdeal k A I s) {χ : CharLattice k I} {v : PointDerivation k A}
     (hvχ : v ∈ pdWeightSpace I hT χ) : ∃ c : k, c ≠ 0 ∧ Ad s v = c • v := by
   refine ⟨_, ?_, Ad_of_mem_pdWeightSpace I hT s hs hvχ⟩
@@ -493,14 +494,13 @@ maximal torus ideal `I'` of `A ⧸ I_K`). For `p` an odd prime and `χ ∈ X(S)`
 `⟨β, β^∨⟩ = 2` is not divisible by `p`. -/
 theorem eq_zero_of_mem_pdWeightSpace_nsmul_of_isReductive (p : ℕ) (hp : p.Prime) (hodd : p ≠ 2)
     (I_K : Ideal A) [I_K.IsHopfIdeal k] [IsDomain (A ⧸ I_K)]
-    (hredK : IsReductive k ((Spec ↧(A ⧸ I_K)).asOver (Spec ↧k)))
+    (hredK : IsReductive k (Spec[k] (A ⧸ I_K)))
     {I' : Ideal (A ⧸ I_K)} [I'.IsHopfIdeal k] [IsDomain ((A ⧸ I_K) ⧸ I')]
-    (hI' : IsMaxTorusIdeal k (A ⧸ I_K) I') (hS : IsTorus k ((Spec ↧(A ⧸ I_S)).asOver (Spec ↧k)))
+    (hI' : IsMaxTorusIdeal k (A ⧸ I_K) I') (hS : IsTorus k (Spec[k] (A ⧸ I_S)))
     (hSI : I'.comap (Ideal.Quotient.mk I_K) = I_S) {χ : CharLattice k I_S} (hχ : χ ≠ 0)
     {w : PointDerivation k A}
     (hw : w ∈ pointDerivationKill (k := k) I_K ⊓ pdWeightSpace I_S hS (p • χ)) : w = 0 := by
   classical
-  have _ : Algebra.FiniteType k (A ⧸ I_K) := finiteType_quotient I_K
   obtain ⟨hwK, hwS⟩ := hw
   have hKS : I_K ≤ I_S := by
     rw [← hSI]; intro a ha
@@ -509,7 +509,7 @@ theorem eq_zero_of_mem_pdWeightSpace_nsmul_of_isReductive (p : ℕ) (hp : p.Prim
     rw [← hSI]; exact ha
   obtain ⟨w', hw'⟩ : ∃ w', subgroupLieMap k I_K w' = w := ⟨_, subgroupLieMap_symm I_K w hwK⟩
   -- the weights of `S` on `w'` pair with restricted cocharacters through `p • χ`
-  have hres : ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  have hres : ∀ (γ : Cocharacter k (Spec[k] A))
       (hγ : CocharFactorsThrough I_S γ) (hγK : CocharFactorsThrough I_K γ)
       (hγ' : CocharFactorsThrough (k := k) (A := A ⧸ I_K) I' (cocharRestrict I_K γ hγK))
       (β : CharLattice k I'),
@@ -577,8 +577,8 @@ section Group
 /-- A cocharacter `γ` through the torus `T` takes the value `torusPoint ξ` at `lam`, where
 `ξ α = lam ^ ⟨α, γ⟩`. -/
 lemma exists_cocharEval_eq_torusPoint (I : Ideal A) [I.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ) (lam : kˣ) :
+    (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ) (lam : kˣ) :
     ∃ ξ : Multiplicative (CharLattice k I) →* k, cocharEval (k := k) γ lam = torusPoint I hT ξ ∧
       ∀ α, ξ (Multiplicative.ofAdd α) = (lam : k) ^ (cocharLatticeOf I γ hγ α) := by
   have hk : KillsIdeal k A I (cocharEval (k := k) γ lam) :=
@@ -597,9 +597,9 @@ variable {I_T I_S : Ideal A} [I_T.IsHopfIdeal k] [IsDomain (A ⧸ I_T)]
 
 /-- A root of `L_G(c') = C_G(S)` (`c' ∈ Y(S)`) restricts trivially to `S`. -/
 lemma subtorusRes_root_eq_zero_of_mem_leviRoots (hM : IsMaxTorusIdeal k A I_T)
-    (hS : IsTorus k ((Spec ↧(A ⧸ I_S)).asOver (Spec ↧k))) (hle : I_T ≤ I_S)
-    (c' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc' : CocharFactorsThrough I_S c')
-    (hcent : centralizerIdeal k A I_S = dynamicLeviIdeal k A c')
+    (hS : IsTorus k (Spec[k] (A ⧸ I_S))) (hle : I_T ≤ I_S)
+    (c' : Cocharacter k (Spec[k] A)) (hc' : CocharFactorsThrough I_S c')
+    (hcent : centraliserIdeal k A I_S = dynamicLeviIdeal k A c')
     {α : CharLattice k I_T} (hα : α ∈ rootSet I_T hM.isTorus)
     (hcα : cocharLatticeOf I_T c' (hc'.mono hle) α = 0) :
     subtorusRes k I_T I_S hle α = 0 := by
@@ -622,7 +622,7 @@ lemma subtorusRes_root_eq_zero_of_mem_leviRoots (hM : IsMaxTorusIdeal k A I_T)
     refine eval_eq_one_of_commute I_T hM c' (hc'.mono hle) ξ (fun g hg => ?_) α hα hcα
     rw [← hξ]
     rw [← hcent] at hg
-    have := (killsIdeal_centralizerIdeal_kPoints_iff k A I_S g).mp hg _
+    have := (killsIdeal_centraliserIdeal_kPoints_iff k A I_S g).mp hg _
       ((cocharFactorsThrough_iff_forall_cocharEval I_S γ).1 hγ lam)
     rw [mul_inv_eq_iff_eq_mul] at this
     exact this.symm
@@ -634,11 +634,11 @@ lemma subtorusRes_root_eq_zero_of_mem_leviRoots (hM : IsMaxTorusIdeal k A I_T)
 cocharacter central in `C_G(S)` lies in `Y(S)`. If `res_S x = 0` then a nonzero multiple of `x`
 lies in the `ℤ`-span of `Φ₀ = {α ∈ Φ(G, T) | res_S α = 0}`. -/
 theorem exists_nsmul_mem_span_rootsZero (hM : IsMaxTorusIdeal k A I_T)
-    (hS : IsTorus k ((Spec ↧(A ⧸ I_S)).asOver (Spec ↧k))) (hle : I_T ≤ I_S)
-    (c' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc' : CocharFactorsThrough I_S c')
-    (hcent : centralizerIdeal k A I_S = dynamicLeviIdeal k A c')
-    (hmax : ∀ γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
-      (∀ lam : kˣ, ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (centralizerIdeal k A I_S) g →
+    (hS : IsTorus k (Spec[k] (A ⧸ I_S))) (hle : I_T ≤ I_S)
+    (c' : Cocharacter k (Spec[k] A)) (hc' : CocharFactorsThrough I_S c')
+    (hcent : centraliserIdeal k A I_S = dynamicLeviIdeal k A c')
+    (hmax : ∀ γ : Cocharacter k (Spec[k] A),
+      (∀ lam : kˣ, ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (centraliserIdeal k A I_S) g →
         Commute g (cocharEval (k := k) γ lam)) → CocharFactorsThrough I_S γ)
     (x : CharLattice k I_T) (hx : subtorusRes k I_T I_S hle x = 0) :
     ∃ n : ℤ, n ≠ 0 ∧ n • x ∈ Submodule.span ℤ
@@ -662,13 +662,13 @@ theorem exists_nsmul_mem_span_rootsZero (hM : IsMaxTorusIdeal k A I_T)
     AddMonoidHom.comp_apply, hx, map_zero]
 
 /-- The previous result, in terms of `P = reductiveRootDatum`. -/
-theorem exists_nsmul_mem_span_rootsZero_reductiveRootDatum (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_nsmul_mem_span_rootsZero_reductiveRootDatum (hred : IsReductive k (Spec[k] A))
     (hM : IsMaxTorusIdeal k A I_T)
-    (hS : IsTorus k ((Spec ↧(A ⧸ I_S)).asOver (Spec ↧k))) (hle : I_T ≤ I_S)
-    (c' : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc' : CocharFactorsThrough I_S c')
-    (hcent : centralizerIdeal k A I_S = dynamicLeviIdeal k A c')
-    (hmax : ∀ γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
-      (∀ lam : kˣ, ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (centralizerIdeal k A I_S) g →
+    (hS : IsTorus k (Spec[k] (A ⧸ I_S))) (hle : I_T ≤ I_S)
+    (c' : Cocharacter k (Spec[k] A)) (hc' : CocharFactorsThrough I_S c')
+    (hcent : centraliserIdeal k A I_S = dynamicLeviIdeal k A c')
+    (hmax : ∀ γ : Cocharacter k (Spec[k] A),
+      (∀ lam : kˣ, ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A (centraliserIdeal k A I_S) g →
         Commute g (cocharEval (k := k) γ lam)) → CocharFactorsThrough I_S γ)
     (x : CharLattice k I_T) (hx : subtorusRes k I_T I_S hle x = 0) :
     ∃ n : ℤ, n ≠ 0 ∧ n • x ∈ Submodule.span ℤ ((reductiveRootDatum I_T hred hM).root ''
@@ -689,8 +689,8 @@ omit [IsDomain A] in
 /-- For cocharacters `γ₁`, `c` through the torus `T`,
 `Lie L_G(γ₁) ∩ Lie(G)_{c, n} = ⨁_{⟨α, γ₁⟩ = 0, ⟨α, c⟩ = n} 𝔤_α`. -/
 theorem pointDerivationKill_dynamicLeviIdeal_inf_dynWeightSpace (I : Ideal A) [I.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    (γ₁ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    (γ₁ c : Cocharacter k (Spec[k] A))
     (hγ₁ : CocharFactorsThrough I γ₁) (hc : CocharFactorsThrough I c) (n : ℤ) :
     pointDerivationKill (k := k) (dynamicLeviIdeal k A γ₁) ⊓ dynWeightSpace c n =
       ⨆ α, ⨆ (_ : cocharLatticeOf I γ₁ hγ₁ α = 0 ∧ cocharLatticeOf I c hc α = n),
@@ -711,8 +711,8 @@ omit [IsDomain A] [IsDomain (A ⧸ I_T)] [IsDomain (A ⧸ I_S)] in
 /-- The `S`-form: for `γ₁`, `c` through `S ≤ T`, the index set is
 `{α | ⟨res_S α, γ₁⟩ = 0 ∧ ⟨res_S α, c⟩ = n}`. -/
 theorem pointDerivationKill_dynamicLeviIdeal_inf_dynWeightSpace_subtorus
-    (hT : IsTorus k ((Spec ↧(A ⧸ I_T)).asOver (Spec ↧k))) (hle : I_T ≤ I_S)
-    (γ₁ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+    (hT : IsTorus k (Spec[k] (A ⧸ I_T))) (hle : I_T ≤ I_S)
+    (γ₁ c : Cocharacter k (Spec[k] A))
     (hγ₁ : CocharFactorsThrough I_S γ₁) (hc : CocharFactorsThrough I_S c) (n : ℤ) :
     pointDerivationKill (k := k) (dynamicLeviIdeal k A γ₁) ⊓ dynWeightSpace c n =
       ⨆ α, ⨆ (_ : cocharLatticeOf I_S γ₁ hγ₁ (subtorusRes k I_T I_S hle α) = 0 ∧

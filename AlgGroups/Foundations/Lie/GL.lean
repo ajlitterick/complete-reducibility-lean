@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Lie.Bracket
 
 /-!
@@ -88,14 +93,14 @@ lemma glToMatrix_injective :
 
 /-- The point derivation with matrix `X`: the `ε`-part of the `R[ε]`-point `I + ε X` of `GL_n`. -/
 noncomputable def glOfMatrix (X : Matrix n n R) : PointDerivation R (GLHopf R n) :=
-  ofDualAlgHom ((GLHopf.pointsEquiv R (DualNumbers R) n).symm (dualOneAddMatrix R X)).ofConv
+  ofDualAlgHom ((GLHopf.pointsEquiv R (DualNumber R) n).symm (dualOneAddMatrix R X)).ofConv
     (by
       have hval : ∀ i j : n,
-          ((GLHopf.pointsEquiv R (DualNumbers R) n).symm (dualOneAddMatrix R X)).ofConv
+          ((GLHopf.pointsEquiv R (DualNumber R) n).symm (dualOneAddMatrix R X)).ofConv
             (glX R n i j) = (1 + X.map (TrivSqZeroExt.inr (R := R) (M := R))) i j := fun i j =>
-        congrArg (fun g : Matrix.GeneralLinearGroup n (DualNumbers R) =>
-          (g : Matrix n n (DualNumbers R)) i j)
-          (MulEquiv.apply_symm_apply (GLHopf.pointsEquiv R (DualNumbers R) n)
+        congrArg (fun g : Matrix.GeneralLinearGroup n (DualNumber R) =>
+          (g : Matrix n n (DualNumber R)) i j)
+          (MulEquiv.apply_symm_apply (GLHopf.pointsEquiv R (DualNumber R) n)
             (dualOneAddMatrix R X))
       apply glHopf_algHom_ext R n
       intro i j
@@ -106,13 +111,13 @@ noncomputable def glOfMatrix (X : Matrix n n R) : PointDerivation R (GLHopf R n)
 
 lemma glToMatrix_glOfMatrix (X : Matrix n n R) : glToMatrix (glOfMatrix X) = X := by
   ext i j
-  have hval : ((GLHopf.pointsEquiv R (DualNumbers R) n).symm (dualOneAddMatrix R X)).ofConv
+  have hval : ((GLHopf.pointsEquiv R (DualNumber R) n).symm (dualOneAddMatrix R X)).ofConv
       (glX R n i j) = (1 + X.map (TrivSqZeroExt.inr (R := R) (M := R))) i j :=
-    congrArg (fun g : Matrix.GeneralLinearGroup n (DualNumbers R) =>
-      (g : Matrix n n (DualNumbers R)) i j)
-      (MulEquiv.apply_symm_apply (GLHopf.pointsEquiv R (DualNumbers R) n)
+    congrArg (fun g : Matrix.GeneralLinearGroup n (DualNumber R) =>
+      (g : Matrix n n (DualNumber R)) i j)
+      (MulEquiv.apply_symm_apply (GLHopf.pointsEquiv R (DualNumber R) n)
         (dualOneAddMatrix R X))
-  change TrivSqZeroExt.snd (((GLHopf.pointsEquiv R (DualNumbers R) n).symm
+  change TrivSqZeroExt.snd (((GLHopf.pointsEquiv R (DualNumber R) n).symm
     (dualOneAddMatrix R X)).ofConv (glX R n i j)) = X i j
   rw [hval]
   by_cases hij : i = j <;> simp [hij]

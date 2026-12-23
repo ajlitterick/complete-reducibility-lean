@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.Symplectic
-import AlgGroups.Structure.LeviTorus
 
 /-!
 # Rational representations are given by homomorphisms to `GL_m`
@@ -42,6 +46,24 @@ theorem tensor_eq_zero_of_points {V : Type*} [AddCommGroup V] [Module k V] {z : 
     rw [h2, h]; simp
   exact (TensorProduct.comm k V A).injective (h1.trans (map_zero _).symm)
 
+/-- A regular function whose values form a homomorphism `G(k) → k` is group-like, i.e. a character of the algebraic group. -/
+theorem isGroupLikeElem_of_monoidHom {F : A} (χ : WithConv (A →ₐ[k] k) →* k) (h : ∀ g, χ g = g.ofConv F) : IsGroupLikeElem k F where
+  counit_eq_one := by
+    have h1 := h 1
+    rw [map_one] at h1
+    exact h1.symm
+  comul_eq_tmul_self := by
+    refine sub_eq_zero.1 (tensor_eq_zero_of_points (k := k) fun g => eq_zero_of_forall_ofConv (k := k) fun g' => ?_)
+    let 𝓡 := Coalgebra.Repr.arbitrary k F
+    have h1 : χ (g' * g) = ∑ i ∈ 𝓡.index, g'.ofConv (𝓡.left i) * g.ofConv (𝓡.right i) := by
+      rw [h, AlgHom.convMul_apply, ← 𝓡.eq]
+      simp
+    rw [map_mul, h, h] at h1
+    rw [← 𝓡.eq]
+    simp only [map_sub, map_sum, LinearMap.lTensor_tmul, AlgHom.toLinearMap_apply, TensorProduct.rid_tmul, map_smul, smul_eq_mul]
+    rw [sub_eq_zero, mul_comm (g.ofConv F), h1]
+    exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+
 variable {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
 
 theorem exists_glHopf (hρ : IsRational ρ) {m : ℕ} (b : Module.Basis (Fin m) k V) :
@@ -76,12 +98,12 @@ theorem exists_glHopf (hρ : IsRational ρ) {m : ℕ} (b : Module.Basis (Fin m) 
     rw [map_one] at h1
     have h2 : (1 : WithConv (A →ₐ[k] k)).ofConv (F i j) = Coalgebra.counit (R := k) (F i j) := rfl
     rw [← h2, ← h1]
-    simp [Module.Basis.coord_apply, Finsupp.single_apply, eq_comm]
+    simp [Module.Basis.coord_apply, Finsupp.single_apply]
   let C : Comodule k A V :=
     { coact := c
       coassoc := b.ext fun j => by
         simp only [LinearMap.comp_apply, hc, map_sum, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, TensorProduct.sum_tmul, hcomul, TensorProduct.tmul_sum,
-          LinearEquiv.coe_coe, TensorProduct.assoc_tmul]
+          LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul]
         rw [Finset.sum_comm]
       counit := b.ext fun j => by
         simp [hc, hcounit] }
@@ -92,7 +114,7 @@ theorem exists_glHopf (hρ : IsRational ρ) {m : ℕ} (b : Module.Basis (Fin m) 
   refine ⟨C.glBialgHom b, fun g => ?_⟩
   have h1 : b.equivFun.toLinearMap ∘ₗ ρ g = stdRep (C.glBialgHom b) g ∘ₗ b.equivFun.toLinearMap := b.ext fun j => by
     funext i
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [stdRep_apply]
     simp only [Comodule.glBialgHom_glX, hC, Module.Basis.equivFun_self]
     rw [Module.Basis.equivFun_apply, show b.repr (ρ g (b j)) i = g.ofConv (F i j) from hF i j g]

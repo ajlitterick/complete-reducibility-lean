@@ -1,6 +1,8 @@
-import AlgGroups.Structure.ChevalleyQuotient
-import AlgGroups.Structure.CocharImage
-import AlgGroups.Structure.TorusCent
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CitedLinearlyReductive
 import CompleteReducibility.SurjectiveCR
 import CompleteReducibility.UnipotentConjugacy
@@ -54,11 +56,11 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
 /-- **The open cell contains a basic open set**: there is a nonzero regular function `f` such that every `g ∈ G(k)` with `f(g) ≠ 0` lies in
 `U_{-λ} P_λ`. -/
-theorem exists_ne_zero_forall_mem_cell [_root_.IsReduced A] (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+theorem exists_ne_zero_forall_mem_cell [_root_.IsReduced A] (c : Cocharacter k (Spec[k] A)) :
     ∃ f : A, f ≠ 0 ∧ ∀ g : WithConv (A →ₐ[k] k), g.ofConv f ≠ 0 →
       ∃ u ∈ uniSubgroup k k c.neg, ∃ p ∈ parSubgroup k k c, g = u * p := by
   set m := ((dynamicUnipotentScheme k A c.neg).incl ⊗ₘ
-      (dynamicParabolicScheme k A c).incl) ≫ μ[(Spec ↧A).asOver (Spec ↧k)] with hm
+      (dynamicParabolicScheme k A c).incl) ≫ μ[Spec[k] A] with hm
   have hj : IsOpenImmersion m.left := isOpenImmersion_cellMul c
   let z : baseSpec k ⟶ (dynamicUnipotentScheme k A c.neg).carrier ⊗ (dynamicParabolicScheme k A c).carrier :=
     lift (1 : Points (dynamicUnipotentScheme k A c.neg).carrier (baseSpec k))
@@ -300,7 +302,7 @@ section Core
 variable {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
 /-- `P_λ` contains a Borel subgroup which contains `U_λ`. -/
-theorem exists_borel_between (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+theorem exists_borel_between (hred : IsReductive k (Spec[k] A)) (c : Cocharacter k (Spec[k] A)) :
     ∃ I_B : Ideal A, IsBorelIdeal k A I_B ∧ dynamicParabolicIdeal k A c ≤ I_B ∧
       ∀ v ∈ uniSubgroup k k c, KillsIdeal k A I_B v := by
   obtain ⟨I_T, hT, hle⟩ := exists_isMaxTorusIdeal_dynamicLeviIdeal_le (k := k) c
@@ -326,7 +328,7 @@ theorem exists_borel_between (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧
 2. every element of `P_λ` which commutes with `c` lies in `P_{h·λ}`;
 3. if `h' ∈ h P_λ` and `h' · λ` commutes with `c` then `h'⁻¹` lies in the open cell `U_{-λ} P_λ`.
 (The point `h P_λ` of `G/P_λ` is fixed by `c` and lies in the closure of the `c`-orbit of the base point.) -/
-theorem exists_cocharConj_commute (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (c l : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+theorem exists_cocharConj_commute (hred : IsReductive k (Spec[k] A)) (c l : Cocharacter k (Spec[k] A)) :
     ∃ h : WithConv (A →ₐ[k] k),
       (∀ s, cocharEval (k := k) c s ∈ leviSubgroup k k (cocharConj h l)) ∧
       (∀ x ∈ parSubgroup k k l, x ∈ leviSubgroup k k c → x ∈ parSubgroup k k (cocharConj h l)) ∧
@@ -399,10 +401,10 @@ theorem exists_cocharConj_commute (hred : IsReductive k ((Spec ↧A).asOver (Spe
   · rw [hpar]
     have hxS : ∀ t, KillsIdeal k A (cocharImageIdeal k c) t → x * t = t * x := by
       intro t ht
-      have h1 : KillsIdeal k A (centralizerIdeal k A (cocharImageIdeal k c)) x := by
-        rw [(isTorus_and_centralizerIdeal_eq_dynamicLeviIdeal c (cocharImageIdeal k c) (mem_cocharImageIdeal c)).2, killsIdeal_levi_iff]
+      have h1 : KillsIdeal k A (centraliserIdeal k A (cocharImageIdeal k c)) x := by
+        rw [(isTorus_and_centraliserIdeal_eq_dynamicLeviIdeal c (cocharImageIdeal k c) (mem_cocharImageIdeal c)).2, killsIdeal_levi_iff]
         exact hxc
-      have h2 := (killsIdeal_centralizerIdeal_kPoints_iff k A _ x).mp h1 t ht
+      have h2 := (killsIdeal_centraliserIdeal_kPoints_iff k A _ x).mp h1 t ht
       exact mul_inv_eq_iff_eq_mul.mp h2
     obtain ⟨χ, hχ⟩ := (hτ₂ x).mp ((killsIdeal_parabolic_iff k x).mpr hx)
     have hmul : ∀ (a b : WithConv (A →ₐ[k] k)) v, τ₂.toAutHom (a * b) v = τ₂.toAutHom a (τ₂.toAutHom b v) := fun a b v => by
@@ -475,9 +477,9 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 /-- Let `H = Spec (A ⧸ J)` be a reductive closed subgroup and `Y ≤ H(k)` an `H`-completely reducible subgroup. If `d` is a cocharacter of `H` with
 `Y ≤ P_d(G)`, then `u⁻¹ Y u ≤ L_d(G)` for some `u ∈ H(k) ∩ U_d(G)`. -/
 theorem exists_conj_le_leviSubgroup_of_quotient (J : Ideal A) [J.IsHopfIdeal k]
-    (hJ : IsReductive k ((Spec ↧(A ⧸ J)).asOver (Spec ↧k))) (Y : Subgroup (WithConv ((A ⧸ J) →ₐ[k] k)))
+    (hJ : IsReductive k (Spec[k] (A ⧸ J))) (Y : Subgroup (WithConv ((A ⧸ J) →ₐ[k] k)))
     (h : IsGCompletelyReducible k (A ⧸ J) (Y.map (Spec.mapMulEquiv (R := k) (S := A ⧸ J) (T := k)).toMonoidHom))
-    (d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hd : CocharFactorsThrough J d)
+    (d : Cocharacter k (Spec[k] A)) (hd : CocharFactorsThrough J d)
     (hY : Y.map (kPointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k) J)) ≤ parSubgroup k k d) :
     ∃ u, KillsIdeal k A J u ∧ u ∈ uniSubgroup k k d ∧
       ∀ y ∈ Y.map (kPointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k) J)), u⁻¹ * y * u ∈ leviSubgroup k k d := by
@@ -498,7 +500,7 @@ theorem exists_conj_le_leviSubgroup_of_quotient (J : Ideal A) [J.IsHopfIdeal k]
     rw [hcm, map_mul, map_mul, map_inv] at this
     exact this
 
-variable (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable (c : Cocharacter k (Spec[k] A))
 
 /-- `x ∈ L_c` iff `x` commutes with all `c(s)`. -/
 lemma mem_leviSubgroup_iff_commute (x : WithConv (A →ₐ[k] k)) :
@@ -518,7 +520,7 @@ lemma mem_leviSubgroup_of_mem_parSubgroup_neg {x : WithConv (A →ₐ[k] k)} (h 
     rwa [dynCoeff_neg, neg_neg] at this
 
 /-- If `x` commutes with `c` and `σ(t) = c(t)ᵐ d(t)`, then `x ∈ U_σ` iff `x ∈ U_d`. -/
-lemma mem_uniSubgroup_iff_of_commute {d σ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {m : ℕ}
+lemma mem_uniSubgroup_iff_of_commute {d σ : Cocharacter k (Spec[k] A)} {m : ℕ}
     (hσ : ∀ t : kˣ, cocharEval (k := k) σ t = cocharEval (k := k) c t ^ m * cocharEval (k := k) d t)
     (hcd : ∀ s t : kˣ, cocharEval (k := k) c s * cocharEval (k := k) d t = cocharEval (k := k) d t * cocharEval (k := k) c s)
     {x : WithConv (A →ₐ[k] k)} (hx : x ∈ leviSubgroup k k c) : x ∈ uniSubgroup k k σ ↔ x ∈ uniSubgroup k k d := by
@@ -546,7 +548,7 @@ end Transfer
 
 section Levi
 
-variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] (c : Cocharacter k (Spec[k] A))
 
 local notation "pullL" => kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (dynamicLeviIdeal k A c))
 
@@ -557,7 +559,7 @@ lemma map_pull_le_leviSubgroup (X : Subgroup (WithConv ((A ⧸ dynamicLeviIdeal 
 
 /-- **`G`-completely reducible subgroups of `L` are `L`-completely reducible.** Here `G` is reductive, possibly disconnected, `L = L_c` is an R-Levi
 subgroup and `X ≤ L(k)` is any abstract subgroup. -/
-theorem isGCompletelyReducible_levi_of_isGCompletelyReducible (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem isGCompletelyReducible_levi_of_isGCompletelyReducible (hred : IsReductive k (Spec[k] A))
     (X : Subgroup (WithConv ((A ⧸ dynamicLeviIdeal k A c) →ₐ[k] k)))
     (hX : IsGCompletelyReducible k A ((X.map pullL).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom)) :
     IsGCompletelyReducible k (A ⧸ dynamicLeviIdeal k A c)
@@ -617,7 +619,7 @@ theorem isGCompletelyReducible_levi_of_isGCompletelyReducible (hred : IsReductiv
 
 /-- **`L`-completely reducible subgroups are `G`-completely reducible.** Here `G` is connected reductive, `L = L_c` is a Levi subgroup and `X ≤ L(k)`
 is any abstract subgroup. -/
-theorem isGCompletelyReducible_of_levi [IsDomain A] (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem isGCompletelyReducible_of_levi [IsDomain A] (hred : IsReductive k (Spec[k] A))
     (X : Subgroup (WithConv ((A ⧸ dynamicLeviIdeal k A c) →ₐ[k] k)))
     (hX : IsGCompletelyReducible k (A ⧸ dynamicLeviIdeal k A c)
       (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ dynamicLeviIdeal k A c) (T := k)).toMonoidHom)) :
@@ -668,7 +670,7 @@ theorem isGCompletelyReducible_of_levi [IsDomain A] (hred : IsReductive k ((Spec
 /-- **Levi subgroups** (Bate–Martin–Röhrle, *A geometric approach to complete reducibility*, Invent. Math. 161 (2005), Corollary 3.22, credited there
 to Serre). For `G` connected reductive, `L = L_c` a Levi subgroup and `X ≤ L(k)` an abstract subgroup, `X` is `L`-completely reducible iff it is
 `G`-completely reducible. -/
-theorem isGCompletelyReducible_levi_iff [IsDomain A] (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem isGCompletelyReducible_levi_iff [IsDomain A] (hred : IsReductive k (Spec[k] A))
     (X : Subgroup (WithConv ((A ⧸ dynamicLeviIdeal k A c) →ₐ[k] k))) :
     IsGCompletelyReducible k (A ⧸ dynamicLeviIdeal k A c)
         (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ dynamicLeviIdeal k A c) (T := k)).toMonoidHom) ↔

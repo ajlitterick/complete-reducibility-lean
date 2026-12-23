@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Kempf.RationalRep
-import AlgGroups.Structure.Lie.SubtorusWeights
 
 /-!
 # Kempf's theorem for the adjoint representation
@@ -94,7 +98,7 @@ theorem isRationalRep_Ad : IsRationalRep (AdRep k A) := by
     exact ⟨c • a, fun g => by rw [LinearMap.smul_apply, ha, map_smul]⟩
 
 /-- For the adjoint representation `leastWeight` is `minWeight`. -/
-theorem leastWeight_Ad [IsDomain A] (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) {v : PointDerivation k A} (hv : v ≠ 0) :
+theorem leastWeight_Ad [IsDomain A] (γ : Cocharacter k (Spec[k] A)) {v : PointDerivation k A} (hv : v ≠ 0) :
     leastWeight (AdRep k A) γ v = minWeight γ v := by
   classical
   have key : {n | WeightGE (AdRep k A) γ n v} = Set.Iic (minWeight γ v) := by
@@ -118,8 +122,8 @@ theorem leastWeight_Ad [IsDomain A] (γ : Cocharacter k ((Spec ↧A).asOver (Spe
         rw [map_sub, map_sum]
         simp only [pdWeightProj_comp]
         by_cases hj : j ∈ S
-        · rw [Finset.sum_ite_eq, if_pos hj, sub_self]
-        · rw [Finset.sum_ite_eq, if_neg hj, hS v j hj, sub_self]
+        · rw [Finset.sum_ite_eq, ite_eq_left hj, sub_self]
+        · rw [Finset.sum_ite_eq, ite_eq_right hj, hS v j hj, sub_self]
       refine ⟨∑ i ∈ S, Polynomial.C (f (pdWeightProj γ i v)) * Polynomial.X ^ (i - n).toNat, fun t => ?_⟩
       conv_lhs => rw [AdRep_apply, ← hsum, map_sum, map_sum]
       rw [Polynomial.eval_finsetSum, Finset.mul_sum]
@@ -137,7 +141,7 @@ theorem leastWeight_Ad [IsDomain A] (γ : Cocharacter k ((Spec ↧A).asOver (Spe
 variable [IsDomain A] {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
 /-- For `v ≠ 0` in `Lie G` the function `γ ↦ minWeight γ v` is a state function. -/
-theorem isStateFunction_minWeight (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {v : PointDerivation k A} (hv : v ≠ 0) :
+theorem isStateFunction_minWeight (hT : IsTorus k (Spec[k] (A ⧸ I))) {v : PointDerivation k A} (hv : v ≠ 0) :
     IsStateFunction I fun γ => minWeight γ v := by
   have h := isStateFunction_leastWeight I hT (isRationalRep_Ad (k := k) (A := A)) hv
   rwa [show (fun γ => leastWeight (AdRep k A) γ v) = fun γ => minWeight γ v from funext fun γ => leastWeight_Ad γ hv] at h
@@ -145,10 +149,10 @@ theorem isStateFunction_minWeight (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (S
 /-- **Kempf's theorem** for the adjoint representation (Kempf 1978, Theorem 3.4). Let `G = Spec A` be connected reductive, `T = Spec (A ⧸ I)` a maximal
 torus, `b` a positive definite integral form on `Y(T)` and `N` a conjugation-invariant length on the cocharacters of `G` with `N(γ)² = b(γ, γ)` for
 `γ ∈ Y(T)`. Then `KempfOptimal k A N`. -/
-theorem kempfOptimal_of_form (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+theorem kempfOptimal_of_form (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
     {b : LinearMap.BilinForm ℤ (CocharLattice k I)} (hbs : ∀ y z, b y z = b z y) (hb : ∀ y, y ≠ 0 → 0 < b y y)
-    {N : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)) → ℝ} (hN : IsConjInvariantLength k A N)
-    (hNb : ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hg : CocharFactorsThrough I γ),
+    {N : Cocharacter k (Spec[k] A) → ℝ} (hN : IsConjInvariantLength k A N)
+    (hNb : ∀ (γ : Cocharacter k (Spec[k] A)) (hg : CocharFactorsThrough I γ),
       N γ ^ 2 = ((b (cocharLatticeOf I γ hg) (cocharLatticeOf I γ hg) : ℤ) : ℝ)) : KempfOptimal k A N := by
   intro v hv hpos
   have hm := isStateFunction_minWeight hT.isTorus hv
@@ -179,7 +183,7 @@ theorem exists_bilinForm_weylNormSq (hT : IsMaxTorusIdeal k A I) :
   · simp only [LinearMap.mk₂_apply, weylNormSq, sqForm, pow_two]
 
 /-- **Kempf's theorem for the Weyl length.** -/
-theorem kempfOptimal_weylLength (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I) :
+theorem kempfOptimal_weylLength (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I) :
     KempfOptimal k A (weylLength hT) := by
   obtain ⟨b, hbs, hb⟩ := exists_bilinForm_weylNormSq hT
   refine kempfOptimal_of_form hred hT hbs (fun y hy => ?_) (isConjInvariantLength_weylLength hT) fun γ hγ => ?_

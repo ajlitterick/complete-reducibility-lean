@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CitedSeparability
-import CompleteReducibility.LeviCR
 import CompleteReducibility.LinearlyReductiveExtension
 import CompleteReducibility.TorusWeylCR
 
@@ -55,8 +59,8 @@ variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
 omit [IsDomain A] in
 /-- If `t ∈ T(k)` has finite order and `w` is an involution normalising `T`, then `⟨t, w⟩` is finite: it lies in `T[m] ∪ T[m]w`. -/
-theorem finite_closure_torus_involution (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {t w : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t)
-    {m : ℕ} (hm : m ≠ 0) (htm : t ^ m = 1) (hw : w ^ 2 = 1) (hwN : w ∈ normalizerPoints k I) :
+theorem finite_closure_torus_involution (hT : IsTorus k (Spec[k] (A ⧸ I))) {t w : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t)
+    {m : ℕ} (hm : m ≠ 0) (htm : t ^ m = 1) (hw : w ^ 2 = 1) (hwN : w ∈ normaliserPoints k I) :
     ((Subgroup.closure {t, w} : Subgroup (WithConv (A →ₐ[k] k))) : Set (WithConv (A →ₐ[k] k))).Finite := by
   have hww : w * w = 1 := by rw [← pow_two, hw]
   have hwi : w⁻¹ = w := inv_eq_iff_mul_eq_one.2 hww
@@ -72,7 +76,7 @@ theorem finite_closure_torus_involution (hT : IsTorus k ((Spec ↧(A ⧸ I)).asO
     exact (Set.finite_range fun s : {t : killSubgroup (k := k) I // t ^ m = 1} => (s.1 : WithConv (A →ₐ[k] k))).subset
       fun s hs => ⟨⟨⟨s, hs.1⟩, Subtype.ext hs.2⟩, rfl⟩
   have hFw : ∀ s ∈ F, w * s * w ∈ F := fun s hs => by
-    have h1 := ((mem_normalizerPoints_iff I w).1 hwN s ((mem_killSubgroup_iff I s).1 hs.1)).1
+    have h1 := ((mem_normaliserPoints_iff I w).1 hwN s ((mem_killSubgroup_iff I s).1 hs.1)).1
     have h2 : (w * s * w⁻¹) ^ m = 1 := by rw [conj_pow, hs.2, mul_one, mul_inv_cancel]
     rw [hwi] at h1 h2
     exact ⟨(mem_killSubgroup_iff I _).2 h1, h2⟩
@@ -107,7 +111,7 @@ theorem finite_closure_torus_involution (hT : IsTorus k ((Spec ↧(A ⧸ I)).asO
   · exact Or.inr ⟨x * w, h, by change x * w * w = x; rw [mul_assoc, hww, mul_one]⟩
 
 /-- In characteristic `2` the element `x_α(1) x_{-α}(-d) x_α(1)` has square `1`, for every `d`. -/
-theorem steinM_one_sq_eq_one_of_two (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I) (h2 : (2 : k) = 0) {α : CharLattice k I}
+theorem steinM_one_sq_eq_one_of_two (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I) (h2 : (2 : k) = 0) {α : CharLattice k I}
     (hα : α ∈ rootSet I hT.isTorus) (d : k) : steinM I hred hT hα d 1 ^ 2 = 1 := by
   have h : ∀ {β : CharLattice k I} (hβ : β ∈ rootSet I hT.isTorus) (a : k), rootPt I hred hT hβ a * rootPt I hred hT hβ a = 1 := fun hβ a => by
     rw [← rootPt_add, ← two_mul, h2, zero_mul, rootPt_zero]
@@ -121,10 +125,10 @@ theorem steinM_one_sq_eq_one_of_two (hred : IsReductive k ((Spec ↧A).asOver (S
 
 /-- **`⟨α^∨(ζ), n_α(1)⟩` is `G`-completely reducible**, for `G` connected reductive with root system of type `G₂` in characteristic `2`, `α` a short simple root and
 `ζ` of order `3`. Neither that `G` is semisimple nor any normalisation of the root map of `-α` is assumed, only that `n_α(1)` normalises `T`. -/
-theorem isGCompletelyReducible_coxeterS3_of_isG2Base (h2 : (2 : k) = 0) (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+theorem isGCompletelyReducible_coxeterS3_of_isG2Base (h2 : (2 : k) = 0) (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
     {B : (reductiveRootDatum I hred hT).Base} {i j : rootSet I hT.isTorus} (hB : RootPairing.G2.IsG2Base B i j)
-    {d : k} (hm : steinM I hred hT i.2 d 1 ∈ normalizerPoints k I) {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
-    (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot i.1) {ζ : kˣ} (hζ : orderOf ζ = 3) :
+    {d : k} (hm : steinM I hred hT i.2 d 1 ∈ normaliserPoints k I) {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
+    (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot i.1) {ζ : kˣ} (hζ : orderOf ζ = 3) :
     IsGCompletelyReducible k A ((Subgroup.closure {cocharEval (k := k) γ ζ, steinM I hred hT i.2 d 1}).map
       (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
   obtain ⟨lam, hlam, hi, hj⟩ := exists_cochar_G2_levi I hred hT hB
@@ -138,9 +142,9 @@ theorem isGCompletelyReducible_coxeterS3_of_isG2Base (h2 : (2 : k) = 0) (hred : 
     have h'' : ζ ^ 2 = 1 := Units.ext (by simpa using h')
     exact pow_ne_one_of_lt_orderOf (by norm_num) (by rw [hζ]; norm_num) h''
   have hγi : cocharLatticeOf I γ hγ i.1 = 2 := by
-    rw [hγα]; exact (rootDatum I hred hT (hasReflections I hred hT)).coroot_self i.2
+    rw [hγα]; exact (weylRootDatum I hred hT).coroot_self i.2
   refine isGCompletelyReducible_of_torus_of_weyl I hred hT hlam (cocharEval_kills I γ hγ ζ) (fun α hα hα0 => ?_) (m := 3) (by norm_num) h3 ht3 hm
-    (steinM_mem_leviSubgroup_of_eq_zero I hred hT i.2 hlam hi d 1) leviSubgroupCR
+    (steinM_mem_leviSubgroup_of_eq_zero I hred hT i.2 hlam hi d 1)
     (isZariskiClosedPoints_of_finite_aux _ (finite_closure_torus_involution I hT.isTorus (cocharEval_kills I γ hγ ζ) (m := 3) (by norm_num) ht3
       (steinM_one_sq_eq_one_of_two I hred hT h2 i.2 d) hm))
   rw [torusPtChar_cocharEval I γ hγ ζ α]

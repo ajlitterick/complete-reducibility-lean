@@ -1,6 +1,10 @@
-import AlgGroups.Structure.SimpleFactors.Generation
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.SL2Diff
-import AlgGroups.Structure.SubgroupRankBound
+import AlgGroups.Structure.Subgroups.SubgroupRankBound
 
 /-!
 # Groups of rank one are images of `SL₂`
@@ -21,7 +25,7 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
 /-- If `T` has dimension at most one, there are at most two roots `±α`. -/
-theorem eq_or_eq_neg_of_finrank_charLattice_le_one (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+theorem eq_or_eq_neg_of_finrank_charLattice_le_one (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
     (h1 : Module.finrank ℤ (CharLattice k I) ≤ 1) {α β : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     (hβ : β ∈ rootSet I hT.isTorus) : β = α ∨ β = -α := by
   have := moduleFinite_charLattice I hT.isTorus
@@ -43,7 +47,7 @@ theorem eq_or_eq_neg_of_finrank_charLattice_le_one (hred : IsReductive k ((Spec 
     (by rw [neg_smul, eq_neg_iff_add_eq_zero, add_comm]; exact hst)
 
 /-- **A perfect connected reductive group of rank at most one is an image of `SL₂`.** -/
-theorem exists_sl2_surjective_of_finrank_charLattice_le_one (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_sl2_surjective_of_finrank_charLattice_le_one (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) (h1 : Module.finrank ℤ (CharLattice k I) ≤ 1) (hD : derivedPoints k A = ⊤)
     [Nontrivial (WithConv (A →ₐ[k] k))] :
     ∃ φ : A →ₐc[k] SLHopf k (Fin 2), Function.Surjective (kPointsPullHom φ) := by
@@ -60,7 +64,7 @@ theorem exists_sl2_surjective_of_finrank_charLattice_le_one (hred : IsReductive 
     exact bot_ne_top hD
   obtain ⟨c, hc0, -, -, hsl⟩ := exists_sl2Hom I hred hT hα
   obtain ⟨γ, hγ, hγα⟩ := exists_cocharLatticeOf_eq I hT.isTorus
-    ((rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+    ((weylRootDatum I hred hT).coroot α)
   obtain ⟨φ, hx, hy, -⟩ := hsl γ hγ hγα
   refine ⟨φ, ?_⟩
   rw [← MonoidHom.range_eq_top, eq_top_iff, ← hD, rootElements, Subgroup.closure_le]

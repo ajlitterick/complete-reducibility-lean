@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.MatrixGroup.Reductive
-import AlgGroups.Structure.ReductiveDecomposition
+import AlgGroups.Structure.Radical.ReductiveDecomposition
 import Mathlib.LinearAlgebra.Eigenspace.Pi
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import ReductiveReps.ScalarExtension
@@ -118,7 +123,7 @@ variable [Algebra.FiniteType k A] [IsDomain A]
 for `[G, G]` is semisimple for `G`: the radical is a central torus, and `G` acts on each of its weight spaces as
 `[G, G]` does, up to scalars. -/
 theorem Comodule.isSemisimpleRepresentation_of_derivedPoints
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) [FiniteDimensional k V] (ρ : Comodule k A V)
+    (hred : IsReductive k (Spec[k] A)) [FiniteDimensional k V] (ρ : Comodule k A V)
     (h : (ρ.rep.restrict (derivedPoints k A)).IsSemisimpleRepresentation) : ρ.rep.IsSemisimpleRepresentation := by
   let f : radicalPoints k A → Module.End k V := fun z => ρ.rep z
   have hss : ∀ z, (f z).IsSemisimple := by
@@ -150,7 +155,7 @@ theorem Comodule.isSemisimpleRepresentation_of_derivedPoints
     rw [← radicalPoints_central hred d hz, map_mul, mul_apply_eq_comp, hz', map_smul]
 
 /-- **A connected semisimple group has no nontrivial characters**, even as an abstract group. -/
-theorem eq_one_of_radicalIdeal_eq_ker_counit (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem eq_one_of_radicalIdeal_eq_ker_counit (hred : IsReductive k (Spec[k] A))
     (hrad : radicalIdeal k A = RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom) {C : Type*} [CommGroup C]
     (χ : WithConv (A →ₐ[k] k) →* C) : χ = 1 := by
   have hR : radicalPoints k A = ⊥ := by

@@ -1,10 +1,14 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootDatum.CorootOfRoots
-import AlgGroups.Structure.SimplyConnected
+import AlgGroups.Structure.RootDatum.SimplyConnected
 import AlgGroups.RootData.ClassicalRoots
-import AlgGroups.RootData.DynkinClassification
 
 /-!
-# The root datum of a group whose roots match a classical model
+# The root datum of a group whose roots match a lattice model
 
 Let `G = Spec A` be a connected reductive group with maximal torus `T = Spec (A ⧸ I)`, and suppose
 that under some isomorphism `φ : X(T) ≃ ℤ^n` the root set of `(G, T)` is carried onto the root set
@@ -17,7 +21,8 @@ that under some isomorphism `φ : X(T) ≃ ℤ^n` the root set of `(G, T)` is ca
   `RootPairing.Base.mkOfPairwiseLEZero`;
 * `IsSimplyConnected` holds as soon as the model coroots span `ℤ^n`.
 
-The model side is packaged as `ClassicalRoots.Model n t`.  Instances: `Model.B n`, `Model.C n`,
+This is proved for a `LatticeModel n t`, in which the coroots are part of the data. The classical models are packaged as
+`ClassicalRoots.Model n t`, with `Model.toLatticeModel`.  Instances: `Model.B n`, `Model.C n`,
 `Model.D n` (`4 ≤ n`).
 
 Neither `IsOfDynkinType` nor `IsSimplyConnected` depends on a choice of maximal torus in the sense
@@ -422,7 +427,7 @@ section Transfer
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {n : ℕ} {t : SimpleDynkinType}
 
 /-- The cocharacter `x ↦ φ x ⬝ w` of `T`, for a vector `w ∈ ℤ^n`. -/
@@ -465,63 +470,80 @@ lemma dotChar_mem_span (φ : CharLattice k I ≃+ (Fin n → ℤ)) {T : Set (Fin
       rw [dotProduct_smul]
     rw [this]; exact Submodule.smul_mem _ m ha
 
-variable (M : ClassicalRoots.Model n t) (φ : CharLattice k I ≃+ (Fin n → ℤ))
+section LatticeModel
+
+/-- A finite root system in `ℤ^n` with a base of type `t`. -/
+structure LatticeModel (n : ℕ) (t : SimpleDynkinType) where
+  /-- The root set. -/
+  Φ : Set (Fin n → ℤ)
+  /-- The coroots, as vectors for the dot product. -/
+  cor : (Fin n → ℤ) → Fin n → ℤ
+  /-- The simple roots. -/
+  simple : Fin n → Fin n → ℤ
+  /-- The indexing of the simple roots by the nodes of the Dynkin diagram of `t`. -/
+  e : Fin t.rank ≃ Fin n
+  refl_mem : ∀ v ∈ Φ, ∀ x ∈ Φ, x - (x ⬝ᵥ cor v) • v ∈ Φ
+  pairing_self : ∀ v ∈ Φ, v ⬝ᵥ cor v = 2
+  span : ∀ x : Fin n → ℤ, ∃ m : ℤ, m ≠ 0 ∧ m • x ∈ Submodule.span ℤ Φ
+  simple_mem : ∀ i, simple i ∈ Φ
+  simple_li : LinearIndependent ℤ simple
+  pairing_simple_le : ∀ i j, i ≠ j → simple i ⬝ᵥ cor (simple j) ≤ 0
+  mem_span_simple : ∀ v ∈ Φ, v ∈ Submodule.span ℤ (Set.range simple)
+  coroot_mem_span : ∀ v ∈ Φ, cor v ∈ Submodule.span ℤ (Set.range fun i => cor (simple i))
+  cartan : ∀ i j, simple (e i) ⬝ᵥ cor (simple (e j)) = t.cartanMatrix i j
+
+variable (M : LatticeModel n t) (φ : CharLattice k I ≃+ (Fin n → ℤ))
 
 /-- If `φ` carries the root set onto the model, the root set is the preimage of the model. -/
-lemma rootSet_eq_preimage_of_image_eq (hΦ : φ '' rootSet I hT.isTorus = M.Φ) :
+lemma LatticeModel.rootSet_eq_preimage_of_image_eq (hΦ : φ '' rootSet I hT.isTorus = M.Φ) :
     rootSet I hT.isTorus = φ ⁻¹' M.Φ := by
   rw [← hΦ]; exact (φ.injective.preimage_image _).symm
 
 /-- **The coroots of `reductiveRootDatum` are the model coroots.**  If an isomorphism
-`φ : X(T) ≃ ℤ^n` carries the root set of `(G, T)` onto the root set of the classical model `M`, then
+`φ : X(T) ≃ ℤ^n` carries the root set of `(G, T)` onto the root set of the model `M`, then
 `α^∨(x) = φ x ⬝ coroot (φ α)`. -/
-theorem reductiveRootDatum_coroot_eq_dot (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
+theorem LatticeModel.reductiveRootDatum_coroot_eq_dot (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
     (α : rootSet I hT.isTorus) :
-    (reductiveRootDatum I hred hT).coroot α = dotChar I φ (coroot (φ α.1)) := by
-  have hpre := rootSet_eq_preimage_of_image_eq I hT M φ hΦ
+    (reductiveRootDatum I hred hT).coroot α = dotChar I φ (M.cor (φ α.1)) := by
+  have hpre := LatticeModel.rootSet_eq_preimage_of_image_eq I hT M φ hΦ
   have hαΦ : φ α.1 ∈ M.Φ := by rw [← hΦ]; exact ⟨α.1, α.2, rfl⟩
   have hspan : ∀ x : CharLattice k I, ∃ m : ℤ, m ≠ 0 ∧ m • x ∈ Submodule.span ℤ (φ ⁻¹' M.Φ) := by
     intro x
-    refine ⟨2, two_ne_zero, ?_⟩
-    have h2 : (2 : ℤ) • φ x ∈ Submodule.span ℤ M.Φ := by
-      rw [← sum_smul_eps (φ x), Finset.smul_sum]
-      refine Submodule.sum_mem _ fun i _ => ?_
-      have := Submodule.smul_mem (Submodule.span ℤ M.Φ) (φ x i) (M.two_eps_mem i)
-      convert this using 1
-      module
+    obtain ⟨m, hm, h2⟩ := M.span (φ x)
+    refine ⟨m, hm, ?_⟩
     have := symm_mem_span I φ (S := φ ⁻¹' M.Φ) (T := M.Φ)
       (fun w hw => Submodule.subset_span (by simpa using hw)) _ h2
-    have e : φ.symm ((2 : ℤ) • φ x) = (2 : ℤ) • x := by rw [map_zsmul, AddEquiv.symm_apply_apply]
+    have e : φ.symm (m • φ x) = m • x := by rw [map_zsmul, AddEquiv.symm_apply_apply]
     rwa [e] at this
-  have ha : dotChar I φ (coroot (φ α.1)) α.1 = 2 := M.pairing_self _ hαΦ
-  have hma : Set.MapsTo (fun x => x - dotChar I φ (coroot (φ α.1)) x • α.1)
+  have ha : dotChar I φ (M.cor (φ α.1)) α.1 = 2 := M.pairing_self _ hαΦ
+  have hma : Set.MapsTo (fun x => x - dotChar I φ (M.cor (φ α.1)) x • α.1)
       (φ ⁻¹' M.Φ) (φ ⁻¹' M.Φ) := by
     intro x hx
-    have : φ (x - dotChar I φ (coroot (φ α.1)) x • α.1) = reflect (φ α.1) (φ x) := by
-      simp [reflect, pairing, map_zsmul]
+    have : φ (x - dotChar I φ (M.cor (φ α.1)) x • α.1) = φ x - (φ x ⬝ᵥ M.cor (φ α.1)) • φ α.1 := by
+      simp [map_zsmul]
     show φ _ ∈ M.Φ
     rw [this]
     exact M.refl_mem _ hαΦ _ hx
   exact (reductiveRootDatum_coroot_eq_of_mapsTo I hred hT (φ ⁻¹' M.Φ) hpre hspan
-    (α := α.1) (a := dotChar I φ (coroot (φ α.1))) hαΦ ha hma).symm
+    (α := α.1) (a := dotChar I φ (M.cor (φ α.1))) hαΦ ha hma).symm
 
 /-- The pairing of `reductiveRootDatum` is the model pairing. -/
-theorem reductiveRootDatum_pairing_eq_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
+theorem LatticeModel.reductiveRootDatum_pairing_eq_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
     (α β : rootSet I hT.isTorus) :
-    (reductiveRootDatum I hred hT).pairing α β = pairing (φ α.1) (φ β.1) := by
-  rw [reductiveRootDatum_pairing_eq_coroot_root, reductiveRootDatum_coroot_eq_dot I hred hT M φ hΦ]
+    (reductiveRootDatum I hred hT).pairing α β = φ α.1 ⬝ᵥ M.cor (φ β.1) := by
+  rw [reductiveRootDatum_pairing_eq_coroot_root, LatticeModel.reductiveRootDatum_coroot_eq_dot I hred hT M φ hΦ]
   rfl
 
 /-- **Dynkin type from a model.**  If `φ : X(T) ≃ ℤ^n` carries the root set of `(G, T)` onto the root
-set of a classical model `M` of type `t`, then `(G, T)` is of Dynkin type `t`. -/
-theorem isOfDynkinType_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ) :
+set of a model `M` of type `t`, then `(G, T)` is of Dynkin type `t`. -/
+theorem LatticeModel.isOfDynkinType_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ) :
     IsOfDynkinType I hred hT t := by
   classical
   have : (reductiveRootDatum I hred hT).IsCrystallographic :=
     isCrystallographic_reductiveRootDatum I hred hT
   have : Finite (rootSet I hT.isTorus) := finite_rootSet_subtype I hT
   set P := reductiveRootDatum I hred hT with hP
-  have hpre := rootSet_eq_preimage_of_image_eq I hT M φ hΦ
+  have hpre := LatticeModel.rootSet_eq_preimage_of_image_eq I hT M φ hΦ
   have hmem : ∀ i, φ.symm (M.simple i) ∈ rootSet I hT.isTorus := fun i => by
     rw [hpre]; show φ (φ.symm _) ∈ M.Φ
     rw [AddEquiv.apply_symm_apply]; exact M.simple_mem i
@@ -549,15 +571,15 @@ theorem isOfDynkinType_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ) :
     have h1 : P.pairingIn ℤ (sIdx a) (sIdx b) = P.pairing (sIdx a) (sIdx b) := by
       have := P.algebraMap_pairingIn ℤ (sIdx a) (sIdx b)
       simpa using this
-    rw [h1, reductiveRootDatum_pairing_eq_model I hred hT M φ hΦ, hφs, hφs]
+    rw [h1, LatticeModel.reductiveRootDatum_pairing_eq_model I hred hT M φ hΦ, hφs, hφs]
     exact M.pairing_simple_le a b hab
   have h₂ : ∀ i, P.coroot i ∈ Submodule.span ℤ (P.coroot '' (s : Set (rootSet I hT.isTorus))) := by
     intro i
-    rw [reductiveRootDatum_coroot_eq_dot I hred hT M φ hΦ]
+    rw [LatticeModel.reductiveRootDatum_coroot_eq_dot I hred hT M φ hΦ]
     refine dotChar_mem_span I φ ?_ _ (M.coroot_mem_span _ (hα i))
     rintro _ ⟨a, rfl⟩
     refine Submodule.subset_span ⟨sIdx a, by simp [s], ?_⟩
-    rw [reductiveRootDatum_coroot_eq_dot I hred hT M φ hΦ, hφs]
+    rw [LatticeModel.reductiveRootDatum_coroot_eq_dot I hred hT M φ hΦ, hφs]
   have h₃ : ∀ i, P.root i ∈ Submodule.span ℤ (P.root '' (s : Set (rootSet I hT.isTorus))) := by
     intro i
     have := symm_mem_span I φ (T := Set.range M.simple)
@@ -582,12 +604,12 @@ theorem isOfDynkinType_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ) :
       P.pairing (sIdx (M.e i)) (sIdx (M.e j)) := by
     have := P.algebraMap_pairingIn ℤ (sIdx (M.e i)) (sIdx (M.e j))
     simpa using this
-  rw [h1, reductiveRootDatum_pairing_eq_model I hred hT M φ hΦ, hφs, hφs]
+  rw [h1, LatticeModel.reductiveRootDatum_pairing_eq_model I hred hT M φ hΦ, hφs, hφs]
 
-/-- **Simple connectedness from a model.**  Under the hypotheses of `isOfDynkinType_of_model`, if
+/-- **Simple connectedness from a model.**  Under the hypotheses of `LatticeModel.isOfDynkinType_of_model`, if
 the model coroots span `ℤ^n` then `G` is simply connected. -/
-theorem isSimplyConnected_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
-    (hcor : Submodule.span ℤ (coroot '' M.Φ) = ⊤) : IsSimplyConnected I hred hT := by
+theorem LatticeModel.isSimplyConnected_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
+    (hcor : Submodule.span ℤ (M.cor '' M.Φ) = ⊤) : IsSimplyConnected I hred hT := by
   unfold IsSimplyConnected
   rw [eq_top_iff]
   intro y _
@@ -606,13 +628,70 @@ theorem isSimplyConnected_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
   refine dotChar_mem_span I φ ?_ w (by rw [hcor]; trivial)
   rintro _ ⟨β, hβ, rfl⟩
   have hαmem : φ.symm β ∈ rootSet I hT.isTorus := by
-    rw [rootSet_eq_preimage_of_image_eq I hT M φ hΦ]
+    rw [LatticeModel.rootSet_eq_preimage_of_image_eq I hT M φ hΦ]
     show φ (φ.symm β) ∈ M.Φ
     rwa [AddEquiv.apply_symm_apply]
-  have := reductiveRootDatum_coroot_eq_dot I hred hT M φ hΦ ⟨φ.symm β, hαmem⟩
+  have := LatticeModel.reductiveRootDatum_coroot_eq_dot I hred hT M φ hΦ ⟨φ.symm β, hαmem⟩
   simp only [AddEquiv.apply_symm_apply] at this
   rw [← this]
   exact Submodule.subset_span ⟨_, rfl⟩
+
+end LatticeModel
+
+/-- A classical model, as a lattice model with the coroots of `ClassicalRoots`. -/
+def _root_.ClassicalRoots.Model.toLatticeModel (M : ClassicalRoots.Model n t) : LatticeModel n t where
+  Φ := M.Φ
+  cor := coroot
+  simple := M.simple
+  e := M.e
+  refl_mem := M.refl_mem
+  pairing_self := M.pairing_self
+  span x := by
+    refine ⟨2, two_ne_zero, ?_⟩
+    rw [← sum_smul_eps x, Finset.smul_sum]
+    refine Submodule.sum_mem _ fun i _ => ?_
+    have := Submodule.smul_mem (Submodule.span ℤ M.Φ) (x i) (M.two_eps_mem i)
+    convert this using 1
+    module
+  simple_mem := M.simple_mem
+  simple_li := M.simple_li
+  pairing_simple_le := M.pairing_simple_le
+  mem_span_simple := M.mem_span_simple
+  coroot_mem_span := M.coroot_mem_span
+  cartan := M.cartan
+
+variable (M : ClassicalRoots.Model n t) (φ : CharLattice k I ≃+ (Fin n → ℤ))
+
+/-- If `φ` carries the root set onto the model, the root set is the preimage of the model. -/
+lemma rootSet_eq_preimage_of_image_eq (hΦ : φ '' rootSet I hT.isTorus = M.Φ) :
+    rootSet I hT.isTorus = φ ⁻¹' M.Φ :=
+  LatticeModel.rootSet_eq_preimage_of_image_eq I hT M.toLatticeModel φ hΦ
+
+/-- **The coroots of `reductiveRootDatum` are the model coroots.**  If an isomorphism
+`φ : X(T) ≃ ℤ^n` carries the root set of `(G, T)` onto the root set of the classical model `M`, then
+`α^∨(x) = φ x ⬝ coroot (φ α)`. -/
+theorem reductiveRootDatum_coroot_eq_dot (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
+    (α : rootSet I hT.isTorus) :
+    (reductiveRootDatum I hred hT).coroot α = dotChar I φ (coroot (φ α.1)) :=
+  LatticeModel.reductiveRootDatum_coroot_eq_dot I hred hT M.toLatticeModel φ hΦ α
+
+/-- The pairing of `reductiveRootDatum` is the model pairing. -/
+theorem reductiveRootDatum_pairing_eq_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
+    (α β : rootSet I hT.isTorus) :
+    (reductiveRootDatum I hred hT).pairing α β = pairing (φ α.1) (φ β.1) :=
+  LatticeModel.reductiveRootDatum_pairing_eq_model I hred hT M.toLatticeModel φ hΦ α β
+
+/-- **Dynkin type from a model.**  If `φ : X(T) ≃ ℤ^n` carries the root set of `(G, T)` onto the root
+set of a classical model `M` of type `t`, then `(G, T)` is of Dynkin type `t`. -/
+theorem isOfDynkinType_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ) :
+    IsOfDynkinType I hred hT t :=
+  LatticeModel.isOfDynkinType_of_model I hred hT M.toLatticeModel φ hΦ
+
+/-- **Simple connectedness from a model.**  Under the hypotheses of `isOfDynkinType_of_model`, if
+the model coroots span `ℤ^n` then `G` is simply connected. -/
+theorem isSimplyConnected_of_model (hΦ : φ '' rootSet I hT.isTorus = M.Φ)
+    (hcor : Submodule.span ℤ (coroot '' M.Φ) = ⊤) : IsSimplyConnected I hred hT :=
+  LatticeModel.isSimplyConnected_of_model I hred hT M.toLatticeModel φ hΦ hcor
 
 /-- Type `B_n`: if `φ : X(T) ≃ ℤ^n` carries the root set onto `Φ_B`, then `(G, T)` has type `B_n`. -/
 theorem isOfDynkinType_B_of_rootSet (hn : 1 ≤ n) (φ : CharLattice k I ≃+ (Fin n → ℤ))

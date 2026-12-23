@@ -1,4 +1,8 @@
-import AlgGroups.Structure.Classical.OrthogonalMaxTorus
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Classical.Types
 import AlgGroups.Structure.RootSubgroups.SL2Triple
 import CompleteReducibility.CitedClassical
@@ -784,19 +788,19 @@ theorem kills_pull (y : WithConv ((GLHopf k n ⧸ I) →ₐ[k] k)) : KillsIdeal 
 /-- If `V` is semisimple for a group `K'` of isometries, then `K'` is completely reducible in `H = Spec (GLHopf k n ⧸ I)`. -/
 theorem crInClosed_of_crInGL (h2 : (2 : k) ≠ 0) (hnd : B.Nondegenerate) (hε : ∀ v w, B v w = ε * B w v)
     (hiso : ∀ x, KillsIdeal k (GLHopf k n) I x → Isom B (pointMatrix x))
-    (hco : ∀ c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k)), (∀ t, Isom B (pointMatrix (cocharEval c t))) →
+    (hco : ∀ c : Cocharacter k (Spec[k] (GLHopf k n)), (∀ t, Isom B (pointMatrix (cocharEval c t))) →
       CocharFactorsThrough I c)
     (K' : Ideal (GLHopf k n ⧸ I)) [K'.IsHopfIdeal k] (hcr : IsCRInGL k n I K') : IsCRInClosed k n I K' := by
   intro d hd
   obtain ⟨c, hc, rfl⟩ : ∃ c hc, cocharRestrict I c hc = d :=
     ⟨_, _, cocharRestrict_cocharOfQuotient I d (cocharFactorsThrough_cocharOfQuotient_self I d)⟩
   obtain ⟨g, ν, rfl⟩ := exists_diag c
-  have hpar : ∀ (c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+  have hpar : ∀ (c : Cocharacter k (Spec[k] (GLHopf k n))) (hc : CocharFactorsThrough I c)
       (y : WithConv ((GLHopf k n ⧸ I) →ₐ[k] k)),
       Spec.mapMulEquiv y ∈ dynamicParabolic k _ (cocharRestrict I c hc) ↔ pull y ∈ parSubgroup k k c := fun c hc y => by
     rw [mem_dynamicParabolic_mapMulEquiv_iff, ← killsIdeal_parabolic_iff, ← map_mk_dynamicParabolicIdeal, killsIdeal_map_mk_iff,
       killsIdeal_parabolic_iff]
-  have hlev : ∀ (c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+  have hlev : ∀ (c : Cocharacter k (Spec[k] (GLHopf k n))) (hc : CocharFactorsThrough I c)
       (y : WithConv ((GLHopf k n ⧸ I) →ₐ[k] k)),
       Spec.mapMulEquiv y ∈ dynamicLevi k _ (cocharRestrict I c hc) ↔ pull y ∈ leviSubgroup k k c := fun c hc y => by
     rw [mem_dynamicLevi_mapMulEquiv_iff, ← killsIdeal_levi_iff, ← map_mk_dynamicLeviIdeal, killsIdeal_map_mk_iff,
@@ -879,9 +883,9 @@ theorem crInClosed_of_crInGL (h2 : (2 : k) ≠ 0) (hnd : B.Nondegenerate) (hε :
 /-- If a group `K'` of isometries is completely reducible in `H = Spec (GLHopf k n ⧸ I)`, `H` reductive, then `V` is semisimple. -/
 theorem crInGL_of_crInClosed (h2 : (2 : k) ≠ 0) (hnd : B.Nondegenerate) (hε : ∀ v w, B v w = ε * B w v)
     (hiso : ∀ x, KillsIdeal k (GLHopf k n) I x → Isom B (pointMatrix x))
-    (hco : ∀ c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k)), (∀ t, Isom B (pointMatrix (cocharEval c t))) →
+    (hco : ∀ c : Cocharacter k (Spec[k] (GLHopf k n)), (∀ t, Isom B (pointMatrix (cocharEval c t))) →
       CocharFactorsThrough I c)
-    (hred : IsReductive k ((Spec ↧(GLHopf k n ⧸ I)).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] (GLHopf k n ⧸ I)))
     (K' : Ideal (GLHopf k n ⧸ I)) [K'.IsHopfIdeal k] (hcr : IsCRInClosed k n I K') : IsCRInGL k n I K' := by
   have mo : ∀ {N : Submodule k (n → k)} {x}, x ∈ B.orthogonal N ↔ ∀ y ∈ N, B y x = 0 := LinearMap.BilinForm.mem_orthogonal_iff
   let Stab : Submodule k (n → k) → Prop := fun N => ∀ y ∈ killSubgroup K', ∀ w ∈ N, pointMatrix (pull y) *ᵥ w ∈ N
@@ -1029,7 +1033,7 @@ theorem isom_of_kills_spIdeal (ω : LinearMap.BilinForm k (n → k)) (x : WithCo
   exact h1
 
 /-- A cocharacter with values in `S ≤ GL_n(k)` factors through the closure of `S`. -/
-theorem factors_of_mem {S : Subgroup (Matrix.GeneralLinearGroup n k)} (c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k)))
+theorem factors_of_mem {S : Subgroup (Matrix.GeneralLinearGroup n k)} (c : Cocharacter k (Spec[k] (GLHopf k n)))
     (h : ∀ t, GLHopf.pointsEquiv k k n (cocharEval c t) ∈ S) : CocharFactorsThrough (matrixGroupIdeal k n S) c := by
   rw [cocharFactorsThrough_iff_forall_cocharEval]
   intro t
@@ -1042,7 +1046,7 @@ theorem sp_iff (h2 : (2 : k) ≠ 0) (ω : LinearMap.BilinForm k (n → k)) (hω 
     (K' : Ideal (GLHopf k n ⧸ spIdeal k n ω)) [K'.IsHopfIdeal k] :
     IsCRInClosed k n (spIdeal k n ω) K' ↔ IsCRInGL k n (spIdeal k n ω) K' := by
   have hε : ∀ v w, ω v w = (-1) * ω w v := fun v w => by rw [neg_one_mul, hω.neg_eq]
-  have hco : ∀ c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k)), (∀ t, Isom ω (pointMatrix (cocharEval c t))) →
+  have hco : ∀ c : Cocharacter k (Spec[k] (GLHopf k n)), (∀ t, Isom ω (pointMatrix (cocharEval c t))) →
       CocharFactorsThrough (spIdeal k n ω) c := fun c hc => factors_of_mem c fun t vs => by
     have := hc t (vs 0) (vs 1)
     rw [← pm_eq] at this; exact this
@@ -1066,7 +1070,7 @@ theorem isom_of_kills_soIdeal (q : QuadraticForm k (n → k)) (x : WithConv (GLH
   rw [QuadraticMap.polar, ← Matrix.mulVec_add, hq, hq, hq]; rfl
 
 /-- A cocharacter of `O(q)` is one of `SO(q)`. -/
-theorem factors_so (q : QuadraticForm k (n → k)) (c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k)))
+theorem factors_so (q : QuadraticForm k (n → k)) (c : Cocharacter k (Spec[k] (GLHopf k n)))
     (h : CocharFactorsThrough (oIdeal k n q) c) : CocharFactorsThrough (soIdeal k n q) c := by
   have e : ∀ a, (cocharBialgHom c).toAlgHom a = cocharAlg k c a := fun a => AlgHom.congr_fun (cocharBialgHom_toAlgHom c) a
   have h1 := matrixIdentityIdeal_le_ker_of_bialgHom (oGroup k n q) (cocharBialgHom c) fun a ha => (e a).trans (h a ha)
@@ -1079,7 +1083,7 @@ theorem so_iff (h2 : (2 : k) ≠ 0) (q : QuadraticForm k (n → k)) (hnd : q.pol
     IsCRInClosed k n (soIdeal k n q) K' ↔ IsCRInGL k n (soIdeal k n q) K' := by
   have hε : ∀ v w, q.polarBilin v w = 1 * q.polarBilin w v := fun v w => by
     rw [one_mul]; exact QuadraticMap.polar_comm q v w
-  have hco : ∀ c : Cocharacter k ((Spec ↧(GLHopf k n)).asOver (Spec ↧k)),
+  have hco : ∀ c : Cocharacter k (Spec[k] (GLHopf k n)),
       (∀ t, Isom q.polarBilin (pointMatrix (cocharEval c t))) → CocharFactorsThrough (soIdeal k n q) c := fun c hc => by
     refine factors_so q c (factors_of_mem c fun t => (Orth.mem_oGroup_iff q _).2 fun v => ?_)
     have h1 := hc t v v

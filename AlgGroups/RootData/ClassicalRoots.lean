@@ -1,4 +1,8 @@
-import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.LinearAlgebra.Span.Basic
 import AlgGroups.RootData.DynkinClassification
@@ -239,7 +243,7 @@ lemma reflect_eq_sp_of_isLong {v : Fin n → ℤ} (hv : IsLong v) :
   · funext x m
     have hs2 := sq_of_isSign hs; have ht2 := sq_of_isSign ht
     simp only [reflect, pairing, coroot_long hij hs ht, sp]
-    simp only [dotProduct_add, dotProduct_smul, dot_eps, smul_eq_mul, Pi.sub_apply, Pi.smul_apply,
+    simp only [dotProduct_add, dotProduct_smul, smul_eq_mul, Pi.sub_apply, Pi.smul_apply,
       Pi.add_apply, eps]
     by_cases hmi : m = i
     · subst hmi; simp [hij, Equiv.swap_apply_left]; linear_combination (-(x m)) * hs2
@@ -259,7 +263,7 @@ lemma reflect_eq_sp_of_isShort {v : Fin n → ℤ} (hv : IsShort v ∨ IsDouble 
     · funext x m
       have hs2 := sq_of_isSign hs
       simp only [reflect, pairing, coroot_short i hs, sp]
-      simp only [dotProduct_smul, dot_eps, smul_eq_mul, Pi.sub_apply, Pi.smul_apply, eps]
+      simp only [dotProduct_smul, smul_eq_mul, Pi.sub_apply, Pi.smul_apply, eps]
       by_cases hmi : m = i
       · subst hmi; simp; linear_combination (-2 * x m) * hs2
       · simp [hmi]
@@ -268,7 +272,7 @@ lemma reflect_eq_sp_of_isShort {v : Fin n → ℤ} (hv : IsShort v ∨ IsDouble 
     · funext x m
       have hs2 := sq_of_isSign hs
       simp only [reflect, pairing, coroot_double i hs, sp]
-      simp only [dotProduct_smul, dot_eps, smul_eq_mul, Pi.sub_apply, Pi.smul_apply, eps]
+      simp only [dotProduct_smul, smul_eq_mul, Pi.sub_apply, Pi.smul_apply, eps]
       by_cases hmi : m = i
       · subst hmi; simp; linear_combination (-2 * x m) * hs2
       · simp [hmi]
@@ -474,8 +478,7 @@ theorem pairing_simpleB (i j : Fin n) :
   unfold simpleB simpleCorootB
   simp only [CartanMatrix.B, Matrix.of_apply, Fin.ext_iff]
   split_ifs <;>
-    simp only [sub_dotProduct, dotProduct_sub, add_dotProduct, dotProduct_add, smul_dotProduct,
-      dotProduct_smul, epsN_dot, smul_eq_mul] <;>
+    simp only [sub_dotProduct, dotProduct_sub, dotProduct_smul, epsN_dot, smul_eq_mul] <;>
     split_ifs <;> omega
 
 /-- The pairing matrix of the standard simple roots of `C_n` is Mathlib's `CartanMatrix.C n`. -/
@@ -485,8 +488,8 @@ theorem pairing_simpleC (i j : Fin n) :
   unfold simpleC simpleCorootC
   simp only [CartanMatrix.C, Matrix.of_apply, Fin.ext_iff]
   split_ifs <;>
-    simp only [sub_dotProduct, dotProduct_sub, add_dotProduct, dotProduct_add, smul_dotProduct,
-      dotProduct_smul, epsN_dot, smul_eq_mul] <;>
+    simp only [sub_dotProduct, dotProduct_sub, smul_dotProduct,
+      epsN_dot, smul_eq_mul] <;>
     split_ifs <;> omega
 
 /-- The pairing matrix of the standard simple roots of `D_n` (`n ≥ 2`) is

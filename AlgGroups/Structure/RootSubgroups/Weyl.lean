@@ -1,5 +1,8 @@
-import AlgGroups.Structure.Reflections
-import AlgGroups.Structure.RootSubgroups.Coordinate
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Product
 
 /-!
@@ -91,7 +94,7 @@ variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 /-- **Coroot uniqueness** in `W(G, T)` acting on `X(T)`: two coroots for the same nonzero
 `α`, attached to reflections `s, s'`, agree. -/
 theorem coroot_eq_of_weyl_smul_eq
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {α : CharLattice k I} (hα : α ≠ 0)
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) {α : CharLattice k I} (hα : α ≠ 0)
     {s s' : WeylGroup k I} {a a' : CharLattice k I →+ ℤ} (ha : a α = 2) (ha' : a' α = 2)
     (hs : ∀ x, s • x = x - a x • α) (hs' : ∀ x, s' • x = x - a' x • α) : a = a' := by
   have _ : Finite (WeylGroup k I) := finite_weylGroup I hT
@@ -101,7 +104,7 @@ theorem coroot_eq_of_weyl_smul_eq
 /-- **Coroot uniqueness**: every coroot for the root `α` (an `a` with `a(α) = 2` and a
 reflection `s ∈ W(G, T)` acting by `x ↦ x - a(x) α`, as in `HasReflections`) is the coroot of
 `rootDatum`, and then `s = s_α`. -/
-theorem eq_rootDatum_coroot (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem eq_rootDatum_coroot (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) (hrefl : HasReflections I hT.isTorus) {α : CharLattice k I}
     (hα : α ∈ rootSet I hT.isTorus) {s : WeylGroup k I} {a : CharLattice k I →+ ℤ}
     (ha : a α = 2) (hs : ∀ x, s • x = x - a x • α) :
@@ -130,13 +133,13 @@ theorem eq_rootDatum_coroot (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k
 /-- **A Weyl element in `C_α`.** For a root `α` there is `n ∈ N_G(T)(k)` lying in
 `C_α(k)` (killing `J = rootLeviIdeal I hT α`) whose class in `W(G, T)` is the reflection `s_α`
 of `rootDatum`; it acts on `X(T)` by `x ↦ x - ⟨x, α^∨⟩ α`, and `s_α α = -α`. -/
-theorem exists_weyl_rootLevi (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_weyl_rootLevi (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
-    ∃ n : normalizerPoints k I, KillsIdeal k A (rootLeviIdeal I hT α) n.1 ∧
+    ∃ n : normaliserPoints k I, KillsIdeal k A (rootLeviIdeal I hT α) n.1 ∧
       (QuotientGroup.mk n : WeylGroup k I) =
-        (rootDatum I hred hT (hasReflections I hred hT)).s α ∧
+        (weylRootDatum I hred hT).s α ∧
       (∀ x : CharLattice k I, (QuotientGroup.mk n : WeylGroup k I) • x =
-        x - (rootDatum I hred hT (hasReflections I hred hT)).coroot α x • α) ∧
+        x - (weylRootDatum I hred hT).coroot α x • α) ∧
       (QuotientGroup.mk n : WeylGroup k I) • α = -α := by
   obtain ⟨hc, -, hroot, hLie⟩ := rootLeviCochar_spec I hT α
   obtain ⟨s, hs, hsα⟩ := exists_mem_leviWeyl_smul_eq_neg I hred hT α hα (rootLeviCochar I hT α) hc
@@ -180,7 +183,7 @@ omit [Algebra.FiniteType k A] [IsDomain A] in
 /-- **`α : T(k) → kˣ` is surjective.** For a nonzero character `α` of the torus `T`
 and `s ∈ kˣ` there is `t ∈ T(k)` with `α(t) = s`; `t` can be taken as `λ(r)` for a cocharacter
 `λ` through `T`. -/
-theorem exists_torusPtChar_eq (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
+theorem exists_torusPtChar_eq (hT : IsTorus k (Spec[k] (A ⧸ I)))
     {α : CharLattice k I} (hα : α ≠ 0) (s : kˣ) :
     ∃ (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0),
       torusPtChar I t ht (Multiplicative.ofAdd α) = s := by
@@ -199,7 +202,7 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
 variable (I : Ideal A) [I.IsHopfIdeal k]
 
 /-- `x_α(a)` lies in `U_α(k)`. -/
-lemma killsIdeal_rootPt (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma killsIdeal_rootPt (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) (a : k) :
     KillsIdeal k A (rootSubgroupIdeal I hT α) (rootPt I hred hT hα a) := by
   intro b hb
@@ -208,7 +211,7 @@ lemma killsIdeal_rootPt (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr hb, map_zero, map_zero]
 
 /-- `x_α(a)` evaluated at a lift of the coordinate `x` of `U_α` is `a`. -/
-lemma rootPt_apply_lift (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootPt_apply_lift (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) (a : k)
     {b : A} (hb : Ideal.Quotient.mk _ b = rootCoord I hred hT hα) :
     (rootPt I hred hT hα a).ofConv b = a := by
@@ -217,7 +220,7 @@ lemma rootPt_apply_lift (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
   rw [hb, rootCoord, BialgEquiv.symm_apply_apply, GaHopf.aeval_X]
 
 /-- `x_α` is injective. -/
-theorem rootPt_injective (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem rootPt_injective (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     Function.Injective (rootPt I hred hT hα) := by
   intro a a' h
@@ -225,7 +228,7 @@ theorem rootPt_injective (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
   rw [← rootPt_apply_lift I hred hT hα a hb, ← rootPt_apply_lift I hred hT hα a' hb, h]
 
 /-- `x_α(0) = 1`. -/
-theorem rootPt_zero (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem rootPt_zero (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     rootPt I hred hT hα 0 = 1 := by
   apply WithConv.ofConv_injective
@@ -237,7 +240,7 @@ theorem rootPt_zero (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
   rfl
 
 /-- Every `k`-point of `U_α` is `x_α(v)` for some `v ∈ k`. -/
-theorem exists_rootPt_eq_of_killsIdeal (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem exists_rootPt_eq_of_killsIdeal (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     {y : WithConv (A →ₐ[k] k)} (hy : KillsIdeal k A (rootSubgroupIdeal I hT α) y) :
     ∃ v : k, y = rootPt I hred hT hα v := by

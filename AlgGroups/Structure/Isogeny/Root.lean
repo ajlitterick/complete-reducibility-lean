@@ -1,13 +1,17 @@
-import AlgGroups.Structure.BialgEquivTransport
-import AlgGroups.Structure.CitedIsogeny
-import AlgGroups.Structure.CitedIsomorphism
-import AlgGroups.Structure.DerivedSemisimple
-import AlgGroups.Structure.ImageReductive
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.RootDatum.BialgEquivTransport
+import AlgGroups.Structure.Cited.CitedIsomorphism
+import AlgGroups.Structure.Radical.DerivedSemisimple
+import AlgGroups.Structure.Radical.ImageReductive
 import AlgGroups.Structure.Isogeny.ConnectedCosets
 import AlgGroups.Structure.Lie.SubgroupRoots
-import AlgGroups.Structure.SubgroupClassSurjective
-import AlgGroups.Structure.SubgroupRankBound
-import AlgGroups.Structure.TorusIndependenceSemisimple
+import AlgGroups.Structure.Subgroups.SubgroupClassSurjective
+import AlgGroups.Structure.Subgroups.SubgroupRankBound
+import AlgGroups.Structure.Tori.TorusIndependenceSemisimple
 
 /-!
 # Isogenies which match the roots
@@ -34,8 +38,6 @@ open scoped MonoidalCategory MonObj
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
@@ -194,8 +196,8 @@ variable {A A' : Type u} [CommRing A] [HopfAlgebra k A] [CommRing A'] [HopfAlgeb
 variable (f : A →ₐc[k] A') (I : Ideal A) [I.IsHopfIdeal k] (I' : Ideal A') [I'.IsHopfIdeal k]
   (hle : I ≤ I'.comap f)
 
-variable (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-  (hT' : IsTorus k ((Spec ↧(A' ⧸ I')).asOver (Spec ↧k)))
+variable (hT : IsTorus k (Spec[k] (A ⧸ I)))
+  (hT' : IsTorus k (Spec[k] (A' ⧸ I')))
 
 /-- The part of `Lie H`, `H = Spec (A ⧸ J)`, without component in the zero weight space of `T`. -/
 noncomputable def lieNonzero (J : Ideal A) : Submodule k (PointDerivation k A) :=
@@ -204,7 +206,7 @@ noncomputable def lieNonzero (J : Ideal A) : Submodule k (PointDerivation k A) :
 variable {I I'}
 
 /-- `dim Lie H = dim Lie T + dim (⨁_{α ≠ 0} (Lie H)_α)` for `T ≤ H` with `C_G(T) = T`. -/
-lemma finrank_kill_eq [Algebra.FiniteType k A] (hC : centralizerIdeal k A I = I) {J : Ideal A}
+lemma finrank_kill_eq [Algebra.FiniteType k A] (hC : centraliserIdeal k A I = I) {J : Ideal A}
     (hJ : J ≤ I) :
     Module.finrank k (pointDerivationKill (k := k) J) =
       Module.finrank k (pointDerivationKill (k := k) I) +
@@ -250,8 +252,8 @@ variable {A' : Type u} [CommRing A'] [HopfAlgebra k A'] [Algebra.FiniteType k A'
 space of `G̃` isomorphically onto the corresponding root space of `G`. -/
 structure IsRootIsogeny (f : A →ₐc[k] A') (I : Ideal A) [I.IsHopfIdeal k]
     (I' : Ideal A') [I'.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    (hT' : IsTorus k ((Spec ↧(A' ⧸ I')).asOver (Spec ↧k))) (hle : I ≤ I'.comap f) : Prop where
+    (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    (hT' : IsTorus k (Spec[k] (A' ⧸ I'))) (hle : I ≤ I'.comap f) : Prop where
   comap_eq : I'.comap f = I
   injective : Function.Injective f
   algDim_eq : algDim (A' ⧸ I') = algDim (A ⧸ I)
@@ -260,8 +262,8 @@ structure IsRootIsogeny (f : A →ₐc[k] A') (I : Ideal A) [I.IsHopfIdeal k]
     (pdWeightSpace I' hT' (charLatticeRes f I I' hle α)) (pdWeightSpace I hT α)
 
 variable {f : A →ₐc[k] A'} {I : Ideal A} [I.IsHopfIdeal k] {I' : Ideal A'} [I'.IsHopfIdeal k]
-  {hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))}
-  {hT' : IsTorus k ((Spec ↧(A' ⧸ I')).asOver (Spec ↧k))} {hle : I ≤ I'.comap f}
+  {hT : IsTorus k (Spec[k] (A ⧸ I))}
+  {hT' : IsTorus k (Spec[k] (A' ⧸ I'))} {hle : I ≤ I'.comap f}
 
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain A'] in
 /-- `dπ` is injective on the sum of the nonzero weight spaces. -/
@@ -327,7 +329,7 @@ lemma IsRootIsogeny.map_lieNonzero_bot (h : IsRootIsogeny f I I' hT hT' hle) :
 /-- `dim G̃ = dim G`. -/
 lemma IsRootIsogeny.algDim_eq_algDim (h : IsRootIsogeny f I I' hT hT' hle)
     [IsDomain (A ⧸ I)] [IsDomain (A' ⧸ I')]
-    (hC : centralizerIdeal k A I = I) (hC' : centralizerIdeal k A' I' = I') :
+    (hC : centraliserIdeal k A I = I) (hC' : centraliserIdeal k A' I' = I') :
     algDim A' = algDim A := by
   have e1 := finrank_kill_eq hT hC (bot_le : (⊥ : Ideal A) ≤ I)
   have e2 := finrank_kill_eq hT' hC' (bot_le : (⊥ : Ideal A') ≤ I')
@@ -344,7 +346,7 @@ lemma IsRootIsogeny.algDim_eq_algDim (h : IsRootIsogeny f I I' hT hT' hle)
 /-- `ker π` has dimension `0`. -/
 lemma IsRootIsogeny.algDim_ker (h : IsRootIsogeny f I I' hT hT' hle)
     [IsDomain (A ⧸ I)] [IsDomain (A' ⧸ I')]
-    (hC : centralizerIdeal k A I = I) (hC' : centralizerIdeal k A' I' = I') :
+    (hC : centraliserIdeal k A I = I) (hC' : centraliserIdeal k A' I' = I') :
     algDim (A' ⧸ kerIdeal f) = 0 :=
   algDim_kerIdeal_eq_zero f h.injective (h.algDim_eq_algDim hC hC')
 
@@ -371,7 +373,7 @@ lemma restrictHom_injective (J' : Ideal A') [J'.IsHopfIdeal k] (J : Ideal A) [J.
 `Ψ(H̃, T̃)`. -/
 theorem IsRootIsogeny.subgroupRootSet_iff (h : IsRootIsogeny f I I' hT hT' hle)
     [IsDomain (A ⧸ I)] [IsDomain (A' ⧸ I')]
-    (hC : centralizerIdeal k A I = I) (hC' : centralizerIdeal k A' I' = I')
+    (hC : centraliserIdeal k A I = I) (hC' : centraliserIdeal k A' I' = I')
     (J' : Ideal A') [J'.IsHopfIdeal k] [IsDomain (A' ⧸ J')] (hJI' : J' ≤ I')
     (J : Ideal A) [J.IsHopfIdeal k] (hJ : J'.comap f = J) {α : CharLattice k I}
     (hα : α ∈ rootSet I hT) :
@@ -431,8 +433,8 @@ omit [Algebra.FiniteType k A] [Algebra.FiniteType k B] in
 /-- An isomorphism carrying `T'` onto `T` satisfies the conditions `IsRootIsogeny`. -/
 lemma isRootIsogeny_of_bialgEquiv (e : A ≃ₐc[k] B) (I : Ideal A) [I.IsHopfIdeal k]
     (I' : Ideal B) [I'.IsHopfIdeal k] (hII' : ∀ a, a ∈ I ↔ e a ∈ I')
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    (hT' : IsTorus k ((Spec ↧(B ⧸ I')).asOver (Spec ↧k)))
+    (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    (hT' : IsTorus k (Spec[k] (B ⧸ I')))
     (hle : I ≤ I'.comap e.toBialgHom) : IsRootIsogeny e.toBialgHom I I' hT hT' hle where
   comap_eq := by ext a; exact (hII' a).symm
   injective := e.injective
@@ -468,8 +470,8 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
 variable {A' : Type u} [CommRing A'] [HopfAlgebra k A'] [Algebra.FiniteType k A'] [IsDomain A']
 variable {f : A →ₐc[k] A'} {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
   {I' : Ideal A'} [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))}
-  {hred' : IsReductive k ((Spec ↧A').asOver (Spec ↧k))}
+  {hred : IsReductive k (Spec[k] A)}
+  {hred' : IsReductive k (Spec[k] A')}
   {hT : IsMaxTorusIdeal k A I} {hT' : IsMaxTorusIdeal k A' I'} {hle : I ≤ I'.comap f}
 
 /-- `Y(T̃) → Y(T)`, `y ↦ π ∘ y`, is injective: some nonzero multiple of each character of `T̃` is a
@@ -619,10 +621,10 @@ variable {A' : Type u} [CommRing A'] [HopfAlgebra k A'] [Algebra.FiniteType k A'
 /-- **The source of an isogeny onto a reductive group is reductive.** `R_u(Spec A')` has connected
 normal unipotent image in the reductive group `Spec A`, which is trivial; so `R_u(Spec A')` lies in
 the finite kernel, and is trivial. -/
-theorem isReductive_of_finite_ker (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem isReductive_of_finite_ker (hred : IsReductive k (Spec[k] A))
     (g : A →ₐc[k] A') (hg : Function.Injective g)
     (hfin : ((kPointsPullHom (k := k) g).ker : Set (WithConv (A' →ₐ[k] k))).Finite) :
-    IsReductive k ((Spec ↧A').asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] A') := by
   rw [isReductive_iff_unipotentRadical_trivial]
   obtain ⟨hD, hN, hU, -⟩ := unipotentRadical_spec (k := k) (A := A')
   set U := unipotentRadicalIdeal k A'
@@ -645,7 +647,7 @@ theorem isReductive_of_finite_ker (hred : IsReductive k ((Spec ↧A).asOver (Spe
       (killsIdeal_conj_of_isNormal U hN d ((mem_killSubgroup_iff _ _).1 hx)), rfl⟩
     rw [map_mul, map_mul, map_inv] at h1
     exact (ofConv_conjAlgEquiv_apply _ _ _).trans h1
-  have hredM : IsReductive k ((Spec ↧(A ⧸ M)).asOver (Spec ↧k)) :=
+  have hredM : IsReductive k (Spec[k] (A ⧸ M)) :=
     isReductive_of_conjAlgEquiv_mem hred M hMc
   have htriv : ∀ x, KillsIdeal k A' U x → π x = 1 := by
     intro x hx

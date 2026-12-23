@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Isogeny.ConnectedCosets
 import ReductiveReps.TensorCover
 
@@ -83,7 +88,7 @@ theorem map_eq_of_isConnectedClosedPoints (σ : GLHopf k n →ₐc[k] R) {Y : Su
   let N : F := ⟨M.map (stdRep σ y), hp y hy M hM⟩
   refine ⟨Q N, by simp, ?_⟩
   have hQ : M.map (stdRep σ (Q N)) = M.map (stdRep σ y) := by
-    simp only [Q, N, dif_pos h]
+    simp only [Q, N, dite_eq_left h]
     exact h.choose_spec.2
   change M.map (stdRep σ ((Q N)⁻¹ * y)) = M
   rw [map_mul, Module.End.mul_eq_comp, Submodule.map_comp, ← hQ, ← Submodule.map_comp, ← Module.End.mul_eq_comp,

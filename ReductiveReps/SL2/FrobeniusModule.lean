@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.SL2.Operators
 
 /-!
@@ -41,10 +46,13 @@ omit [Fact p.Prime] [CharP k p] in
 theorem uu_q : (uu : T0 k p s ⊗[k] T0 k p s) ^ p ^ s = 0 := by rw [uu, inr_pow, root0, tmul_zero]
 theorem ww_q : (ww : T0 k p s ⊗[k] T0 k p s) ^ p ^ s = 1 := by
   rw [ww, add_pow_q (k := k) p s, mul_pow, tt_q, zero_mul, one_pow, add_zero]
+omit [Fact (Nat.Prime p)] [CharP k p] in
 theorem uw_q : (uu * ww ^ (p ^ s - 1) : T0 k p s ⊗[k] T0 k p s) ^ p ^ s = 0 := by rw [mul_pow, uu_q, zero_mul]
+omit [Fact (Nat.Prime p)] [CharP k p] in
 theorem tw_q : (tt * ww : T0 k p s ⊗[k] T0 k p s) ^ p ^ s = 0 := by rw [mul_pow, tt_q, zero_mul]
 
 omit [CharP k p] in
+omit [Fact (Nat.Prime p)] in
 theorem dd_tu {a b : ℕ} (ha : a < p ^ s) (hb : b < p ^ s) (i j : ℕ) :
     dd (c0 k p s a) (c0 k p s b) (tt ^ i * uu ^ j) = if a = i ∧ b = j then 1 else 0 := by
   rw [tt, uu, inl_pow, inr_pow, dd_mul, c0_pow ha, c0_pow hb]
@@ -92,7 +100,7 @@ theorem coef {a b i j l N : ℕ} (ha : a < p ^ s) (hb : b < p ^ s) (hN : (N : �
 variable {V : Type*} [AddCommGroup V] [Module k V] (ρ : Comodule k (FrobHopf k p s) V)
 
 /-- The operators `Xₙ` and `Yₙ` of a module for the Frobenius kernel. -/
-noncomputable def fam : Fam k V where
+noncomputable def fam : OperatorFamily k V where
   X n := ρ.ac (xf k p s n)
   Y n := ρ.ac (yf k p s n)
 
@@ -274,7 +282,7 @@ theorem coact_mem_of_stab {u : V} (hu : u ∈ U) : ρ.coact u ∈ LinearMap.rang
 end stable
 
 /-- Complete reducibility in terms of the operators. -/
-theorem isCompletelyReducible_iff : ρ.IsCompletelyReducible ↔ (fam ρ).SS (p ^ s) := by
+theorem isCompletelyReducible_iff : ρ.IsCompletelyReducible ↔ (fam ρ).HasStableComplements (p ^ s) := by
   have h1 : ∀ U : Subcomodule ρ, (fam ρ).Stab (p ^ s) U.toSubmodule := fun U n _ v hv => ⟨U.ac_mem _ hv, U.ac_mem _ hv⟩
   constructor
   · intro h U hU

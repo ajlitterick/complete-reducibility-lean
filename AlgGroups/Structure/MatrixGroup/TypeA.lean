@@ -1,6 +1,9 @@
-import AlgGroups.Structure.BialgEquivTransport
-import AlgGroups.Structure.TorusIndependence
-import AlgGroups.RootData.DynkinClassification
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Structure.RootDatum.BialgEquivTransport
 
 /-!
 # Recognising type `A_n`, and independence of the maximal torus
@@ -33,20 +36,20 @@ section Conjugacy
 /-- **The Dynkin type does not depend on the maximal torus** (`G` connected reductive). -/
 theorem isOfDynkinType_of_isMaxTorus {I₀ I : Ideal A} [I₀.IsHopfIdeal k] [IsDomain (A ⧸ I₀)]
     [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT₀ : IsMaxTorusIdeal k A I₀}
+    {hred : IsReductive k (Spec[k] A)} {hT₀ : IsMaxTorusIdeal k A I₀}
     (hT : IsMaxTorusIdeal k A I) {t : SimpleDynkinType} (h : IsOfDynkinType I₀ hred hT₀ t) :
     IsOfDynkinType I hred hT t := by
-  obtain ⟨g, hg⟩ := maximalTori_conjugate I₀ hT₀.isTorus hT₀.forall_eq I hT.isTorus hT.forall_eq
+  obtain ⟨g, hg⟩ := maximalTori_conjugate I₀ hT₀ I hT
   exact isOfDynkinType_of_iff (conjBialgEquiv g) I₀ I (fun a => by rw [← hg]; rfl)
     hred hT₀ hred hT h
 
 /-- **Simple connectedness does not depend on the maximal torus** (`G` connected reductive). -/
 theorem isSimplyConnected_of_isMaxTorus {I₀ I : Ideal A} [I₀.IsHopfIdeal k] [IsDomain (A ⧸ I₀)]
     [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT₀ : IsMaxTorusIdeal k A I₀}
+    {hred : IsReductive k (Spec[k] A)} {hT₀ : IsMaxTorusIdeal k A I₀}
     (hT : IsMaxTorusIdeal k A I) (h : IsSimplyConnected I₀ hred hT₀) :
     IsSimplyConnected I hred hT := by
-  obtain ⟨g, hg⟩ := maximalTori_conjugate I₀ hT₀.isTorus hT₀.forall_eq I hT.isTorus hT.forall_eq
+  obtain ⟨g, hg⟩ := maximalTori_conjugate I₀ hT₀ I hT
   exact isSimplyConnected_of_iff (conjBialgEquiv g) I₀ I (fun a => by rw [← hg]; rfl)
     hred hT₀ hred hT h
 
@@ -63,7 +66,7 @@ end Conjugacy
 section TypeA
 
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {n : ℕ} (χ : Fin (n + 1) → CharLattice k I)
 variable (hΦ : ∀ α, α ∈ rootSet I hT.isTorus ↔ ∃ i j, i ≠ j ∧ α = χ i - χ j)
 variable (c : Fin (n + 1) → CharLattice k I →+ ℤ)

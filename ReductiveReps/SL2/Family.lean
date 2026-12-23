@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Algebra.Module.Submodule.Invariant
@@ -18,10 +23,10 @@ Let `k` be a field of characteristic `p`. A module for `SL₂`, or for one of it
 `n ≥ 0`: the divided powers of the two root elements. Here we study such families on their own.
 
 * `Lev p q F`: the relations between `Xₙ`, `Y₁` and between `X₁`, `Yₙ` for `n < q`, and `h ^ p = h` for `h = [X₁, Y₁]`;
-* `Fam.hw F p c`: the vectors which generate the simple module of highest weight `c < p` for the first Frobenius kernel. It is
+* `OperatorFamily.hw F p c`: the vectors which generate the simple module of highest weight `c < p` for the first Frobenius kernel. It is
   stable under the operators `X_{pn}`, `Y_{pn}`;
-* `Fam.SS F q`: semisimplicity, for the operators with `n < q`;
-* `Fam.shift F p c`: the operators `X_{pn}`, `Y_{pn}` on `hw F p c`;
+* `OperatorFamily.HasStableComplements F q`: semisimplicity, for the operators with `n < q`;
+* `OperatorFamily.shift F p c`: the operators `X_{pn}`, `Y_{pn}` on `hw F p c`;
 * `Lev.span_eq_top`, `Lev.ss_shift`, `Lev.ss_of_shift`: a family is semisimple iff it is spanned by the vectors `Yᵢ v`, with `v` in
   some `hw F p c`, and each `shift F p c` is semisimple.
 -/
@@ -33,30 +38,30 @@ namespace SL2Family
 variable {k : Type*} [Field k]
 
 /-- Two sequences of operators. -/
-structure Fam (k V : Type*) [Field k] [AddCommGroup V] [Module k V] where
+structure OperatorFamily (k V : Type*) [Field k] [AddCommGroup V] [Module k V] where
   /-- The operators for the positive root. -/
   X : ℕ → V →ₗ[k] V
   /-- The operators for the negative root. -/
   Y : ℕ → V →ₗ[k] V
 
-namespace Fam
+namespace OperatorFamily
 variable {V W : Type*} [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
 
 /-- The operator `h = [X₁, Y₁]`. -/
-def h (F : Fam k V) : V →ₗ[k] V := F.X 1 ∘ₗ F.Y 1 - F.Y 1 ∘ₗ F.X 1
+def h (F : OperatorFamily k V) : V →ₗ[k] V := F.X 1 ∘ₗ F.Y 1 - F.Y 1 ∘ₗ F.X 1
 
-theorem h_apply (F : Fam k V) (v : V) : F.h v = F.X 1 (F.Y 1 v) - F.Y 1 (F.X 1 v) := rfl
+theorem h_apply (F : OperatorFamily k V) (v : V) : F.h v = F.X 1 (F.Y 1 v) - F.Y 1 (F.X 1 v) := rfl
 
 /-- Subspaces stable under `Xₙ` and `Yₙ` for `n < q`. -/
-def Stab (F : Fam k V) (q : ℕ) (W : Submodule k V) : Prop := ∀ n < q, ∀ v ∈ W, F.X n v ∈ W ∧ F.Y n v ∈ W
+def Stab (F : OperatorFamily k V) (q : ℕ) (W : Submodule k V) : Prop := ∀ n < q, ∀ v ∈ W, F.X n v ∈ W ∧ F.Y n v ∈ W
 
 /-- Semisimplicity: stable subspaces have stable complements. -/
-def SS (F : Fam k V) (q : ℕ) : Prop := ∀ W, F.Stab q W → ∃ W', F.Stab q W' ∧ IsCompl W W'
+def HasStableComplements (F : OperatorFamily k V) (q : ℕ) : Prop := ∀ W, F.Stab q W → ∃ W', F.Stab q W' ∧ IsCompl W W'
 
 /-- Linear maps which commute with the operators. -/
-def Hom (F : Fam k V) (q : ℕ) (G : Fam k W) (φ : V →ₗ[k] W) : Prop := ∀ n < q, ∀ v, φ (F.X n v) = G.X n (φ v) ∧ φ (F.Y n v) = G.Y n (φ v)
+def Hom (F : OperatorFamily k V) (q : ℕ) (G : OperatorFamily k W) (φ : V →ₗ[k] W) : Prop := ∀ n < q, ∀ v, φ (F.X n v) = G.X n (φ v) ∧ φ (F.Y n v) = G.Y n (φ v)
 
-theorem SS.exists_proj {F : Fam k V} {q : ℕ} (hF : F.SS q) {W : Submodule k V} (hW : F.Stab q W) :
+theorem HasStableComplements.exists_proj {F : OperatorFamily k V} {q : ℕ} (hF : F.HasStableComplements q) {W : Submodule k V} (hW : F.Stab q W) :
     ∃ π : V →ₗ[k] V, F.Hom q F π ∧ (∀ v, π v ∈ W) ∧ ∀ v ∈ W, π v = v := by
   obtain ⟨W', hW', hc⟩ := hF W hW
   obtain ⟨π, hπ, hπ'⟩ : ∃ π : V →ₗ[k] V, (∀ a ∈ W, π a = a) ∧ ∀ b ∈ W', π b = 0 := by
@@ -71,8 +76,8 @@ theorem SS.exists_proj {F : Fam k V} {q : ℕ} (hF : F.SS q) {W : Submodule k V}
     rw [key a ha b hb]; exact ha
   · simpa using key v hv 0 (zero_mem _)
 
-theorem ss_of_proj {F : Fam k V} {q : ℕ} (hF : ∀ W, F.Stab q W → ∃ π : V →ₗ[k] V, F.Hom q F π ∧ (∀ v, π v ∈ W) ∧ ∀ v ∈ W, π v = v) :
-    F.SS q := by
+theorem ss_of_proj {F : OperatorFamily k V} {q : ℕ} (hF : ∀ W, F.Stab q W → ∃ π : V →ₗ[k] V, F.Hom q F π ∧ (∀ v, π v ∈ W) ∧ ∀ v ∈ W, π v = v) :
+    F.HasStableComplements q := by
   intro W hW
   obtain ⟨π, h1, h2, h3⟩ := hF W hW
   refine ⟨LinearMap.ker π, fun n hn v hv => ?_, ?_⟩
@@ -87,8 +92,8 @@ theorem ss_of_proj {F : Fam k V} {q : ℕ} (hF : ∀ W, F.Stab q W → ∃ π : 
       refine Submodule.mem_sup.2 ⟨π x, h2 x, x - π x, ?_, by abel⟩
       rw [LinearMap.mem_ker, map_sub, h3 _ (h2 x), sub_self]
 
-theorem SS.pull {F : Fam k V} {G : Fam k W} {q : ℕ} (hF : F.SS q) (φ : W →ₗ[k] V) (hφ : G.Hom q F φ) (hi : Function.Injective φ) :
-    G.SS q := by
+theorem HasStableComplements.pull {F : OperatorFamily k V} {G : OperatorFamily k W} {q : ℕ} (hF : F.HasStableComplements q) (φ : W →ₗ[k] V) (hφ : G.Hom q F φ) (hi : Function.Injective φ) :
+    G.HasStableComplements q := by
   refine ss_of_proj fun U hU => ?_
   obtain ⟨π, h1, h2, h3⟩ := hF.exists_proj (W := U.map φ) (by
     rintro n hn _ ⟨u, hu, rfl⟩
@@ -105,7 +110,7 @@ theorem SS.pull {F : Fam k V} {G : Fam k W} {q : ℕ} (hF : F.SS q) (φ : W →�
   · simp only [LinearMap.comp_apply]; rw [h3 _ ⟨w, hw, rfl⟩, hψ']
 
 /-- The vectors of highest weight `c` for the first Frobenius kernel. -/
-def hw (F : Fam k V) (p c : ℕ) : Submodule k V where
+def hw (F : OperatorFamily k V) (p c : ℕ) : Submodule k V where
   carrier := {v | F.X 1 v = 0 ∧ F.h v = (c : k) • v ∧ ∀ i, c < i → i < p → F.Y i v = 0}
   zero_mem' := by simp
   add_mem' := by
@@ -118,7 +123,7 @@ def hw (F : Fam k V) (p c : ℕ) : Submodule k V where
       fun i hi hi' => by rw [map_smul, h3 i hi hi', smul_zero]⟩
 
 /-- The space of all sums of vectors `Yᵢ v`, with `v` in `A c` and `i ≤ c < p`. -/
-def gen (F : Fam k V) (p : ℕ) (A : ℕ → Submodule k V) : Submodule k V where
+def gen (F : OperatorFamily k V) (p : ℕ) (A : ℕ → Submodule k V) : Submodule k V where
   carrier := {q | ∃ v : ℕ → ℕ → V, (∀ c i, v c i ∈ A c) ∧ (∀ c i, c < i → v c i = 0) ∧
     q = ∑ z ∈ Finset.range p ×ˢ Finset.range p, F.Y z.2 (v z.1 z.2)}
   zero_mem' := ⟨fun _ _ => 0, fun _ _ => zero_mem _, fun _ _ _ => rfl, by simp⟩
@@ -131,7 +136,7 @@ def gen (F : Fam k V) (p : ℕ) (A : ℕ → Submodule k V) : Submodule k V wher
     exact ⟨fun c i => a • v c i, fun c i => Submodule.smul_mem _ _ (h1 c i), fun c i h => by dsimp only; rw [h2 c i h, smul_zero],
       by simp only [map_smul, Finset.smul_sum]⟩
 
-theorem mem_gen {F : Fam k V} {p : ℕ} {A : ℕ → Submodule k V} {c i : ℕ} (hc : c < p) (hi : i ≤ c) {a : V} (ha : a ∈ A c) :
+theorem mem_gen {F : OperatorFamily k V} {p : ℕ} {A : ℕ → Submodule k V} {c i : ℕ} (hc : c < p) (hi : i ≤ c) {a : V} (ha : a ∈ A c) :
     F.Y i a ∈ F.gen p A := by
   classical
   refine ⟨fun c' i' => if c' = c ∧ i' = i then a else 0, fun c' i' => ?_, fun c' i' h => ?_, ?_⟩
@@ -148,7 +153,7 @@ theorem mem_gen {F : Fam k V} {p : ℕ} {A : ℕ → Submodule k V} {c i : ℕ} 
     · intro h; simp only [Finset.mem_product, Finset.mem_range] at h; omega
 
 /-- `gen` is contained in every subspace which contains the generators. -/
-theorem gen_le {F : Fam k V} {p : ℕ} {A : ℕ → Submodule k V} {U : Submodule k V}
+theorem gen_le {F : OperatorFamily k V} {p : ℕ} {A : ℕ → Submodule k V} {U : Submodule k V}
     (h : ∀ c < p, ∀ i ≤ c, ∀ a ∈ A c, F.Y i a ∈ U) : F.gen p A ≤ U := by
   rintro _ ⟨v, h1, h2, rfl⟩
   refine Submodule.sum_mem _ fun z hz => ?_
@@ -157,11 +162,11 @@ theorem gen_le {F : Fam k V} {p : ℕ} {A : ℕ → Submodule k V} {U : Submodul
   · exact h _ hz.1 _ h' _ (h1 _ _)
   · rw [h2 _ _ h', map_zero]; exact zero_mem _
 
-end Fam
+end OperatorFamily
 
 /-- The relations satisfied by the operators. For a module of the Frobenius kernel of height `s` we have `q = p ^ s`, and the
 relations `relX`, `relY` hold only for `n + 1 < q`. -/
-structure Lev (p q : ℕ) {V : Type*} [AddCommGroup V] [Module k V] (F : Fam k V) : Prop where
+structure Lev (p q : ℕ) {V : Type*} [AddCommGroup V] [Module k V] (F : OperatorFamily k V) : Prop where
   X_zero : ∀ v, F.X 0 v = v
   Y_zero : ∀ v, F.Y 0 v = v
   X_mul : ∀ a b v, F.X a (F.X b v) = ((a + b).choose a : k) • F.X (a + b) v
@@ -198,7 +203,7 @@ theorem cast_inj_of_lt (k : Type*) [Field k] (p : ℕ) [CharP k p] {n m : ℕ} (
   rwa [Nat.ModEq, Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt hm] at this
 
 namespace Lev
-variable {V : Type*} [AddCommGroup V] [Module k V] {p q : ℕ} {F : Fam k V}
+variable {V : Type*} [AddCommGroup V] [Module k V] {p q : ℕ} {F : OperatorFamily k V}
 
 section relations
 variable (hF : Lev p q F)
@@ -342,12 +347,12 @@ theorem stab_gen {A : ℕ → Submodule k V} (hA : ∀ c < p, A c ≤ F.hw p c)
   have hle := hF.le
   have one : ∀ c < p, ∀ i < p, ∀ a ∈ A c, F.Y i a ∈ F.gen p A := fun c hc i hi a ha => by
     rcases le_or_gt i c with h | h
-    · exact Fam.mem_gen hc h ha
+    · exact OperatorFamily.mem_gen hc h ha
     · rw [(hA c hc ha).2.2 i h hi]; exact zero_mem _
   have two : ∀ c < p, ∀ j < p, ∀ i ≤ c, ∀ a ∈ A c, F.X j (F.Y i a) ∈ F.gen p A := by
     intro c hc j
     induction j with
-    | zero => intro _ i hi a ha; rw [hF.X_zero]; exact Fam.mem_gen hc hi ha
+    | zero => intro _ i hi a ha; rw [hF.X_zero]; exact OperatorFamily.mem_gen hc hi ha
     | succ j ih =>
       intro hj i hi a ha
       have h0 : ((j : k) + 1) ≠ 0 := by exact_mod_cast cast_ne_zero_of_lt k p (by omega : j + 1 ≠ 0) hj
@@ -363,12 +368,12 @@ theorem stab_gen {A : ℕ → Submodule k V} (hA : ∀ c < p, A c ≤ F.hw p c)
   have hnp : p * (n / p) < q := (Nat.mul_div_le n p).trans_lt hn
   refine ⟨?_, ?_⟩
   · suffices h : F.gen p A ≤ (F.gen p A).comap (F.X n) from h hv
-    refine Fam.gen_le fun c hc i hi a ha => ?_
+    refine OperatorFamily.gen_le fun c hc i hi a ha => ?_
     rw [Submodule.mem_comap, ← Nat.div_add_mod n p, hF.X_split hp _ _ (Nat.mod_lt _ hpos),
       hF.X_mul_p_Y hp (hA c hc ha).1 (hA c hc ha).2.1 _ hnp i (by omega)]
     exact two c hc _ (Nat.mod_lt _ hpos) i hi _ (hX c hc _ hnp a ha).1
   · suffices h : F.gen p A ≤ (F.gen p A).comap (F.Y n) from h hv
-    refine Fam.gen_le fun c hc i hi a ha => ?_
+    refine OperatorFamily.gen_le fun c hc i hi a ha => ?_
     rw [Submodule.mem_comap, ← Nat.div_add_mod n p, hF.Y_split hp _ _ (Nat.mod_lt _ hpos), hF.Y_comm (p * (n / p)), hF.Y_mul]
     rcases lt_or_ge (n % p + i) p with h | h
     · exact Submodule.smul_mem _ _ (one c hc _ h _ (hX c hc (n / p) hnp a ha).2)
@@ -622,18 +627,18 @@ include hF hp
 theorem stab_gen_hw : F.Stab q (F.gen p (F.hw p)) :=
   hF.stab_gen hp (fun _ _ => le_rfl) fun _ hc _ hn _ hv => ⟨hF.X_mem_hw hp hn hv, hF.Y_mem_hw hp hc hn hv⟩
 
-theorem span_eq_top (hS : F.SS q) : F.gen p (F.hw p) = ⊤ := by
+theorem span_eq_top (hS : F.HasStableComplements q) : F.gen p (F.hw p) = ⊤ := by
   obtain ⟨W', hW', hc⟩ := hS _ (hF.stab_gen_hw hp)
   by_cases h : W' = ⊥
   · have := hc.sup_eq_top; rwa [h, sup_bot_eq] at this
   obtain ⟨c, hc', v, hv, hv0, hv'⟩ := hF.exists_hw hp W' hW' h
   have : v ∈ F.gen p (F.hw p) := by
-    have := Fam.mem_gen (F := F) hc' (Nat.zero_le c) hv'
+    have := OperatorFamily.mem_gen (F := F) hc' (Nat.zero_le c) hv'
     rwa [hF.Y_zero] at this
   exact absurd (Submodule.disjoint_def.1 hc.disjoint v this hv) hv0
 
 /-- In a semisimple family, `ker X₁` meets the image of `Y₁` in zero. -/
-theorem ker_inf_range (hS : F.SS q) (r : V) (hr : F.X 1 (F.Y 1 r) = 0) : F.Y 1 r = 0 := by
+theorem ker_inf_range (hS : F.HasStableComplements q) (r : V) (hr : F.X 1 (F.Y 1 r) = 0) : F.Y 1 r = 0 := by
   have hr' : r ∈ F.gen p (F.hw p) := hF.span_eq_top hp hS ▸ Submodule.mem_top
   obtain ⟨v, h1, h2, rfl⟩ := hr'
   have hp0 : ((p - 1 : ℕ) : k) + 1 = 0 := by
@@ -683,12 +688,12 @@ theorem coe_rest {V : Type*} [AddCommGroup V] [Module k V] {M : Submodule k V} {
   rw [rest, dite_eq_left h]; rfl
 
 /-- The operators `X_{pn}`, `Y_{pn}` on `hw F p c`. -/
-noncomputable def Fam.shift {V : Type*} [AddCommGroup V] [Module k V] (F : Fam k V) (p c : ℕ) : Fam k (F.hw p c) where
+noncomputable def OperatorFamily.shift {V : Type*} [AddCommGroup V] [Module k V] (F : OperatorFamily k V) (p c : ℕ) : OperatorFamily k (F.hw p c) where
   X n := rest _ (F.X (p * n))
   Y n := rest _ (F.Y (p * n))
 
 namespace Lev
-variable {V : Type*} [AddCommGroup V] [Module k V] {p q : ℕ} {F : Fam k V} (hF : Lev p (p * q) F) [CharP k p] (hp : p.Prime)
+variable {V : Type*} [AddCommGroup V] [Module k V] {p q : ℕ} {F : OperatorFamily k V} (hF : Lev p (p * q) F) [CharP k p] (hp : p.Prime)
 include hF hp
 
 theorem coe_shift_X (c : ℕ) {n : ℕ} (hn : n < q) (v : F.hw p c) : ((F.shift p c).X n v : V) = F.X (p * n) v :=
@@ -698,8 +703,8 @@ theorem coe_shift_Y {c : ℕ} (hc : c < p) {n : ℕ} (hn : n < q) (v : F.hw p c)
   coe_rest (fun _ hv => hF.Y_mem_hw hp hc (Nat.mul_lt_mul_of_pos_left hn hp.pos) hv) v
 
 /-- If `F` is semisimple then so are the families of highest weight vectors. -/
-theorem ss_shift (hS : F.SS (p * q)) {c : ℕ} (hc : c < p) : (F.shift p c).SS q := by
-  refine Fam.ss_of_proj fun U hU => ?_
+theorem ss_shift (hS : F.HasStableComplements (p * q)) {c : ℕ} (hc : c < p) : (F.shift p c).HasStableComplements q := by
+  refine OperatorFamily.ss_of_proj fun U hU => ?_
   classical
   let A : ℕ → Submodule k V := fun c' => if c' = c then U.map (F.hw p c).subtype else ⊥
   have hAc : A c = U.map (F.hw p c).subtype := ite_eq_left rfl
@@ -720,7 +725,7 @@ theorem ss_shift (hS : F.SS (p * q)) {c : ℕ} (hc : c < p) : (F.shift p c).SS q
   have hle := hF.le
   have h1q : 1 < p * q := lt_of_lt_of_le hp.one_lt hle
   have hh : ∀ v, π (F.h v) = F.h (π v) := fun v => by
-    rw [Fam.h_apply, Fam.h_apply, map_sub, (h1 _ h1q _).1, (h1 _ h1q _).2, (h1 _ h1q _).2, (h1 _ h1q _).1]
+    rw [OperatorFamily.h_apply, OperatorFamily.h_apply, map_sub, (h1 _ h1q _).1, (h1 _ h1q _).2, (h1 _ h1q _).2, (h1 _ h1q _).1]
   have hhw : ∀ v ∈ F.hw p c, π v ∈ F.hw p c := fun v hv =>
     ⟨by rw [← (h1 _ h1q _).1, hv.1, map_zero], by rw [← hh, hv.2.1, map_smul], fun i hi hi' => by
       rw [← (h1 _ (by omega) _).2, hv.2.2 i hi hi', map_zero]⟩
@@ -755,11 +760,11 @@ theorem ss_shift (hS : F.SS (p * q)) {c : ℕ} (hc : c < p) : (F.shift p c).SS q
     rwa [← this]
   · rw [hres]
     refine h3 _ ?_
-    have := Fam.mem_gen (F := F) (A := A) hc (Nat.zero_le c) (a := v) (by rw [hAc]; exact ⟨v, hv, rfl⟩)
+    have := OperatorFamily.mem_gen (F := F) (A := A) hc (Nat.zero_le c) (a := v) (by rw [hAc]; exact ⟨v, hv, rfl⟩)
     rwa [hF.Y_zero] at this
 
 /-- `F` is semisimple if it is spanned by the vectors `Yᵢ v` and the families of highest weight vectors are semisimple. -/
-theorem ss_of_shift (hg : F.gen p (F.hw p) = ⊤) (hS : ∀ c < p, (F.shift p c).SS q) : F.SS (p * q) := by
+theorem ss_of_shift (hg : F.gen p (F.hw p) = ⊤) (hS : ∀ c < p, (F.shift p c).HasStableComplements q) : F.HasStableComplements (p * q) := by
   intro Q hQ
   have hle := hF.le
   have h1 : ∀ c < p, ∃ U : Submodule k (F.hw p c), (F.shift p c).Stab q U ∧ IsCompl (Q.comap (F.hw p c).subtype) U := fun c hc =>
@@ -785,11 +790,11 @@ theorem ss_of_shift (hg : F.gen p (F.hw p) = ⊤) (hS : ∀ c < p, (F.shift p c)
     have : u = 0 := Submodule.disjoint_def.1 (hUc z.1 hz.1).disjoint u h hu
     rw [this, map_zero, map_zero]
   · rw [codisjoint_iff, eq_top_iff, ← hg]
-    refine Fam.gen_le fun c hc i hi a ha => ?_
+    refine OperatorFamily.gen_le fun c hc i hi a ha => ?_
     obtain ⟨x, hx, y, hy, hxy⟩ := Submodule.mem_sup.1 ((hUc c hc).sup_eq_top ▸ Submodule.mem_top : (⟨a, ha⟩ : F.hw p c) ∈ _)
     have : a = x.1 + y.1 := (congrArg Subtype.val hxy).symm
     rw [this, map_add]
-    exact Submodule.add_mem_sup (hQ _ (by omega) _ hx).2 (Fam.mem_gen hc hi ⟨y, hy, rfl⟩)
+    exact Submodule.add_mem_sup (hQ _ (by omega) _ hx).2 (OperatorFamily.mem_gen hc hi ⟨y, hy, rfl⟩)
 
 end Lev
 end SL2Family

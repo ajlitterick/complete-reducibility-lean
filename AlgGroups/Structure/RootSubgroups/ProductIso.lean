@@ -1,8 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.Product
-import AlgGroups.Structure.RootSubgroups.Polynomial
 
 /-!
-# Root subgroups: `∏ U_α ≅ U_G(λ)` (S2.d, S2.e)
+# Root subgroups: `∏ U_α ≅ U_G(λ)`
 
 `k` is an algebraically closed field, `G = Spec A` a connected reductive group, `T = Spec (A ⧸ I)` a
 maximal torus, `λ` a cocharacter of `G` factoring through `T`, and `α_1, …, α_N` the roots with
@@ -19,7 +23,7 @@ maximal torus, `λ` a cocharacter of `G` factoring through `T`, and `α_1, …, 
   `pointDerivationKill_dynamicUnipotentIdeal_eq_span_rootDer`: the `D_{α_i}` form a basis of
   `Lie U_G(λ)`; `span_cotangent_prodComorph`: the images under `μ*` of generators of `k[U_G(λ)]`
   span the cotangent space `𝔪'/𝔪'²` of `k[X_1, …, X_N]` at `0`.
-* (S2.e) `prodComorph_bijective`: `μ* : k[U_G(λ)] → k[X_1, …, X_N]` is bijective, i.e. the product
+* `prodComorph_bijective`: `μ* : k[U_G(λ)] → k[X_1, …, X_N]` is bijective, i.e. the product
   map `U_{α_1} × ⋯ × U_{α_N} → U_G(λ)` is an isomorphism of varieties.
 * `existsUnique_prodPt_eq`: every `u ∈ U_G(λ)(k)` is `x_{α_1}(a_1) ⋯ x_{α_N}(a_N)` for a unique
   `a ∈ k^N`.
@@ -142,16 +146,16 @@ variable (I : Ideal A) [I.IsHopfIdeal k]
 noncomputable abbrev gaDer : PointDerivation k (GaHopf k) := (PointDerivation.gaEquiv k).symm 1
 
 /-- The **root derivation** `D_α = dx_α(0) ∈ Lie G`. -/
-noncomputable def rootDer (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def rootDer (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     PointDerivation k A :=
   PointDerivation.compₗ (rootComorph I hred hT hα) (counit_rootComorph I hred hT hα) gaDer
 
-lemma rootDer_apply (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootDer_apply (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) (a : A) :
     rootDer I hred hT hα a = gaDer (rootComorph I hred hT hα a) := rfl
 
-lemma rootDer_mem_pointDerivationKill (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootDer_mem_pointDerivationKill (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     rootDer I hred hT hα ∈ pointDerivationKill (k := k) (rootSubgroupIdeal I hT α) := by
   intro a ha
@@ -159,13 +163,13 @@ lemma rootDer_mem_pointDerivationKill (hred : IsReductive k ((Spec ↧A).asOver 
   change gaDer ((rootSubgroupBialgEquiv I hred hT hα).symm (Ideal.Quotient.mk _ a)) = 0
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha, map_zero, map_zero]
 
-lemma rootDer_mem_pdWeightSpace (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootDer_mem_pdWeightSpace (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     rootDer I hred hT hα ∈ pdWeightSpace I hT.isTorus α := by
   rw [← pointDerivationKill_rootSubgroupIdeal I hred hT hα]
   exact rootDer_mem_pointDerivationKill I hred hT hα
 
-lemma rootDer_ne_zero (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma rootDer_ne_zero (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     rootDer I hred hT hα ≠ 0 := by
   intro h
@@ -182,7 +186,7 @@ lemma counit_gaHopf_eq_aeval (p : GaHopf k) :
 
 /-- The derivative of a root point: for `d` a derivation at `e` and `x` with `e x = 0`,
 `d (x_α(x)) = d(x) D_α`, and `e ∘ x_α(x) = 1`. -/
-lemma convPost_rootPtGen_eq_one (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma convPost_rootPtGen_eq_one (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     {R : Type u} [CommRing R] [Algebra k R] (e : R →ₐ[k] k) (x : R) (hx : e x = 0) :
     convPost k A e (rootPtGen I hred hT hα x) = 1 := by
@@ -194,7 +198,7 @@ lemma convPost_rootPtGen_eq_one (hred : IsReductive k ((Spec ↧A).asOver (Spec 
   apply GaHopf.algHom_ext k
   rw [AlgHom.comp_apply, GaHopf.aeval_X, GaHopf.aeval_X, hx]
 
-lemma IsDerAt.rootPtGen (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma IsDerAt.rootPtGen (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
     {R : Type u} [CommRing R] [Algebra k R] {e : R →ₐ[k] k} {d : R →ₗ[k] k} (hd : IsDerAt e d)
     (x : R) (hx : e x = 0) (a : A) :
@@ -219,9 +223,9 @@ lemma IsDerAt.rootPtGen (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
   change d (GaHopf.aeval k x (rootComorph I hred hT hα a)) = _
   exact h1
 
-/-- **Derivative of the product map** (S2.d): for a derivation `d` of `R` at `e` with
+/-- **Derivative of the product map**: for a derivation `d` of `R` at `e` with
 `e(X_i) = 0`, `d ∘ (x_{α_1}(X_1) ⋯ x_{α_N}(X_N)) = ∑ d(X_i) D_{α_i}`. -/
-lemma IsDerAt.prodPt (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma IsDerAt.prodPt (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {N : ℕ} (αs : Fin N → CharLattice k I)
     (hαs : ∀ i, αs i ∈ rootSet I hT.isTorus)
     {e : MvPolynomial (Fin N) k →ₐ[k] k} {d : MvPolynomial (Fin N) k →ₗ[k] k} (hd : IsDerAt e d)
@@ -316,7 +320,7 @@ lemma IsDerAt.eq_zero_of_X {d : MvPolynomial (Fin N) k →ₗ[k] k} (hd : IsDerA
 
 end MvCotangent
 
-/-! ### S2.d and S2.e -/
+/-! ### The multiplication map is an isomorphism -/
 
 section ProductIso
 
@@ -336,7 +340,7 @@ lemma PointDerivation.sum_smul_apply {κ : Type*} (s : Finset κ) (c : κ → k)
     rfl
 
 /-- The weight space of a root is spanned by the root derivation. -/
-theorem pdWeightSpace_eq_span_rootDer (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem pdWeightSpace_eq_span_rootDer (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) :
     pdWeightSpace I hT.isTorus α = k ∙ rootDer I hred hT hα := by
   symm
@@ -348,7 +352,7 @@ theorem pdWeightSpace_eq_span_rootDer (hred : IsReductive k ((Spec ↧A).asOver 
       finrank_pointDerivationKill_rootSubgroupIdeal I hred hT hα]
 
 /-- The root derivations of distinct roots are linearly independent. -/
-theorem linearIndependent_rootDer (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem linearIndependent_rootDer (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {N : ℕ} (αs : Fin N → CharLattice k I)
     (hαs : ∀ i, αs i ∈ rootSet I hT.isTorus) (hinj : Function.Injective αs) :
     LinearIndependent k fun i => rootDer I hred hT (hαs i) :=
@@ -356,12 +360,12 @@ theorem linearIndependent_rootDer (hred : IsReductive k ((Spec ↧A).asOver (Spe
     (fun i => rootDer_mem_pdWeightSpace I hred hT (hαs i))
     (fun i => rootDer_ne_zero I hred hT (hαs i))
 
-/-- **S2.d (Lie algebra form).** If `α_1, …, α_N` lists each root with `⟨α, λ⟩ > 0` exactly once,
+/-- **Lie algebra form.** If `α_1, …, α_N` lists each root with `⟨α, λ⟩ > 0` exactly once,
 then `D_{α_1}, …, D_{α_N}` span `Lie U_G(λ)` (and are a basis, by `linearIndependent_rootDer`). -/
 theorem pointDerivationKill_dynamicUnipotentIdeal_eq_span_rootDer
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     {N : ℕ} (αs : Fin N → CharLattice k I) (h : IsPosRootFamily hT c hc αs)
     (hall : ∀ β ∈ rootSet I hT.isTorus, 0 < cocharLatticeOf I c hc β → ∃ i, αs i = β) :
     pointDerivationKill (k := k) (dynamicUnipotentIdeal k A c) =
@@ -381,9 +385,9 @@ theorem pointDerivationKill_dynamicUnipotentIdeal_eq_span_rootDer
       (rootDer_mem_pdWeightSpace I hred hT (h i).1))
 
 theorem finrank_pointDerivationKill_dynamicUnipotentIdeal
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     {N : ℕ} (αs : Fin N → CharLattice k I) (h : IsPosRootFamily hT c hc αs)
     (hinj : Function.Injective αs)
     (hall : ∀ β ∈ rootSet I hT.isTorus, 0 < cocharLatticeOf I c hc β → ∃ i, αs i = β) :
@@ -392,9 +396,9 @@ theorem finrank_pointDerivationKill_dynamicUnipotentIdeal
     finrank_span_eq_card (linearIndependent_rootDer I hred hT αs (fun i => (h i).1) hinj),
     Fintype.card_fin]
 
-lemma mvEval0_prodComorph (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma mvEval0_prodComorph (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     {N : ℕ} (αs : Fin N → CharLattice k I) (h : IsPosRootFamily hT c hc αs)
     (b : A ⧸ dynamicUnipotentIdeal k A c) :
     mvEval0 (prodComorph I hred hT c hc αs h b) = Coalgebra.counit (R := k) b := by
@@ -408,11 +412,11 @@ lemma mvEval0_prodComorph (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))
       exact convPost_rootPtGen_eq_one I hred hT (h i).1 _ _ (mvEval0_X i)
   exact (IsDerAt.convPost_eq_one_iff _).1 this a
 
-/-- **S2.d (cotangent form).** If `x_j` generate `k[U_G(λ)]`, then the classes of `μ*(x_j)` span
+/-- **Cotangent form.** If `x_j` generate `k[U_G(λ)]`, then the classes of `μ*(x_j)` span
 the cotangent space `𝔪'/𝔪'²` of `k[X_1, …, X_N]` at `0`. -/
-theorem span_cotangent_prodComorph (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem span_cotangent_prodComorph (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     {N : ℕ} (αs : Fin N → CharLattice k I) (h : IsPosRootFamily hT c hc αs)
     (hinj : Function.Injective αs) {κ : Type*} (x : κ → A ⧸ dynamicUnipotentIdeal k A c)
     (hx : Algebra.adjoin k (Set.range x) = ⊤)
@@ -464,10 +468,10 @@ lemma decompose_weighted_zero {N : ℕ} {w : Fin N → ℕ} (hw : ∀ i, w i ≠
   rw [← MvPolynomial.weightedHomogeneousComponent_zero b hw]
   exact MvPolynomial.weightedDecomposition.decompose'_apply k w b 0
 
-/-- **S2.e (surjectivity).** -/
-theorem prodComorph_surjective (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+/-- The comorphism of the multiplication map is surjective. -/
+theorem prodComorph_surjective (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     {N : ℕ} (αs : Fin N → CharLattice k I) (h : IsPosRootFamily hT c hc αs)
     (hinj : Function.Injective αs) :
     Function.Surjective (prodComorph I hred hT c hc αs h) := by
@@ -509,12 +513,12 @@ theorem prodComorph_surjective (hred : IsReductive k ((Spec ↧A).asOver (Spec �
   rintro _ ⟨j, rfl⟩
   exact ⟨x j, rfl⟩
 
-/-- **S2.e.** `μ* : k[U_G(λ)] → k[X_1, …, X_N]` is bijective when `α_1, …, α_N` lists each root
+/-- `μ* : k[U_G(λ)] → k[X_1, …, X_N]` is bijective when `α_1, …, α_N` lists each root
 with `⟨α, λ⟩ > 0` exactly once: the product map `U_{α_1} × ⋯ × U_{α_N} → U_G(λ)` is an
 isomorphism. -/
-theorem prodComorph_bijective (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem prodComorph_bijective (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     {N : ℕ} (αs : Fin N → CharLattice k I) (h : IsPosRootFamily hT c hc αs)
     (hinj : Function.Injective αs)
     (hall : ∀ β ∈ rootSet I hT.isTorus, 0 < cocharLatticeOf I c hc β → ∃ i, αs i = β) :
@@ -542,7 +546,7 @@ theorem prodComorph_bijective (hred : IsReductive k ((Spec ↧A).asOver (Spec �
     (Ideal.mem_bot.1 (hbot ▸ (RingHom.mem_ker.2 hp : p ∈ RingHom.ker (φ : B →+* MvPolynomial (Fin N) k))))
 
 /-- `x_{α_1}(a_1) ⋯ x_{α_N}(a_N)` is the specialisation `X ↦ a` of the generic product. -/
-lemma list_prod_rootPt_eq_convPost (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+lemma list_prod_rootPt_eq_convPost (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) {N : ℕ} (αs : Fin N → CharLattice k I)
     (hαs : ∀ i, αs i ∈ rootSet I hT.isTorus) (a : Fin N → k) :
     (List.ofFn fun i => rootPt I hred hT (hαs i) (a i)).prod =
@@ -552,11 +556,11 @@ lemma list_prod_rootPt_eq_convPost (hred : IsReductive k ((Spec ↧A).asOver (Sp
   refine congrArg List.ofFn (funext fun i => ?_)
   rw [Function.comp_apply, convPost_rootPtGen, MvPolynomial.aeval_X, rootPtGen_eq_rootPt]
 
-/-- **S2.e (`k`-points).** Every `u ∈ U_G(λ)(k)` is `x_{α_1}(a_1) ⋯ x_{α_N}(a_N)` for a unique
+/-- **`k`-points.** Every `u ∈ U_G(λ)(k)` is `x_{α_1}(a_1) ⋯ x_{α_N}(a_N)` for a unique
 `a ∈ kᴺ`, when `α_1, …, α_N` lists each root with `⟨α, λ⟩ > 0` exactly once. -/
-theorem existsUnique_prodPt_eq (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k)))
+theorem existsUnique_prodPt_eq (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hc : CocharFactorsThrough I c)
+    (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     {N : ℕ} (αs : Fin N → CharLattice k I) (h : IsPosRootFamily hT c hc αs)
     (hinj : Function.Injective αs)
     (hall : ∀ β ∈ rootSet I hT.isTorus, 0 < cocharLatticeOf I c hc β → ∃ i, αs i = β)

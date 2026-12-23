@@ -1,7 +1,12 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CitedSubgroupStructure
-import AlgGroups.Structure.DerivedGroupType
-import AlgGroups.Structure.SimplyConnectedDetOne
-import AlgGroups.Structure.TorusIndependenceSemisimple
+import AlgGroups.Structure.Radical.DerivedGroupType
+import AlgGroups.Structure.RootDatum.SimplyConnectedDetOne
+import AlgGroups.Structure.Tori.TorusIndependenceSemisimple
 
 /-!
 # The derived group of a group of type `G₂`, `F₄` or `E₈` is simply connected of that type
@@ -24,8 +29,6 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
@@ -39,23 +42,23 @@ theorem isSimplyConnectedOfType_derived_of_isUnit_det {t : SimpleDynkinType}
   refine ⟨⟨inferInstance, isReductive_derivedSubgroup hred, I', ‹_›, ‹_›, hT', ht'⟩, ?_⟩
   intro _ hred'' J _ _ hJ
   have hss'' := isSemisimpleGroup_of_maxTorus hred'' hT' hJ hss'
-  have ht'' := isOfDynkinType_of_maxTorus hred'' hT' hJ hss' ht'
+  have ht'' := isOfDynkinType_of_maxTorus hred'' hT' hJ ht'
   exact ⟨ht'', isSimplyConnected_of_isUnit_det J hred'' hJ hss'' ht'' hdet⟩
 
 /-- **`[G, G]` is simply connected of type `G₂`** for `G` connected reductive of type `G₂`. -/
 theorem isSimplyConnectedOfType_derived_G2 (hA : IsConnectedReductiveOfType k A .G2) :
     IsSimplyConnectedOfType k (A ⧸ derivedIdeal k A) .G2 :=
-  isSimplyConnectedOfType_derived_of_isUnit_det SimpleDynkinType.isUnit_det_cartanMatrix_G2 hA
+  isSimplyConnectedOfType_derived_of_isUnit_det SimpleDynkinType.isUnit_det_cartanMatrixG2 hA
 
 /-- **`[G, G]` is simply connected of type `F₄`** for `G` connected reductive of type `F₄`. -/
 theorem isSimplyConnectedOfType_derived_F4 (hA : IsConnectedReductiveOfType k A .F4) :
     IsSimplyConnectedOfType k (A ⧸ derivedIdeal k A) .F4 :=
-  isSimplyConnectedOfType_derived_of_isUnit_det SimpleDynkinType.isUnit_det_cartanMatrix_F4 hA
+  isSimplyConnectedOfType_derived_of_isUnit_det SimpleDynkinType.isUnit_det_cartanMatrixF4 hA
 
 /-- **`[G, G]` is simply connected of type `E₈`** for `G` connected reductive of type `E₈`. -/
 theorem isSimplyConnectedOfType_derived_E8 (hA : IsConnectedReductiveOfType k A .E8) :
     IsSimplyConnectedOfType k (A ⧸ derivedIdeal k A) .E8 :=
-  isSimplyConnectedOfType_derived_of_isUnit_det SimpleDynkinType.isUnit_det_cartanMatrix_E8 hA
+  isSimplyConnectedOfType_derived_of_isUnit_det SimpleDynkinType.isUnit_det_cartanMatrixE8 hA
 
 end GroupScheme
 end AlgebraicGeometry

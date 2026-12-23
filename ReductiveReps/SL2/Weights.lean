@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.SL2.Main
-import Mathlib.Data.Nat.Choose.Lucas
 
 /-!
 # Weights, and the relations at all levels
@@ -19,8 +23,8 @@ universe v
 variable {k : Type*} [Field k]
 
 /-- A grading by weights modulo `q`, with the commutation formula for `X_a` and `Y_b`. -/
-structure Wt (q : ℕ) {V : Type*} [AddCommGroup V] [Module k V] (F : Fam k V) where
-  dv : Dv F
+structure Wt (q : ℕ) {V : Type*} [AddCommGroup V] [Module k V] (F : OperatorFamily k V) where
+  dv : DividedPowerRelations F
   zero : ∀ n, q ≤ n → F.X n = 0 ∧ F.Y n = 0
   /-- The projection to a weight space. -/
   pr : ℤ → V →ₗ[k] V
@@ -43,24 +47,24 @@ theorem cast_of_modEq {p q : ℕ} [CharP k p] (h : p ∣ q) {N m : ℤ} (hN : N 
 namespace Wt
 variable {V : Type v} [AddCommGroup V] [Module k V]
 
-theorem ind {q : ℕ} {F : Fam k V} (hF : Wt q F) {P : V → Prop} (ha : ∀ v w, P v → P w → P (v + w)) (h : ∀ μ v, P (hF.pr μ v)) (v : V) :
+theorem ind {q : ℕ} {F : OperatorFamily k V} (hF : Wt q F) {P : V → Prop} (ha : ∀ v w, P v → P w → P (v + w)) (h : ∀ μ v, P (hF.pr μ v)) (v : V) :
     P v := by
   rw [← hF.pr_sum v]
   exact Finset.sum_induction _ P ha (by simpa using h 0 0) fun i _ => h _ _
 
 variable {p : ℕ} [CharP k p]
 
-theorem h_pr {q : ℕ} {F : Fam k V} (hF : Wt q F) (hp : p.Prime) (hpq : p ∣ q) (hq : 0 < q) (μ : ℤ) (v : V) :
+theorem h_pr {q : ℕ} {F : OperatorFamily k V} (hF : Wt q F) (hp : p.Prime) (hpq : p ∣ q) (hq : 0 < q) (μ : ℤ) (v : V) :
     F.h (hF.pr μ v) = (μ : k) • hF.pr μ v := by
   have h1 : 1 < q := lt_of_lt_of_le hp.one_lt (Nat.le_of_dvd hq hpq)
   obtain ⟨N, hN⟩ := exists_nat_modEq hq μ
   have h := hF.comm 1 h1 1 h1 μ N (by simpa using hN) v
   have hc := cast_of_modEq (k := k) hpq hN
   rw [Int.cast_natCast] at hc
-  rw [Fam.h_apply, h, min_self, Finset.sum_range_succ, Finset.sum_range_one, Nat.choose_zero_right, Nat.choose_one_right, hc]
+  rw [OperatorFamily.h_apply, h, min_self, Finset.sum_range_succ, Finset.sum_range_one, Nat.choose_zero_right, Nat.choose_one_right, hc]
   simp [hF.dv.X_zero, hF.dv.Y_zero]
 
-theorem lev {q : ℕ} {F : Fam k V} (hF : Wt q F) (hp : p.Prime) (hpq : p ∣ q) (hq : 0 < q) : Lev p q F := by
+theorem lev {q : ℕ} {F : OperatorFamily k V} (hF : Wt q F) (hp : p.Prime) (hpq : p ∣ q) (hq : 0 < q) : Lev p q F := by
   have h1 : 1 < q := lt_of_lt_of_le hp.one_lt (Nat.le_of_dvd hq hpq)
   have hh := hF.h_pr hp hpq hq
   have := Fact.mk hp
@@ -103,14 +107,14 @@ theorem lev {q : ℕ} {F : Fam k V} (hF : Wt q F) (hp : p.Prime) (hpq : p ∣ q)
       rwa [map_pow, map_intCast] at h3
 
 omit [CharP k p] in
-theorem pr_mem_hw {q : ℕ} {F : Fam k V} (hF : Wt q F) {c : ℕ} (μ : ℤ) {v : V} (hv : v ∈ F.hw p c) : hF.pr μ v ∈ F.hw p c := by
+theorem pr_mem_hw {q : ℕ} {F : OperatorFamily k V} (hF : Wt q F) {c : ℕ} (μ : ℤ) {v : V} (hv : v ∈ F.hw p c) : hF.pr μ v ∈ F.hw p c := by
   refine ⟨by rw [hF.X_pr, hv.1, map_zero], ?_, fun i hi hi' => by rw [hF.Y_pr, hv.2.2 i hi hi', map_zero]⟩
   have : F.h (hF.pr μ v) = hF.pr μ (F.h v) := by
-    rw [Fam.h_apply, Fam.h_apply, map_sub, hF.Y_pr, hF.X_pr, hF.X_pr, hF.Y_pr]
+    rw [OperatorFamily.h_apply, OperatorFamily.h_apply, map_sub, hF.Y_pr, hF.X_pr, hF.X_pr, hF.Y_pr]
     congr 2 <;> congr 1 <;> push_cast <;> ring
   rw [this, hv.2.1, map_smul]
 
-theorem pr_hw {q : ℕ} {F : Fam k V} (hF : Wt q F) (hp : p.Prime) (hpq : p ∣ q) (hq : 0 < q) {c : ℕ} {μ : ℤ} (h : ¬ μ ≡ c [ZMOD p]) {v : V}
+theorem pr_hw {q : ℕ} {F : OperatorFamily k V} (hF : Wt q F) (hp : p.Prime) (hpq : p ∣ q) (hq : 0 < q) {c : ℕ} {μ : ℤ} (h : ¬ μ ≡ c [ZMOD p]) {v : V}
     (hv : v ∈ F.hw p c) : hF.pr μ v = 0 := by
   have h1 := (hF.pr_mem_hw μ hv).2.1
   rw [hF.h_pr hp hpq hq, ← sub_eq_zero, ← sub_smul] at h1
@@ -119,7 +123,7 @@ theorem pr_hw {q : ℕ} {F : Fam k V} (hF : Wt q F) (hp : p.Prime) (hpq : p ∣ 
   exact (CharP.intCast_eq_intCast k p).1 (by simpa using h2)
 
 /-- The conditions pass to the family on the highest weight vectors. -/
-noncomputable def shift (hp : p.Prime) {q : ℕ} (hq : 0 < q) {F : Fam k V} (hF : Wt (p * q) F) {c : ℕ} (hc : c < p) : Wt q (F.shift p c) := by
+noncomputable def shift (hp : p.Prime) {q : ℕ} (hq : 0 < q) {F : OperatorFamily k V} (hF : Wt (p * q) F) {c : ℕ} (hc : c < p) : Wt q (F.shift p c) := by
   have hpos := hp.pos
   have hL := hF.lev hp (dvd_mul_right p q) (Nat.mul_pos hpos hq)
   have hx : ∀ n (v : F.hw p c), ((F.shift p c).X n v : V) = F.X (p * n) v := fun n v => by
@@ -213,7 +217,7 @@ noncomputable def shift (hp : p.Prime) {q : ℕ} (hq : 0 < q) {F : Fam k V} (hF 
       rw [Submodule.coe_smul, hy, hx, hC, Nat.mul_sub, Nat.mul_sub]
 
 /-- The relations hold at all levels. -/
-theorem good (hp : p.Prime) : ∀ (s : ℕ) {V : Type v} [AddCommGroup V] [Module k V] {F : Fam k V}, Wt (p ^ s) F → Good p s V F
+theorem good (hp : p.Prime) : ∀ (s : ℕ) {V : Type v} [AddCommGroup V] [Module k V] {F : OperatorFamily k V}, Wt (p ^ s) F → Good p s V F
   | 0, _, _, _, _, h => h.dv
   | s + 1, _, _, _, _, h => by
     rw [pow_succ'] at h

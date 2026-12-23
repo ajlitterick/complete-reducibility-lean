@@ -1,6 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.HighestWeight.Existence
-import AlgGroups.Structure.CitedIsogeny
-import AlgGroups.Structure.SimplyConnected
+import ReductiveReps.Weights.Linearise
+import AlgGroups.Structure.Cited.CitedIsogeny
 import Mathlib.LinearAlgebra.PiTensorProduct.Basis
 
 /-!
@@ -15,7 +20,7 @@ its roots. Suppose that the fundamental weights exist in `X(T)` (`HasFundamental
 * `HasFundamental.exists_equiv_twist_tprod`: a simple module with a nonzero label is `R^[s] ⊗ B`, where `R` is simple with restricted highest weight,
   which has a nonzero label, and `B` is simple.
 * `HasFundamental.exists_equiv_piTensor`: a simple module is `χ ⊗ ⨂_{i < n} L(mu_i)^[i]`, where the `mu_i` are restricted and `χ` is a character of
-  `G(k)`; if `G` is semisimple then `χ = 1`.
+  the algebraic group `G`; if `G` is semisimple then `χ = 1`.
 * `finrank_eq_one_of_labels`: a simple module whose highest weight has all labels zero is a line.
 
 Source of the statement: Steinberg, *Representations of algebraic groups*, Nagoya Math. J. 22 (1963).
@@ -261,7 +266,7 @@ end Linear
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
 
 /-- The fundamental weights exist in `X(T)`: every family of labels on the simple coroots is attained by a character. -/
 def HasFundamental (b : (reductiveRootDatum I hred hT).Base) : Prop :=
@@ -592,6 +597,19 @@ theorem HasFundamental.exists_equiv_twist_tprod (hf : HasFundamental b) (hρ : I
     exact ⟨(hwt _).1 h4.ne_bot, fun ν hν => h4.sub_mem ν ((hwt ν).2 hν)⟩
   exact ⟨s, mu, nu, m, n, R, B, h.unique h5, hR, ⟨hB1, hB2, hnu⟩, e₀.trans e, hE⟩
 
+omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
+/-- The determinant of a one-dimensional rational representation is regular. -/
+theorem IsRational.exists_det_eq {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
+    {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) (h1 : Module.finrank k V = 1) :
+    ∃ F : A, ∀ g, LinearMap.det (ρ g) = g.ofConv F := by
+  obtain ⟨v, hv, -⟩ := finrank_eq_one_iff'.1 h1
+  obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual k V, φ v ≠ 0 := by
+    by_contra! h
+    exact hv ((Module.forall_dual_apply_eq_zero_iff k v).1 h)
+  let f : Module.Dual k V := (φ v)⁻¹ • φ
+  have hf : f v = 1 := inv_mul_cancel₀ hφ
+  obtain ⟨F, hF⟩ := hρ f v
+  exact ⟨F, fun g => by rw [← hF, eq_det_smul_of_finrank_eq_one h1 (ρ g) v, map_smul, hf, smul_eq_mul, mul_one]⟩
 /-- The `p`-adic decomposition of the simple module with highest weight `lam`, when the labels of `lam` are less than `p ^ n`. -/
 theorem HasFundamental.exists_piTensor_of_lt (hf : HasFundamental b) (n : ℕ) :
     ∀ (lam : CharLattice k I) (d : ℕ) (π : Representation k (WithConv (A →ₐ[k] k)) (Fin d → k)), IsRational π → NoSub π → IsHighest b π lam →
@@ -600,7 +618,7 @@ theorem HasFundamental.exists_piTensor_of_lt (hf : HasFundamental b) (n : ℕ) :
         (χ : WithConv (A →ₐ[k] k) →* k),
         (∀ i, IsRational (σ i) ∧ NoSub (σ i) ∧ IsHighest b (σ i) (mu i) ∧ Restricted b p (mu i)) ∧
         (∀ j ∈ b.support, (weylRootDatum I hred hT).coroot j.1 lam = ∑ i : Fin n, (p : ℤ) ^ (i : ℕ) * (weylRootDatum I hred hT).coroot j.1 (mu i)) ∧
-        (IsSemisimpleGroup I hred hT → χ = 1) ∧
+        (∃ F : A, IsGroupLikeElem k F ∧ ∀ g, χ g = g.ofConv F) ∧ (IsSemisimpleGroup I hred hT → χ = 1) ∧
         ∃ e : (Fin d → k) ≃ₗ[k] ⨂[k] i : Fin n, FrobTwist k p (i : ℕ) (Fin (m i) → k),
           ∀ g x, e (π g x) = χ g • piRep (fun i : Fin n => twistRep p (i : ℕ) (σ i)) g (e x) := by
   induction n with
@@ -615,7 +633,9 @@ theorem HasFundamental.exists_piTensor_of_lt (hf : HasFundamental b) (n : ℕ) :
     let e : (Fin d → k) ≃ₗ[k] ⨂[k] i : Fin 0, FrobTwist k p (i : ℕ) (Fin ((fun _ : Fin 0 => 0) i) → k) :=
       (LinearEquiv.ofFinrankEq (Fin d → k) k (by rw [h1, Module.finrank_self])).trans (PiTensorProduct.isEmptyEquiv (Fin 0)).symm
     refine ⟨fun i => i.elim0, fun _ => 0, fun i => i.elim0, LinearMap.det.comp π, fun i => i.elim0,
-      fun j hj => by rw [h0 j hj]; simp, fun hss => ?_, e, fun g x => ?_⟩
+      fun j hj => by rw [h0 j hj]; simp, ?_, fun hss => ?_, e, fun g x => ?_⟩
+    · obtain ⟨F, hF⟩ := hπ.exists_det_eq h1
+      exact ⟨F, isGroupLikeElem_of_monoidHom (LinearMap.det.comp π) hF, hF⟩
     · refine MonoidHom.ext fun g => ?_
       have hz : lam = 0 := eq_zero_of_labels_of_isSemisimple hss h0
       have h2 : π g = LinearMap.id := LinearMap.ext fun x => rep_apply_eq_self_of_isHighest_zero hπ hs (hz ▸ h) g x
@@ -634,7 +654,7 @@ theorem HasFundamental.exists_piTensor_of_lt (hf : HasFundamental b) (n : ℕ) :
     have hcl : ∀ j ∈ b.support, (weylRootDatum I hred hT).coroot j.1 lam =
         (weylRootDatum I hred hT).coroot j.1 lam₀ + p * (weylRootDatum I hred hT).coroot j.1 lam₁ := fun j _ => by
       rw [he, map_add, map_nsmul, nsmul_eq_mul]
-    obtain ⟨mu, m, σ, χ, hσ, hsum, hss, e', he'⟩ := ih lam₁ m₁ ρ₁ c1 c2 c3 fun i hi => by
+    obtain ⟨mu, m, σ, χ, hσ, hsum, ⟨F, -, hF⟩, hss, e', he'⟩ := ih lam₁ m₁ ρ₁ c1 c2 c3 fun i hi => by
       have h1 := hlt i hi
       rw [hcl i hi, pow_succ'] at h1
       exact lt_of_mul_lt_mul_left (by linarith [(a4 i hi).1]) (by positivity : (0 : ℤ) ≤ p)
@@ -655,7 +675,10 @@ theorem HasFundamental.exists_piTensor_of_lt (hf : HasFundamental b) (n : ℕ) :
           exact (congrArg (fun z : Fin m₁ → k => toTwist k p 1 (e' z)) (toTwist_smul p 1 d (show Fin m₁ → k from v)).symm).trans
             ((congrArg (toTwist k p 1) (map_smul e' d (show Fin m₁ → k from v))).trans (toTwist_smul p 1 d _)) }
     let E := e.trans ((TensorProduct.congr (LinearEquiv.refl k (Fin m₀ → k)) e₁).trans H)
-    refine ⟨mu', m', σ', (frobenius k p).toMonoidHom.comp χ, ?_, fun j hj => ?_, fun h => by rw [hss h, MonoidHom.comp_one], E, fun g x => ?_⟩
+    have hFp : ∀ g, ((frobenius k p).toMonoidHom.comp χ) g = g.ofConv (F ^ p) := fun g => by
+      rw [map_pow, ← hF]; rfl
+    refine ⟨mu', m', σ', (frobenius k p).toMonoidHom.comp χ, ?_, fun j hj => ?_,
+      ⟨F ^ p, isGroupLikeElem_of_monoidHom ((frobenius k p).toMonoidHom.comp χ) hFp, hFp⟩, fun h => by rw [hss h, MonoidHom.comp_one], E, fun g x => ?_⟩
     · intro i
       refine Fin.cases ?_ (fun j => ?_) i
       · exact ⟨a1, a2, a3, a4⟩
@@ -688,7 +711,7 @@ theorem HasFundamental.exists_piTensor_of_lt (hf : HasFundamental b) (n : ℕ) :
       exact key _
 
 /-- **The `p`-adic form of Steinberg's tensor product theorem.** If the fundamental weights exist, a simple module is the tensor product of a
-one-dimensional representation `χ` of `G(k)` (stated as a homomorphism of abstract groups, without its regularity) and the twists `L(mu_i)^[i]`, `i < n`, with all `mu_i` restricted. The labels of the highest weight are `∑ p ^ i • labels (mu_i)`.
+character `χ` of the algebraic group `G` (given by a group-like element of `A`) and the twists `L(mu_i)^[i]`, `i < n`, with all `mu_i` restricted. The labels of the highest weight are `∑ p ^ i • labels (mu_i)`.
 If `G` is semisimple then `χ = 1`. -/
 theorem HasFundamental.exists_equiv_piTensor (hf : HasFundamental b) (hρ : IsRational ρ) (hs : NoSub ρ) {lam : CharLattice k I}
     (h : IsHighest b ρ lam) :
@@ -696,7 +719,7 @@ theorem HasFundamental.exists_equiv_piTensor (hf : HasFundamental b) (hρ : IsRa
       (χ : WithConv (A →ₐ[k] k) →* k),
       (∀ i, IsRational (σ i) ∧ NoSub (σ i) ∧ IsHighest b (σ i) (mu i) ∧ Restricted b p (mu i)) ∧
       (∀ j ∈ b.support, (weylRootDatum I hred hT).coroot j.1 lam = ∑ i : Fin n, (p : ℤ) ^ (i : ℕ) * (weylRootDatum I hred hT).coroot j.1 (mu i)) ∧
-      (IsSemisimpleGroup I hred hT → χ = 1) ∧
+      (∃ F : A, IsGroupLikeElem k F ∧ ∀ g, χ g = g.ofConv F) ∧ (IsSemisimpleGroup I hred hT → χ = 1) ∧
       ∃ e : V ≃ₗ[k] ⨂[k] i : Fin n, FrobTwist k p (i : ℕ) (Fin (m i) → k),
         ∀ g x, e (ρ g x) = χ g • piRep (fun i : Fin n => twistRep p (i : ℕ) (σ i)) g (e x) := by
   have := finite_rootSet_subtype I hT
@@ -707,8 +730,8 @@ theorem HasFundamental.exists_equiv_piTensor (hf : HasFundamental b) (hρ : IsRa
     refine lt_of_le_of_lt (Int.self_le_toNat _) ?_
     exact_mod_cast lt_of_le_of_lt (Finset.le_sup (f := fun i : rootSet I hT.isTorus => ((weylRootDatum I hred hT).coroot i.1 lam).toNat) hi)
       (Nat.lt_pow_self (Fact.out : p.Prime).one_lt)
-  obtain ⟨mu, m, σ, χ, hσ, hsum, hss, e, he⟩ := hf.exists_piTensor_of_lt p n lam d π h1 h2 h3 hn
-  exact ⟨n, mu, m, σ, χ, hσ, hsum, hss, e₀.trans e, fun g x => by rw [LinearEquiv.trans_apply, he₀, he, LinearEquiv.trans_apply]⟩
+  obtain ⟨mu, m, σ, χ, hσ, hsum, hχ, hss, e, he⟩ := hf.exists_piTensor_of_lt p n lam d π h1 h2 h3 hn
+  exact ⟨n, mu, m, σ, χ, hσ, hsum, hχ, hss, e₀.trans e, fun g x => by rw [LinearEquiv.trans_apply, he₀, he, LinearEquiv.trans_apply]⟩
 
 end GroupScheme
 end AlgebraicGeometry

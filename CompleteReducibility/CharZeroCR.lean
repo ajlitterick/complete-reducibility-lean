@@ -1,4 +1,8 @@
-import CompleteReducibility.CitedSubgroupStructure
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.LinearlyReductiveSubgroupCR
 
 /-!
@@ -21,20 +25,18 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
 /-- In characteristic `0`, the image of a connected reductive group in any affine algebraic group `G` is `G`-completely reducible. -/
 theorem isGCompletelyReducible_of_charZero [CharZero k] {A C : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [_root_.IsReduced A]
-    [CommRing C] [HopfAlgebra k C] [Algebra.FiniteType k C] [IsDomain C] (hC : IsReductive k ((Spec ↧C).asOver (Spec ↧k))) (f : A →ₐc[k] C) :
+    [CommRing C] [HopfAlgebra k C] [Algebra.FiniteType k C] [IsDomain C] (hC : IsReductive k (Spec[k] C)) (f : A →ₐc[k] C) :
     IsGCompletelyReducible k A ((kPointsPullHom (k := k) f).range.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) :=
   isGCompletelyReducible_range_of_hasComplements (hasComplements_of_charZero k C hC) f
 
 /-- In characteristic `0`, a closed subgroup `X` of a reductive group is completely reducible if `X°` is reductive. -/
 theorem isGCompletelyReducible_of_isReductive_closureIdentity [CharZero k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {X : Subgroup (WithConv (A →ₐ[k] k))} (hX : IsZariskiClosedPoints X)
-    (h : IsReductive k ((Spec ↧(A ⧸ closureIdentityIdeal X)).asOver (Spec ↧k))) :
+    (hred : IsReductive k (Spec[k] A)) {X : Subgroup (WithConv (A →ₐ[k] k))} (hX : IsZariskiClosedPoints X)
+    (h : IsReductive k (Spec[k] (A ⧸ closureIdentityIdeal X))) :
     IsGCompletelyReducible k A (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
   have := isReduced_of_isReductive hred
   have h1 := isGCompletelyReducible_of_charZero h (Bialgebra.Quotient.mkBialgHom (R := k) (closureIdentityIdeal X))
@@ -50,10 +52,10 @@ theorem isGCompletelyReducible_of_isReductive_closureIdentity [CharZero k] {A : 
 
 /-- **Serre, Proposition 4.2.** In characteristic `0`, a closed subgroup `X` of a reductive group `G` is `G`-completely reducible iff `X°` is reductive. -/
 theorem isGCompletelyReducible_iff_isReductive_closureIdentity [CharZero k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
-    (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) {X : Subgroup (WithConv (A →ₐ[k] k))} (hX : IsZariskiClosedPoints X) :
+    (hred : IsReductive k (Spec[k] A)) {X : Subgroup (WithConv (A →ₐ[k] k))} (hX : IsZariskiClosedPoints X) :
     IsGCompletelyReducible k A (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ↔
-      IsReductive k ((Spec ↧(A ⧸ closureIdentityIdeal X)).asOver (Spec ↧k)) :=
-  ⟨isReductive_closureIdentity_of_isGCompletelyReducible_disc hred, isGCompletelyReducible_of_isReductive_closureIdentity hred hX⟩
+      IsReductive k (Spec[k] (A ⧸ closureIdentityIdeal X)) :=
+  ⟨isReductive_closureIdentity_of_isGCompletelyReducible hred, isGCompletelyReducible_of_isReductive_closureIdentity hred hX⟩
 
 variable (k) in
 /-- The named proposition `SerreCharZeroCR k` holds. -/
@@ -65,7 +67,7 @@ theorem serreCharZeroCR : SerreCharZeroCR k := by
   have hr : (⊤ : Subgroup (WithConv (C →ₐ[k] k))).map (kPointsPullHom (k := k) h) = (kPointsPullHom (k := k) h).range := (MonoidHom.range_eq_map _).symm
   constructor
   · intro hX
-    have h1 := isReductive_closureIdentity_of_isGCompletelyReducible_disc hred hX
+    have h1 := isReductive_closureIdentity_of_isGCompletelyReducible hred hX
     have hker : closureIdentityIdeal ((⊤ : Subgroup (WithConv (C →ₐ[k] k))).map (kPointsPullHom (k := k) h)) = RingHom.ker h.toAlgHom.toRingHom := by
       have hK : (RingHom.ker h.toAlgHom.toRingHom).IsHopfIdeal k := isHopfIdeal_ker_bialgHom h
       have hP : (RingHom.ker h.toAlgHom.toRingHom).IsPrime := RingHom.ker_isPrime _

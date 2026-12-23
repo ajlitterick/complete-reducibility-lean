@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.SimpleFactors.Factors
 import AlgGroups.Structure.Lie.SubtorusWeights
 
@@ -27,7 +32,7 @@ open PointDerivation
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 /-- `U_α ≤ H_C` for a root `α` in the component `C`: `I(H_C) ≤ I(U_α)`. -/
 theorem simpleFactorIdeal_le_rootSubgroupIdeal (C : GroupRootComponent I hred hT)
@@ -52,7 +57,7 @@ such that every root `α ∈ Φ(G, T)` restricting to `ψ` lies in `C`. Then
 `𝔤_ψ(S) = ⨁_{res α = ψ} 𝔤_α ≤ Lie H_C`. -/
 theorem pdWeightSpace_subtorus_le_pointDerivationKill_simpleFactorIdeal
     (C : GroupRootComponent I hred hT) (I_S : Ideal A) [I_S.IsHopfIdeal k] (hle : I ≤ I_S)
-    (hS : IsTorus k ((Spec ↧(A ⧸ I_S)).asOver (Spec ↧k))) {ψ : CharLattice k I_S} (hψ : ψ ≠ 0)
+    (hS : IsTorus k (Spec[k] (A ⧸ I_S))) {ψ : CharLattice k I_S} (hψ : ψ ≠ 0)
     (hC : ∀ (α : CharLattice k I) (hα : α ∈ rootSet I hT.isTorus),
       subtorusRes k I I_S hle α = ψ → rootCompOf I hred hT hα = C) :
     pdWeightSpace I_S hS ψ ≤ pointDerivationKill (k := k) (simpleFactorIdeal I hred hT C) := by

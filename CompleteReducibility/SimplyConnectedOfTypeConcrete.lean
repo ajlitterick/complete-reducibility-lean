@@ -1,5 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CitedSubgroupStructure
-import AlgGroups.Structure.TorusIndependence
+import AlgGroups.Structure.Tori.TorusIndependence
 import AlgGroups.Structure.Classical.SymplecticType
 
 /-!
@@ -7,7 +12,7 @@ import AlgGroups.Structure.Classical.SymplecticType
 
 `IsSimplyConnectedOfType` quantifies over every maximal torus; for `Sp°` the diagonal torus is
 treated in `AlgGroups.Structure.Classical.SymplecticType`, and independence of the torus is
-`AlgGroups.Structure.TorusIndependence` (conjugacy of maximal tori).
+`AlgGroups.Structure.Tori.TorusIndependence` (conjugacy of maximal tori).
 -/
 
 open AlgebraicGeometry AlgebraicGeometry.GroupScheme ClassicalRoots

@@ -1,4 +1,8 @@
-import Mathlib.LinearAlgebra.BilinearForm.Properties
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Lie.FormComplement
 import ReductiveReps.HighestWeight.LieAction
 import ReductiveReps.HighestWeight.Linked
@@ -186,7 +190,7 @@ section Reductive
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
   {B : LinearMap.BilinForm k (PointDerivation k A)}
 
 variable (hred hT) in
@@ -266,7 +270,7 @@ theorem IsInvLieForm.exists_dual_root (hB : IsInvLieForm B) (α : rootSet I hT.i
 
 /-- The bracket of dual root vectors represents the differential of the root. -/
 theorem IsInvLieForm.bracket_root (hB : IsInvLieForm B) (α : rootSet I hT.isTorus) {f : PointDerivation k A} (hf : f ∈ pdWeightSpace I hT.isTorus (-α.1))
-    (hf1 : B f (rootDer I hred hT α.2) = 1) {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
+    (hf1 : B f (rootDer I hred hT α.2) = 1) {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
     (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α.1) :
     (∃ c : k, ⁅rootDer I hred hT α.2, f⁆ = c • cocharDer k γ) ∧ ⁅rootDer I hred hT α.2, f⁆ ∈ pointDerivationKill (k := k) I ∧
       ∀ y ∈ pointDerivationKill (k := k) I, dchar I α.1 y = B ⁅rootDer I hred hT α.2, f⁆ y := by
@@ -278,7 +282,7 @@ theorem IsInvLieForm.bracket_root (hB : IsInvLieForm B) (α : rootSet I hT.isTor
     hB.symm.eq, hf1, smul_eq_mul, mul_one]
 
 /-- **The dual form on roots.** `(α|ν) B(h_α, h_α) = 2 ⟨ν, α^∨⟩`, for `h_α = dα^∨(1)`. -/
-theorem charForm_root_mul (hB : IsInvLieForm B) (α : rootSet I hT.isTorus) (ν : CharLattice k I) {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+theorem charForm_root_mul (hB : IsInvLieForm B) (α : rootSet I hT.isTorus) (ν : CharLattice k I) {γ : Cocharacter k (Spec[k] A)}
     (hγ : CocharFactorsThrough I γ) (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α.1) :
     charForm hred hT hB α.1 ν * B (cocharDer k γ) (cocharDer k γ) = 2 * (((weylRootDatum I hred hT).coroot α.1 ν : ℤ) : k) := by
   obtain ⟨f, hf, hf1⟩ := hB.exists_dual_root (hred := hred) α

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.LinearAlgebra.JordanChevalley
 import Mathlib.RingTheory.HopfAlgebra.Convolution
@@ -121,7 +126,7 @@ noncomputable def toAutHom (ρ : Comodule R A V) :
   (LinearMap.GeneralLinearGroup.generalLinearEquiv R V).toMonoidHom.comp
     (MonoidHom.toHomUnits ρ.toEndHom)
 
-/-- A subcomodule of a right `A`-comodule `(V, ρ)` is an `R`-submodule `W ≤ V` stabilized by the
+/-- A subcomodule of a right `A`-comodule `(V, ρ)` is an `R`-submodule `W ≤ V` stabilised by the
 coaction: `ρ(W) ⊆ im(W ⊗ A → V ⊗ A)`. -/
 structure Subcomodule (ρ : Comodule R A V) where
   /-- The underlying `R`-submodule of `V`. -/

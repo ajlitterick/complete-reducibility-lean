@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.IdentityComponent
-import AlgGroups.Foundations.LieAlgebra
 
 /-!
 # The linear adjoint action on point derivations
@@ -345,8 +349,8 @@ variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
 /-- The `k[ε]`-point `Spec k[ε] → Spec k → G` attached to a `k`-point `g`, as an algebra map. -/
 private noncomputable abbrev dualPt (g : WithConv (A →ₐ[k] k)) :
-    WithConv (A →ₐ[k] DualNumbers k) :=
-  toConv ((Algebra.ofId k (DualNumbers k)).comp g.ofConv)
+    WithConv (A →ₐ[k] DualNumber k) :=
+  toConv ((Algebra.ofId k (DualNumber k)).comp g.ofConv)
 
 private lemma conjAlgEquiv_toLinearMap_eq_conv (g : WithConv (A →ₐ[k] k)) :
     (conjAlgEquiv g).toAlgHom.toLinearMap =
@@ -362,7 +366,7 @@ private lemma conjAlgEquiv_toLinearMap_eq_conv (g : WithConv (A →ₐ[k] k)) :
 private lemma dualPt_mul (g h : WithConv (A →ₐ[k] k)) : dualPt (g * h) = dualPt g * dualPt h := by
   apply WithConv.ofConv_injective
   apply AlgHom.toLinearMap_injective
-  change (Algebra.ofId k (DualNumbers k)).toLinearMap ∘ₗ
+  change (Algebra.ofId k (DualNumber k)).toLinearMap ∘ₗ
       (toConv g.ofConv.toLinearMap * toConv h.ofConv.toLinearMap).ofConv = _
   rw [LinearMap.algHom_comp_convMul_distrib]
   rfl
@@ -370,16 +374,16 @@ private lemma dualPt_mul (g h : WithConv (A →ₐ[k] k)) : dualPt (g * h) = dua
 private lemma dualPt_one : dualPt (1 : WithConv (A →ₐ[k] k)) = 1 := by
   apply WithConv.ofConv_injective
   refine AlgHom.ext fun a => ?_
-  change algebraMap k (DualNumbers k) (algebraMap k k (Coalgebra.counit (R := k) a)) =
-    algebraMap k (DualNumbers k) (Coalgebra.counit (R := k) a)
+  change algebraMap k (DualNumber k) (algebraMap k k (Coalgebra.counit (R := k) a)) =
+    algebraMap k (DualNumber k) (Coalgebra.counit (R := k) a)
   rfl
 
 /-- On dual-number lifts, `Ad g` is conjugation by the constant point `g` in
 `WithConv (A →ₐ[k] k[ε])` (where `ι ∘ g⁻¹` is the convolution inverse of `ι ∘ g`). -/
 lemma toDualAlgHom_Ad (g : WithConv (A →ₐ[k] k)) (D : PointDerivation k A) :
     toConv (Ad g D).toDualAlgHom =
-      toConv ((Algebra.ofId k (DualNumbers k)).comp g.ofConv) * toConv D.toDualAlgHom *
-        toConv ((Algebra.ofId k (DualNumbers k)).comp (g⁻¹).ofConv) := by
+      toConv ((Algebra.ofId k (DualNumber k)).comp g.ofConv) * toConv D.toDualAlgHom *
+        toConv ((Algebra.ofId k (DualNumber k)).comp (g⁻¹).ofConv) := by
   apply WithConv.ofConv_injective
   apply AlgHom.toLinearMap_injective
   have hL : (Ad g D).toDualAlgHom.toLinearMap =
@@ -393,11 +397,11 @@ lemma toDualAlgHom_Ad (g : WithConv (A →ₐ[k] k)) (D : PointDerivation k A) :
       rw [PointDerivation.toDualAlgHom_snd, PointDerivation.toDualAlgHom_snd, Ad_apply]
   have hι : ∀ h : WithConv (A →ₐ[k] k),
       D.toDualAlgHom.toLinearMap ∘ₗ ((Algebra.ofId k A).toLinearMap ∘ₗ h.ofConv.toLinearMap) =
-        ((Algebra.ofId k (DualNumbers k)).comp h.ofConv).toLinearMap := by
+        ((Algebra.ofId k (DualNumber k)).comp h.ofConv).toLinearMap := by
     intro h
     refine LinearMap.ext fun a => ?_
     change D.toDualAlgHom (algebraMap k A (h.ofConv a)) =
-      algebraMap k (DualNumbers k) (h.ofConv a)
+      algebraMap k (DualNumber k) (h.ofConv a)
     exact D.toDualAlgHom.commutes _
   rw [hL, conjAlgEquiv_toLinearMap_eq_conv, LinearMap.algHom_comp_convMul_distrib, ofConv_toConv,
     LinearMap.algHom_comp_convMul_distrib, ofConv_toConv, ofConv_toConv, LinearMap.comp_id, hι, hι]
@@ -406,11 +410,11 @@ lemma toDualAlgHom_Ad (g : WithConv (A →ₐ[k] k)) (D : PointDerivation k A) :
 /-- The constant `k[ε]`-point: `dualInclude` of `Spec.mapMulEquiv g` is `Spec` of `ι ∘ g`. -/
 lemma dualInclude_mapMulEquiv (g : WithConv (A →ₐ[k] k)) :
     dualInclude k (Spec.mapMulEquiv (R := k) (S := A) (T := k) g) =
-      Spec.mapMulEquiv (toConv ((Algebra.ofId k (DualNumbers k)).comp g.ofConv)) := by
+      Spec.mapMulEquiv (toConv ((Algebra.ofId k (DualNumber k)).comp g.ofConv)) := by
   ext1
-  change Spec.map (CommRingCat.ofHom (algebraMap k (DualNumbers k))) ≫
+  change Spec.map (CommRingCat.ofHom (algebraMap k (DualNumber k))) ≫
       Spec.map (CommRingCat.ofHom g.ofConv.toRingHom) =
-    Spec.map (CommRingCat.ofHom ((Algebra.ofId k (DualNumbers k)).comp g.ofConv).toRingHom)
+    Spec.map (CommRingCat.ofHom ((Algebra.ofId k (DualNumber k)).comp g.ofConv).toRingHom)
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
   rfl
 
@@ -424,8 +428,8 @@ theorem affineTangentGroupEquiv_Ad (g : WithConv (A →ₐ[k] k)) (D : PointDeri
   rw [TangentGroup.adjoint_apply_coe, dualInclude_mapMulEquiv]
   change Spec.mapMulEquiv (toConv (Ad g D).toDualAlgHom) =
     Spec.mapMulEquiv (dualPt g) * Spec.mapMulEquiv (toConv D.toDualAlgHom) *
-      (Spec.mapMulEquiv (R := k) (S := A) (T := DualNumbers k) (dualPt g))⁻¹
-  have hinv : (Spec.mapMulEquiv (R := k) (S := A) (T := DualNumbers k) (dualPt g))⁻¹ =
+      (Spec.mapMulEquiv (R := k) (S := A) (T := DualNumber k) (dualPt g))⁻¹
+  have hinv : (Spec.mapMulEquiv (R := k) (S := A) (T := DualNumber k) (dualPt g))⁻¹ =
       Spec.mapMulEquiv (dualPt g⁻¹) := by
     apply inv_eq_of_mul_eq_one_right
     rw [← map_mul, ← dualPt_mul, mul_inv_cancel, dualPt_one, map_one]

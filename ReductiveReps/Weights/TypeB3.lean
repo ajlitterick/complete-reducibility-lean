@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import ReductiveReps.Weights.TypeBGroup
 
 /-!
@@ -17,7 +22,7 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+  (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 
 section
 variable {b : (reductiveRootDatum I hred hT).Base} {α : Fin (2 + 1) → rootSet I hT.isTorus}
@@ -128,7 +133,7 @@ private theorem commute_of_norm {i j : rootSet I hT.isTorus} {u v : Fin 3 → �
   exact absurd h3 (not_le.2 (hn a c (by omega) (by omega)))
 
 /-- For type `B_3` every character takes the value `1` at `n ^ 2`. -/
-theorem torusVal_sq_B3 {m : normalizerPoints k I} (hm : ActsAsNeg m) (x : CharLattice k I) : torusVal x ⟨_, sq_mem_of_neg hred hT hm⟩ = 1 := by
+theorem torusVal_sq_B3 {m : normaliserPoints k I} (hm : ActsAsNeg m) (x : CharLattice k I) : torusVal x ⟨_, sq_mem_of_neg hred hT hm⟩ = 1 := by
   let := isReduced_reductiveRootDatum I hred hT
   let := finite_rootSet_subtype I hT
   obtain ⟨j0, j1, j2, hc, h0, h1, h2⟩ := exists_three_roots hred hT h
@@ -145,21 +150,21 @@ theorem torusVal_sq_B3 {m : normalizerPoints k I} (hm : ActsAsNeg m) (x : CharLa
   generalize steinM I hred hT j0.2 c0 1 = N0 at *
   generalize steinM I hred hT j1.2 c1 1 = N1 at *
   generalize steinM I hred hT j2.2 c2 1 = N2 at *
-  let M : normalizerPoints k I := ⟨N0, m0⟩ * ⟨N1, m1⟩ * ⟨N2, m2⟩
+  let M : normaliserPoints k I := ⟨N0, m0⟩ * ⟨N1, m1⟩ * ⟨N2, m2⟩
   have hM : ActsAsNeg M := neg_of_refl hred hT h hc h0 h1 h2 s0 s1 s2
   have hsq : M.1 * M.1 = N0 ^ 2 * N1 ^ 2 * N2 ^ 2 := by
     change N0 * N1 * N2 * (N0 * N1 * N2) = _
     rw [← hC01.mul_pow 2, ← (hC02.mul_left hC12).mul_pow 2, sq]
-  have Y := fun j : rootSet I hT.isTorus => exists_cocharLatticeOf_eq I hT.isTorus ((rootDatum I hred hT (hasReflections I hred hT)).coroot j.1)
+  have Y := fun j : rootSet I hT.isTorus => exists_cocharLatticeOf_eq I hT.isTorus ((weylRootDatum I hred hT).coroot j.1)
   obtain ⟨γ0, k0, l0⟩ := Y j0
   obtain ⟨γ1, k1, l1⟩ := Y j1
   obtain ⟨γ2, k2, l2⟩ := Y j2
   have e0 := (g0 γ0 k0 l0).2.1
   have e1 := (g1 γ1 k1 l1).2.1
   have e2 := (g2 γ2 k2 l2).2.1
-  let t (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ) : torusPts (k := k) I :=
+  let t (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ) : torusPts (k := k) I :=
     ⟨cocharEval γ (-1), (mem_killSubgroup_iff I _).2 (cocharEval_kills I γ hγ _)⟩
-  have htv : ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ),
+  have htv : ∀ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ),
       torusVal x (t γ hγ) = (((-1 : kˣ) ^ (cocharLatticeOf I γ hγ x) : kˣ) : k) := fun γ hγ => by
     rw [torusVal_apply, torusPtChar_cocharEval I γ hγ]; push_cast; rfl
   have hz : (⟨_, sq_mem_of_neg hred hT hm⟩ : torusPts (k := k) I) = t γ0 k0 * t γ1 k1 * t γ2 k2 := Subtype.ext (by

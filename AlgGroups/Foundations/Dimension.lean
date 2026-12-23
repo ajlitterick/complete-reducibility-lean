@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.IdentityComponent
 import Mathlib.RingTheory.NoetherNormalization
 import Mathlib.RingTheory.KrullDimension.Field
@@ -25,7 +30,7 @@ namespace GroupScheme
 section DimensionModule
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Topology
 open scoped MonoidalCategory MonObj TensorProduct
-/-! ### 1. Krull dimension of finitely generated `k`-algebras -/
+/-! ### Krull dimension of finitely generated `k`-algebras -/
 
 section KrullDimension
 
@@ -77,7 +82,7 @@ theorem ringKrullDim_le_of_ringHom_isIntegral {R S : Type*} [CommRing R] [CommRi
   exact ringKrullDim_le_of_isIntegral (R := R) (S := S)
 
 /-- Every nontrivial finitely generated `k`-algebra over a field `k` has finite natural-number
-Krull dimension (via Noether normalization). -/
+Krull dimension (via Noether normalisation). -/
 theorem exists_nat_ringKrullDim_of_finiteType {k A : Type*} [Field k] [CommRing A] [Nontrivial A]
     [Algebra k A] [Algebra.FiniteType k A] :
     ∃ s : ℕ, ringKrullDim A = (s : WithBot ℕ∞) := by
@@ -321,8 +326,8 @@ theorem algDim_tensorProduct {k A B : Type*} [Field k]
     MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field]
   simp
 
-/-- Localization of an integral domain away from a nonzero element is nontrivial. -/
-lemma nontrivial_localization_away {A : Type*} [CommRing A] [IsDomain A] {f : A} (hf : f ≠ 0) :
+/-- Localisation of an integral domain away from a nonzero element is nontrivial. -/
+lemma nontrivial_localisation_away {A : Type*} [CommRing A] [IsDomain A] {f : A} (hf : f ≠ 0) :
     Nontrivial (Localization.Away f) := by
   refine nontrivial_of_ne (1 : Localization.Away f) 0 fun h10 => ?_
   have h10' : algebraMap A (Localization.Away f) 1 = algebraMap A (Localization.Away f) 0 := by
@@ -332,12 +337,12 @@ lemma nontrivial_localization_away {A : Type*} [CommRing A] [IsDomain A] {f : A}
   simp only [mul_one, mul_zero] at hn
   exact hf (eq_zero_of_pow_eq_zero hn)
 
-/-- In a polynomial ring `k[X_0,...,X_{d-1}]` over an algebraically closed field `k`, localizing
+/-- In a polynomial ring `k[X_0,...,X_{d-1}]` over an algebraically closed field `k`, localising
 away from any nonzero polynomial `f` preserves Krull dimension `d`. -/
-lemma ringKrullDim_localization_away_mvPolynomial {k : Type u} [Field k] [IsAlgClosed k]
+lemma ringKrullDim_localisation_away_mvPolynomial {k : Type u} [Field k] [IsAlgClosed k]
     (d : ℕ) {f : MvPolynomial (Fin d) k} (hf : f ≠ 0) :
     ringKrullDim (Localization.Away f) = (d : WithBot ℕ∞) := by
-  have : Nontrivial (Localization.Away f) := nontrivial_localization_away hf
+  have : Nontrivial (Localization.Away f) := nontrivial_localisation_away hf
   have hle : ringKrullDim (Localization.Away f) ≤ (d : WithBot ℕ∞) := by
     have hmono : StrictMono (PrimeSpectrum.comap (algebraMap (MvPolynomial (Fin d) k)
         (Localization.Away f))) := by
@@ -442,9 +447,9 @@ lemma ringKrullDim_localization_away_mvPolynomial {k : Type u} [Field k] [IsAlgC
   exact WithBot.coe_le_coe.mpr
     (le_iSup (fun s : LTSeries (PrimeSpectrum (Localization.Away f)) => (s.length : ℕ∞)) L)
 
-/-- Over an algebraically closed field `k`, localizing a finitely generated integral domain `A`
+/-- Over an algebraically closed field `k`, localising a finitely generated integral domain `A`
 away from any nonzero element `f ≠ 0` preserves Krull dimension. -/
-theorem algDim_localization_away {k A : Type u} [Field k] [IsAlgClosed k]
+theorem algDim_localisation_away {k A : Type u} [Field k] [IsAlgClosed k]
     [CommRing A] [IsDomain A] [Algebra k A] [Algebra.FiniteType k A] {f : A} (hf : f ≠ 0) :
     algDim (Localization.Away f) = algDim A := by
   have hftLoc : Algebra.FiniteType A (Localization.Away f) := by
@@ -468,7 +473,7 @@ theorem algDim_localization_away {k A : Type u} [Field k] [IsAlgClosed k]
       (Subalgebra.pow_mem _ (Algebra.subset_adjoin (Finset.mem_coe.mpr (Finset.mem_singleton_self _))) n)
   have : Algebra.FiniteType k (Localization.Away f) :=
     Algebra.FiniteType.trans (R := k) (S := A) (A := Localization.Away f) inferInstance hftLoc
-  have : Nontrivial (Localization.Away f) := nontrivial_localization_away hf
+  have : Nontrivial (Localization.Away f) := nontrivial_localisation_away hf
   obtain ⟨d, g, hinj, hint⟩ := exists_integral_inj_algHom_of_fg k A
   let R := MvPolynomial (Fin d) k
   have hdimA : algDim A = d := by
@@ -495,7 +500,7 @@ theorem algDim_localization_away {k A : Type u} [Field k] [IsAlgClosed k]
   obtain ⟨r₀, hr₀mem, hr₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hunder
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp hr₀mem
   have hgr₀_ne : g r₀ ≠ 0 := fun h0 => hr₀ne (hinj (h0.trans (map_zero g).symm))
-  have : Nontrivial (Localization.Away (g r₀)) := nontrivial_localization_away hgr₀_ne
+  have : Nontrivial (Localization.Away (g r₀)) := nontrivial_localisation_away hgr₀_ne
   have hf_unit : IsUnit (algebraMap A (Localization.Away (g r₀)) f) := by
     have hu : IsUnit (algebraMap A (Localization.Away (g r₀)) (g r₀)) :=
       IsLocalization.Away.algebraMap_isUnit (g r₀)
@@ -607,7 +612,7 @@ theorem algDim_localization_away {k A : Type u} [Field k] [IsAlgClosed k]
     exact ha_int.mul hinv_int
   have hdim_gr0 : ringKrullDim (Localization.Away (g r₀)) = (d : WithBot ℕ∞) := by
     rw [ringKrullDim_eq_of_ringHom_isIntegral φ hφ_inj hφ_int]
-    exact ringKrullDim_localization_away_mvPolynomial d hr₀ne
+    exact ringKrullDim_localisation_away_mvPolynomial d hr₀ne
   rw [hdimA]
   have hge : (d : WithBot ℕ∞) ≤ (algDim (Localization.Away f) : WithBot ℕ∞) := by
     rw [← ringKrullDim_eq_algDim (k := k), ← hdim_gr0]
@@ -787,7 +792,7 @@ theorem algDim_quotient_identityComponentIdeal {k A : Type u} [Field k] [IsAlgCl
 
 end KrullDimension
 
-/-! ### 2. Chevalley constructibility and Closed Image Theorem -/
+/-! ### Chevalley constructibility and Closed Image Theorem -/
 
 section ChevalleyAndClosedImage
 
@@ -920,7 +925,7 @@ generated, the image `φ(G(k))` equals `(imageClosure φ)(k)`. -/
 theorem image_pointsSubgroup_eq_imageClosure_of_isDomain {k A B : Type u} [Field k] [IsAlgClosed k]
     [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
     [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B]
-    (φ : (Spec ↧A).asOver (Spec ↧k) ⟶ (Spec ↧B).asOver (Spec ↧k)) [IsMonHom φ] :
+    (φ : Spec[k] A ⟶ Spec[k] B) [IsMonHom φ] :
     (homPoints φ (baseSpec k)).range =
       (ClosedSubgroupScheme.imageClosure φ).pointsSubgroup (baseSpec k) := by
   let f : B →ₐc[k] A := comorph φ
@@ -1031,14 +1036,14 @@ and coincides with `(imageClosure φ)(k)`. -/
 theorem image_pointsSubgroup_eq_imageClosure {k A B : Type u} [Field k] [IsAlgClosed k]
     [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [_root_.IsReduced A]
     [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B]
-    (φ : (Spec ↧A).asOver (Spec ↧k) ⟶ (Spec ↧B).asOver (Spec ↧k)) [IsMonHom φ] :
+    (φ : Spec[k] A ⟶ Spec[k] B) [IsMonHom φ] :
     (homPoints φ (baseSpec k)).range =
       (ClosedSubgroupScheme.imageClosure φ).pointsSubgroup (baseSpec k) := by
-  let G := (Spec ↧A).asOver (Spec ↧k)
-  let H := (Spec ↧B).asOver (Spec ↧k)
+  let G := Spec[k] A
+  let H := Spec[k] B
   let G0 := identityComponent k A
-  let φ0 : (Spec ↧(A ⧸ identityComponentIdeal k A)).asOver (Spec ↧k) ⟶
-      (Spec ↧B).asOver (Spec ↧k) := G0.incl ≫ φ
+  let φ0 : Spec[k] (A ⧸ identityComponentIdeal k A) ⟶
+      Spec[k] B := G0.incl ≫ φ
   have : IsMonHom φ0 := by
     change IsMonHom (G0.incl ≫ φ)
     infer_instance
@@ -1205,7 +1210,7 @@ end DimensionModule
 section FiberDimensionModule
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open scoped MonoidalCategory MonObj TensorProduct
-/-! ### 1. Generation by irreducible varieties (Borel Prop. 2.2) -/
+/-! ### Generation by irreducible varieties (Borel Prop. 2.2) -/
 
 section GenerationByIrreducibles
 
@@ -1213,7 +1218,7 @@ variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
 /-- Given a family of finitely generated integral domains `B i` over `k` and algebra homs
-`f i : A →ₐ[k] B i`, form the symmetrized family indexed by `Idx ⊕ Idx` where `inr i` composes `f i`
+`f i : A →ₐ[k] B i`, form the symmetrised family indexed by `Idx ⊕ Idx` where `inr i` composes `f i`
 with the antipode `S`. -/
 private abbrev symmAlg {Idx : Type*} (B : Idx → Type u) : Idx ⊕ Idx → Type u
   | Sum.inl i => B i
@@ -1492,7 +1497,7 @@ private def revFlip {Idx : Type*} : List (Idx ⊕ Idx) → List (Idx ⊕ Idx)
 hitting `1`, let `Γ ≤ G(k)` be the abstract subgroup generated by `⋃ i, im(f i)`.  Then:
 1. `zariskiClosure k A Γ` is **connected** (`IsDomain (A ⧸ vanishingIdeal k A Γ)`), hence smooth
    and geometrically integral;
-2. `Γ` is **already closed**: every `k`-point of `zariskiClosure k A Γ` lies in `Γ`! -/
+2. `Γ` is **already closed**: every `k`-point of `zariskiClosure k A Γ` lies in `Γ`. -/
 theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
     [∀ i, CommRing (B i)] [∀ i, IsDomain (B i)] [∀ i, Algebra k (B i)]
     [∀ i, Algebra.FiniteType k (B i)]
@@ -1530,7 +1535,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
       one_ne_zero (α := k) (by have := congrArg (Bialgebra.counitAlgHom k A) h10; simp at this)
   have hdim_le : ∀ L, algDim (A ⧸ I L) ≤ algDim A := fun L =>
     algDim_quotient_le (k := k) (I L) (hIprime L).ne_top
-  -- Pick `L₀` maximizing `algDim (A ⧸ I L)`
+  -- Pick `L₀` maximising `algDim (A ⧸ I L)`
   have hex_max : ∃ L₀ : List (Idx ⊕ Idx), ∀ L : List (Idx ⊕ Idx), algDim (A ⧸ I L) ≤ algDim (A ⧸ I L₀) := by
     let S : Set ℕ := Set.range fun L => algDim (A ⧸ I L)
     have hSne : S.Nonempty := ⟨algDim (A ⧸ I []), [], rfl⟩
@@ -1538,7 +1543,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
     obtain ⟨L₀, hL₀⟩ := Nat.sSup_mem hSne hSbdd
     exact ⟨L₀, fun L => by rw [show algDim (A ⧸ I L₀) = sSup S from hL₀]; exact le_csSup hSbdd ⟨L, rfl⟩⟩
   obtain ⟨L₀, hL₀max⟩ := hex_max
-  -- Key inclusion: `I (L₁ ++ L₂) ≤ I L₁` and `I (L₁ ++ L₂) ≤ I L₂` (evaluating the other factor at `1`!)
+  -- Key inclusion: `I (L₁ ++ L₂) ≤ I L₁` and `I (L₁ ++ L₂) ≤ I L₂` (evaluating the other factor at `1`)
   have hI_append_left : ∀ L₁ L₂, I (L₁ ++ L₂) ≤ I L₁ := by
     intro L₁ L₂ a ha
     obtain ⟨x₂, hx₂⟩ := listProdHom_exists_one (k := k) C g h1 L₂
@@ -1604,7 +1609,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
     change listProdHom (k := k) C g L₂ a = 0
     rw [← hcomp, AlgHom.comp_apply, AlgHom.comp_apply, show listProdHom (k := k) C g (L₁ ++ L₂) a = 0 from ha,
       map_zero, map_zero]
-  -- By maximality of `L₀`, `I (L₀ ++ L) = I L₀` for EVERY `L`!
+  -- By maximality of `L₀`, `I (L₀ ++ L) = I L₀` for every `L`.
   have hI_eq_append : ∀ L, I (L₀ ++ L) = I L₀ := by
     intro L
     have hle : I (L₀ ++ L) ≤ I L₀ := hI_append_left L₀ L
@@ -1631,7 +1636,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
     have h0 : Ideal.Quotient.mk (I (L₀ ++ L)) a ∈ Jbar := Ideal.mem_map_of_mem _ ha
     rw [hJbar_bot, Ideal.mem_bot] at h0
     exact Ideal.Quotient.eq_zero_iff_mem.mp h0
-  -- Let `P := I L₀`. Show `P` is a prime Hopf ideal!
+  -- Let `P := I L₀`. Show `P` is a prime Hopf ideal.
   let P : Ideal A := I L₀
   have : P.IsPrime := hIprime L₀
   have : IsDomain (A ⧸ P) := Ideal.Quotient.isDomain P
@@ -1679,10 +1684,10 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
       exact h2.symm
     have hanti : ∀ ⦃x : A⦄, x ∈ P → HopfAlgebra.antipode k x ∈ P := by
       -- For every `k`-point `y : listTensor C L₀ →ₐ[k] k`, `y ∘ listProdHom L₀ ∈ Γ` AND its inverse
-      -- `(y ∘ listProdHom L₀)⁻¹` lies in `im(listProdHom (revFlip L₀))`, which kills `I (revFlip L₀)`!
-      -- Since `P = I (L₀ ++ revFlip L₀) ≤ I (revFlip L₀)`, `(y ∘ listProdHom L₀)⁻¹` kills `P`!
-      -- Therefore `y (listProdHom L₀ (S x)) = (y ∘ listProdHom L₀)⁻¹ x = 0` for ALL `y`!
-      -- Since `listTensor C L₀` is a domain (hence reduced), `listProdHom L₀ (S x) = 0`, i.e., `S x ∈ P`!
+      -- `(y ∘ listProdHom L₀)⁻¹` lies in `im(listProdHom (revFlip L₀))`, which kills `I (revFlip L₀)`.
+      -- Since `P = I (L₀ ++ revFlip L₀) ≤ I (revFlip L₀)`, `(y ∘ listProdHom L₀)⁻¹` kills `P`.
+      -- Therefore `y (listProdHom L₀ (S x)) = (y ∘ listProdHom L₀)⁻¹ x = 0` for all `y`.
+      -- Since `listTensor C L₀` is a domain (hence reduced), `listProdHom L₀ (S x) = 0`, i.e., `S x ∈ P`.
       have hinv_mem : ∀ (L : List (Idx ⊕ Idx)) (y : listTensor (k := k) C L →ₐ[k] k),
           ∃ z : listTensor (k := k) C (revFlip L) →ₐ[k] k,
             WithConv.toConv (z.comp (listProdHom (k := k) C g (revFlip L))) =
@@ -1703,7 +1708,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
           let y₁ : C j →ₐ[k] k := y.comp Algebra.TensorProduct.includeLeft
           let y₂ : listTensor (k := k) C L →ₐ[k] k := y.comp Algebra.TensorProduct.includeRight
           obtain ⟨z₂, hz₂⟩ := ih y₂
-          -- For `[Sum.swap j]`, `y₁` gives `(y₁ ∘ g j)⁻¹`!
+          -- For `[Sum.swap j]`, `y₁` gives `(y₁ ∘ g j)⁻¹`.
           let y₁_swap : C (Sum.swap j) →ₐ[k] k := by
             cases j with
             | inl i => exact y₁
@@ -1794,7 +1799,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
       rw [← hval, ← hz] at hy
       exact hy hzx
     exact { counit_eq_zero := hcounit, map_mkQ_comul_eq_zero := hcomul, antipode_mem := hanti }
-  -- (b) Show `P = vanishingIdeal k A Γ` and every `k`-point of `Spec (A ⧸ P)` lies in `Γ`!
+  -- (b) Show `P = vanishingIdeal k A Γ` and every `k`-point of `Spec (A ⧸ P)` lies in `Γ`.
   let liftL₀ : (A ⧸ P) →ₐ[k] listTensor (k := k) C L₀ :=
     Ideal.Quotient.liftₐ P (listProdHom (k := k) C g L₀) (fun _ h => h)
   have hliftL₀_inj : Function.Injective liftL₀ := by
@@ -1861,7 +1866,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
         (A := listTensor (k := k) C L₀) hne
       exact hx (ha _ (listProdHom_eval_mem_closure C g Γ hΓ L₀ x))
     · intro a ha h hh
-      -- Every element of `Γ` kills `P` because `Spec (A ⧸ P)` is a subgroup scheme containing all generators!
+      -- Every element of `Γ` kills `P` because `Spec (A ⧸ P)` is a subgroup scheme containing all generators.
       have hgen : ∀ x ∈ {q : WithConv (A →ₐ[k] k) | ∃ (i : Idx) (y : B i →ₐ[k] k),
           q = WithConv.toConv (y.comp (f i))},
           affinePointsEquiv x ∈ (ClosedSubgroupScheme.ofHopfIdeal k A P).pointsSubgroup (baseSpec k) := by
@@ -1914,7 +1919,7 @@ theorem subgroup_generated_by_irreducibles {Idx : Type*} (B : Idx → Type u)
 
 end GenerationByIrreducibles
 
-/-! ### 2. Generic Freeness, Fiber Dimension Theorem, and Group Homomorphism Dimension Formula -/
+/-! ### Generic Freeness, Fiber Dimension Theorem, and Group Homomorphism Dimension Formula -/
 
 section FiberDimension
 
@@ -1922,7 +1927,7 @@ section FiberDimension
 of integral domains (`[Module.Finite R A]`), then there exists `t : R`, `t ≠ 0`, such that
 `Localization.Away (algebraMap R A t)` is a free `Localization.Away t`-module with a finite
 nonempty basis. -/
-private lemma exists_free_basis_localization {R A : Type u} [CommRing R] [IsDomain R]
+private lemma exists_free_basis_localisation {R A : Type u} [CommRing R] [IsDomain R]
     [CommRing A] [IsDomain A] [Algebra R A] [FaithfulSMul R A] [Module.Finite R A] :
     ∃ (t : R) (_ : t ≠ 0) (n : ℕ) (_ : 0 < n),
       letI : Algebra (Localization.Away t) (Localization.Away (algebraMap R A t)) :=
@@ -1978,7 +1983,7 @@ private lemma exists_free_basis_localization {R A : Type u} [CommRing R] [IsDoma
     let w' : {x // x ∈ insert w S₀} := ⟨w, Finset.mem_insert_self w S₀⟩
     have hw'_in_s : w' ∈ s ∧ g w' ≠ 0 := by
       by_contra hnot
-      -- If `w' ∉ s` or `g w' = 0`, then restricting `s.erase w'` gives a nontrivial relation on `S₀`!
+      -- If `w' ∉ s` or `g w' = 0`, then restricting `s.erase w'` gives a nontrivial relation on `S₀`.
       let s' : Finset S₀ := (s.erase w').attach.image fun x =>
         ⟨x.1.1, by
           rcases Finset.mem_insert.mp x.1.2 with heq | hmem
@@ -2041,7 +2046,7 @@ private lemma exists_free_basis_localization {R A : Type u} [CommRing R] [IsDoma
       obtain ⟨r, hr⟩ := hdvd
       rw [hr, mul_comm, mul_smul]
       exact Submodule.smul_mem _ r (hcw w hws).2
-  -- Show `S₀` gives a basis of `A_t := Localization.Away (algebraMap R A t)` over `R_t := Localization.Away t`!
+  -- Show `S₀` gives a basis of `A_t := Localization.Away (algebraMap R A t)` over `R_t := Localization.Away t`.
   let φ : Localization.Away t →+* Localization.Away (algebraMap R A t) :=
     IsLocalization.Away.lift t
       (g := (algebraMap A (Localization.Away (algebraMap R A t))).comp (algebraMap R A))
@@ -2237,7 +2242,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
       rw [h2, one_mul]
     rw [hsplit]
     exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _) ha_mem
-  -- Step 2: Apply Noether normalization to `K → AK`
+  -- Step 2: Apply Noether normalisation to `K → AK`
   obtain ⟨r, g, hg_inj, hg_fin⟩ := exists_finite_inj_algHom_of_fg K AK
   let : Algebra (MvPolynomial (Fin r) K) AK := g.toRingHom.toAlgebra
   have : Module.Finite (MvPolynomial (Fin r) K) AK := hg_fin
@@ -2382,7 +2387,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
       have hinv : Units.val ((hdi_unit i).unit⁻¹) * algebraMap A As (f (di i)) = 1 :=
         Units.inv_mul_of_eq (hdi_unit i).unit_spec
       rw [hinv, map_one, mul_one]
-  -- `gs` is injective (since `g` and `ιBsK` are injective!)
+  -- `gs` is injective (since `g` and `ιBsK` are injective)
   have hιBsK_inj : Function.Injective ιBsK := by
     intro x y hxy
     obtain ⟨b₁, u₁, hx⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers s₀) x
@@ -2408,8 +2413,8 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
     change (ιAsAK.comp gs.toRingHom) x = (ιAsAK.comp gs.toRingHom) y at h1
     rw [hgs_comm] at h1
     exact MvPolynomial.map_injective ιBsK hιBsK_inj (hg_inj h1)
-  -- `gs` is integral! (Every generator `a ∈ SA` satisfies `Pa a` which lifts to `MvPolynomial (Fin r) Bs`,
-  -- and `(f s₀)⁻¹ = gs (C s₀⁻¹)` is already in the image of `gs`!)
+  -- `gs` is integral. (Every generator `a ∈ SA` satisfies `Pa a` which lifts to `MvPolynomial (Fin r) Bs`,
+  -- and `(f s₀)⁻¹ = gs (C s₀⁻¹)` is already in the image of `gs`)
   let : Algebra (MvPolynomial (Fin r) Bs) As := gs.toRingHom.toAlgebra
   have : FaithfulSMul (MvPolynomial (Fin r) Bs) As :=
     (faithfulSMul_iff_algebraMap_injective _ _).mpr hgs_inj
@@ -2446,11 +2451,11 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
         by_cases hm : m ∈ ((Pa a).coeff n).support
         · rw [Finset.sum_eq_single m]
           · simp [MvPolynomial.coeff_monomial, hcLift_eq]
-          · intro m' _ hm'ne; simp [MvPolynomial.coeff_monomial, hm'ne, Ne.symm hm'ne]
+          · intro m' _ hm'ne; simp [MvPolynomial.coeff_monomial, Ne.symm hm'ne]
           · intro hnot; exact absurd hm hnot
         · rw [Finset.sum_eq_zero (fun m' hm' => by
               have hne : m' ≠ m := fun h => hm (h ▸ hm')
-              simp [MvPolynomial.coeff_monomial, hne, Ne.symm hne]),
+              simp [MvPolynomial.coeff_monomial, Ne.symm hne]),
             map_zero]
           exact (MvPolynomial.notMem_support_iff.mp hm).symm
       let Qa : Polynomial (MvPolynomial (Fin r) Bs) :=
@@ -2489,7 +2494,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
       have hhom := Polynomial.hom_eval₂ Qa gs.toRingHom ιAsAK (algebraMap A As a)
       rw [hhom, hgs_comm, hιAsAK_eq, ← Polynomial.eval₂_map, hQa_map]
       exact hPa_eval a
-    -- Every `z ∈ As` is a `Bs`-algebra combination of `algebraMap A As a` (`a ∈ SA`)!
+    -- Every `z ∈ As` is a `Bs`-algebra combination of `algebraMap A As a` (`a ∈ SA`).
     have : IsScalarTower k (MvPolynomial (Fin r) Bs) As := IsScalarTower.of_algebraMap_eq' (by
       ext c
       change algebraMap A As (algebraMap k A c) = gs (MvPolynomial.C (algebraMap k Bs c))
@@ -2533,7 +2538,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
       rw [h1, one_mul]
     rw [hz_eq]
     exact isIntegral_algebraMap.mul (hA_int a)
-  -- Compute `algDim A = algDim B + r`!
+  -- Compute `algDim A = algDim B + r`.
   have hdim_eq : algDim A = algDim B + r := by
     have hBs_ft : Algebra.FiniteType k Bs := by
       have h1 : Algebra.FiniteType B Bs := by
@@ -2566,8 +2571,8 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
         exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ a)
           (Subalgebra.pow_mem _ (Algebra.subset_adjoin (Finset.mem_coe.mpr (Finset.mem_singleton_self _))) m)
       exact Algebra.FiniteType.trans (R := k) (S := A) (A := As) inferInstance h1
-    have hdimAs : algDim As = algDim A := algDim_localization_away (k := k) hfs₀_ne
-    have hdimBs : algDim Bs = algDim B := algDim_localization_away (k := k) hs₀_ne
+    have hdimAs : algDim As = algDim A := algDim_localisation_away (k := k) hfs₀_ne
+    have hdimBs : algDim Bs = algDim B := algDim_localisation_away (k := k) hs₀_ne
     have hkrull : ringKrullDim As = ringKrullDim (MvPolynomial (Fin r) Bs) :=
       ringKrullDim_eq_of_isIntegral (R := MvPolynomial (Fin r) Bs) (S := As)
     rw [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite,
@@ -2576,7 +2581,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
     have hkrull' : ((algDim A : ℕ) : WithBot ℕ∞) = ((algDim B + r : ℕ) : WithBot ℕ∞) := by
       simpa [Nat.cast_add] using hkrull
     exact_mod_cast hkrull'
-  -- Step 4: `As` is a finite `MvPolynomial (Fin r) Bs`-module; apply Generic Freeness!
+  -- Step 4: `As` is a finite `MvPolynomial (Fin r) Bs`-module; apply Generic Freeness.
   have hAs_ft_R : Algebra.FiniteType (MvPolynomial (Fin r) Bs) As := by
     have hAs_ft_k : Algebra.FiniteType k As := by
       have h1 : Algebra.FiniteType A As := by
@@ -2603,8 +2608,8 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
   have hAs_fin : Module.Finite (MvPolynomial (Fin r) Bs) As :=
     Algebra.IsIntegral.finite
   obtain ⟨t, ht_ne, n, hn_pos, ⟨bFree⟩⟩ :=
-    exists_free_basis_localization (R := MvPolynomial (Fin r) Bs) (A := As)
-  -- Pick a nonzero coefficient `t.coeff m₀ ≠ 0` in `Bs`, write it as `b₁ / s₀^l`, and set `s = s₀ * b₁`!
+    exists_free_basis_localisation (R := MvPolynomial (Fin r) Bs) (A := As)
+  -- Pick a nonzero coefficient `t.coeff m₀ ≠ 0` in `Bs`, write it as `b₁ / s₀^l`, and set `s = s₀ * b₁`.
   obtain ⟨m₀, hm₀⟩ : ∃ m₀ : Fin r →₀ ℕ, t.coeff m₀ ≠ 0 := by
     by_contra hall; push Not at hall
     exact ht_ne (MvPolynomial.ext t 0 fun m => by rw [hall m]; simp)
@@ -2628,7 +2633,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
         exact y.commutes c }
   have hys_eq : ∀ b : B, ys (algebraMap B Bs b) = y b :=
     fun b => IsLocalization.Away.lift_eq s₀ (g := y.toRingHom) (Ne.isUnit hys₀) b
-  -- `f s₀` is a unit modulo `Iy` (its image in `A ⧸ Iy` is `y s₀ • 1`!)
+  -- `f s₀` is a unit modulo `Iy` (its image in `A ⧸ Iy` is `y s₀ • 1`)
   have hfs₀_unit_quot : IsUnit (Ideal.Quotient.mk Iy (f s₀)) := by
     have hsub : f s₀ - algebraMap k A (y s₀) ∈ Iy := by
       have hb : s₀ - algebraMap k B (y s₀) ∈ RingHom.ker y.toRingHom := by
@@ -2698,7 +2703,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
         rw [← hm, map_pow (algebraMap B Bs), map_pow fs, hfs_eq, map_pow qAs, hqAs_eq]
         exact hfs₀_unit_quot.pow m
       exact hu.mul_left_eq_zero.mp h1
-  -- Pushforward `MvPolynomial (Fin r) k →+* A ⧸ Iy` is integral!
+  -- Pushforward `MvPolynomial (Fin r) k →+* A ⧸ Iy` is integral.
   let π_R : MvPolynomial (Fin r) Bs →+* MvPolynomial (Fin r) k := MvPolynomial.map ys.toRingHom
   let gy : MvPolynomial (Fin r) k →+* (A ⧸ Iy) :=
     MvPolynomial.eval₂Hom (algebraMap k (A ⧸ Iy)) fun i => qAs (gs (MvPolynomial.X i))
@@ -2731,7 +2736,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
     have hhom := Polynomial.hom_eval₂ p gs.toRingHom qAs z
     rw [Polynomial.eval₂_map, hgy_comp]
     exact hhom.symm.trans (by rw [hp', map_zero])
-  -- Now localize at `t_y := π_R t ≠ 0`!
+  -- Now localise at `t_y := π_R t ≠ 0`.
   let ty : MvPolynomial (Fin r) k := π_R t
   have hty_ne : ty ≠ 0 := by
     intro h0
@@ -2745,8 +2750,8 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
       rw [hzero, zero_mul] at h1
       exact hyb₁ h1.symm
     exact hyu hc0
-  -- Build the localized map `Localization.Away ty →+* Localization.Away (gy ty)` and show it is INJECTIVE
-  -- using our free `Localization.Away t`-basis `bFree` of `Localization.Away (gs t)`!
+  -- Build the localised map `Localization.Away ty →+* Localization.Away (gy ty)` and show it is INJECTIVE
+  -- using our free `Localization.Away t`-basis `bFree` of `Localization.Away (gs t)`.
   let Rt := Localization.Away t
   let At := Localization.Away (gs t)
   let φt : Rt →+* At :=
@@ -2791,8 +2796,8 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
     apply RingHom.ext; intro p
     simp only [RingHom.comp_apply, hπ_Rt_eq, hgty_eq, hφt_eq, hq_At_eq]
     exact congrArg (algebraMap Ay Aty) (RingHom.congr_fun hgy_comp p)
-  -- Identify `ker q_At` as `Ideal.map (algebraMap As At) (ker qAs) = Ideal.map (φt ∘ algebraMap Bs Rt) (ker ys)`!
-  -- Using `bFree`, show `ker π_Rt = comap φt (ker q_At)`, hence `gty` is INJECTIVE!
+  -- Identify `ker q_At` as `Ideal.map (algebraMap As At) (ker qAs) = Ideal.map (φt ∘ algebraMap Bs Rt) (ker ys)`.
+  -- Using `bFree`, show `ker π_Rt = comap φt (ker q_At)`, hence `gty` is INJECTIVE.
   let J_Rt : Ideal Rt := Ideal.map ((algebraMap (MvPolynomial (Fin r) Bs) Rt).comp MvPolynomial.C)
     (RingHom.ker ys.toRingHom)
   have hker_πRt : RingHom.ker π_Rt = J_Rt := by
@@ -2808,7 +2813,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
         have hinjRty : Function.Injective (algebraMap (MvPolynomial (Fin r) k) Rty) :=
           IsLocalization.injective Rty (Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_ne_zero hty_ne))
         exact hinjRty (h0.trans (map_zero _).symm)
-      -- Every coefficient of `p` is in `ker ys`, so `p ∈ (ker ys).map C`!
+      -- Every coefficient of `p` is in `ker ys`, so `p ∈ (ker ys).map C`.
       have hp_mem : algebraMap (MvPolynomial (Fin r) Bs) Rt p ∈ J_Rt := by
         rw [p.as_sum, map_sum]
         refine Ideal.sum_mem J_Rt fun m _ => ?_
@@ -2859,7 +2864,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
           rw [smul_eq_mul, map_mul (algebraMap As At)]
         rw [hmul]
         exact Ideal.mul_mem_left _ _ hw
-    -- `algebraMap As At (gs t)` is a unit in `At`, so `algebraMap As At z ∈ Ideal.map φt J_Rt`!
+    -- `algebraMap As At (gs t)` is a unit in `At`, so `algebraMap As At z ∈ Ideal.map φt J_Rt`.
     have htz_unit : IsUnit (algebraMap As At ((gs t) ^ l)) := by
       rw [map_pow]; exact (IsLocalization.Away.algebraMap_isUnit (gs t)).pow l
     have hz_J : algebraMap As At z ∈ Ideal.map φt J_Rt := by
@@ -2871,11 +2876,11 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
       rw [← hxz, mul_comm, IsLocalization.mk'_eq_mul_mk'_one]
     rw [hsplit]
     exact Ideal.mul_mem_left _ _ hz_J
-  -- **3-line magic using `bFree`**: if `φt r₀ ∈ Ideal.map φt J_Rt`, then `r₀ ∈ J_Rt`!
+  -- **3-line magic using `bFree`**: if `φt r₀ ∈ Ideal.map φt J_Rt`, then `r₀ ∈ J_Rt`.
   have hcomap_J : ∀ r₀ : Rt, φt r₀ ∈ Ideal.map φt J_Rt → r₀ ∈ J_Rt := by
     intro r₀ hr₀
     let i₀ : Fin n := ⟨0, hn_pos⟩
-    -- Every element of `Ideal.map φt J_Rt` has ALL `bFree`-coordinates in `J_Rt`!
+    -- Every element of `Ideal.map φt J_Rt` has all `bFree`-coordinates in `J_Rt`.
     have hcoord_mem : ∀ w ∈ Ideal.map φt J_Rt, ∀ i : Fin n, bFree.repr w i ∈ J_Rt := by
       intro w hw
       refine Submodule.span_induction ?_ ?_ ?_ ?_ hw
@@ -2913,7 +2918,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
     have hc := hcoord_mem _ hru i₀
     simp [Module.Basis.repr_self] at hc
     exact hc
-  -- Conclude `gty` is injective and integral!
+  -- Conclude `gty` is injective and integral.
   have hπ_Rt_surj : Function.Surjective π_Rt := by
     intro z
     obtain ⟨p, u, hzp⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers ty) z
@@ -2979,9 +2984,9 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
       rw [← hza, IsLocalization.mk'_eq_mul_mk'_one]
     rw [hsplit]
     exact ha_int.mul hinv_int
-  -- Step 5: Finish! `Aty` is nontrivial (contains `Rty`), so `Ay = A ⧸ Iy` is nontrivial (`Iy ≠ ⊤`),
-  -- and `r = dim Rty = dim Aty ≤ dim Ay ≤ r`!
-  have hRty_nt : Nontrivial Rty := nontrivial_localization_away hty_ne
+  -- Step 5: Finish. `Aty` is nontrivial (contains `Rty`), so `Ay = A ⧸ Iy` is nontrivial (`Iy ≠ ⊤`),
+  -- and `r = dim Rty = dim Aty ≤ dim Ay ≤ r`.
+  have hRty_nt : Nontrivial Rty := nontrivial_localisation_away hty_ne
   have hAty_nt : Nontrivial Aty :=
     nontrivial_of_ne (gty 1) (gty 0) (fun h => one_ne_zero (hgty_inj h))
   have hAy_nt : Nontrivial Ay := by
@@ -2995,7 +3000,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
   have hdim_Ay_eq_r : algDim Ay = r := by
     have hkrull_Aty : ringKrullDim Aty = (r : WithBot ℕ∞) := by
       rw [ringKrullDim_eq_of_ringHom_isIntegral gty hgty_inj hgty_int]
-      exact ringKrullDim_localization_away_mvPolynomial r hty_ne
+      exact ringKrullDim_localisation_away_mvPolynomial r hty_ne
     have hle1 : (r : WithBot ℕ∞) ≤ ringKrullDim Ay := by
       rw [← hkrull_Aty]
       have hmono : StrictMono (PrimeSpectrum.comap (algebraMap Ay Aty)) := by
@@ -3019,7 +3024,7 @@ theorem fiber_dimension_generic {k A B : Type u} [Field k] [IsAlgClosed k]
     exact (algDim_eq_iff (k := k) (A := Ay) r).mpr hEq
   exact ⟨hIy_ntop, by rw [hdim_Ay_eq_r, hdim_eq]⟩
 
-/-- Specialization of Borel's generation theorem (`subgroup_generated_by_irreducibles`) to a family
+/-- Specialisation of Borel's generation theorem (`subgroup_generated_by_irreducibles`) to a family
 of connected reduced closed subgroup schemes `ClosedSubgroupScheme.ofHopfIdeal k A (I i)`. -/
 theorem subgroup_generated_by_connected_subgroups {k A : Type u} [Field k] [IsAlgClosed k]
     [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [_root_.IsReduced A]
@@ -3064,7 +3069,7 @@ theorem subgroup_generated_by_connected_subgroups {k A : Type u} [Field k] [IsAl
   rw [ClosedSubgroupScheme.ofHopfIdeal_le_ofHopfIdeal_iff]
   intro a ha
   -- Every `k`-point of `A ⧸ I i` lifts to a `k`-point in `Γ`, so kills `a`; since `A ⧸ I i` is reduced,
-  -- `a ∈ I i`!
+  -- `a ∈ I i`.
   have h0 : Ideal.Quotient.mk (I i) a = 0 := by
     by_contra hne
     obtain ⟨x, hx⟩ := exists_algHom_ne_zero_of_isReduced (k := k) (A := A ⧸ I i) hne
@@ -3153,7 +3158,7 @@ theorem algDim_ker_add_algDim_image_of_isDomain {k A B : Type u} [Field k] [IsAl
   have hgφ : WithConv.toConv (g.ofConv.comp φ.toAlgHom) = yB := by
     apply WithConv.ofConv_injective
     ext b
-    -- `b - algebraMap k B (yB b)` maps to `0` under `y ∘ mk J`, so its image under `φ` is in `Iy ≤ ker g`!
+    -- `b - algebraMap k B (yB b)` maps to `0` under `y ∘ mk J`, so its image under `φ` is in `Iy ≤ ker g`.
     have hsub : Ideal.Quotient.mk J (b - algebraMap k B (yB.ofConv b)) ∈ RingHom.ker y.toRingHom := by
       change y (Ideal.Quotient.mk J (b - algebraMap k B (y (Ideal.Quotient.mk J b)))) = 0
       rw [map_sub, map_sub]
@@ -3170,7 +3175,7 @@ theorem algDim_ker_add_algDim_image_of_isDomain {k A B : Type u} [Field k] [IsAl
     rw [map_sub, map_sub, AlgHomClass.commutes φ, AlgHom.commutes,
       Algebra.algebraMap_self, RingHom.id_apply, sub_eq_zero] at h0
     exact h0
-  -- Identify `Iy = Ideal.map φ (ker yB)`!
+  -- Identify `Iy = Ideal.map φ (ker yB)`.
   have hIy_eq : Iy = Ideal.map φ.toAlgHom.toRingHom (RingHom.ker yB.ofConv.toRingHom) := by
     have hker_map : Ideal.map (Ideal.Quotient.mkₐ k J).toRingHom (RingHom.ker yB.ofConv.toRingHom) =
         RingHom.ker y.toRingHom := by
@@ -3182,7 +3187,7 @@ theorem algDim_ker_add_algDim_image_of_isDomain {k A B : Type u} [Field k] [IsAl
     have hcomp : ψ.toRingHom.comp (Ideal.Quotient.mkₐ k J).toRingHom = φ.toAlgHom.toRingHom := by
       ext b; rfl
     rw [← hcomp, ← Ideal.map_map, hker_map]
-  -- Now translate by `rightTransAlgEquiv g`! It maps `Iy` onto `K`!
+  -- Now translate by `rightTransAlgEquiv g`. It maps `Iy` onto `K`.
   have hR_comm : (rightTransAlgEquiv g).toAlgHom.comp φ.toAlgHom =
       φ.toAlgHom.comp (rightTransAlgEquiv yB).toAlgHom := by
     change (rightTransAlgHom g).comp φ.toAlgHom = φ.toAlgHom.comp (rightTransAlgHom yB)
@@ -3251,7 +3256,7 @@ theorem algDim_eq_algDim_ker_add_algDim_image {k A B : Type u} [Field k] [IsAlgC
   let J₀ : Ideal B := RingHom.ker φ₀.toAlgHom.toRingHom
   have hconn : algDim ((A ⧸ p₀) ⧸ K₀) + algDim (B ⧸ J₀) = algDim (A ⧸ p₀) :=
     algDim_ker_add_algDim_image_of_isDomain φ₀
-  -- Step 1: `algDim (A ⧸ p₀) = algDim A` (already proved in `Dimension.lean`!)
+  -- Step 1: `algDim (A ⧸ p₀) = algDim A` (already proved in `Dimension.lean`)
   have hdim_A : algDim (A ⧸ p₀) = algDim A :=
     algDim_quotient_identityComponentIdeal (k := k) (A := A)
   -- Helper: `PrimeSpectrum.comap` is strictly monotone for any surjective ring hom
@@ -3289,7 +3294,7 @@ theorem algDim_eq_algDim_ker_add_algDim_image {k A B : Type u} [Field k] [IsAlgC
     have h1 : (1 : A) ∈ RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom :=
       hKp₀_le_eps (htop.symm ▸ Submodule.mem_top)
     exact one_ne_zero ((map_one (Bialgebra.counitAlgHom k A)).symm.trans h1)
-  -- Step 2: `algDim (B ⧸ J) = algDim (B ⧸ J₀)`!
+  -- Step 2: `algDim (B ⧸ J) = algDim (B ⧸ J₀)`.
   have hcomap_equiv : ∀ p ∈ minimalPrimes A,
       ∃ _ : (B ⧸ Ideal.comap φ.toAlgHom.toRingHom p) ≃+* (B ⧸ J₀), True := by
     intro p hp
@@ -3494,7 +3499,7 @@ theorem algDim_eq_algDim_ker_add_algDim_image {k A B : Type u} [Field k] [IsAlgC
         exact WithBot.coe_le_coe.mpr (le_iSup (fun t : LTSeries (PrimeSpectrum (B ⧸ Jp)) => (t.length : ℕ∞)) s')
       exact WithBot.coe_le_coe.mp hle_wb
     exact le_antisymm hle2 hle1
-  -- Step 3: `algDim (A ⧸ K) = algDim ((A ⧸ p₀) ⧸ K₀)`!
+  -- Step 3: `algDim (A ⧸ K) = algDim ((A ⧸ p₀) ⧸ K₀)`.
   have hK₀_equiv : ((A ⧸ p₀) ⧸ K₀) ≃+* (A ⧸ (K ⊔ p₀)) := by
     have hK₀_eq : K₀ = Ideal.map (Ideal.Quotient.mk p₀) (K ⊔ p₀) := by
       change Ideal.map ((Ideal.Quotient.mk p₀).comp φ.toAlgHom.toRingHom)

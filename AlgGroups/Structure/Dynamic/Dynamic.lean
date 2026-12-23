@@ -1,4 +1,9 @@
-import AlgGroups.Foundations.Diagonalizable
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import AlgGroups.Foundations.Diagonalisable
 import AlgGroups.Foundations.LieAlgebra
 import AlgGroups.Foundations.Representations
 
@@ -23,7 +28,7 @@ parabolicity, or the structure of `P_G(c)` as an algebraic group.
 * **Dynamic subgroups for a cocharacter `c : Cocharacter R G` of `G = Spec A`**:
   * `dynamicParabolic R A c` (`P_G(c)`): elements `g ∈ G(R)` such that `lim_{t → 0} c(t) g c(t)⁻¹`
     exists.
-  * `dynamicLevi R A c` (`L_G(c)`): the centralizer `{g ∈ G(R) | c(t) g c(t)⁻¹ = g}` of `c`.
+  * `dynamicLevi R A c` (`L_G(c)`): the centraliser `{g ∈ G(R) | c(t) g c(t)⁻¹ = g}` of `c`.
   * `limitMap`, `limitRetract R A c : P_G(c) →* L_G(c)`: the limit map `g ↦ lim_{t → 0} c(t) g c(t)⁻¹`,
     shown to be a group homomorphism landing in `L_G(c)` (`limitMap_mem_dynamicLevi`).
   * `dynamicUnipotent R A c` (`U_G(c)`): the kernel of `limitRetract R A c`, i.e. elements
@@ -61,7 +66,7 @@ variable (R : Type u) [CommRing R]
 
 /-- The affine line `𝔸¹_R = Spec R[T]` over `Spec R`. -/
 noncomputable abbrev A1Scheme (R : Type u) [CommRing R] : Over (Spec ↧R) :=
-  (Spec ↧(Polynomial R)).asOver (Spec ↧R)
+  Spec[R] (Polynomial R)
 
 /-- The canonical inclusion `R[T] →ₐ[R] R[T, T⁻¹] = GmHopf R` sending `X ↦ T 1`. -/
 noncomputable def polyToLaurent (R : Type u) [CommRing R] : Polynomial R →ₐ[R] GmHopf R :=
@@ -263,27 +268,27 @@ variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
 
 /-- Restriction homomorphism `G(𝔸¹) →* G(𝔾ₘ)`. -/
 noncomputable abbrev gmToA1PointsHom :
-    Points ((Spec ↧A).asOver (Spec ↧R)) (A1Scheme R) →*
-      Points ((Spec ↧A).asOver (Spec ↧R)) (Gm R) :=
-  mapPoints ((Spec ↧A).asOver (Spec ↧R)) (gmToA1 R)
+    Points (Spec[R] A) (A1Scheme R) →*
+      Points (Spec[R] A) (Gm R) :=
+  mapPoints (Spec[R] A) (gmToA1 R)
 
 /-- Evaluation-at-zero homomorphism `G(𝔸¹) →* G(R)`. -/
 noncomputable abbrev a1ZeroPointsHom :
-    Points ((Spec ↧A).asOver (Spec ↧R)) (A1Scheme R) →*
-      Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R) :=
-  mapPoints ((Spec ↧A).asOver (Spec ↧R)) (a1Zero R)
+    Points (Spec[R] A) (A1Scheme R) →*
+      Points (Spec[R] A) (baseSpec R) :=
+  mapPoints (Spec[R] A) (a1Zero R)
 
 /-- Constant-section homomorphism `G(R) →* G(𝔾ₘ)`. -/
 noncomputable abbrev gmProjPointsHom :
-    Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R) →*
-      Points ((Spec ↧A).asOver (Spec ↧R)) (Gm R) :=
-  mapPoints ((Spec ↧A).asOver (Spec ↧R)) (gmProj R)
+    Points (Spec[R] A) (baseSpec R) →*
+      Points (Spec[R] A) (Gm R) :=
+  mapPoints (Spec[R] A) (gmProj R)
 
 /-- Constant-section homomorphism `G(R) →* G(𝔸¹)`. -/
 noncomputable abbrev a1ProjPointsHom :
-    Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R) →*
-      Points ((Spec ↧A).asOver (Spec ↧R)) (A1Scheme R) :=
-  mapPoints ((Spec ↧A).asOver (Spec ↧R)) (a1Proj R)
+    Points (Spec[R] A) (baseSpec R) →*
+      Points (Spec[R] A) (A1Scheme R) :=
+  mapPoints (Spec[R] A) (a1Proj R)
 
 /-- Post-composition with an `R`-algebra homomorphism `ψ : T₁ →ₐ[R] T₂` induces a group
 homomorphism on `WithConv (A →ₐ[R] -)`. -/
@@ -291,7 +296,7 @@ noncomputable def convPost {T₁ T₂ : Type u} [CommRing T₁] [CommRing T₂]
     [Algebra R T₁] [Algebra R T₂] (ψ : T₁ →ₐ[R] T₂) :
     WithConv (A →ₐ[R] T₁) →* WithConv (A →ₐ[R] T₂) :=
   (Spec.mapMulEquiv (R := R) (S := A) (T := T₂)).symm.toMonoidHom.comp
-    ((mapPoints ((Spec ↧A).asOver (Spec ↧R))
+    ((mapPoints (Spec[R] A)
       (Over.homMk (Spec.map (CommRingCat.ofHom ψ.toRingHom)) (by
         change Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫
           Spec.map (CommRingCat.ofHom (algebraMap R T₁)) =
@@ -303,7 +308,7 @@ noncomputable def convPost {T₁ T₂ : Type u} [CommRing T₁] [CommRing T₂]
 /-- Functoriality of `Spec.mapMulEquiv` with respect to any `R`-algebra homomorphism `ψ : T₁ →ₐ[R] T₂`. -/
 lemma specMapMulEquiv_mapPoints {T₁ T₂ : Type u} [CommRing T₁] [CommRing T₂]
     [Algebra R T₁] [Algebra R T₂] (ψ : T₁ →ₐ[R] T₂) (f : A →ₐ[R] T₁) :
-    mapPoints ((Spec ↧A).asOver (Spec ↧R))
+    mapPoints (Spec[R] A)
       (Over.homMk (Spec.map (CommRingCat.ofHom ψ.toRingHom)) (by
         change Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫
           Spec.map (CommRingCat.ofHom (algebraMap R T₁)) =
@@ -323,7 +328,7 @@ lemma convPost_apply {T₁ T₂ : Type u} [CommRing T₁] [CommRing T₂]
     [Algebra R T₁] [Algebra R T₂] (ψ : T₁ →ₐ[R] T₂) (f : A →ₐ[R] T₁) :
     convPost R A ψ (WithConv.toConv f) = WithConv.toConv (ψ.comp f) := by
   change (Spec.mapMulEquiv (R := R) (S := A) (T := T₂)).symm
-    (mapPoints ((Spec ↧A).asOver (Spec ↧R))
+    (mapPoints (Spec[R] A)
       (Over.homMk (Spec.map (CommRingCat.ofHom ψ.toRingHom)) _)
       (Spec.mapMulEquiv (WithConv.toConv f))) = WithConv.toConv (ψ.comp f)
   rw [specMapMulEquiv_mapPoints, MulEquiv.symm_apply_apply]
@@ -371,7 +376,7 @@ lemma gmToA1PointsHom_injective : Function.Injective (gmToA1PointsHom R A) := by
 /-- Algebraic criterion for existence of a limit at `t = 0`: an element `x ∈ G(𝔾ₘ)` extends to
 `G(𝔸¹)` if and only if for every `a ∈ A`, the corresponding Laurent polynomial has no negative
 powers of `T`. -/
-lemma mem_range_gmToA1PointsHom_iff (x : Points ((Spec ↧A).asOver (Spec ↧R)) (Gm R)) :
+lemma mem_range_gmToA1PointsHom_iff (x : Points (Spec[R] A) (Gm R)) :
     x ∈ (gmToA1PointsHom R A).range ↔
       ∀ (a : A) (k : ℕ),
         (((Spec.mapMulEquiv (R := R) (S := A) (T := GmHopf R)).symm x).ofConv a).coeff
@@ -410,19 +415,19 @@ lemma mem_range_gmToA1PointsHom_iff (x : Points ((Spec ↧A).asOver (Spec ↧R))
 
 /-- If a morphism `x : 𝔾ₘ ⟶ Spec A` extends both
 to `t = 0` and to `t = ∞` (via `t ↦ t⁻¹`), then `x` is constant. -/
-lemma eq_const_of_mem_range_and_inv (x : Points ((Spec ↧A).asOver (Spec ↧R)) (Gm R))
+lemma eq_const_of_mem_range_and_inv (x : Points (Spec[R] A) (Gm R))
     (h0 : x ∈ (gmToA1PointsHom R A).range)
-    (hinf : mapPoints ((Spec ↧A).asOver (Spec ↧R)) (gmInv R) x ∈ (gmToA1PointsHom R A).range) :
-    ∃ g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R), x = gmProjPointsHom R A g := by
+    (hinf : mapPoints (Spec[R] A) (gmInv R) x ∈ (gmToA1PointsHom R A).range) :
+    ∃ g : Points (Spec[R] A) (baseSpec R), x = gmProjPointsHom R A g := by
   let φ := ((Spec.mapMulEquiv (R := R) (S := A) (T := GmHopf R)).symm x).ofConv
   have hφ : Spec.mapMulEquiv (WithConv.toConv φ) = x :=
     (Spec.mapMulEquiv (R := R) (S := A) (T := GmHopf R)).apply_symm_apply x
   have hneg : ∀ (a : A) (k : ℕ), (φ a).coeff (Int.negSucc k) = 0 :=
     (mem_range_gmToA1PointsHom_iff R A x).mp h0
   have hinv_alg : ((Spec.mapMulEquiv (R := R) (S := A) (T := GmHopf R)).symm
-      (mapPoints ((Spec ↧A).asOver (Spec ↧R)) (gmInv R) x)).ofConv =
+      (mapPoints (Spec[R] A) (gmInv R) x)).ofConv =
       (GmHopf.powAlgHom R (-1)).comp φ := by
-    have h1 : mapPoints ((Spec ↧A).asOver (Spec ↧R)) (gmInv R) x =
+    have h1 : mapPoints (Spec[R] A) (gmInv R) x =
         Spec.mapMulEquiv (WithConv.toConv ((GmHopf.powAlgHom R (-1)).comp φ)) := by
       rw [← hφ]
       ext1
@@ -497,23 +502,23 @@ variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
 
 /-- The conjugation orbit homomorphism `G(R) →* G(𝔾ₘ)` attached to a cocharacter `c : 𝔾ₘ ⟶ G`,
 sending `g ↦ c(t) · g · c(t)⁻¹`. -/
-noncomputable def conjOrbitHom (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
-    Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R) →*
-      Points ((Spec ↧A).asOver (Spec ↧R)) (Gm R) where
+noncomputable def conjOrbitHom (c : Cocharacter R (Spec[R] A)) :
+    Points (Spec[R] A) (baseSpec R) →*
+      Points (Spec[R] A) (Gm R) where
   toFun g := c.hom * gmProjPointsHom R A g * c.hom⁻¹
   map_one' := by simp
   map_mul' g₁ g₂ := by simp [map_mul, mul_assoc]
 
 /-- The dynamic parabolic subgroup `P_G(c) ≤ G(R)` associated to a cocharacter `c : 𝔾ₘ ⟶ G`:
 the subgroup of elements `g ∈ G(R)` such that `lim_{t → 0} c(t) g c(t)⁻¹` exists. -/
-noncomputable def dynamicParabolic (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
-    Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :=
+noncomputable def dynamicParabolic (c : Cocharacter R (Spec[R] A)) :
+    Subgroup (Points (Spec[R] A) (baseSpec R)) :=
   (gmToA1PointsHom R A).range.comap (conjOrbitHom R A c)
 
 /-- The dynamic Levi subgroup `L_G(c) ≤ G(R)` associated to a cocharacter `c : 𝔾ₘ ⟶ G`:
-the centralizer of `c` in `G(R)`, i.e., `{g ∈ G(R) | c(t) g c(t)⁻¹ = g}`. -/
-noncomputable def dynamicLevi (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
-    Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) where
+the centraliser of `c` in `G(R)`, i.e., `{g ∈ G(R) | c(t) g c(t)⁻¹ = g}`. -/
+noncomputable def dynamicLevi (c : Cocharacter R (Spec[R] A)) :
+    Subgroup (Points (Spec[R] A) (baseSpec R)) where
   carrier := {g | conjOrbitHom R A c g = gmProjPointsHom R A g}
   one_mem' := by simp
   mul_mem' {g₁ g₂} h₁ h₂ := by
@@ -523,19 +528,19 @@ noncomputable def dynamicLevi (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)
     change conjOrbitHom R A c g⁻¹ = gmProjPointsHom R A g⁻¹
     rw [map_inv, map_inv, hg]
 
-lemma mem_dynamicParabolic_iff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+lemma mem_dynamicParabolic_iff (c : Cocharacter R (Spec[R] A))
+    (g : Points (Spec[R] A) (baseSpec R)) :
     g ∈ dynamicParabolic R A c ↔ conjOrbitHom R A c g ∈ (gmToA1PointsHom R A).range :=
   Iff.rfl
 
-lemma mem_dynamicLevi_iff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+lemma mem_dynamicLevi_iff (c : Cocharacter R (Spec[R] A))
+    (g : Points (Spec[R] A) (baseSpec R)) :
     g ∈ dynamicLevi R A c ↔ conjOrbitHom R A c g = gmProjPointsHom R A g :=
   Iff.rfl
 
 /-- `L_G(c) ≤ P_G(c)`: every element commuting with `c` has a constant conjugation orbit, hence
 trivially admits a limit as `t → 0`. -/
-lemma dynamicLevi_le_dynamicParabolic (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+lemma dynamicLevi_le_dynamicParabolic (c : Cocharacter R (Spec[R] A)) :
     dynamicLevi R A c ≤ dynamicParabolic R A c := by
   intro g hg
   rw [mem_dynamicParabolic_iff, hg]
@@ -637,8 +642,8 @@ private lemma id_tensor_polyToLaurent_injective :
   exact hzero (z₁ - z₂) (by rw [map_sub, h, sub_self])
 
 /-- The limit map `g ↦ lim_{t → 0} c(t) g c(t)⁻¹` as a group homomorphism `P_G(c) →* G(R)`. -/
-noncomputable def limitMap (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
-    dynamicParabolic R A c →* Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R) where
+noncomputable def limitMap (c : Cocharacter R (Spec[R] A)) :
+    dynamicParabolic R A c →* Points (Spec[R] A) (baseSpec R) where
   toFun p := a1ZeroPointsHom R A p.2.choose
   map_one' := by
     have h1 : (1 : dynamicParabolic R A c).2.choose = 1 := by
@@ -653,10 +658,10 @@ noncomputable def limitMap (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) 
       exact map_mul (conjOrbitHom R A c) p₁.1 p₂.1
     rw [hmul, map_mul]
 
-/-- Characterization of `limitMap`: if `f̃ ∈ G(𝔸¹)` extends `conjOrbit c p`, then
+/-- Characterisation of `limitMap`: if `f̃ ∈ G(𝔸¹)` extends `conjOrbit c p`, then
 `limitMap c p = f̃(0)`. -/
-lemma limitMap_eq_of_lift (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    (p : dynamicParabolic R A c) (f : Points ((Spec ↧A).asOver (Spec ↧R)) (A1Scheme R))
+lemma limitMap_eq_of_lift (c : Cocharacter R (Spec[R] A))
+    (p : dynamicParabolic R A c) (f : Points (Spec[R] A) (A1Scheme R))
     (hf : gmToA1PointsHom R A f = conjOrbitHom R A c p.1) :
     limitMap R A c p = a1ZeroPointsHom R A f := by
   have heq : p.2.choose = f :=
@@ -665,7 +670,7 @@ lemma limitMap_eq_of_lift (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
 
 /-- For every `p ∈ P_G(c)`, its limit
 `lim_{t → 0} c(t) p c(t)⁻¹` commutes with `c`, i.e., lies in the dynamic Levi subgroup `L_G(c)`. -/
-theorem limitMap_mem_dynamicLevi (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+theorem limitMap_mem_dynamicLevi (c : Cocharacter R (Spec[R] A))
     (p : dynamicParabolic R A c) :
     limitMap R A c p ∈ dynamicLevi R A c := by
   let f := p.2.choose
@@ -683,7 +688,7 @@ theorem limitMap_mem_dynamicLevi (c : Cocharacter R ((Spec ↧A).asOver (Spec �
   have hpAlg : Spec.mapMulEquiv (WithConv.toConv pAlg) = p.1 :=
     (Spec.mapMulEquiv (R := R) (S := A) (T := R)).apply_symm_apply p.1
   let T_ST := GmHopf R ⊗[R] Polynomial R
-  let T_SS := GmHopf R ⊗[R] GmHopf R
+  let T_hasStableComplements := GmHopf R ⊗[R] GmHopf R
   let mulST : Polynomial R →ₐ[R] T_ST :=
     Polynomial.aeval (LaurentPolynomial.T (1 : ℤ) ⊗ₜ[R] Polynomial.X)
   let inclL : GmHopf R →ₐ[R] T_ST := Algebra.TensorProduct.includeLeft
@@ -693,11 +698,11 @@ theorem limitMap_mem_dynamicLevi (c : Cocharacter R ((Spec ↧A).asOver (Spec �
       convPost R A inclR (WithConv.toConv fAlg) *
       (convPost R A inclL (WithConv.toConv cAlg))⁻¹
   let Ψ₂ : WithConv (A →ₐ[R] T_ST) := convPost R A mulST (WithConv.toConv fAlg)
-  let j : T_ST →ₐ[R] T_SS := Algebra.TensorProduct.map (AlgHom.id R (GmHopf R)) (polyToLaurent R)
+  let j : T_ST →ₐ[R] T_hasStableComplements := Algebra.TensorProduct.map (AlgHom.id R (GmHopf R)) (polyToLaurent R)
   have hj_eq : convPost R A j Ψ₁ = convPost R A j Ψ₂ := by
-    let inclL' : GmHopf R →ₐ[R] T_SS := Algebra.TensorProduct.includeLeft
-    let inclR' : GmHopf R →ₐ[R] T_SS := Algebra.TensorProduct.includeRight
-    let mulSS : GmHopf R →ₐ[R] T_SS := Bialgebra.comulAlgHom R (GmHopf R)
+    let inclL' : GmHopf R →ₐ[R] T_hasStableComplements := Algebra.TensorProduct.includeLeft
+    let inclR' : GmHopf R →ₐ[R] T_hasStableComplements := Algebra.TensorProduct.includeRight
+    let mulSS : GmHopf R →ₐ[R] T_hasStableComplements := Bialgebra.comulAlgHom R (GmHopf R)
     have hc_mul : convPost R A inclL' (WithConv.toConv cAlg) *
         convPost R A inclR' (WithConv.toConv cAlg) =
         convPost R A mulSS (WithConv.toConv cAlg) := by
@@ -759,9 +764,9 @@ theorem limitMap_mem_dynamicLevi (c : Cocharacter R ((Spec ↧A).asOver (Spec �
           Polynomial.X) =
         LaurentPolynomial.T (1 : ℤ) ⊗ₜ[R] LaurentPolynomial.T (1 : ℤ)
       rw [Polynomial.aeval_X]
-    have h4 : inclR'.comp (Algebra.ofId R (GmHopf R)) = Algebra.ofId R T_SS := by
+    have h4 : inclR'.comp (Algebra.ofId R (GmHopf R)) = Algebra.ofId R T_hasStableComplements := by
       apply AlgHom.ext; intro r; simp
-    have h5 : mulSS.comp (Algebra.ofId R (GmHopf R)) = Algebra.ofId R T_SS := by
+    have h5 : mulSS.comp (Algebra.ofId R (GmHopf R)) = Algebra.ofId R T_hasStableComplements := by
       apply AlgHom.ext; intro r; simp
     dsimp only [Ψ₁, Ψ₂]
     have hinv_j : ∀ u, convPost R A j u⁻¹ = (convPost R A j u)⁻¹ := map_inv (convPost R A j)
@@ -776,7 +781,7 @@ theorem limitMap_mem_dynamicLevi (c : Cocharacter R ((Spec ↧A).asOver (Spec �
       convPost_comp, convPost_comp, h4, h5, ← hc_mul]
     have hgrp : ∀ {G : Type u} [Group G] (a b x : G),
         a * (b * x * b⁻¹) * a⁻¹ = a * b * x * (a * b)⁻¹ := fun a b x => by group
-    exact hgrp (G := WithConv (A →ₐ[R] T_SS)) _ _ _
+    exact hgrp (G := WithConv (A →ₐ[R] T_hasStableComplements)) _ _ _
   have hΨ : Ψ₁ = Ψ₂ := by
     apply WithConv.ofConv_injective
     apply AlgHom.ext; intro a
@@ -833,14 +838,14 @@ theorem limitMap_mem_dynamicLevi (c : Cocharacter R ((Spec ↧A).asOver (Spec �
 
 /-- The limit retraction homomorphism `c_λ : P_G(c) →* L_G(c)`, sending
 `p ↦ lim_{t → 0} c(t) p c(t)⁻¹`. -/
-noncomputable def limitRetract (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+noncomputable def limitRetract (c : Cocharacter R (Spec[R] A)) :
     dynamicParabolic R A c →* dynamicLevi R A c where
   toFun p := ⟨limitMap R A c p, limitMap_mem_dynamicLevi R A c p⟩
   map_one' := by ext1; exact map_one (limitMap R A c)
   map_mul' p₁ p₂ := by ext1; exact map_mul (limitMap R A c) p₁ p₂
 
 /-- `limitRetract` restricts to the identity on `L_G(c)`. -/
-lemma limitRetract_of_mem_levi (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
+lemma limitRetract_of_mem_levi (c : Cocharacter R (Spec[R] A))
     (l : dynamicLevi R A c) :
     limitRetract R A c ⟨l.1, dynamicLevi_le_dynamicParabolic R A c l.2⟩ = l := by
   ext1
@@ -857,17 +862,17 @@ lemma limitRetract_of_mem_levi (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R
 
 /-- The dynamic subgroup `U_G(c) ≤ G(R)` (the "unipotent radical" of `P_G(c)`): the kernel of `limitRetract : P_G(c) →* L_G(c)`,
 i.e., elements `g ∈ P_G(c)` such that `lim_{t → 0} c(t) g c(t)⁻¹ = 1`. -/
-noncomputable def dynamicUnipotent (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
-    Subgroup (Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :=
+noncomputable def dynamicUnipotent (c : Cocharacter R (Spec[R] A)) :
+    Subgroup (Points (Spec[R] A) (baseSpec R)) :=
   (limitRetract R A c).ker.map (dynamicParabolic R A c).subtype
 
-lemma dynamicUnipotent_le_dynamicParabolic (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+lemma dynamicUnipotent_le_dynamicParabolic (c : Cocharacter R (Spec[R] A)) :
     dynamicUnipotent R A c ≤ dynamicParabolic R A c := by
   rintro g ⟨p, _, rfl⟩
   exact p.2
 
-lemma mem_dynamicUnipotent_iff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+lemma mem_dynamicUnipotent_iff (c : Cocharacter R (Spec[R] A))
+    (g : Points (Spec[R] A) (baseSpec R)) :
     g ∈ dynamicUnipotent R A c ↔
       ∃ hg : g ∈ dynamicParabolic R A c, limitMap R A c ⟨g, hg⟩ = 1 := by
   constructor
@@ -876,9 +881,9 @@ lemma mem_dynamicUnipotent_iff (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R
   · rintro ⟨hg, hlim⟩
     exact ⟨⟨g, hg⟩, Subtype.ext hlim, rfl⟩
 
-/-- `U_G(c)` is normalized by `P_G(c)` (i.e., `U_G(c) ⊴ P_G(c)`). -/
-lemma dynamicUnipotent_normal_in_parabolic (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    {p u : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)}
+/-- `U_G(c)` is normalised by `P_G(c)` (i.e., `U_G(c) ⊴ P_G(c)`). -/
+lemma dynamicUnipotent_normal_in_parabolic (c : Cocharacter R (Spec[R] A))
+    {p u : Points (Spec[R] A) (baseSpec R)}
     (hp : p ∈ dynamicParabolic R A c) (hu : u ∈ dynamicUnipotent R A c) :
     p * u * p⁻¹ ∈ dynamicUnipotent R A c := by
   obtain ⟨hu_p, hu_lim⟩ := (mem_dynamicUnipotent_iff R A c u).mp hu
@@ -889,7 +894,7 @@ lemma dynamicUnipotent_normal_in_parabolic (c : Cocharacter R ((Spec ↧A).asOve
   rw [map_mul, map_mul, map_inv, hu_lim, mul_one, mul_inv_cancel]
 
 /-- `L_G(c) ∩ U_G(c) = 1`. -/
-theorem dynamicLevi_inf_dynamicUnipotent (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+theorem dynamicLevi_inf_dynamicUnipotent (c : Cocharacter R (Spec[R] A)) :
     dynamicLevi R A c ⊓ dynamicUnipotent R A c = ⊥ := by
   rw [eq_bot_iff]
   intro g ⟨hl, hu⟩
@@ -900,8 +905,8 @@ theorem dynamicLevi_inf_dynamicUnipotent (c : Cocharacter R ((Spec ↧A).asOver 
 
 /-- Semidirect product decomposition `P_G(c) = L_G(c) ⋉ U_G(c)` of abstract groups: every element `p ∈ P_G(c)`
 factors uniquely as `p = l * u` with `l ∈ L_G(c)` and `u ∈ U_G(c)`. -/
-theorem dynamicParabolic_decomp (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    {p : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)} (hp : p ∈ dynamicParabolic R A c) :
+theorem dynamicParabolic_decomp (c : Cocharacter R (Spec[R] A))
+    {p : Points (Spec[R] A) (baseSpec R)} (hp : p ∈ dynamicParabolic R A c) :
     ∃! lu : dynamicLevi R A c × dynamicUnipotent R A c, p = lu.1.1 * lu.2.1 := by
   let l : dynamicLevi R A c := limitRetract R A c ⟨p, hp⟩
   have hl_p : l.1 ∈ dynamicParabolic R A c := dynamicLevi_le_dynamicParabolic R A c l.2
@@ -934,7 +939,7 @@ theorem dynamicParabolic_decomp (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧
   · exact Subtype.ext (eq_inv_mul_of_mul_eq hpeq.symm)
 
 /-- Helper: `c.neg.hom = c.hom⁻¹` in `Points G (Gm R)`. -/
-private lemma cocharacter_neg_hom_eq_inv (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+private lemma cocharacter_neg_hom_eq_inv (c : Cocharacter R (Spec[R] A)) :
     c.neg.hom = c.hom⁻¹ := by
   have h1 : c.neg.hom * c.hom = 1 := by
     -- `c.neg.hom = Gm.powHom R (-1) ≫ c.hom`; show `Gm.powHom R (-1) * 𝟙 (Gm R) = 1` in `Points (Gm R) (Gm R)`
@@ -967,22 +972,22 @@ private lemma cocharacter_neg_hom_eq_inv (c : Cocharacter R ((Spec ↧A).asOver 
   exact eq_inv_of_mul_eq_one_left h1
 
 /-- `P_G(c) ∩ P_G(-c) = L_G(c)`. -/
-theorem dynamicParabolic_inter_neg (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R))) :
+theorem dynamicParabolic_inter_neg (c : Cocharacter R (Spec[R] A)) :
     dynamicParabolic R A c ⊓ dynamicParabolic R A c.neg = dynamicLevi R A c := by
   apply le_antisymm
   · intro g ⟨hp, hneg⟩
-    have hinv_orbit : mapPoints ((Spec ↧A).asOver (Spec ↧R)) (gmInv R) (conjOrbitHom R A c g) =
+    have hinv_orbit : mapPoints (Spec[R] A) (gmInv R) (conjOrbitHom R A c g) =
         conjOrbitHom R A c.neg g := by
       change mapPoints _ (gmInv R) (c.hom * gmProjPointsHom R A g * c.hom⁻¹) =
         c.neg.hom * gmProjPointsHom R A g * c.neg.hom⁻¹
       rw [map_mul, map_mul, map_inv]
-      have hproj : mapPoints ((Spec ↧A).asOver (Spec ↧R)) (gmInv R) (gmProjPointsHom R A g) =
+      have hproj : mapPoints (Spec[R] A) (gmInv R) (gmProjPointsHom R A g) =
           gmProjPointsHom R A g := by
         change gmInv R ≫ gmProj R ≫ g = gmProj R ≫ g
         rw [← Category.assoc, gmInv_comp_gmProj]
       rw [hproj]
       rfl
-    have hinf : mapPoints ((Spec ↧A).asOver (Spec ↧R)) (gmInv R) (conjOrbitHom R A c g) ∈
+    have hinf : mapPoints (Spec[R] A) (gmInv R) (conjOrbitHom R A c g) ∈
         (gmToA1PointsHom R A).range := by
       rw [hinv_orbit]; exact hneg
     obtain ⟨g', hg'⟩ := eq_const_of_mem_range_and_inv R A (conjOrbitHom R A c g) hp hinf
@@ -1003,28 +1008,28 @@ theorem dynamicParabolic_inter_neg (c : Cocharacter R ((Spec ↧A).asOver (Spec 
           (algebraMap R (GmHopf R)) = RingHom.id R := by
         apply RingHom.ext; intro r; exact AlgHom.commutes (Bialgebra.counitAlgHom R (GmHopf R)) r
       rw [h]; exact Spec.map_id ↧R
-    have hc_one : mapPoints ((Spec ↧A).asOver (Spec ↧R)) gmOne c.hom = 1 := by
+    have hc_one : mapPoints (Spec[R] A) gmOne c.hom = 1 := by
       have hgmOne_eq : gmOne = (baseSpecIsoUnit R).hom ≫ η[Gm R] := by
         ext1
         change Spec.map (CommRingCat.ofHom (Bialgebra.counitAlgHom R (GmHopf R)).toRingHom) =
           𝟙 (Spec ↧R) ≫ (η[Gm R]).left
         rw [Category.id_comp]; rfl
       change gmOne ≫ c.hom =
-        CartesianMonoidalCategory.toUnit (baseSpec R) ≫ η[(Spec ↧A).asOver (Spec ↧R)]
+        CartesianMonoidalCategory.toUnit (baseSpec R) ≫ η[Spec[R] A]
       rw [hgmOne_eq, Category.assoc, c.isMonHom.one_hom]
       ext1
-      change 𝟙 (Spec ↧R) ≫ (η[(Spec ↧A).asOver (Spec ↧R)]).left =
-        (baseSpec R).hom ≫ (η[(Spec ↧A).asOver (Spec ↧R)]).left
+      change 𝟙 (Spec ↧R) ≫ (η[Spec[R] A]).left =
+        (baseSpec R).hom ≫ (η[Spec[R] A]).left
       rw [Category.id_comp]
-      change (η[(Spec ↧A).asOver (Spec ↧R)]).left =
-        Spec.map (CommRingCat.ofHom (algebraMap R R)) ≫ (η[(Spec ↧A).asOver (Spec ↧R)]).left
+      change (η[Spec[R] A]).left =
+        Spec.map (CommRingCat.ofHom (algebraMap R R)) ≫ (η[Spec[R] A]).left
       rw [show CommRingCat.ofHom (algebraMap R R) = 𝟙 (CommRingCat.of R) from rfl,
         Spec.map_id, Category.id_comp]
-    have heval := congrArg (mapPoints ((Spec ↧A).asOver (Spec ↧R)) gmOne) hg'
+    have heval := congrArg (mapPoints (Spec[R] A) gmOne) hg'
     rw [show conjOrbitHom R A c g = c.hom * gmProjPointsHom R A g * c.hom⁻¹ from rfl,
       map_mul, map_mul, map_inv, hc_one, one_mul, inv_one, mul_one] at heval
-    have hproj_id : ∀ h : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R),
-        mapPoints ((Spec ↧A).asOver (Spec ↧R)) gmOne (gmProjPointsHom R A h) = h := fun h => by
+    have hproj_id : ∀ h : Points (Spec[R] A) (baseSpec R),
+        mapPoints (Spec[R] A) gmOne (gmProjPointsHom R A h) = h := fun h => by
       change gmOne ≫ gmProj R ≫ h = h
       rw [← Category.assoc, h1_proj, Category.id_comp]
     rw [hproj_id, hproj_id] at heval
@@ -1046,9 +1051,9 @@ theorem dynamicParabolic_inter_neg (c : Cocharacter R ((Spec ↧A).asOver (Spec 
 /-- Conjugation equivariance of `P_G(c)`: for any `g ∈ G(R)`,
 `x ∈ P_G(g · c) ↔ g⁻¹ x g ∈ P_G(c)`. -/
 theorem mem_dynamicParabolic_conj_iff
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))
-    (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    (x : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+    (g : Points (Spec[R] A) (baseSpec R))
+    (c : Cocharacter R (Spec[R] A))
+    (x : Points (Spec[R] A) (baseSpec R)) :
     x ∈ dynamicParabolic R A (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ g) c) ↔
       g⁻¹ * x * g ∈ dynamicParabolic R A c := by
   have hg_proj : gmProjPointsHom R A g =
@@ -1081,9 +1086,9 @@ theorem mem_dynamicParabolic_conj_iff
 
 /-- Conjugation equivariance of `L_G(c)`: `x ∈ L_G(g · c) ↔ g⁻¹ x g ∈ L_G(c)`. -/
 theorem mem_dynamicLevi_conj_iff
-    (g : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R))
-    (c : Cocharacter R ((Spec ↧A).asOver (Spec ↧R)))
-    (x : Points ((Spec ↧A).asOver (Spec ↧R)) (baseSpec R)) :
+    (g : Points (Spec[R] A) (baseSpec R))
+    (c : Cocharacter R (Spec[R] A))
+    (x : Points (Spec[R] A) (baseSpec R)) :
     x ∈ dynamicLevi R A (Cocharacter.conj R ((baseSpecIsoUnit R).inv ≫ g) c) ↔
       g⁻¹ * x * g ∈ dynamicLevi R A c := by
   have h1 := mem_dynamicParabolic_conj_iff R A g c x

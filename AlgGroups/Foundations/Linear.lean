@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Subgroup
 import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
 
@@ -128,7 +133,7 @@ instance instIsCocommGaHopf : Coalgebra.IsCocomm R (GaHopf R) where
 
 /-- The additive group scheme `𝔾ₐ = Spec R[X]` over `Spec R`. -/
 noncomputable abbrev Ga (R : Type u) [CommRing R] : Over (Spec ↧R) :=
-  (Spec ↧(GaHopf R)).asOver (Spec ↧R)
+  Spec[R] (GaHopf R)
 
 /-- The `T`-points of `𝔾ₐ` over `Spec R` are canonically isomorphic to `Multiplicative T`
 (i.e. the additive group `(T, +)`). -/
@@ -161,7 +166,7 @@ abbrev GmHopf (R : Type u) [CommRing R] := LaurentPolynomial R
 
 /-- The multiplicative group scheme `𝔾ₘ = Spec R[T, T⁻¹]` over `Spec R`. -/
 noncomputable abbrev Gm (R : Type u) [CommRing R] : Over (Spec ↧R) :=
-  (Spec ↧(GmHopf R)).asOver (Spec ↧R)
+  Spec[R] (GmHopf R)
 
 /-- Helper: construct an `R`-algebra homomorphism `GmHopf R →ₐ[R] T` sending `T 1 ↦ u` for any
 unit `u : Tˣ`. -/
@@ -604,7 +609,7 @@ noncomputable instance instHopfAlgebraGLHopf : HopfAlgebra R (GLHopf R n) :=
 /-- The general linear group scheme `GL_n = Spec R[X_{ij}, det⁻¹]` over `Spec R`. -/
 noncomputable abbrev GLScheme (R : Type u) [CommRing R] (n : Type) [Fintype n] [DecidableEq n] :
     Over (Spec ↧R) :=
-  (Spec ↧(GLHopf R n)).asOver (Spec ↧R)
+  Spec[R] (GLHopf R n)
 
 /-- Functor of points of `GL_n`: for every `R`-algebra `T`,
 `WithConv (GLHopf R n →ₐ[R] T) ≃* Matrix.GeneralLinearGroup n T`. -/

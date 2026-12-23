@@ -1,6 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Transporter.Main
-import AlgGroups.Structure.Dynamic.CommutingCocharacters
-import AlgGroups.Structure.UnipotentRadicalParabolic
 import CompleteReducibility.GCR
 
 /-!
@@ -38,7 +41,7 @@ namespace GroupScheme
 section LimitConv
 
 variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+  (c : Cocharacter k (Spec[k] A))
 
 /-- `P_λ(k)` in the `WithConv` model, mapped into the points model. -/
 noncomputable def parToDynamicParabolic : parSubgroup k k c →* dynamicParabolic k A c :=
@@ -111,7 +114,7 @@ variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 /-- If for every cocharacter `λ` with `X ≤ P_λ(k)` some `r ∈ U_λ(k)` has `r X r⁻¹ ≤ L_λ(k)`, then
 `X` is `G`-completely reducible. -/
 theorem isGCompletelyReducible_of_forall_conj_le_leviSubgroup {X : Subgroup (WithConv (A →ₐ[k] k))}
-    (h : ∀ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), X ≤ parSubgroup k k c →
+    (h : ∀ c : Cocharacter k (Spec[k] A), X ≤ parSubgroup k k c →
       ∃ r ∈ uniSubgroup k k c, conjSubgroup r X ≤ leviSubgroup k k c) :
     IsGCompletelyReducible k A
       (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
@@ -133,7 +136,7 @@ theorem isGCompletelyReducible_of_forall_conj_le_leviSubgroup {X : Subgroup (Wit
 cocharacter `λ` with `X ≤ P_λ(k)` the subgroup `X` is `U_λ(k)`-conjugate to `c_λ(X)`, then `X` is
 `G`-completely reducible. No reductivity or characteristic hypothesis. -/
 theorem isGCompletelyReducible_of_forall_conj_eq_limitImage {X : Subgroup (WithConv (A →ₐ[k] k))}
-    (h : ∀ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)), X ≤ parSubgroup k k c →
+    (h : ∀ c : Cocharacter k (Spec[k] A), X ≤ parSubgroup k k c →
       ∃ r ∈ uniSubgroup k k c, conjSubgroup r X = limitImage c X) :
     IsGCompletelyReducible k A
       (X.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) :=
@@ -150,7 +153,7 @@ cocharacter `λ` of `G` factoring through `H` with `X ≤ P_λ(k)`, some `r ∈ 
 `G` killing `I_H ⊔ I_Q`) has `r X r⁻¹ ≤ L_λ(k)`. Then `X` is `H`-completely reducible. -/
 theorem isGCompletelyReducible_quotient_of_forall_conj_le_leviSubgroup
     (X : Subgroup (WithConv ((A ⧸ I_H) →ₐ[k] k)))
-    (h : ∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))), CocharFactorsThrough I_H c →
+    (h : ∀ (c : Cocharacter k (Spec[k] A)), CocharFactorsThrough I_H c →
       X.map pull ≤ parSubgroup k k c →
       ∃ r : WithConv (A →ₐ[k] k), KillsIdeal k A (I_H ⊔ dynamicUnipotentIdeal k A c) r ∧
         conjSubgroup r (X.map pull) ≤ leviSubgroup k k c) :
@@ -162,17 +165,17 @@ theorem isGCompletelyReducible_quotient_of_forall_conj_le_leviSubgroup
     ⟨_, _, cocharRestrict_cocharOfQuotient I_H ν (cocharFactorsThrough_cocharOfQuotient_self I_H ν)⟩
   have hXGP : X.map pull ≤ parSubgroup k k c := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [← killsIdeal_parabolic_iff, ← killsIdeal_map_mk_iff_pull,
+    rw [← killsIdeal_parabolic_iff, ← killsIdeal_map_mk_iff,
       map_mk_dynamicParabolicIdeal (J := I_H) c hc, killsIdeal_parabolic_iff]
     exact hν hy
   obtain ⟨r, hr, hrX⟩ := h c hc hXGP
   obtain ⟨rB, hrB⟩ := exists_kPointsPullHom_mk_eq I_H fun a ha => hr a (Ideal.mem_sup_left ha)
   refine ⟨rB, ?_, ?_⟩
   · rw [← killsIdeal_unipotent_iff, ← map_mk_dynamicUnipotentIdeal (J := I_H) c hc,
-      killsIdeal_map_mk_iff_pull, hrB]
+      killsIdeal_map_mk_iff, hrB]
     exact fun a ha => hr a (Ideal.mem_sup_right ha)
   · rintro _ ⟨y, hy, rfl⟩
-    rw [← killsIdeal_levi_iff, ← map_mk_dynamicLeviIdeal (J := I_H) c hc, killsIdeal_map_mk_iff_pull,
+    rw [← killsIdeal_levi_iff, ← map_mk_dynamicLeviIdeal (J := I_H) c hc, killsIdeal_map_mk_iff,
       killsIdeal_levi_iff]
     refine hrX ⟨pull y, ⟨y, hy, rfl⟩, ?_⟩
     simp [MulAut.conj_apply, hrB]
@@ -187,7 +190,7 @@ subgroup**. Let
 The hypothesis is stated for `pull X ≤ G(k)`; `c_λ(pull X)` is computed in `G`. -/
 theorem isGCompletelyReducible_quotient_of_forall_conj_eq_limitImage
     (X : Subgroup (WithConv ((A ⧸ I_H) →ₐ[k] k)))
-    (h : ∀ (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))), CocharFactorsThrough I_H c →
+    (h : ∀ (c : Cocharacter k (Spec[k] A)), CocharFactorsThrough I_H c →
       X.map pull ≤ parSubgroup k k c →
       ∃ r : WithConv (A →ₐ[k] k), KillsIdeal k A (I_H ⊔ dynamicUnipotentIdeal k A c) r ∧
         conjSubgroup r (X.map pull) = limitImage c (X.map pull)) :

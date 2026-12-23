@@ -1,7 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.NonDescendingWitness
-import AlgGroups.Structure.SimplyConnected
-import AlgGroups.Structure.Radical
-import AlgGroups.Structure.LeviRootDatum
+import AlgGroups.Structure.Levi.LeviRootDatum
 
 /-!
 # Subgroup structure and complete reducibility (cited)
@@ -31,8 +34,6 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 variable (k : Type u) [Field k] [IsAlgClosed k]
 
 /-- **`D` is a connected reductive group of Dynkin type `t`**: `Spec D` is connected reductive and
@@ -41,13 +42,13 @@ For `t` of exceptional type this says that `Spec D` is a simple algebraic group 
 central torus (which does not affect `G`-complete reducibility of subgroups). -/
 def IsConnectedReductiveOfType (D : Type u) [CommRing D] [HopfAlgebra k D]
     [Algebra.FiniteType k D] (t : SimpleDynkinType) : Prop :=
-  ∃ (_ : IsDomain D) (hred : IsReductive k ((Spec ↧D).asOver (Spec ↧k))) (IT : Ideal D)
+  ∃ (_ : IsDomain D) (hred : IsReductive k (Spec[k] D)) (IT : Ideal D)
     (_ : IT.IsHopfIdeal k) (_ : IsDomain (D ⧸ IT)) (hT : IsMaxTorusIdeal k D IT),
     IsOfDynkinType IT hred hT t
 
 lemma IsConnectedReductiveOfType.isReductive {D : Type u} [CommRing D] [HopfAlgebra k D]
     [Algebra.FiniteType k D] {t : SimpleDynkinType} (h : IsConnectedReductiveOfType k D t) :
-    IsReductive k ((Spec ↧D).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] D) := by
   obtain ⟨_, hred, -⟩ := h
   exact hred
 
@@ -60,7 +61,7 @@ definition here so that statements about an arbitrary maximal torus can use it d
 def IsSimplyConnectedOfType (D : Type u) [CommRing D] [HopfAlgebra k D]
     [Algebra.FiniteType k D] (t : SimpleDynkinType) : Prop :=
   IsConnectedReductiveOfType k D t ∧
-    ∀ (_ : IsDomain D) (hred : IsReductive k ((Spec ↧D).asOver (Spec ↧k))) (I : Ideal D)
+    ∀ (_ : IsDomain D) (hred : IsReductive k (Spec[k] D)) (I : Ideal D)
       (_ : I.IsHopfIdeal k) (_ : IsDomain (D ⧸ I)) (hT : IsMaxTorusIdeal k D I),
       IsOfDynkinType I hred hT t ∧ IsSimplyConnected I hred hT
 
@@ -78,9 +79,9 @@ Proved: `serreCharZeroCR` in `CompleteReducibility.CharZeroCR`. -/
 def SerreCharZeroCR : Prop :=
   ringChar k = 0 → ∀ (B C : Type u) [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B]
     [CommRing C] [HopfAlgebra k C] (h : B →ₐc[k] C), Function.Surjective h → IsDomain B →
-    IsDomain C → IsReductive k ((Spec ↧B).asOver (Spec ↧k)) →
+    IsDomain C → IsReductive k (Spec[k] B) →
     (IsGCompletelyReducible k B (imagePoints k h ⊤) ↔
-      IsReductive k ((Spec ↧C).asOver (Spec ↧k)))
+      IsReductive k (Spec[k] C))
 
 /-- **Serre, Theorem 4.4 (cited), connected case.** Let `G` be a connected reductive group of
 irreducible type `t` over `k` of characteristic `p > 0` with `p ≥ 1 + rank t`, and let `X` be a
@@ -97,7 +98,7 @@ def SerreRankBoundCR : Prop :=
     [CommRing C] [HopfAlgebra k C] (h : B →ₐc[k] C), Function.Surjective h → IsDomain C →
     ∀ t : SimpleDynkinType, IsConnectedReductiveOfType k B t →
     0 < ringChar k → t.rank + 1 ≤ ringChar k →
-    IsReductive k ((Spec ↧C).asOver (Spec ↧k)) →
+    IsReductive k (Spec[k] C) →
     IsGCompletelyReducible k B (imagePoints k h ⊤)
 
 /-- The set of primes `≤ n`. -/
@@ -191,7 +192,7 @@ def LSTExample248 : Prop :=
 /-- **`E₆` as a derived Levi subgroup of `E₇`, `E₈`.** This is meant for `s = E₇, E₈` only, and is false for example for `s = G₂`. A group
 `G` of type `E₇` (resp. `E₈`) has a `G`-hereditary closed subgroup of type `E₆`: the derived group
 of a Levi subgroup (`G`-hereditary in the sense of `IsGHereditaryHom`). Not a citation: the existence of the Levi subgroup with derived group of type
-`E₆` is proved (`e6DerivedLeviType`, via `AlgGroups.Structure.LeviRootDatum`). -/
+`E₆` is proved (`e6DerivedLeviType`, via `AlgGroups.Structure.Levi.LeviRootDatum`). -/
 def E6DerivedLeviHereditary (s : SimpleDynkinType) : Prop :=
   ∀ (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A],
     IsConnectedReductiveOfType k A s →
@@ -201,11 +202,11 @@ def E6DerivedLeviHereditary (s : SimpleDynkinType) : Prop :=
 /-- **The derived group of a Levi subgroup of type `E₆`.** A group `G` of type `s` has a
 cocharacter `c` whose Levi subgroup `L_G(c)` has derived subgroup `[L, L]` of type `E₆`. This holds
 for `s = E₇, E₈` (`e6DerivedLeviType`, from `exists_levi_derived_E6_of_E7`,
-`exists_levi_derived_E6_of_E8` in `AlgGroups.Structure.LeviRootDatum`). -/
+`exists_levi_derived_E6_of_E8` in `AlgGroups.Structure.Levi.LeviRootDatum`). -/
 def E6DerivedLeviType (s : SimpleDynkinType) : Prop :=
   ∀ (A : Type u) [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A],
     IsConnectedReductiveOfType k A s →
-    ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+    ∃ c : Cocharacter k (Spec[k] A),
       ∃ (_ : Algebra.FiniteType k ((A ⧸ dynamicLeviIdeal k A c) ⧸
           derivedIdeal k (A ⧸ dynamicLeviIdeal k A c))),
         IsConnectedReductiveOfType k ((A ⧸ dynamicLeviIdeal k A c) ⧸
@@ -216,12 +217,12 @@ theorem e6DerivedLeviType (s : SimpleDynkinType) (hs : s = .E7 ∨ s = .E8) :
     E6DerivedLeviType k s := by
   intro A _ _ _ hA
   obtain ⟨hdom, hred, IT, hIT, hdomIT, hT, hG⟩ := hA
-  obtain ⟨c, hft, hd, hred', I', hI', hdI', hT', hG'⟩ : ∃ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)),
+  obtain ⟨c, hft, hd, hred', I', hI', hdI', hT', hG'⟩ : ∃ c : Cocharacter k (Spec[k] A),
       ∃ (_ : Algebra.FiniteType k ((A ⧸ dynamicLeviIdeal k A c) ⧸
           derivedIdeal k (A ⧸ dynamicLeviIdeal k A c))),
       ∃ (_ : IsDomain ((A ⧸ dynamicLeviIdeal k A c) ⧸ derivedIdeal k (A ⧸ dynamicLeviIdeal k A c)))
-        (hred' : IsReductive k ((Spec ↧((A ⧸ dynamicLeviIdeal k A c) ⧸
-          derivedIdeal k (A ⧸ dynamicLeviIdeal k A c))).asOver (Spec ↧k)))
+        (hred' : IsReductive k (Spec[k] ((A ⧸ dynamicLeviIdeal k A c) ⧸
+          derivedIdeal k (A ⧸ dynamicLeviIdeal k A c))))
         (I' : Ideal ((A ⧸ dynamicLeviIdeal k A c) ⧸ derivedIdeal k (A ⧸ dynamicLeviIdeal k A c)))
         (_ : I'.IsHopfIdeal k) (_ : IsDomain (((A ⧸ dynamicLeviIdeal k A c) ⧸
           derivedIdeal k (A ⧸ dynamicLeviIdeal k A c)) ⧸ I'))

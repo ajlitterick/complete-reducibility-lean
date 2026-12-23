@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import Mathlib.Algebra.DirectSum.LinearMap
 import ReductiveReps.HighestWeight.Primitive
 import AlgGroups.Structure.Lie.RootBracket
@@ -203,13 +208,13 @@ theorem dchar_add {D : PointDerivation k A} (hD : D ∈ pointDerivationKill (k :
 noncomputable def dcharHom {D : PointDerivation k A} (hD : D ∈ pointDerivationKill (k := k) I) : CharLattice k I →+ k :=
   AddMonoidHom.mk' (fun μ => dchar I μ D) (dchar_add hD)
 
-theorem dchar_cocharDer {γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ) (μ : CharLattice k I) :
+theorem dchar_cocharDer {γ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ) (μ : CharLattice k I) :
     dchar I μ (cocharDer k γ) = ((cocharLatticeOf I γ hγ μ : ℤ) : k) := cocharDer_groupLike I hγ (Additive.toMul μ) _ (mk_charLift I μ)
 
 variable [IsAlgClosed k]
 
 /-- An element of `Lie(T)` is determined by the differentials of the characters. -/
-theorem eq_zero_of_dchar (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {D : PointDerivation k A} (hD : D ∈ pointDerivationKill (k := k) I)
+theorem eq_zero_of_dchar (hT : IsTorus k (Spec[k] (A ⧸ I))) {D : PointDerivation k A} (hD : D ∈ pointDerivationKill (k := k) I)
     (h : ∀ μ, dchar I μ D = 0) : D = 0 := by
   let D' : (A ⧸ I) →ₗ[k] k := (I.restrictScalars k).liftQ D.toLinearMap fun a ha => hD a ha
   have hD' : ∀ a, D' (Ideal.Quotient.mk I a) = D a := fun a => rfl
@@ -235,7 +240,7 @@ theorem eq_zero_of_dchar (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)
 variable [Algebra.FiniteType k A] [_root_.IsReduced A] [_root_.IsReduced (A ⧸ I)]
 
 /-- `Lie(T)` acts on the root space of `β` through the differential of `β`. -/
-theorem lie_eq_dchar_smul (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))) {β : CharLattice k I} {h x : PointDerivation k A}
+theorem lie_eq_dchar_smul (hT : IsTorus k (Spec[k] (A ⧸ I))) {β : CharLattice k I} {h x : PointDerivation k A}
     (hh : h ∈ pointDerivationKill (k := k) I) (hx : x ∈ pdWeightSpace I hT β) : ⁅h, x⁆ = dchar I β h • x := by
   ext a
   have h1 : Ideal.Quotient.mk I (adCoeff x a) = Ideal.Quotient.mk I (x a • charLift I β) := mk_eq_of_forall_point fun t ht => by
@@ -279,7 +284,7 @@ end Weights
 section Reductive
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
-  {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))} {hT : IsMaxTorusIdeal k A I}
+  {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
   {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
 
 omit [IsDomain (A ⧸ I)] in
@@ -314,7 +319,7 @@ noncomputable def _root_.AlgebraicGeometry.GroupScheme.wtGram (I : Ideal A) [I.I
 
 include hT in
 /-- **The trace form on `Lie(T)`.** `tr_V(dy(1) dz(1)) = ∑_ν dim(V_ν) ⟨ν, y⟩ ⟨ν, z⟩` in `k`. -/
-theorem trace_lie_cocharDer (hρ : IsRational ρ) {γ δ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hγ : CocharFactorsThrough I γ)
+theorem trace_lie_cocharDer (hρ : IsRational ρ) {γ δ : Cocharacter k (Spec[k] A)} (hγ : CocharFactorsThrough I γ)
     (hδ : CocharFactorsThrough I δ) : LinearMap.trace k V (hρ.lie (cocharDer k γ) * hρ.lie (cocharDer k δ)) =
       ((wtGram ρ I (cocharLatticeOf I γ hγ) (cocharLatticeOf I δ hδ) : ℤ) : k) := by
   classical

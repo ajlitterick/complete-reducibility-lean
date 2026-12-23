@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Foundations.Linear
 import Mathlib.Algebra.Group.ForwardDiff
 import Mathlib.LinearAlgebra.Matrix.CharP

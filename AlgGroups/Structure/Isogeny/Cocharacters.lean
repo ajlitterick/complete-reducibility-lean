@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.Isogeny.Root
 import AlgGroups.Structure.Lie.SubtorusWeights
 
@@ -21,8 +26,6 @@ open scoped MonoidalCategory MonObj
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] finiteType_quotient
-
 /-! ### Powers of a cocharacter -/
 
 section Pow
@@ -31,16 +34,8 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 
 /-- `c₁(t) = c(t ^ n)`. -/
-def IsCocharPow (c₁ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (n : ℕ) : Prop :=
+def IsCocharPow (c₁ c : Cocharacter k (Spec[k] A)) (n : ℕ) : Prop :=
   ∀ lam : kˣ, cocharEval (k := k) c₁ lam = cocharEval (k := k) c (lam ^ n)
-
-lemma exists_unit_pow_eq {n : ℕ} (hn : 0 < n) (t : kˣ) : ∃ s : kˣ, s ^ n = t := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (t : k) hn
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hn.ne'] at hz
-    exact t.ne_zero hz.symm
-  exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
 
 omit [IsAlgClosed k] in
 /-- Substituting `t ^ n` for `t` in a Laurent polynomial. -/
@@ -58,7 +53,7 @@ lemma laurentEvalT_mapDomain (n : ℕ) (p : GmHopf k) (lam : kˣ) :
     rw [Units.val_pow_eq_pow_val, ← zpow_natCast, ← zpow_mul]; rfl
 
 /-- `P(c₁) = P(c)` for `c₁(t) = c(t ^ n)`, `n ≥ 1`. -/
-lemma IsCocharPow.mem_parSubgroup_iff {c₁ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {n : ℕ}
+lemma IsCocharPow.mem_parSubgroup_iff {c₁ c : Cocharacter k (Spec[k] A)} {n : ℕ}
     (h : IsCocharPow c₁ c n) (hn : 0 < n) (x : WithConv (A →ₐ[k] k)) :
     x ∈ parSubgroup k k c₁ ↔ x ∈ parSubgroup k k c := by
   let φ : ℤ →+ ℤ := AddMonoidHom.mulLeft (n : ℤ)
@@ -96,21 +91,21 @@ lemma IsCocharPow.mem_parSubgroup_iff {c₁ c : Cocharacter k ((Spec ↧A).asOve
     · exact hco0 a j hr
 
 /-- `L(c₁) = L(c)` for `c₁(t) = c(t ^ n)`, `n ≥ 1`. -/
-lemma IsCocharPow.leviSubgroup_eq {c₁ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {n : ℕ}
+lemma IsCocharPow.leviSubgroup_eq {c₁ c : Cocharacter k (Spec[k] A)} {n : ℕ}
     (h : IsCocharPow c₁ c n) (hn : 0 < n) : leviSubgroup k k c₁ = leviSubgroup k k c := by
   ext x
   rw [← killsIdeal_levi_iff, ← killsIdeal_levi_iff, killsIdeal_dynamicLeviIdeal_iff_commute,
     killsIdeal_dynamicLeviIdeal_iff_commute]
   constructor
   · intro hx t
-    obtain ⟨s, rfl⟩ := exists_unit_pow_eq hn t
+    obtain ⟨s, rfl⟩ := CentreQuotient.units_pow_surj _ hn t
     rw [← h]; exact hx s
   · intro hx t
     rw [h]; exact hx _
 
 /-- The `c₁`-weight-`n m` space is the `c`-weight-`m` space for `c₁(t) = c(t ^ n)`, `n ≥ 1`. -/
 lemma IsCocharPow.dynWeightSpace_eq [Algebra.FiniteType k A] [IsDomain A]
-    {c₁ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} {n : ℕ}
+    {c₁ c : Cocharacter k (Spec[k] A)} {n : ℕ}
     (h : IsCocharPow c₁ c n) (hn : 0 < n) (m : ℤ) :
     dynWeightSpace c₁ (n * m) = dynWeightSpace c m := by
   have e : ∀ s : kˣ, (s : k) ^ ((n : ℤ) * m) = ((s ^ n : kˣ) : k) ^ m := fun s => by
@@ -119,7 +114,7 @@ lemma IsCocharPow.dynWeightSpace_eq [Algebra.FiniteType k A] [IsDomain A]
   constructor
   · intro hD
     refine mem_dynWeightSpace_of_Ad c fun t => ?_
-    obtain ⟨s, rfl⟩ := exists_unit_pow_eq hn t
+    obtain ⟨s, rfl⟩ := CentreQuotient.units_pow_surj _ hn t
     rw [← h, ← e]
     exact Ad_cocharEval_of_mem_dynWeightSpace c₁ hD s
   · intro hD
@@ -129,8 +124,8 @@ lemma IsCocharPow.dynWeightSpace_eq [Algebra.FiniteType k A] [IsDomain A]
 
 /-- If `[c₁] = n [c]` in `Y(T)` then `c₁(t) = c(t ^ n)`. -/
 lemma isCocharPow_of_cocharLatticeOf (I : Ideal A) [I.IsHopfIdeal k]
-    (hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k)))
-    {c₁ c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (h₁ : CocharFactorsThrough I c₁)
+    (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    {c₁ c : Cocharacter k (Spec[k] A)} (h₁ : CocharFactorsThrough I c₁)
     (hc : CocharFactorsThrough I c) (n : ℕ)
     (h : ∀ x, cocharLatticeOf I c₁ h₁ x = n * cocharLatticeOf I c hc x) :
     IsCocharPow c₁ c n := by
@@ -155,36 +150,28 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 
 omit [IsAlgClosed k] in
-lemma killsIdeal_comap_conj_iff (g x : WithConv (A →ₐ[k] k)) (I : Ideal A) :
-    KillsIdeal k A (I.comap (conjAlgEquiv g).toRingHom) x ↔ KillsIdeal k A I (g⁻¹ * x * g) := by
-  constructor
-  · intro h b hb
-    have h' := h (conjAlgEquiv g⁻¹ b) (by
-      change conjAlgEquiv g (conjAlgEquiv g⁻¹ b) ∈ I
-      rwa [conjAlgEquiv_conjAlgEquiv_inv])
-    rwa [ofConv_conjAlgEquiv_apply, inv_inv] at h'
-  · intro h a ha
-    have h' : (g⁻¹ * x * g).ofConv (conjAlgEquiv g a) = 0 := h _ ha
-    rw [ofConv_conjAlgEquiv_apply] at h'
-    have he : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-    rwa [he] at h'
-
-omit [IsAlgClosed k] in
 lemma mem_parSubgroup_conj_iff (g x : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     x ∈ parSubgroup k k (cocharConj g c) ↔ g⁻¹ * x * g ∈ parSubgroup k k c := by
   rw [← killsIdeal_parabolic_iff, dynamicParabolicIdeal_cocharConj',
-    killsIdeal_comap_conj_iff, killsIdeal_parabolic_iff]
+    killsIdeal_comap_conjAlgEquiv_iff, killsIdeal_parabolic_iff]
 
 omit [IsAlgClosed k] in
 lemma mem_leviSubgroup_conj_iff (g x : WithConv (A →ₐ[k] k))
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
+    (c : Cocharacter k (Spec[k] A)) :
     x ∈ leviSubgroup k k (cocharConj g c) ↔ g⁻¹ * x * g ∈ leviSubgroup k k c := by
-  rw [← killsIdeal_levi_iff, dynamicLeviIdeal_cocharConj', killsIdeal_comap_conj_iff,
+  rw [← killsIdeal_levi_iff, dynamicLeviIdeal_cocharConj', killsIdeal_comap_conjAlgEquiv_iff,
     killsIdeal_levi_iff]
 
+omit [IsAlgClosed k] in
+lemma mem_uniSubgroup_conj_iff (g x : WithConv (A →ₐ[k] k))
+    (c : Cocharacter k (Spec[k] A)) :
+    x ∈ uniSubgroup k k (cocharConj g c) ↔ g⁻¹ * x * g ∈ uniSubgroup k k c := by
+  rw [← killsIdeal_unipotent_iff, dynamicUnipotentIdeal_cocharConj, killsIdeal_comap_conjAlgEquiv_iff,
+    killsIdeal_unipotent_iff]
+
 /-- A cocharacter is determined by its values. -/
-lemma cochar_ext_eval {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
+lemma cochar_ext_eval {c d : Cocharacter k (Spec[k] A)}
     (h : ∀ lam : kˣ, cocharEval (k := k) c lam = cocharEval (k := k) d lam) : c = d := by
   apply Cocharacter.ext k
   rw [← mapMulEquiv_cocharAlg k c, ← mapMulEquiv_cocharAlg k d]
@@ -195,7 +182,7 @@ lemma cochar_ext_eval {c d : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))}
 
 /-- `π ∘ (g c g⁻¹) = π(g) (π ∘ c) π(g)⁻¹`. -/
 lemma map_cocharConj {B : Type u} [CommRing B] [HopfAlgebra k B] (f : A →ₐc[k] B)
-    (g : WithConv (B →ₐ[k] k)) (c : Cocharacter k ((Spec ↧B).asOver (Spec ↧k))) :
+    (g : WithConv (B →ₐ[k] k)) (c : Cocharacter k (Spec[k] B)) :
     Cocharacter.map k (ofBialgHom f) (cocharConj g c) =
       cocharConj (kPointsPullHom f g) (Cocharacter.map k (ofBialgHom f) c) :=
   cochar_ext_eval fun lam => by
@@ -213,13 +200,13 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
 variable {A' : Type u} [CommRing A'] [HopfAlgebra k A'] [Algebra.FiniteType k A'] [IsDomain A']
 variable {f : A →ₐc[k] A'} {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
   {I' : Ideal A'} [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')]
-  {hT : IsTorus k ((Spec ↧(A ⧸ I)).asOver (Spec ↧k))}
-  {hT' : IsTorus k ((Spec ↧(A' ⧸ I')).asOver (Spec ↧k))} {hle : I ≤ I'.comap f}
+  {hT : IsTorus k (Spec[k] (A ⧸ I))}
+  {hT' : IsTorus k (Spec[k] (A' ⧸ I'))} {hle : I ≤ I'.comap f}
 
 /-- If `T̃ ≤ H̃`, `T ≤ H`, `π(H̃) ≤ H` and `dπ⁻¹(Lie H) ∩ ⨁_{α ≠ 0} ≤ Lie H̃` then `π(H̃) = H`
 (all groups connected). -/
 lemma IsRootIsogeny.comap_eq_of_lie (h : IsRootIsogeny f I I' hT hT' hle)
-    (hC : centralizerIdeal k A I = I) (hC' : centralizerIdeal k A' I' = I')
+    (hC : centraliserIdeal k A I = I) (hC' : centraliserIdeal k A' I' = I')
     (Q : Ideal A) [Q.IsHopfIdeal k] [IsDomain (A ⧸ Q)] (hQ : Q ≤ I)
     (J' : Ideal A') [J'.IsHopfIdeal k] [IsDomain (A' ⧸ J')] (hJ' : J' ≤ I')
     (hsub : Q ≤ J'.comap f)
@@ -274,8 +261,8 @@ lemma killsIdeal_of_comap_eq {Q : Ideal A} [Q.IsHopfIdeal k]
 
 /-- The kernel of `π` is central, so lies in every `L(c)`. -/
 lemma IsRootIsogeny.ker_mem_leviSubgroup (h : IsRootIsogeny f I I' hT hT' hle)
-    (hC : centralizerIdeal k A I = I) (hC' : centralizerIdeal k A' I' = I')
-    (c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) (z : WithConv (A' →ₐ[k] k))
+    (hC : centraliserIdeal k A I = I) (hC' : centraliserIdeal k A' I' = I')
+    (c : Cocharacter k (Spec[k] A')) (z : WithConv (A' →ₐ[k] k))
     (hz : kPointsPullHom (k := k) f z = 1) : z ∈ leviSubgroup k k c := by
   rw [← killsIdeal_levi_iff, killsIdeal_dynamicLeviIdeal_iff_commute]
   exact fun lam => (mul_comm_of_finite_normal _
@@ -285,7 +272,7 @@ omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain A'] [IsDomain (A ⧸ I)]
   [IsDomain (A' ⧸ I')] in
 /-- `dπ` is injective on each weight component of a vector with zero `T̃`-weight-`0` part. -/
 lemma IsRootIsogeny.pdWeightProj_eq_zero (h : IsRootIsogeny f I I' hT hT' hle)
-    {c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))} (hc : CocharFactorsThrough I' c)
+    {c : Cocharacter k (Spec[k] A')} (hc : CocharFactorsThrough I' c)
     {D : PointDerivation k A'} (hD : D ∈ lieNonzero I' hT' ⊥) {n : ℤ}
     (h0 : pdWeightProj (Cocharacter.map k (ofBialgHom f) c) n (PointDerivation.map f D) = 0) :
     pdWeightProj c n D = 0 := by
@@ -293,8 +280,8 @@ lemma IsRootIsogeny.pdWeightProj_eq_zero (h : IsRootIsogeny f I I' hT hT' hle)
   rw [torusWeightProj_pdWeightProj I' hT' c hc, LinearMap.mem_ker.1 hD.2, ite_self]
 
 lemma IsRootIsogeny.mem_parSubgroup_of_torus (h : IsRootIsogeny f I I' hT hT' hle)
-    (hC : centralizerIdeal k A I = I) (hC' : centralizerIdeal k A' I' = I')
-    {c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))} (hc : CocharFactorsThrough I' c)
+    (hC : centraliserIdeal k A I = I) (hC' : centraliserIdeal k A' I' = I')
+    {c : Cocharacter k (Spec[k] A')} (hc : CocharFactorsThrough I' c)
     (hPI : dynamicParabolicIdeal k A (Cocharacter.map k (ofBialgHom f) c) ≤ I)
     (hPI' : dynamicParabolicIdeal k A' c ≤ I') {x : WithConv (A' →ₐ[k] k)}
     (hx : kPointsPullHom f x ∈ parSubgroup k k (Cocharacter.map k (ofBialgHom f) c)) :
@@ -315,8 +302,8 @@ lemma IsRootIsogeny.mem_parSubgroup_of_torus (h : IsRootIsogeny f I I' hT hT' hl
       (leviSubgroup_le_parSubgroup c k (h.ker_mem_leviSubgroup hC hC' c z hz))
 
 lemma IsRootIsogeny.mem_leviSubgroup_of_torus (h : IsRootIsogeny f I I' hT hT' hle)
-    (hC : centralizerIdeal k A I = I) (hC' : centralizerIdeal k A' I' = I')
-    {c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))} (hc : CocharFactorsThrough I' c)
+    (hC : centraliserIdeal k A I = I) (hC' : centraliserIdeal k A' I' = I')
+    {c : Cocharacter k (Spec[k] A')} (hc : CocharFactorsThrough I' c)
     (hPI : dynamicLeviIdeal k A (Cocharacter.map k (ofBialgHom f) c) ≤ I)
     (hPI' : dynamicLeviIdeal k A' c ≤ I') {x : WithConv (A' →ₐ[k] k)}
     (hx : kPointsPullHom f x ∈ leviSubgroup k k (Cocharacter.map k (ofBialgHom f) c)) :
@@ -337,7 +324,7 @@ lemma IsRootIsogeny.mem_leviSubgroup_of_torus (h : IsRootIsogeny f I I' hT hT' h
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k A']
   [IsDomain A'] in
-lemma kPointsPullHom_mem_parSubgroup {c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))}
+lemma kPointsPullHom_mem_parSubgroup {c : Cocharacter k (Spec[k] A')}
     {x : WithConv (A' →ₐ[k] k)} (hx : x ∈ parSubgroup k k c) :
     kPointsPullHom f x ∈ parSubgroup k k (Cocharacter.map k (ofBialgHom f) c) := by
   rw [GroupScheme.mem_parSubgroup_iff] at hx ⊢
@@ -347,7 +334,7 @@ lemma kPointsPullHom_mem_parSubgroup {c : Cocharacter k ((Spec ↧A').asOver (Sp
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k A']
   [IsDomain A'] in
-lemma kPointsPullHom_mem_leviSubgroup {c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))}
+lemma kPointsPullHom_mem_leviSubgroup {c : Cocharacter k (Spec[k] A')}
     {x : WithConv (A' →ₐ[k] k)} (hx : x ∈ leviSubgroup k k c) :
     kPointsPullHom f x ∈ leviSubgroup k k (Cocharacter.map k (ofBialgHom f) c) := by
   rw [GroupScheme.mem_leviSubgroup_iff] at hx ⊢
@@ -364,14 +351,14 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
 variable {A' : Type u} [CommRing A'] [HopfAlgebra k A'] [Algebra.FiniteType k A'] [IsDomain A']
 variable {f : A →ₐc[k] A'} {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
   {I' : Ideal A'} [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')]
-  {hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))}
-  {hred' : IsReductive k ((Spec ↧A').asOver (Spec ↧k))}
+  {hred : IsReductive k (Spec[k] A)}
+  {hred' : IsReductive k (Spec[k] A')}
   {hT : IsMaxTorusIdeal k A I} {hT' : IsMaxTorusIdeal k A' I'} {hle : I ≤ I'.comap f}
 
 /-- **`P(c) = π⁻¹ P(π ∘ c)`** for a central isogeny `π` and any cocharacter `c` of `K̃`. -/
 theorem _root_.AlgebraicGeometry.GroupScheme.IsCentralIsogenyData.mem_parSubgroup_iff
     (h : IsCentralIsogenyData f I I' hred hred' hT hT' hle)
-    (c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) (x : WithConv (A' →ₐ[k] k)) :
+    (c : Cocharacter k (Spec[k] A')) (x : WithConv (A' →ₐ[k] k)) :
     kPointsPullHom f x ∈ parSubgroup k k (Cocharacter.map k (ofBialgHom f) c) ↔
       x ∈ parSubgroup k k c := by
   refine ⟨fun hx => ?_, kPointsPullHom_mem_parSubgroup⟩
@@ -382,8 +369,8 @@ theorem _root_.AlgebraicGeometry.GroupScheme.IsCentralIsogenyData.mem_parSubgrou
     rw [map_cocharConj, mem_parSubgroup_conj_iff]
     simpa only [map_mul, map_inv, mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] using hx
   have h1 := h.isRootIsogeny.mem_parSubgroup_of_torus
-    (centralizerIdeal_maximalTorus_eq_self hred I hT.isTorus hT.forall_eq)
-    (centralizerIdeal_maximalTorus_eq_self hred' I' hT'.isTorus hT'.forall_eq) hg
+    (centraliserIdeal_maximalTorus_eq_self hred I hT)
+    (centraliserIdeal_maximalTorus_eq_self hred' I' hT') hg
     ((dynamicParabolicIdeal_le_dynamicLeviIdeal _ _ _).trans
       ((dynamicLeviIdeal_le_iff_cocharFactorsThrough _ hT).2 hg1))
     ((dynamicParabolicIdeal_le_dynamicLeviIdeal _ _ _).trans
@@ -395,7 +382,7 @@ theorem _root_.AlgebraicGeometry.GroupScheme.IsCentralIsogenyData.mem_parSubgrou
 /-- **`L(c) = π⁻¹ L(π ∘ c)`** for a central isogeny `π` and any cocharacter `c` of `K̃`. -/
 theorem _root_.AlgebraicGeometry.GroupScheme.IsCentralIsogenyData.mem_leviSubgroup_iff
     (h : IsCentralIsogenyData f I I' hred hred' hT hT' hle)
-    (c : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))) (x : WithConv (A' →ₐ[k] k)) :
+    (c : Cocharacter k (Spec[k] A')) (x : WithConv (A' →ₐ[k] k)) :
     kPointsPullHom f x ∈ leviSubgroup k k (Cocharacter.map k (ofBialgHom f) c) ↔
       x ∈ leviSubgroup k k c := by
   refine ⟨fun hx => ?_, kPointsPullHom_mem_leviSubgroup⟩
@@ -406,8 +393,8 @@ theorem _root_.AlgebraicGeometry.GroupScheme.IsCentralIsogenyData.mem_leviSubgro
     rw [map_cocharConj, mem_leviSubgroup_conj_iff]
     simpa only [map_mul, map_inv, mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] using hx
   have h1 := h.isRootIsogeny.mem_leviSubgroup_of_torus
-    (centralizerIdeal_maximalTorus_eq_self hred I hT.isTorus hT.forall_eq)
-    (centralizerIdeal_maximalTorus_eq_self hred' I' hT'.isTorus hT'.forall_eq) hg
+    (centraliserIdeal_maximalTorus_eq_self hred I hT)
+    (centraliserIdeal_maximalTorus_eq_self hred' I' hT') hg
     ((dynamicLeviIdeal_le_iff_cocharFactorsThrough _ hT).2 hg1)
     ((dynamicLeviIdeal_le_iff_cocharFactorsThrough _ hT').2 hg) hx'
   rw [mem_leviSubgroup_conj_iff] at h1
@@ -450,8 +437,8 @@ lemma exists_nsmul_eq_comp_res (h : IsCentralIsogenyData f I I' hred hred' hT hT
 
 /-- Some positive multiple of a cocharacter of `T` lifts to a cocharacter of `T̃`. -/
 theorem exists_lift_of_factorsThrough (h : IsCentralIsogenyData f I I' hred hred' hT hT' hle)
-    {c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))} (hc : CocharFactorsThrough I c) :
-    ∃ (n : ℕ) (c' : Cocharacter k ((Spec ↧A').asOver (Spec ↧k)))
+    {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c) :
+    ∃ (n : ℕ) (c' : Cocharacter k (Spec[k] A'))
       (hc' : CocharFactorsThrough I' c'), 0 < n ∧
       IsCocharPow (Cocharacter.map k (ofBialgHom f) c') c n ∧
       ∀ x, cocharLatticeOf I' c' hc' (charLatticeRes f I I' hle x) = n * cocharLatticeOf I c hc x := by
@@ -463,8 +450,8 @@ theorem exists_lift_of_factorsThrough (h : IsCentralIsogenyData f I I' hred hred
 
 /-- Some positive multiple of any cocharacter of `K` lifts to `K̃`. -/
 theorem exists_lift_cochar (h : IsCentralIsogenyData f I I' hred hred' hT hT' hle)
-    (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) :
-    ∃ (n : ℕ) (c' : Cocharacter k ((Spec ↧A').asOver (Spec ↧k))), 0 < n ∧
+    (c : Cocharacter k (Spec[k] A)) :
+    ∃ (n : ℕ) (c' : Cocharacter k (Spec[k] A')), 0 < n ∧
       IsCocharPow (Cocharacter.map k (ofBialgHom f) c') c n := by
   obtain ⟨g, hg⟩ := exists_cocharFactorsThrough_cocharConj c hT
   obtain ⟨n, c', -, hn, hp, -⟩ := exists_lift_of_factorsThrough h hg

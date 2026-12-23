@@ -1,5 +1,9 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.CitedSubgroupStructure
-import AlgGroups.Structure.SemisimpleAut
 
 /-!
 # Existence of simply connected groups, and `F₄` by folding `E₆` (cited)
@@ -20,8 +24,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 /-- **Existence theorem, simply connected simple case (cited, Springer 10.1.1).** For every
 irreducible Dynkin type `t` there is a simply connected simple algebraic group `G = Spec E` of type
@@ -53,8 +55,8 @@ Source: T. A. Springer, *Linear Algebraic Groups*, 2nd ed., Birkhäuser 1998 (Pr
   distinct roots in an `s`-orbit in `D` are orthogonal": "if `R` is irreducible `s` has order 2 or 3.
   In the first case `R` is of one of the types `A_{2n+1}` (`n ≥ 1`), `D_n` (`n ≥ 4`), `E₆`"; "`s`
   defines an automorphism `σ` of the Lie algebra `𝔤` of 10.2.5, with `σ.(e_α) = e_{sα}` and
-  `σ(1 ⊗ α^∨) = 1 ⊗ s.α^∨` (`α ∈ R`). The automorphism `σ` of `𝔤` normalizes the group `G` of
-  10.2.7. It induces an automorphism of `G`, also denoted by `σ`, which stabilizes `T`."
+  `σ(1 ⊗ α^∨) = 1 ⊗ s.α^∨` (`α ∈ R`). The automorphism `σ` of `𝔤` normalises the group `G` of
+  10.2.7. It induces an automorphism of `G`, also denoted by `σ`, which stabilises `T`."
 * Proposition 10.3.5, p. 183: "`(G^σ)⁰` is a connected, reductive group with maximal torus `T^σ`.
   The root datum `Ψ((G^σ)⁰, T^σ)` is isomorphic to `Ψ^s`."
 * Proof of Lemma 10.3.6, p. 183: "The Dynkin diagrams of irreducible root systems that are not simply

@@ -1,6 +1,10 @@
-import CompleteReducibility.CommutingProducts
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
+import CompleteReducibility.CommutingSubgroups
 import AlgGroups.Structure.SimpleFactors.Projection
-import AlgGroups.Structure.Luna
 
 /-!
 # Products of commuting connected reductive subgroups
@@ -30,8 +34,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
@@ -88,15 +90,15 @@ lemma isConnectedClosedPoints_killSubgroup (K : Ideal A) [K.IsHopfIdeal k] [K.Is
 
 /-- A point of a connected unipotent closed subgroup is unipotent. -/
 lemma isUnipotentPoint_of_killsIdeal {R : Ideal A} [R.IsHopfIdeal k] [IsDomain (A ⧸ R)]
-    (hU : IsUnipotent k ((Spec ↧(A ⧸ R)).asOver (Spec ↧k))) {x : WithConv (A →ₐ[k] k)}
+    (hU : IsUnipotent k (Spec[k] (A ⧸ R))) {x : WithConv (A →ₐ[k] k)}
     (hx : KillsIdeal k A R x) : IsUnipotentPoint x := by
   obtain ⟨x₀, rfl⟩ := exists_kPointsPullHom_mk_eq R hx
   exact isUnipotentPoint_kPointsPullHom _ (isUnipotent_iff_forall_isUnipotentPoint.mp hU x₀)
 
 /-- A connected closed subgroup of a connected unipotent closed subgroup is unipotent. -/
 lemma isUnipotent_of_le {R V : Ideal A} [R.IsHopfIdeal k] [V.IsHopfIdeal k] [IsDomain (A ⧸ R)]
-    [IsDomain (A ⧸ V)] (hRV : R ≤ V) (hU : IsUnipotent k ((Spec ↧(A ⧸ R)).asOver (Spec ↧k))) :
-    IsUnipotent k ((Spec ↧(A ⧸ V)).asOver (Spec ↧k)) := by
+    [IsDomain (A ⧸ V)] (hRV : R ≤ V) (hU : IsUnipotent k (Spec[k] (A ⧸ R))) :
+    IsUnipotent k (Spec[k] (A ⧸ V)) := by
   rw [isUnipotent_iff_forall_isUnipotentPoint]
   intro z
   refine isUnipotentPoint_of_kPointsPullHom (Bialgebra.Quotient.mkBialgHom (R := k) V)
@@ -112,8 +114,8 @@ component of `X ∩ U` is a connected unipotent subgroup normalised by `X`, henc
 `X ∩ U` is finite and `U` (connected) centralises `X`. -/
 theorem commute_of_isReductive_of_isUnipotent (K R : Ideal A) [K.IsHopfIdeal k] [R.IsHopfIdeal k]
     [IsDomain (A ⧸ K)] [IsDomain (A ⧸ R)]
-    (hX : IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k)))
-    (hU : IsUnipotent k ((Spec ↧(A ⧸ R)).asOver (Spec ↧k)))
+    (hX : IsReductive k (Spec[k] (A ⧸ K)))
+    (hU : IsUnipotent k (Spec[k] (A ⧸ R)))
     (hXU : ∀ x ∈ killSubgroup (k := k) K, ∀ v ∈ killSubgroup (k := k) R,
       x * v * x⁻¹ ∈ killSubgroup (k := k) R)
     (hUX : ∀ v ∈ killSubgroup (k := k) R, ∀ x ∈ killSubgroup (k := k) K,
@@ -139,7 +141,7 @@ theorem commute_of_isReductive_of_isUnipotent (K R : Ideal A) [K.IsHopfIdeal k] 
   have hKV : K ≤ V := hFK.trans (vanishingIdeal_le_closureIdentityIdeal F)
   have hRV : R ≤ V := hFR.trans (vanishingIdeal_le_closureIdentityIdeal F)
   have : IsDomain (A ⧸ V) := isDomain_closureIdentityIdeal F
-  have hUV : IsUnipotent k ((Spec ↧(A ⧸ V)).asOver (Spec ↧k)) := isUnipotent_of_le hRV hU
+  have hUV : IsUnipotent k (Spec[k] (A ⧸ V)) := isUnipotent_of_le hRV hU
   have hN : ∀ h y : WithConv (A →ₐ[k] k), KillsIdeal k A K h → KillsIdeal k A V y →
       KillsIdeal k A V (h * y * h⁻¹) := by
     intro h y hh hy
@@ -172,16 +174,16 @@ theorem commute_of_isReductive_of_isUnipotent (K R : Ideal A) [K.IsHopfIdeal k] 
 
 /-- **Central elements of a connected reductive group are semisimple.** If `X = Spec (A ⧸ K)` is
 connected reductive and `x ∈ X(k)` is central in `X(k)`, then `x` is semisimple: it lies in a maximal
-torus of `X` (`maximalTorus_le_centerIdeal`). -/
+torus of `X` (`maximalTorus_le_centreIdeal`). -/
 theorem isSemisimplePoint_of_central (K : Ideal A) [K.IsHopfIdeal k] [IsDomain (A ⧸ K)]
-    (hX : IsReductive k ((Spec ↧(A ⧸ K)).asOver (Spec ↧k))) {x : WithConv (A →ₐ[k] k)}
+    (hX : IsReductive k (Spec[k] (A ⧸ K))) {x : WithConv (A →ₐ[k] k)}
     (hx : x ∈ killSubgroup (k := k) K) (hc : ∀ y ∈ killSubgroup (k := k) K, Commute x y) :
     IsSemisimplePoint x := by
   obtain ⟨x₀, rfl⟩ := exists_kPointsPullHom_mk_eq K ((mem_killSubgroup_iff _ _).mp hx)
   refine isSemisimplePoint_kPointsPullHom _ ?_
-  have hcen : KillsIdeal k (A ⧸ K) (centerIdeal k (A ⧸ K)) x₀ := by
+  have hcen : KillsIdeal k (A ⧸ K) (centreIdeal k (A ⧸ K)) x₀ := by
     have := (Ideal.Quotient.isDomain_iff_prime (⊥ : Ideal (A ⧸ K))).2 Ideal.isPrime_bot
-    refine (killsIdeal_centralizerIdeal_kPoints_iff k (A ⧸ K) ⊥ x₀).2 fun y _ => ?_
+    refine (killsIdeal_centraliserIdeal_kPoints_iff k (A ⧸ K) ⊥ x₀).2 fun y _ => ?_
     apply kPointsPullHom_mk_injective K
     have h1 := (hc (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) K) y)
       ((mem_killSubgroup_iff _ _).mpr
@@ -192,7 +194,7 @@ theorem isSemisimplePoint_of_central (K : Ideal A) [K.IsHopfIdeal k] [IsDomain (
   have _ := hT.isHopfIdeal
   have _ := hT.isDomain
   obtain ⟨hTt, hTmax⟩ := (isMaxTorusIdeal_iff I_T).mp hT
-  have hle := maximalTorus_le_centerIdeal hX I_T hTt hTmax
+  have hle := maximalTorus_le_centreIdeal hX I_T ((isMaxTorusIdeal_iff _).2 ⟨hTt, hTmax⟩)
   exact isSemisimplePoint_of_killsIdeal_isTorus I_T hTt fun a ha => hcen a (hle ha)
 
 /-! ### The product `XY` -/
@@ -231,11 +233,11 @@ theorem isDomain_vanishingIdeal_sup (K₁ K₂ : Ideal A) [K₁.IsHopfIdeal k] [
 group `G = Spec A` whose `k`-points commute. Then `XY = Spec (A ⧸ I(X ⊔ Y))` is reductive. -/
 theorem isReductive_vanishingIdeal_sup_of_commute (K₁ K₂ : Ideal A) [K₁.IsHopfIdeal k]
     [K₂.IsHopfIdeal k] [IsDomain (A ⧸ K₁)] [IsDomain (A ⧸ K₂)]
-    (h₁ : IsReductive k ((Spec ↧(A ⧸ K₁)).asOver (Spec ↧k)))
-    (h₂ : IsReductive k ((Spec ↧(A ⧸ K₂)).asOver (Spec ↧k)))
+    (h₁ : IsReductive k (Spec[k] (A ⧸ K₁)))
+    (h₂ : IsReductive k (Spec[k] (A ⧸ K₂)))
     (hc : ∀ x ∈ killSubgroup (k := k) K₁, ∀ y ∈ killSubgroup (k := k) K₂, Commute x y) :
-    IsReductive k ((Spec ↧(A ⧸ vanishingIdeal k A
-      (killSubgroup (k := k) K₁ ⊔ killSubgroup (k := k) K₂))).asOver (Spec ↧k)) := by
+    IsReductive k (Spec[k] (A ⧸ vanishingIdeal k A
+      (killSubgroup (k := k) K₁ ⊔ killSubgroup (k := k) K₂))) := by
   set X := killSubgroup (k := k) K₁
   set Y := killSubgroup (k := k) K₂
   set K₃ := vanishingIdeal k A (X ⊔ Y)

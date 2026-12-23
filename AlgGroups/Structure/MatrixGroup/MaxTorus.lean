@@ -1,6 +1,10 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.MatrixGroup.WeightTorus
 import AlgGroups.Structure.SimpleFactors.Generation
-import AlgGroups.Structure.InvariantEigenReps
 
 /-!
 # A criterion for the diagonal torus of a matrix group to be maximal

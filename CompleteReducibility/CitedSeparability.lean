@@ -1,9 +1,11 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import CompleteReducibility.ReductivePair
-import CompleteReducibility.GCR
-import AlgGroups.Structure.LinearlyReductive
-import AlgGroups.Structure.Lie.Fixed
+import AlgGroups.Structure.FixedPoints.LinearlyReductive
 import AlgGroups.Structure.Lie.SubgroupRoots
-import AlgGroups.Structure.LeviTorus
 import AlgGroups.Structure.RootSubgroups.G2Calculus
 
 /-!
@@ -12,19 +14,13 @@ import AlgGroups.Structure.RootSubgroups.G2Calculus
 Results of Bate, Martin, Röhrle and Tange, *Complete reducibility and separability*, Trans. Amer.
 Math. Soc. 362 (2010), no. 8, 4283-4311, stated as propositions (`def … : Prop`) about a fixed
 connected reductive group `G = Spec A` over `k = k̄`. Theorems that use them
-take them as hypotheses. `ReductivePairOfClosedSubsystem` and `GCRCoxeterS3G2` are proved in later files, the others are not proved.
+take them as hypotheses. `ReductivePairOfClosedSubsystem` and `GCRCoxeterS3G2` are proved in later files, `GCRFiniteNotCRInReductivePairG2` is not.
 
 * `ReductivePairOfClosedSubsystem` (Lemma 3.9): a reductive subgroup of full rank with closed root
   subsystem forms a reductive pair with `G`.
-* `SeparableInCentraliserOfSeparable` (Corollary 3.8, for `S` a subgroup of `G`): subgroups of
-  `C_G(S)` that are separable in `G` are separable in `C_G(S)`.
-* `GCRIffCRInGroupBetweenCentraliser` (Corollary 5.8, for `S` a linearly reductive closed subgroup
-  of `G`): `K` is `G`-cr iff `K` is `H`-cr, where `H° = C_G(S)°`.
 * `GCRFiniteNotCRInReductivePairG2` (Proposition 7.17 with Lemma 7.9(a), Lemma 7.10(a)): in type
   `G₂`, `p = 2`, a `G`-cr subgroup `S₃` of a reductive pair `(G, M)`, `M` of type `A₁Ã₁`, that is
   not `M`-cr.
-* `SeparableInLeviNotInG2` (Lemma 7.10(a) and Proposition 7.11): in type `G₂`, `p = 2`, a `G`-cr
-  subgroup `S₃` of a Levi subgroup `L` that is separable in `L` but not in `G`.
 * `GCRCoxeterS3G2` (Lemma 7.10(a)): in every simple group of type `G₂` with `p = 2`, the subgroup
   `⟨α^∨(ζ), n_α(1)⟩ ≅ S₃` (`α` short simple, `ζ` of order `3`) is `G`-cr.
 
@@ -33,12 +29,8 @@ tuple under simultaneous conjugation is closed) is quoted there from Bate-Martin
 Invent. Math. 161 (2005), Corollary 3.7; it is `GCRIffClosedOrbitTuples` in
 `CompleteReducibility.Tuples`.
 
-Not encoded: the Lie algebra halves of Corollaries 3.8 (subalgebras of `c_g(S)`; no notion of
-separable subalgebra in the library), Corollary 3.8 and Corollary 5.8 for a general algebraic group
-`S` acting by automorphisms (only `S ≤ G(k)` acting by conjugation), and the explicit Chevalley
-construction of Section 7 (the two `G₂` propositions are existence
-statements; type `G₂` is expressed by `dim G = 14` and a maximal torus of dimension `2`,
-which forces `|Φ| = 12`).
+The `G₂` proposition is an existence statement; type `G₂` is expressed by `dim G = 14` and a maximal torus of dimension `2`,
+which forces `|Φ| = 12`.
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -48,8 +40,6 @@ universe u
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-attribute [local instance] finiteType_quotient
 
 variable (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
@@ -67,74 +57,14 @@ closure.)
 
 Proved: `reductivePairOfClosedSubsystem` in `CompleteReducibility.ReductivePairClosedSubsystem`. -/
 def ReductivePairOfClosedSubsystem [IsDomain A] : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
+  IsReductive k (Spec[k] A) →
     ∀ (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I)
       (I_H : Ideal A) [I_H.IsHopfIdeal k],
       I_H ≤ I →
-      IsReductive k ((Spec ↧(A ⧸ I_H)).asOver (Spec ↧k)) →
+      IsReductive k (Spec[k] (A ⧸ I_H)) →
       (∀ α ∈ subgroupRootSet k A I hT.isTorus I_H, ∀ β ∈ subgroupRootSet k A I hT.isTorus I_H,
         α + β ∈ rootSet I hT.isTorus → α + β ∈ subgroupRootSet k A I hT.isTorus I_H) →
       IsReductivePair (k := k) I_H
-
-/-- `S ≤ G(k)` acts semisimply on `Lie G` under `Ad`: every `Ad(S)`-stable subspace of `Lie G` has
-an `Ad(S)`-stable complement. -/
-def AdSemisimple (S : Subgroup (WithConv (A →ₐ[k] k))) : Prop :=
-  ∀ V : Submodule k (PointDerivation k A), (∀ s ∈ S, ∀ D ∈ V, Ad s D ∈ V) →
-    ∃ W : Submodule k (PointDerivation k A), IsCompl V W ∧ ∀ s ∈ S, ∀ D ∈ W, Ad s D ∈ W
-
-/-- **Separability descends to the centraliser (cited).** Let `G = Spec A` be a connected reductive
-group over `k = k̄` and `S ≤ G(k)` a subgroup acting on `G` by conjugation, such that `S` acts
-semisimply on `Lie G` and `Lie C_G(S) = c_𝔤(S)` (that is, `S` is separable in `G`). Let
-`C = C_G(S)_red = Spec (A ⧸ R)`, `R = rad (centralizerPtsIdeal S)`. Then every subgroup `J` of `C`
-that is separable in `G` is separable in `C`. This is the first assertion of the corollary, for
-`S` a subgroup of `G`; in particular it applies to Levi subgroups `L = C_G(S)`, `S` a torus.
-
-Source: M. Bate, B. Martin, G. Röhrle, R. Tange, *Complete reducibility and separability*, Trans.
-Amer. Math. Soc. 362 (2010), no. 8, 4283–4311, Corollary 3.8, p. 4294, which is stated for an
-algebraic group `S` acting on `G` by automorphisms (Proposition 3.7); only `S ≤ G(k)` acting by
-conjugation is encoded. The second assertion (subalgebras of `c_𝔤(S)`) is not encoded. -/
-def SeparableInCentraliserOfSeparable [IsDomain A] : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
-    ∀ S : Subgroup (WithConv (A →ₐ[k] k)),
-      AdSemisimple k A S → IsSeparablePts S →
-      ∀ J : Subgroup (WithConv ((A ⧸ (centralizerPtsIdeal S).radical) →ₐ[k] k)),
-        IsSeparablePts (J.map (kPointsPullHom (k := k)
-          (Bialgebra.Quotient.mkBialgHom (R := k) (centralizerPtsIdeal S).radical))) →
-        IsSeparablePts J
-
-/-- **`G`-cr is `H`-cr for `H° = C_G(S)°`, `S` linearly reductive (cited).** Let `G = Spec A` be a
-connected reductive group over `k = k̄` and `S = killSubgroup I_S` a closed subgroup of `G` that is
-linearly reductive. Let `H = Spec (A ⧸ I_H)` be a reduced closed subgroup whose identity component is
-`C_G(S)°` (as the Zariski closures of the groups of `k`-points), and `K` a closed subgroup of `H`
-normalised by `S`. (Without "reduced" the statement is false in characteristic `p > 0`: take `G = SL₂`, `S = T` a maximal
-torus and `H = T·G₁` with `G₁` the first Frobenius kernel; then `H(k) = T(k)`, but `H` is not smooth.) Then `H` is reductive and `K` is `G`-completely reducible if and only if `K`
-is `H`-completely reducible.
-
-Source: M. Bate, B. Martin, G. Röhrle, R. Tange, *Complete reducibility and separability*, Trans.
-Amer. Math. Soc. 362 (2010), no. 8, 4283–4311, Corollary 5.8 (there `S` is any algebraic
-group acting on `G` by automorphisms, semisimply on `𝔤`, with `c_𝔤(S) = Lie C_G(S)`; the remark
-before the corollary notes that these hold for linearly reductive `S`, and only `S ≤ G(k)` acting
-by conjugation is encoded). Generalises Bate–Martin–Röhrle, Invent. Math. 161 (2005), Corollary
-3.21. No restriction on the characteristic. -/
-def GCRIffCRInGroupBetweenCentraliser [IsDomain A] : Prop :=
-  IsReductive k ((Spec ↧A).asOver (Spec ↧k)) →
-    ∀ (I_S : Ideal A) [I_S.IsHopfIdeal k], IsLinearlyReductive k (A ⧸ I_S) →
-    ∀ (I_H : Ideal A) [I_H.IsHopfIdeal k], _root_.IsReduced (A ⧸ I_H) →
-      closureIdentityIdeal (killSubgroup (k := k) I_H) =
-        closureIdentityIdeal (Subgroup.centralizer
-          ((killSubgroup (k := k) I_S : Subgroup (WithConv (A →ₐ[k] k))) :
-            Set (WithConv (A →ₐ[k] k)))) →
-      IsReductive k ((Spec ↧(A ⧸ I_H)).asOver (Spec ↧k)) ∧
-      ∀ K : Subgroup (WithConv ((A ⧸ I_H) →ₐ[k] k)),
-        IsZariskiClosedPoints K →
-        (∀ s ∈ killSubgroup (k := k) I_S, ∀ x ∈ K.map (kPointsPullHom (k := k)
-            (Bialgebra.Quotient.mkBialgHom (R := k) I_H)), s * x * s⁻¹ ∈
-          K.map (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) I_H))) →
-        (IsGCompletelyReducible k A
-            ((K.map (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) I_H))).map
-              (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ↔
-          IsGCompletelyReducible k (A ⧸ I_H)
-            (K.map (Spec.mapMulEquiv (R := k) (S := A ⧸ I_H) (T := k)).toMonoidHom))
 
 /-- **A finite `G`-cr subgroup of a reductive pair that is not `M`-cr, type `G₂`, `p = 2`
 (cited).** Let `k` have characteristic `2`. There is a connected reductive group `G = Spec A` of
@@ -156,42 +86,14 @@ def GCRFiniteNotCRInReductivePairG2 : Prop :=
       (_ : IsDomain A) (I : Ideal A) (_ : I.IsHopfIdeal k) (_ : IsDomain (A ⧸ I))
       (_ : IsMaxTorusIdeal k A I) (I_M : Ideal A) (_ : I_M.IsHopfIdeal k)
       (_ : IsDomain (A ⧸ I_M)) (X : Subgroup (WithConv ((A ⧸ I_M) →ₐ[k] k))),
-      IsReductive k ((Spec ↧A).asOver (Spec ↧k)) ∧ algDim A = 14 ∧ algDim (A ⧸ I) = 2 ∧
-      I_M ≤ I ∧ IsReductive k ((Spec ↧(A ⧸ I_M)).asOver (Spec ↧k)) ∧ algDim (A ⧸ I_M) = 6 ∧
+      IsReductive k (Spec[k] A) ∧ algDim A = 14 ∧ algDim (A ⧸ I) = 2 ∧
+      I_M ≤ I ∧ IsReductive k (Spec[k] (A ⧸ I_M)) ∧ algDim (A ⧸ I_M) = 6 ∧
       IsReductivePair (k := k) I_M ∧ Nonempty (X ≃* Equiv.Perm (Fin 3)) ∧
       IsGCompletelyReducible k A
         ((X.map (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) I_M))).map
           (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ∧
       ¬ IsGCompletelyReducible k (A ⧸ I_M)
         (X.map (Spec.mapMulEquiv (R := k) (S := A ⧸ I_M) (T := k)).toMonoidHom)
-
-/-- **Separability in a Levi subgroup does not imply separability in `G`: type `G₂`, `p = 2`
-(cited).** Let `k` have characteristic `2`. There is a connected reductive group `G = Spec A` of
-type `G₂` (`dim G = 14`, maximal tori of dimension `2`), a cocharacter `c` of `G` with Levi
-subgroup `L = L_c = Spec (A ⧸ dynamicLeviIdeal k A c)`, and a subgroup `X ≅ S₃` of `L` which is
-`G`-completely reducible and separable in `L`, but not separable in `G`.
-
-Source: M. Bate, B. Martin, G. Röhrle, R. Tange, *Complete reducibility and separability*, Trans.
-Amer. Math. Soc. 362 (2010), no. 8, 4283–4311, Lemma 7.10(a), p. 4306 (`H` is `G`-cr) and
-Proposition 7.11, p. 4306 (`H` is separable in `L` but not in `G`). Here `L = G_α T` for the short
-simple root `α` and `H = ⟨n_α(1), α^∨(ζ)⟩`, `ζ` of order `3`; `L` is the Levi subgroup of the
-parabolic subgroup `P_λ`, `λ = α^∨ + 2β^∨`. -/
-def SeparableInLeviNotInG2 : Prop :=
-  ringChar k = 2 →
-    ∃ (A : Type u) (_ : CommRing A) (_ : HopfAlgebra k A) (_ : Algebra.FiniteType k A)
-      (_ : IsDomain A) (I : Ideal A) (_ : I.IsHopfIdeal k) (_ : IsDomain (A ⧸ I))
-      (_ : IsMaxTorusIdeal k A I)
-      (c : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
-      (X : Subgroup (WithConv ((A ⧸ dynamicLeviIdeal k A c) →ₐ[k] k))),
-      IsReductive k ((Spec ↧A).asOver (Spec ↧k)) ∧ algDim A = 14 ∧ algDim (A ⧸ I) = 2 ∧
-      Nonempty (X ≃* Equiv.Perm (Fin 3)) ∧
-      IsGCompletelyReducible k A
-        ((X.map (kPointsPullHom (k := k)
-          (Bialgebra.Quotient.mkBialgHom (R := k) (dynamicLeviIdeal k A c)))).map
-          (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ∧
-      IsSeparablePts X ∧
-      ¬ IsSeparablePts (X.map (kPointsPullHom (k := k)
-          (Bialgebra.Quotient.mkBialgHom (R := k) (dynamicLeviIdeal k A c))))
 
 /-- **The subgroup `⟨α^∨(ζ), n_α(1)⟩ ≅ S₃` of `G₂` is `G`-cr, `p = 2`.** Let `k` have
 characteristic `2` and let `G = Spec A` be a simple group of type `G₂` (connected reductive with
@@ -214,13 +116,13 @@ Proved: `gcrCoxeterS3G2` in `CompleteReducibility.CoxeterS3G2`. -/
 def GCRCoxeterS3G2 [IsDomain A] : Prop :=
   ringChar k = 2 →
     ∀ (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-      (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I),
+      (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I),
       IsSimplyConnected I hred hT → IsOfDynkinType I hred hT SimpleDynkinType.G2 →
       ∀ (B : (reductiveRootDatum I hred hT).Base) (i j : rootSet I hT.isTorus),
         RootPairing.G2.IsG2Base B i j →
-      ∀ d : k, steinM I hred hT i.2 d 1 ∈ normalizerPoints k I →
-      ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ),
-        cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot i.1 →
+      ∀ d : k, steinM I hred hT i.2 d 1 ∈ normaliserPoints k I →
+      ∀ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ),
+        cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot i.1 →
       ∀ ζ : kˣ, orderOf ζ = 3 →
         IsGCompletelyReducible k A
           ((Subgroup.closure {cocharEval (k := k) γ ζ, steinM I hred hT i.2 d 1}).map

@@ -1,12 +1,17 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.RootSubgroups.SL2Chart
 import AlgGroups.Structure.RootSubgroups.SL2Triple
 
 /-!
-# The homomorphism `φ_α : SL₂ → G` as a comorphism (P6)
+# The homomorphism `φ_α : SL₂ → G` as a comorphism
 
 Setting: `k = k̄`, `G = Spec A` connected reductive, `T = Spec (A ⧸ I)` a maximal torus, `α` a root,
 `γ` a cocharacter through `T` realising the coroot `α^∨`, and `c` a Steinberg normalisation
-(`exists_steinM_mem_normalizerPoints`): `y(b) = x_{-α}(c b)` (`steinY`), `m = x_α(1) y(-1) x_α(1)`
+(`exists_steinM_mem_normaliserPoints`): `y(b) = x_{-α}(c b)` (`steinY`), `m = x_α(1) y(-1) x_α(1)`
 (`steinM c 1`) lies in `N_G(T)(k)` and represents `s_α`. Let `S = SLHopf k (Fin 2)`.
 
 We construct the comorphism `φ^* : A →ₐ[k] S` of the morphism `φ_α : SL₂ → G` with
@@ -56,11 +61,11 @@ section Generic
 variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
 /-- The point `γ(u) ∈ G(R)` of a cocharacter at a unit `u ∈ Rˣ`. -/
-noncomputable def cocharPtGen (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+noncomputable def cocharPtGen (γ : Cocharacter k (Spec[k] A))
     {R : Type u} [CommRing R] [Algebra k R] (u : Rˣ) : WithConv (A →ₐ[k] R) :=
   WithConv.toConv ((GmHopf.evalUnit k u).comp (cocharAlg k γ))
 
-lemma convPost_cocharPtGen (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+lemma convPost_cocharPtGen (γ : Cocharacter k (Spec[k] A))
     {R R' : Type u} [CommRing R] [Algebra k R] [CommRing R'] [Algebra k R'] (ψ : R →ₐ[k] R')
     (u : Rˣ) :
     convPost k A ψ (cocharPtGen γ u) = cocharPtGen γ (Units.map (ψ : R →* R') u) := by
@@ -69,7 +74,7 @@ lemma convPost_cocharPtGen (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
   apply GmHopf.algHom_ext k
   simp
 
-lemma cocharPtGen_eq_cocharEval (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (l : kˣ) :
+lemma cocharPtGen_eq_cocharEval (γ : Cocharacter k (Spec[k] A)) (l : kˣ) :
     cocharPtGen γ l = cocharEval (k := k) γ l := by
   rw [cocharPtGen, cocharEval]
   congr 2
@@ -115,9 +120,9 @@ section Construction
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
-variable (c : k) (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k)))
+variable (c : k) (γ : Cocharacter k (Spec[k] A))
 
 /-- The `R`-point `y(b) γ(t) x_α(a) = x_{-α}(c b) γ(t) x_α(a) ∈ G(R)`. -/
 noncomputable def cellPt {R : Type u} [CommRing R] [Algebra k R] (t : Rˣ) (a b : R) :
@@ -140,11 +145,11 @@ lemma cellPt_eq (t : kˣ) (a b : k) :
 
 section Transition
 
-variable {c} (hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I)
-  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-    (rootDatum I hred hT (hasReflections I hred hT)).s α)
+variable {c} (hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I)
+  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+    (weylRootDatum I hred hT).s α)
   {γ} (hγ : CocharFactorsThrough I γ)
-  (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+  (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α)
 
 include hms hγα in
 /-- **Chart transition on `k`-points.** For `b ≠ 0`:
@@ -207,11 +212,11 @@ lemma convPost_convPost_ofId {R : Type u} [CommRing R] [Algebra k R] (ψ : R →
 
 section Overlap
 
-variable {c} (hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I)
-  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-    (rootDatum I hred hT (hasReflections I hred hT)).s α)
+variable {c} (hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I)
+  (hms : (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+    (weylRootDatum I hred hT).s α)
   {γ} (hγ : CocharFactorsThrough I γ)
-  (hγα : cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α)
+  (hγα : cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α)
 
 include hms hγα in
 /-- **Agreement on the overlap.** The two charts give the same point of `G` over
@@ -324,20 +329,20 @@ section Main
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-variable (hred : IsReductive k ((Spec ↧A).asOver (Spec ↧k))) (hT : IsMaxTorusIdeal k A I)
+variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus)
 
-/-- **P6: `φ_α : SL₂ → G` on coordinate rings.** There are a Steinberg normalisation `c ≠ 0`
+/-- **`φ_α : SL₂ → G` on coordinate rings.** There are a Steinberg normalisation `c ≠ 0`
 (`y(b) = x_{-α}(c b)`, `m = x_α(1) y(-1) x_α(1) ∈ N_G(T)(k)` representing `s_α`) and, for every
 cocharacter `γ` through `T` realising `α^∨`, an algebra map `φ^* : A →ₐ[k] SLHopf k (Fin 2)` with
 `φ_α(g) = y(g₁₀/g₀₀) α^∨(g₀₀) x_α(g₀₁/g₀₀)` for `g₀₀ ≠ 0` and
 `φ_α(g) = m⁻¹ y(-g₀₀/g₁₀) α^∨(g₁₀) x_α(g₁₁/g₁₀)` for `g₁₀ ≠ 0`. -/
 theorem exists_sl2Comorph :
-    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normalizerPoints k I,
-      (QuotientGroup.mk (⟨_, hm⟩ : normalizerPoints k I) : WeylGroup k I) =
-        (rootDatum I hred hT (hasReflections I hred hT)).s α ∧
-      ∀ (γ : Cocharacter k ((Spec ↧A).asOver (Spec ↧k))) (hγ : CocharFactorsThrough I γ),
-        cocharLatticeOf I γ hγ = (rootDatum I hred hT (hasReflections I hred hT)).coroot α →
+    ∃ c : k, c ≠ 0 ∧ ∃ hm : steinM I hred hT hα c 1 ∈ normaliserPoints k I,
+      (QuotientGroup.mk (⟨_, hm⟩ : normaliserPoints k I) : WeylGroup k I) =
+        (weylRootDatum I hred hT).s α ∧
+      ∀ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ),
+        cocharLatticeOf I γ hγ = (weylRootDatum I hred hT).coroot α →
         ∃ φ : A →ₐ[k] SLHopf k (Fin 2),
           (∀ (g : SLHopf k (Fin 2) →ₐ[k] k) (hg : g (SL2.coord k 0 0) ≠ 0),
             WithConv.toConv (g.comp φ) =
@@ -350,7 +355,7 @@ theorem exists_sl2Comorph :
                 (steinY I hred hT hα c (-(g (SL2.coord k 0 0) / g (SL2.coord k 1 0))) *
                   cocharEval (k := k) γ (Units.mk0 _ hg) *
                   rootPt I hred hT hα (g (SL2.coord k 1 1) / g (SL2.coord k 1 0)))) := by
-  obtain ⟨c, hc, hm, -, hms⟩ := exists_steinM_mem_normalizerPoints I hred hT hα
+  obtain ⟨c, hc, hm, -, hms⟩ := exists_steinM_mem_normaliserPoints I hred hT hα
   exact ⟨c, hc, hm, hms, fun γ hγ hγα => ⟨sl2Comorph I hred hT hα hm hms hγ hγα,
     sl2Comorph_point_chart₁ I hred hT hα hm hms hγ hγα,
     sl2Comorph_point_chart₂ I hred hT hα hm hms hγ hγα⟩⟩

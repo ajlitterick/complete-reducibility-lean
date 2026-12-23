@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Alastair Litterick. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alastair Litterick
+-/
 import AlgGroups.Structure.MatrixGroup.WeightTorus
 import AlgGroups.Foundations.MatrixGroup.Curves
 import AlgGroups.Foundations.ClassicalForms
@@ -189,8 +194,8 @@ theorem spIdeal_le_spTorusIdeal (n : ℕ) :
       rw [wtBialgHom_glX']
   have hg : g ∈ spGroup k (Fin n ⊕ Fin n) (ωStd (Fin n) k) := by
     refine mem_spGroup_of_diagonal g (fun a b hab => ?_) (fun i => ?_)
-    · rw [hent, if_neg hab, map_zero]
-    · rw [hent, hent, if_pos rfl, if_pos rfl, ← map_mul, AddMonoidAlgebra.single_mul_single]
+    · rw [hent, ite_eq_right hab, map_zero]
+    · rw [hent, hent, ite_eq_left rfl, ite_eq_left rfl, ← map_mul, AddMonoidAlgebra.single_mul_single]
       have h0 : wtVec.{u} (spWeights n) (Sum.inl i) + wtVec.{u} (spWeights n) (Sum.inr i) = 0 := by
         apply ULift.ext
         simp [wtVec, spWeights]
@@ -246,8 +251,8 @@ lemma one_add_smul_mem_symplecticGroup {E : Matrix (l ⊕ l) (l ⊕ l) k} (hE : 
 def rootElem (E : Matrix (l ⊕ l) (l ⊕ l) k) (h2 : E * E = 0) (t : k) :
     Matrix.GeneralLinearGroup (l ⊕ l) k :=
   ⟨1 + t • E, 1 - t • E,
-    by simp [add_mul, mul_sub, Matrix.smul_mul, Matrix.mul_smul, h2],
-    by simp [sub_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, h2]⟩
+    by simp [add_mul, mul_sub, h2],
+    by simp [sub_mul, mul_add, h2]⟩
 
 @[simp] lemma coe_rootElem (E : Matrix (l ⊕ l) (l ⊕ l) k) (h2 : E * E = 0) (t : k) :
     ((rootElem E h2 t : Matrix.GeneralLinearGroup (l ⊕ l) k) : Matrix (l ⊕ l) (l ⊕ l) k) =
@@ -268,7 +273,7 @@ lemma isCurveIn_rootCurve {E : Matrix (l ⊕ l) (l ⊕ l) k} (hE : IsSpMat E) (h
     by_cases hab : a = b <;> simp [rootCurve, Matrix.one_apply, hab]
   mem t := ⟨rootElem E h2 t, rootElem_mem_spGroup hE h2 t, by
     ext a b
-    by_cases hab : a = b <;> simp [rootCurve, Matrix.one_apply, hab] <;> ring⟩
+    by_cases hab : a = b <;> simp [rootCurve, hab] <;> ring⟩
 
 /-- The `Sp`-matrix with blocks `A, B, C, -Aᵀ`. -/
 def spMat (A B C : Matrix l l k) : Matrix (l ⊕ l) (l ⊕ l) k :=
@@ -291,7 +296,7 @@ theorem rootElem_kills_spConnIdeal {E : Matrix (l ⊕ l) (l ⊕ l) k} (hE : IsSp
   have h0 := curveMap_eq_zero_of_mem_matrixIdentityIdeal hc hf
   have := eval_curveMap (hu := hc.isUnit_det) t (rootElem E h2 t) (by
     ext a b
-    by_cases hab : a = b <;> simp [rootCurve, Matrix.one_apply, hab] <;> ring) f
+    by_cases hab : a = b <;> simp [rootCurve, hab] <;> ring) f
   rw [h0] at this
   simpa using this.symm
 
@@ -349,7 +354,7 @@ def IsRootMat {n : ℕ} (α : Fin n → ℤ) (E : Matrix (Fin n ⊕ Fin n) (Fin 
 lemma single_ne_zero {n : ℕ} {i j p q : Fin n} (h : (Matrix.single i j (1 : k)) p q ≠ 0) :
     i = p ∧ j = q := by
   by_contra hne
-  exact h (by rw [Matrix.single_apply, if_neg hne])
+  exact h (by rw [Matrix.single_apply, ite_eq_right hne])
 
 /-- Long root `ε_i - ε_j`. -/
 lemma isRootMat_sub {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
@@ -382,7 +387,7 @@ lemma isRootMat_add {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
       rw [add_comm]
     · obtain ⟨rfl, rfl⟩ := single_ne_zero h1
       rfl
-  · simp [spMat, Matrix.single_apply, hij]
+  · simp [spMat, hij]
   · simp
 
 /-- Long root `-ε_i - ε_j`, `i ≠ j`. -/
@@ -400,7 +405,7 @@ lemma isRootMat_neg_add {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
       rw [add_comm]
     · obtain ⟨rfl, rfl⟩ := single_ne_zero h1
       rfl
-  · simp [spMat, Matrix.single_apply, hij]
+  · simp [spMat, hij]
   · simp; abel
 
 /-- Double root `2 ε_i`. -/
