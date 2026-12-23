@@ -121,14 +121,13 @@ In outline, over an algebraically closed field unless stated:
 
 - **Structure theory is partial.** It is restricted to algebraically closed fields, and most of it
   to connected groups. The Bruhat decomposition is proved on `k`-points as `G(k) = B N_G(T) B` (`exists_bruhat`), without uniqueness
-  of the double coset. There are no exact structure constants in the commutator formula. The existence theorem for
-  groups with a given root datum is proved only for `E₈` (`ReductiveReps.Existence`), and the isomorphism theorem is only stated
-  (`IsomorphismTheoremSC`). `IsReductive` is verified directly only for the classical groups, subgroups of them, and `E₈`.
+  of the double coset. There are no exact structure constants in the commutator formula. The existence theorem and the
+  isomorphism theorem are proved for simply connected simple groups only (`simplyConnectedGroupExists`, `isomorphismTheoremSC`), not
+  for groups with an arbitrary root datum. `IsReductive` is verified directly only for the classical groups, subgroups of them, and `E₈`.
 - **Geometric invariant theory is partly cited.** Kempf's optimality theorem is proved, for the length of an invariant form
-  (`kempfOptimal_of_form`). Richardson's closed-orbit criterion, Martin's finiteness theorem and the separation of closed
-  orbits by invariants enter as named hypotheses (`GCRIffClosedOrbitTuples`, `TupleQuotientMapFinite`,
-  `ClosedOrbitsSeparatedByInvariants`). Simply connected covers are not constructed
-  (`SimplyConnectedCoversOfLeviComponents`). Invariants are `G(k)`-fixed functions.
+  (`kempfOptimal_of_form`). Richardson's closed-orbit criterion for tuples is proved too (`gcrIffClosedOrbitTuples`). Martin's finiteness theorem and the
+  separation of closed orbits by invariants enter as named hypotheses (`TupleQuotientMapFinite`,
+  `ClosedOrbitsSeparatedByInvariants`). Invariants are `G(k)`-fixed functions.
 - **No Lang–Steinberg theorem.** The lemmas in `Frobenius` take surjectivity of the Lang map as a
   hypothesis, and the Frobenius endomorphism is built only over bases with `r^p = r`.
 - **Lie algebras are on point derivations.** The bracket, `p`-power map and `Ad` live on

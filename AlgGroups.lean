@@ -314,6 +314,10 @@ import AlgGroups.RootData.D4Roots
 import AlgGroups.Structure.RootDatum.LeviSubdatum
 import AlgGroups.RootData.RescaledRoots
 import AlgGroups.RootData.RootCoordinates
+import AlgGroups.Structure.GIT.LinearNoether
+import AlgGroups.Structure.GIT.UnipotentIntegral
+import AlgGroups.Structure.Isogeny.PointHom
+import AlgGroups.Structure.Lie.DenseOrbit
 
 /-!
 # `AlgGroups`: affine group schemes and the structure theory of reductive groups

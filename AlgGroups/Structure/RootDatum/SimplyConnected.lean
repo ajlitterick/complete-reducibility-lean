@@ -18,12 +18,12 @@ torus `T = Spec (A ⧸ I)`.
   `t.cartanMatrix` (for canonical `t` this says that the root system is irreducible of type `t`).
 * `eq_zero_of_coroot_eq_zero_of_isSimplyConnected`: in a simply connected group, a character
   orthogonal to every coroot is trivial.
-* `SimplyConnectedCoversOfLeviComponents k A`: a named hypothesis (never an axiom, only a
-  statement) that for every maximal torus `T`, cocharacter `c` and irreducible component `Φ₁` of
+* `SimplyConnectedCoversOfLeviComponents k A`: the statement (proved as `simplyConnectedCoversOfLeviComponents` in
+  `ReductiveReps.Isomorphism.LeviComponentCovers`) that for every maximal torus `T`, cocharacter `c` and irreducible component `Φ₁` of
   `Φ(L_c, T) = {α | ⟨α, c⟩ = 0}`, there is a simply connected simple group `M̃ → G` whose root datum
   is `Φ₁`, compatibly with roots, coroots and root spaces.  Sources: Springer, *Linear Algebraic
   Groups*, 2nd ed., 8.1.13 and 9.6.5.
-* `LeviCover.of_simplyConnectedCovers`: the output of this hypothesis is a `LeviCover`
+* `LeviCover.of_simplyConnectedCovers`: the output of this statement is a `LeviCover`
   (`Structure/RootDatum/LeviCover`).
 -/
 

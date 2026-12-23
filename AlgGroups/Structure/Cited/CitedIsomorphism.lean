@@ -6,13 +6,13 @@ Authors: Alastair Litterick
 import AlgGroups.Structure.RootDatum.SimplyConnected
 
 /-!
-# The isomorphism theorem for simply connected groups (cited)
+# The isomorphism theorem for simply connected groups (statement)
 
 * `IsomorphismTheoremSC k`: two simply connected groups `G₁ = Spec A₁`, `G₂ = Spec A₂` over the
   algebraically closed field `k`, with maximal tori `T₁`, `T₂` at which both have Dynkin type `t`,
   are isomorphic by an isomorphism carrying `T₁` onto `T₂`.
 
-A cited statement (a `Prop`, never an axiom): theorems that use it take it as a hypothesis.
+It is proved as `isomorphismTheoremSC` in `ReductiveReps.Isomorphism.SimplyConnected`.
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -22,7 +22,7 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-/-- **Isomorphism theorem, simply connected case (cited, Springer 9.6.2).** Let `Gᵢ = Spec Aᵢ`
+/-- **Isomorphism theorem, simply connected case (Springer 9.6.2).** Let `Gᵢ = Spec Aᵢ`
 (`i = 1, 2`) be connected reductive groups over `k = k̄` with maximal tori `Tᵢ = Spec (Aᵢ ⧸ Iᵢ)`,
 both simply connected (the coroots span `Y(Tᵢ)`) and both of Dynkin type `t`. Then there is an
 isomorphism of Hopf algebras `e : A₁ ≃ₐc[k] A₂` with `e(I₁) = I₂`, i.e. an isomorphism of algebraic

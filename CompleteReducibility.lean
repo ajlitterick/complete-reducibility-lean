@@ -84,6 +84,13 @@ import CompleteReducibility.ParabolicOverSubfield
 import CompleteReducibility.ProductIdentityComponentCR
 import CompleteReducibility.ReductivePairClosedSubsystem
 import CompleteReducibility.SemidirectHopf
+import CompleteReducibility.ClassicalCommutingCR
+import CompleteReducibility.ClosedOrbits
+import CompleteReducibility.FoldedTypes
+import CompleteReducibility.IsogenyCommutingCR
+import CompleteReducibility.ProductCR
+import CompleteReducibility.ProjectionCocharacter
+import CompleteReducibility.SimplyConnectedTypes
 
 /-!
 # `CompleteReducibility`

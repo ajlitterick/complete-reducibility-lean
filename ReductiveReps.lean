@@ -67,6 +67,27 @@ import ReductiveReps.Weights.MajorCount
 import ReductiveReps.Weights.RankOneDigits
 import ReductiveReps.Weights.RankOneSmall
 import ReductiveReps.Weights.ShortRootModule
+import ReductiveReps.Existence.DiagramAutomorphism
+import ReductiveReps.Existence.FixedTorus
+import ReductiveReps.Existence.FoldedElements
+import ReductiveReps.Existence.FoldedReductive
+import ReductiveReps.Existence.FoldedRootDatum
+import ReductiveReps.Existence.Folding
+import ReductiveReps.GIT.CellPlace
+import ReductiveReps.GIT.HilbertMumford
+import ReductiveReps.GIT.OrbitLimit
+import ReductiveReps.HighestWeight.DominantCoroot
+import ReductiveReps.Isomorphism.CentralStep
+import ReductiveReps.Isomorphism.CoverGroup
+import ReductiveReps.Isomorphism.DisconnectedLeviCovers
+import ReductiveReps.Isomorphism.Graph
+import ReductiveReps.Isomorphism.HighestCoefficient
+import ReductiveReps.Isomorphism.LeviComponentCovers
+import ReductiveReps.Isomorphism.RegularHom
+import ReductiveReps.Isomorphism.SemiInvariant
+import ReductiveReps.Isomorphism.SimplyConnected
+import ReductiveReps.Isomorphism.SimplyConnectedCover
+import ReductiveReps.Isomorphism.TranslationField
 
 /-!
 # Representation theory of reductive groups

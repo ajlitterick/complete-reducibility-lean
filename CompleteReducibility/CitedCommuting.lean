@@ -10,9 +10,9 @@ import CompleteReducibility.SimpleFactorCR
 
 Results of Bate, Martin and Röhrle, *Complete reducibility and commuting subgroups*, J. reine angew.
 Math. 621 (2008), 213-235, on products of commuting subgroups, stated as propositions
-(`def … : Prop`). Theorems that use them take them as hypotheses. `GCRProductIffIdentityComponent` is proved in a later file.
+(`def … : Prop`). They are proved in later files.
 
-* `ClassicalFactorCommutingGCR` (Theorem 4.6),
+* `ClassicalFactorCommutingGCR` (Theorem 4.6; proved in `CompleteReducibility.ClassicalCommutingCR`),
 * `GCRProductIffIdentityComponent` (Proposition 5.6, first assertion).
 
 Lemma 2.7 is in `CompleteReducibility.CitedEpiCR` for epimorphisms with finite kernel. Not encoded: Example 5.3 (needs `Sp_8`, `SL_2 × SL_2` acting on a tensor product).
@@ -34,7 +34,7 @@ def SimpleDynkinType.IsClassical : SimpleDynkinType → Prop
   | .A _ | .B _ | .C _ | .D _ => True
   | _ => False
 
-/-- **Theorem 1.3 for simple groups of classical type (cited).** Let `G'` be a connected reductive
+/-- **Theorem 1.3 for simple groups of classical type.** Let `G'` be a connected reductive
 group over `k = k̄` and `H_C` one of its simple factors, of classical type (`A_n`, `B_n`, `C_n`
 or `D_n`, with respect to a base `b`). If `p = char k` is good for `H_C` or `p > 3`, then the
 product of any two commuting connected `H_C`-completely reducible subgroups of `H_C` is

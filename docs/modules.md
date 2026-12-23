@@ -138,8 +138,8 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | Module | Contents |
 |---|---|
 | [`CitedGaribaldi`](../AlgGroups/Structure/Cited/CitedGaribaldi.lean) | Cited result: the invariant bilinear form on `Lie G` (Garibaldi) |
-| [`CitedIsogeny`](../AlgGroups/Structure/Cited/CitedIsogeny.lean) | A central isogeny from a simply connected group (cited) |
-| [`CitedIsomorphism`](../AlgGroups/Structure/Cited/CitedIsomorphism.lean) | The isomorphism theorem for simply connected groups (cited) |
+| [`CitedIsogeny`](../AlgGroups/Structure/Cited/CitedIsogeny.lean) | A central isogeny from a simply connected group (statement) |
+| [`CitedIsomorphism`](../AlgGroups/Structure/Cited/CitedIsomorphism.lean) | The isomorphism theorem for simply connected groups (statement) |
 | [`CitedMalleTesterman`](../AlgGroups/Structure/Cited/CitedMalleTesterman.lean) | Cited results from Malle–Testerman |
 | [`RestrictedNullcone`](../AlgGroups/Structure/Cited/RestrictedNullcone.lean) | The restricted nullcone lies in the weight-`≥ 2` part of a cocharacter |
 
@@ -238,10 +238,12 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`BorelCentralisers`](../AlgGroups/Structure/GIT/BorelCentralisers.lean) | Centralisers of maximal tori lie in Borel subgroups |
 | [`Invariants`](../AlgGroups/Structure/GIT/Invariants.lean) | Invariants and the quotient map `Gⁿ → Gⁿ//G` on `k`-points |
 | [`KostantRosenlicht`](../AlgGroups/Structure/GIT/KostantRosenlicht.lean) | The Kostant–Rosenlicht theorem |
+| [`LinearNoether`](../AlgGroups/Structure/GIT/LinearNoether.lean) | Noether normalisation by linear forms |
 | [`Luna`](../AlgGroups/Structure/GIT/Luna.lean) | Maximal tori are self-centralising and contain the centre |
 | [`LunaChevalley`](../AlgGroups/Structure/GIT/LunaChevalley.lean) | Luna's proof of Chevalley's theorem |
 | [`SignLemma`](../AlgGroups/Structure/GIT/SignLemma.lean) | Integral linear forms with prescribed signs |
 | [`Tuples`](../AlgGroups/Structure/GIT/Tuples.lean) | Tuples `Gⁿ` of an affine group and simultaneous conjugation |
+| [`UnipotentIntegral`](../AlgGroups/Structure/GIT/UnipotentIntegral.lean) | Integrality over homogeneous functions without common zeros |
 | [`ZariskiPoints`](../AlgGroups/Structure/GIT/ZariskiPoints.lean) | Zariski-closed sets of `k`-points |
 
 ## `AlgGroups.Structure.Isogeny`
@@ -250,6 +252,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 |---|---|
 | [`Cocharacters`](../AlgGroups/Structure/Isogeny/Cocharacters.lean) | Cocharacters, parabolic subgroups and Levi subgroups along a central isogeny |
 | [`ConnectedCosets`](../AlgGroups/Structure/Isogeny/ConnectedCosets.lean) | Connected subgroups and finite sets of cosets |
+| [`PointHom`](../AlgGroups/Structure/Isogeny/PointHom.lean) | Homomorphisms determined on points, and points of a product |
 | [`Root`](../AlgGroups/Structure/Isogeny/Root.lean) | Isogenies which match the roots |
 
 ## `AlgGroups.Structure.Kempf`
@@ -289,6 +292,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 |---|---|
 | [`Cochar`](../AlgGroups/Structure/Lie/Cochar.lean) | Differentials of cocharacters |
 | [`Curve`](../AlgGroups/Structure/Lie/Curve.lean) | Tangent vectors of `J`-invariant curves lie in `Lie(C_G(J)_red)` |
+| [`DenseOrbit`](../AlgGroups/Structure/Lie/DenseOrbit.lean) | Orbits of vectors with small line stabiliser |
 | [`Fixed`](../AlgGroups/Structure/Lie/Fixed.lean) | The Lie algebra of a centraliser of `k`-points and `Ad`-fixed vectors |
 | [`FixedUnipotent`](../AlgGroups/Structure/Lie/FixedUnipotent.lean) | Lie-algebra bookkeeping for fixed points on unipotent radicals |
 | [`FormComplement`](../AlgGroups/Structure/Lie/FormComplement.lean) | Complements from an invariant form |
@@ -480,9 +484,23 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`ChevalleyAlgebra`](../ReductiveReps/Existence/ChevalleyAlgebra.lean) | The Chevalley algebra of an even unimodular root lattice |
 | [`ChevalleyGroup`](../ReductiveReps/Existence/ChevalleyGroup.lean) | The automorphism group of the Chevalley algebra of an even unimodular root lattice |
 | [`DiagonalTorus`](../ReductiveReps/Existence/DiagonalTorus.lean) | Points of the diagonal torus of a weight map |
+| [`DiagramAutomorphism`](../ReductiveReps/Existence/DiagramAutomorphism.lean) | Diagram automorphisms of simply connected groups |
 | [`E8`](../ReductiveReps/Existence/E8.lean) | Existence of the group of type `E₈` |
 | [`FixedReductive`](../ReductiveReps/Existence/FixedReductive.lean) | A criterion for `(G^σ)°` to be reductive, in every characteristic |
+| [`FixedTorus`](../ReductiveReps/Existence/FixedTorus.lean) | Restriction of roots to a maximal torus of a closed subgroup |
+| [`FoldedElements`](../ReductiveReps/Existence/FoldedElements.lean) | Fixed root elements of a diagram automorphism |
+| [`FoldedReductive`](../ReductiveReps/Existence/FoldedReductive.lean) | The fixed points of a diagram automorphism are reductive |
+| [`FoldedRootDatum`](../ReductiveReps/Existence/FoldedRootDatum.lean) | The root datum of the fixed points of a diagram automorphism |
+| [`Folding`](../ReductiveReps/Existence/Folding.lean) | Folding |
 | [`UnimodularForm`](../ReductiveReps/Existence/UnimodularForm.lean) | Even positive definite unimodular lattices with a base of roots |
+
+## `ReductiveReps.GIT`
+
+| Module | Contents |
+|---|---|
+| [`CellPlace`](../ReductiveReps/GIT/CellPlace.lean) | Generic points and the open cell |
+| [`HilbertMumford`](../ReductiveReps/GIT/HilbertMumford.lean) | The Hilbert–Mumford theorem |
+| [`OrbitLimit`](../ReductiveReps/GIT/OrbitLimit.lean) | The Hilbert–Mumford theorem for points in the closure of an orbit |
 
 ## `ReductiveReps.HighestWeight`
 
@@ -491,6 +509,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Basic`](../ReductiveReps/HighestWeight/Basic.lean) | Highest weights relative to a base of the root system |
 | [`Casimir`](../ReductiveReps/HighestWeight/Casimir.lean) | The Casimir operator of an invariant form, and linked weights |
 | [`Divide`](../ReductiveReps/HighestWeight/Divide.lean) | Roots of highest weights |
+| [`DominantCoroot`](../ReductiveReps/HighestWeight/DominantCoroot.lean) | Positive coroots and dominant weights |
 | [`Existence`](../ReductiveReps/HighestWeight/Existence.lean) | Simple modules are classified by the dominant weights |
 | [`LieAction`](../ReductiveReps/HighestWeight/LieAction.lean) | The action of the Lie algebra on a rational representation |
 | [`Linked`](../ReductiveReps/HighestWeight/Linked.lean) | Highest weight modules and their composition factors |
@@ -509,11 +528,22 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 
 | Module | Contents |
 |---|---|
+| [`CentralStep`](../ReductiveReps/Isomorphism/CentralStep.lean) | Central isogenies which divide a character |
+| [`CoverGroup`](../ReductiveReps/Isomorphism/CoverGroup.lean) | Isogenies from abstract groups of matrices |
+| [`DisconnectedLeviCovers`](../ReductiveReps/Isomorphism/DisconnectedLeviCovers.lean) | Simply connected covers of the components of Levi subsystems, for disconnected reductive groups |
 | [`GenericWords`](../ReductiveReps/Isomorphism/GenericWords.lean) | Words in opposite root elements are generically in the big cell |
+| [`Graph`](../ReductiveReps/Isomorphism/Graph.lean) | The graph of an isomorphism between simply connected groups |
+| [`HighestCoefficient`](../ReductiveReps/Isomorphism/HighestCoefficient.lean) | The matrix coefficient of a highest weight vector |
 | [`IsogenyData`](../ReductiveReps/Isomorphism/IsogenyData.lean) | Isogenies which are surjective on the root spaces |
 | [`KummerExtension`](../ReductiveReps/Isomorphism/KummerExtension.lean) | Groups acting on a field up to `ℓ`-th powers |
+| [`LeviComponentCovers`](../ReductiveReps/Isomorphism/LeviComponentCovers.lean) | Simply connected covers of the components of Levi subgroups |
 | [`Pinning`](../ReductiveReps/Isomorphism/Pinning.lean) | Root elements for the simple roots and their negatives |
+| [`RegularHom`](../ReductiveReps/Isomorphism/RegularHom.lean) | Homomorphisms of groups of points which are regular on the torus and on the root subgroups |
+| [`SemiInvariant`](../ReductiveReps/Isomorphism/SemiInvariant.lean) | Coordinates of simple roots on the open cell |
 | [`SemisimpleGeneration`](../ReductiveReps/Isomorphism/SemisimpleGeneration.lean) | Semisimple groups are generated by the simple root subgroups and their negatives |
+| [`SimplyConnected`](../ReductiveReps/Isomorphism/SimplyConnected.lean) | The isomorphism theorem for simply connected groups |
+| [`SimplyConnectedCover`](../ReductiveReps/Isomorphism/SimplyConnectedCover.lean) | The simply connected cover of a semisimple group |
+| [`TranslationField`](../ReductiveReps/Isomorphism/TranslationField.lean) | Roots of highest weight coefficients in the function field |
 
 ## `ReductiveReps.SL2`
 
@@ -574,16 +604,18 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`CitedClassical`](../CompleteReducibility/CitedClassical.lean) | Complete reducibility in `Sp(V)` and `SO(V)`: named propositions |
 | [`CitedCommuting`](../CompleteReducibility/CitedCommuting.lean) | Commuting complete reducibility subgroups (cited) |
 | [`CitedEpiCR`](../CompleteReducibility/CitedEpiCR.lean) | `G`-complete reducibility under an isogeny |
-| [`CitedExistence`](../CompleteReducibility/CitedExistence.lean) | Existence of simply connected groups, and `F₄` by folding `E₆` (cited) |
+| [`CitedExistence`](../CompleteReducibility/CitedExistence.lean) | Existence of simply connected groups, and `F₄` by folding `E₆` (statements) |
 | [`CitedIrreducible`](../CompleteReducibility/CitedIrreducible.lean) | `G`-complete reducibility and irreducibility in `C_G(S)` |
 | [`CitedIsogenyCR`](../CompleteReducibility/CitedIsogenyCR.lean) | `G`-complete reducibility under a central isogeny |
 | [`CitedLinearlyReductive`](../CompleteReducibility/CitedLinearlyReductive.lean) | Centralisers of linearly reductive groups: named propositions |
-| [`CitedProducts`](../CompleteReducibility/CitedProducts.lean) | Complete reducibility and the simple factors (cited) |
+| [`CitedProducts`](../CompleteReducibility/CitedProducts.lean) | Complete reducibility and the simple factors (statement) |
 | [`CitedResults`](../CompleteReducibility/CitedResults.lean) | Results on `G`-complete reducibility, as named propositions |
 | [`CitedSeparability`](../CompleteReducibility/CitedSeparability.lean) | Separability and reductive pairs: named propositions |
 | [`CitedSubgroupStructure`](../CompleteReducibility/CitedSubgroupStructure.lean) | Subgroup structure and complete reducibility (cited) |
+| [`ClassicalCommutingCR`](../CompleteReducibility/ClassicalCommutingCR.lean) | Products of commuting completely reducible subgroups of classical groups |
 | [`ClassicalFormsCR`](../CompleteReducibility/ClassicalFormsCR.lean) | Complete reducibility in `Sp(V)` and `SO(V)` |
 | [`ClassicalGCR`](../CompleteReducibility/ClassicalGCR.lean) | `G`-complete reducibility in the classical groups, in terms of `V = k^n` |
+| [`ClosedOrbits`](../CompleteReducibility/ClosedOrbits.lean) | Completely reducible subgroups and closed orbits |
 | [`CommutingProducts`](../CompleteReducibility/CommutingProducts.lean) | Products of commuting `G`-completely reducible subgroups |
 | [`CommutingReductive`](../CompleteReducibility/CommutingReductive.lean) | Products of commuting connected reductive subgroups |
 | [`CommutingSubgroups`](../CompleteReducibility/CommutingSubgroups.lean) | Commuting closed subgroups |
@@ -601,11 +633,13 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`FlagVarietyComponents`](../CompleteReducibility/FlagVarietyComponents.lean) | The connected components of `(G/P_λ)^J` |
 | [`FlagVarietyPoints`](../CompleteReducibility/FlagVarietyPoints.lean) | Rational points of `G/P_λ` and completely reducible subgroups fixing them |
 | [`FlagVarietySmooth`](../CompleteReducibility/FlagVarietySmooth.lean) | Smoothness of `(G/P_λ)^J` |
+| [`FoldedTypes`](../CompleteReducibility/FoldedTypes.lean) | The types `F₄` and `G₂`, and the existence of all simply connected groups |
 | [`GCR`](../CompleteReducibility/GCR.lean) | `G`-complete reducibility via R-parabolic subgroups, and the case of `GL_n` |
 | [`Hereditary`](../CompleteReducibility/Hereditary.lean) | `G`-hereditary subgroups |
 | [`HereditaryExamples`](../CompleteReducibility/HereditaryExamples.lean) | Identity components, derived subgroups, central tori and hereditary subgroups |
 | [`IrreducibleCentraliser`](../CompleteReducibility/IrreducibleCentraliser.lean) | Completely reducible subgroups are irreducible in a Levi subgroup |
 | [`IrreducibleCocharForm`](../CompleteReducibility/IrreducibleCocharForm.lean) | Irreducibility in a closed subgroup, in cocharacter form |
+| [`IsogenyCommutingCR`](../CompleteReducibility/IsogenyCommutingCR.lean) | Products of commuting completely reducible subgroups and isogenies |
 | [`KempfConsequences`](../CompleteReducibility/KempfConsequences.lean) | Kempf's theorem for connected reductive groups: consequences used for complete reducibility |
 | [`LeviCR`](../CompleteReducibility/LeviCR.lean) | Complete reducibility in a Levi subgroup |
 | [`LeviConjugacyCR`](../CompleteReducibility/LeviConjugacyCR.lean) | Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle |
@@ -623,7 +657,9 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`OverSubfield`](../CompleteReducibility/OverSubfield.lean) | `G`-complete reducibility over a subfield |
 | [`PPowFixed`](../CompleteReducibility/PPowFixed.lean) | The `p`-map on weight vectors fixed by a `G`-completely reducible subgroup |
 | [`ParabolicOverSubfield`](../CompleteReducibility/ParabolicOverSubfield.lean) | Parabolic subgroups defined over a subfield |
+| [`ProductCR`](../CompleteReducibility/ProductCR.lean) | Complete reducibility and the simple factors |
 | [`ProductIdentityComponentCR`](../CompleteReducibility/ProductIdentityComponentCR.lean) | Products of commuting completely reducible subgroups and identity components |
+| [`ProjectionCocharacter`](../CompleteReducibility/ProjectionCocharacter.lean) | A cocharacter of a simple factor detecting that a projection is not completely reducible |
 | [`ReductiveCentraliser`](../CompleteReducibility/ReductiveCentraliser.lean) | Reductivity of the centraliser of a `G`-completely reducible subgroup |
 | [`ReductivePair`](../CompleteReducibility/ReductivePair.lean) | Reductive pairs: conjugacy into the limit image, and `G`-cr implies `H`-cr |
 | [`ReductivePairClosedSubsystem`](../CompleteReducibility/ReductivePairClosedSubsystem.lean) | Reductive pairs from closed root subsystems |
@@ -635,6 +671,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`SimpleFactorType`](../CompleteReducibility/SimpleFactorType.lean) | The simple factor `H_C` is connected reductive of type `simpleFactorType b C` |
 | [`SimplyConnectedOfTypeConcrete`](../CompleteReducibility/SimplyConnectedOfTypeConcrete.lean) | `Sp_{2n}°` satisfies `IsSimplyConnectedOfType` (type `C_n`) |
 | [`SimplyConnectedOfTypeDetOne`](../CompleteReducibility/SimplyConnectedOfTypeDetOne.lean) | The derived group of a group of type `G₂`, `F₄` or `E₈` is simply connected of that type |
+| [`SimplyConnectedTypes`](../CompleteReducibility/SimplyConnectedTypes.lean) | Existence of simply connected groups of the types `A`, `B`, `C`, `D` and `E` |
 | [`SpecialLinearCR`](../CompleteReducibility/SpecialLinearCR.lean) | Complete reducibility in `SL_n` |
 | [`SurjectiveCR`](../CompleteReducibility/SurjectiveCR.lean) | Complete reducibility and surjective homomorphisms |
 | [`TorusWeylCR`](../CompleteReducibility/TorusWeylCR.lean) | Complete reducibility of `⟨t, w⟩` for `t` in a maximal torus and `w` in its normaliser |

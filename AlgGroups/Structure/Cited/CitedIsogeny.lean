@@ -7,7 +7,7 @@ import AlgGroups.Structure.RootDatum.SimplyConnected
 import AlgGroups.Structure.RootDatum.RootDatumBridge
 
 /-!
-# A central isogeny from a simply connected group (cited)
+# A central isogeny from a simply connected group (statement)
 
 For a connected semisimple group `G = Spec A` with maximal torus `T = Spec (A ⧸ I)`, a simply
 connected group `G̃ = Spec A'` with a central isogeny `π : G̃ → G` carrying a maximal torus `T̃`
@@ -17,7 +17,8 @@ onto `T` and each root subgroup of `G̃` isomorphically onto a root subgroup of 
   (equivalently, `G` is semisimple: the roots span `X(T) ⊗ ℚ`).
 * `IsCentralIsogenyData f I I' hred hred' hT hT' hle`: the conditions on `π`, in the form used in
   this development.
-* `CentralIsogenyFromSimplyConnected k`: the **cited** statement (a `Prop`, never an axiom).
+* `CentralIsogenyFromSimplyConnected k`: the statement (a `Prop`). It is proved as `centralIsogenyFromSimplyConnected` in
+  `ReductiveReps.Isomorphism.SimplyConnectedCover`.
 * `IsCentralIsogenyData.bijOn_dynWeightSpace`, `.bijOn_lieUnipotent`: for `ω̃ ∈ Y(T̃)` and
   `ω = π ∘ ω̃`, `dπ` identifies the level-`m` pieces (`m ≠ 0`) of `Lie G̃` and `Lie G` and
   identifies `Lie U_ω̃(G̃)` with `Lie U_ω(G)`.

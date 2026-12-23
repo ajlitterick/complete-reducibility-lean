@@ -3,7 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
-import CompleteReducibility.CitedProducts
+import CompleteReducibility.ProductCR
 import CompleteReducibility.DisconnectedKempf
 
 /-!
@@ -18,15 +18,14 @@ product of two commuting connected `G`-cr subgroups is `G`-cr.
   `commute_connectedProjectionInFactor`: `π_C(X)` is a connected closed subgroup of `H_C`, and for
   closed commuting `X, Y` the groups `π_C(X)`, `π_C(Y)` commute with `π_C(XY) = π_C(X) π_C(Y)`.
 * `exists_not_isGCompletelyReducible_connectedProjection`: a connected
-  reductive non-`G`-cr subgroup has a non-`H_C`-cr connected projection (modulo the cited
-  `ProductCRViaIsogeny`, BMR 2008, Lemma 4.2).
+  reductive non-`G`-cr subgroup has a non-`H_C`-cr connected projection (by
+  `productCRViaIsogeny`, BMR 2008, Lemma 4.2).
 * `isGHereditary_of_normal`: a reduced reductive closed normal subgroup is `G`-hereditary
   (BMR 2008, Prop. 2.8).
 * `commutingConnectedProductGCR_of_isGHereditary`: `(∗)` passes from `G` to connected
   `G`-hereditary subgroups (no citation).
 * `commutingConnectedProductGCR_simpleFactor`: `(∗)` for `G` implies `(∗)` for every `H_C`.
-* `commutingConnectedProductGCR_of_simpleFactors`: `(∗)` for every `H_C` implies `(∗)` for `G`,
-  modulo `ProductCRViaIsogeny`; `XY` is connected reductive by `isReductive_vanishingIdeal_sup_of_commute`.
+* `commutingConnectedProductGCR_of_simpleFactors`: `(∗)` for every `H_C` implies `(∗)` for `G`; `XY` is connected reductive by `isReductive_vanishingIdeal_sup_of_commute`.
 * `commutingConnectedProductGCR_iff_simpleFactors`: the equivalence.
 -/
 
@@ -137,7 +136,7 @@ theorem connectedProjectionInFactor_sup (C : GroupRootComponent I hred hT)
 
 /-- **Reductions**. If a connected reductive closed subgroup `X = Spec (A ⧸ K)` of `G` is not `G`-cr, then
 for some simple factor `H_C` the connected projection `π_C(X)` is not `H_C`-cr. -/
-theorem exists_not_isGCompletelyReducible_connectedProjection (hC13 : ProductCRViaIsogeny k A)
+theorem exists_not_isGCompletelyReducible_connectedProjection
     (K : Ideal A) [K.IsHopfIdeal k] [IsDomain (A ⧸ K)]
     (hK : IsReductive k (Spec[k] (A ⧸ K)))
     (hX : ¬ IsGCompletelyReducible k A
@@ -149,7 +148,7 @@ theorem exists_not_isGCompletelyReducible_connectedProjection (hC13 : ProductCRV
             (T := k)).toMonoidHom) := by
   by_contra h
   push Not at h
-  exact hX ((hC13 hred I hT K hK).mpr h)
+  exact hX ((productCRViaIsogeny k A hred I hT K hK).mpr h)
 
 /-! ### `(∗)` and the simple factors -/
 
@@ -163,13 +162,12 @@ theorem commutingConnectedProductGCR_simpleFactor (hstar : CommutingConnectedPro
         exact (simpleFactorPoints_normal I hred hT C).conj_mem n hn g)
       (isReductive_simpleFactor I hred hT C))
 
-/-- **`(∗)` for every simple factor implies `(∗)` for `G`** (modulo the cited
-`ProductCRViaIsogeny`, BMR 2008, Lemma 4.2).
+/-- **`(∗)` for every simple factor implies `(∗)` for `G`** (BMR 2008, Prop. 2.8 and Lemma 4.2).
 Let `X, Y` be commuting connected `G`-cr subgroups. They are reductive, so `XY` is connected
 reductive (`isReductive_vanishingIdeal_sup_of_commute`). By Lemma 4.2, `π_C(X)` and `π_C(Y)` are
 `H_C`-cr; they commute, so `π_C(XY) = π_C(X) π_C(Y)` is `H_C`-cr by `(∗)` for `H_C`, for every
 `C`; hence `XY` is `G`-cr by Lemma 4.2 again. -/
-theorem commutingConnectedProductGCR_of_simpleFactors (hC13 : ProductCRViaIsogeny k A)
+theorem commutingConnectedProductGCR_of_simpleFactors
     (h : ∀ C : GroupRootComponent I hred hT,
       CommutingConnectedProductGCR k (A ⧸ simpleFactorIdeal I hred hT C)) :
     CommutingConnectedProductGCR k A := by
@@ -190,15 +188,15 @@ theorem commutingConnectedProductGCR_of_simpleFactors (hC13 : ProductCRViaIsogen
       (le_killSubgroup_vanishingIdeal Γ)
   have hr3 := isReductive_vanishingIdeal_sup_of_commute K₁ K₂ hr1' hr2' hc
   rw [← hk3]
-  refine (hC13 hred I hT _ hr3).mpr fun C => ?_
+  refine (productCRViaIsogeny k A hred I hT _ hr3).mpr fun C => ?_
   rw [hk3, connectedProjectionInFactor_sup I hred hT C (isZariskiClosedPoints_killSubgroup K₁)
     (isZariskiClosedPoints_killSubgroup K₂) hc]
   obtain ⟨P₁, _, _, hP₁⟩ := exists_ideal_connectedProjectionInFactor I hred hT C
     (killSubgroup (k := k) K₁)
   obtain ⟨P₂, _, _, hP₂⟩ := exists_ideal_connectedProjectionInFactor I hred hT C
     (killSubgroup (k := k) K₂)
-  have g1 := (hC13 hred I hT K₁ hr1').mp h1 C
-  have g2 := (hC13 hred I hT K₂ hr2').mp h2 C
+  have g1 := (productCRViaIsogeny k A hred I hT K₁ hr1').mp h1 C
+  have g2 := (productCRViaIsogeny k A hred I hT K₂ hr2').mp h2 C
   rw [← hP₁] at g1
   rw [← hP₂] at g2
   rw [← hP₁, ← hP₂]
@@ -207,12 +205,12 @@ theorem commutingConnectedProductGCR_of_simpleFactors (hC13 : ProductCRViaIsogen
   rw [hP₂] at hb
   exact commute_connectedProjectionInFactor I hred hT C hc ha hb
 
-/-- **`(∗)` holds for `G` iff it holds for every simple factor** (modulo `ProductCRViaIsogeny`). -/
-theorem commutingConnectedProductGCR_iff_simpleFactors (hC13 : ProductCRViaIsogeny k A) :
+/-- **`(∗)` holds for `G` iff it holds for every simple factor**. -/
+theorem commutingConnectedProductGCR_iff_simpleFactors :
     CommutingConnectedProductGCR k A ↔ ∀ C : GroupRootComponent I hred hT,
       CommutingConnectedProductGCR k (A ⧸ simpleFactorIdeal I hred hT C) :=
   ⟨fun hstar C => commutingConnectedProductGCR_simpleFactor I hred hT hstar C,
-    commutingConnectedProductGCR_of_simpleFactors I hred hT hC13⟩
+    commutingConnectedProductGCR_of_simpleFactors I hred hT⟩
 
 end Projection
 

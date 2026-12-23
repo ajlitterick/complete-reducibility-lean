@@ -129,7 +129,13 @@ subgroups are given by Hopf ideals of `A`.
   `G(k) = B N_G(T) B` for `G` reductive and `B = P_λ`, `λ` a regular cocharacter of `T`.
 - **Kempf's optimality theorem** (`kempfOptimal_of_form`, `kempfOptimal_weylLength`), for `G` connected reductive acting on `Lie G` and the length
   given by an invariant form.
-- **A simple group of type `E₈`** exists over every algebraically closed field (`exists_group_E8`).
+- **The isomorphism theorem** (`isomorphismTheoremSC`): two simply connected groups of the same Dynkin type are isomorphic, by an isomorphism which
+  matches given maximal tori. The proof follows Steinberg (J. Algebra 216 (1999)).
+- **Simply connected covers** (`centralIsogenyFromSimplyConnected`, `simplyConnectedCoversOfLeviComponents`): every semisimple group is the image of a
+  simply connected group under a central isogeny.
+- **The existence theorem** for simply connected simple groups (`simplyConnectedGroupExists`), over every algebraically closed field: type `E₈` from its
+  Lie algebra (`exists_group_E8`), `E₇` and `E₆` as Levi subgroups, `F₄` and `G₂` by folding (`exists_folding`), the others from the classical groups.
+- **The Hilbert–Mumford theorem** (`exists_cochar_of_place`, `exists_cochar_of_algHom`), for `G` connected reductive.
 
 ## Simple modules of reductive groups
 
@@ -206,6 +212,12 @@ Here `k` is algebraically closed. Unless stated, `G` is reductive and may be dis
 - **Linearly reductive groups of automorphisms** (`centraliserLinearlyReductiveCR`, `fixedPointsFiniteOrderCR`), for `G` connected.
 - **Isogenies** (`gcrUnderNonDegenerateEpi`, `gcrUnderCentralIsogeny`), for connected groups.
 - **Classical groups** (`FormsCR.spGCRIffGLGCR`, `FormsCR.soGCRIffGLGCR`): in characteristic not `2`, completely reducible in `Sp(V)` or `SO(V)` if and only if in `GL(V)`.
+- **Closed orbits** (`gcrIffClosedOrbitTuples`): a tuple in `G^n` generates a `G`-completely reducible subgroup if and only if its orbit under
+  simultaneous conjugation is closed.
+- **Simple factors** (`productCRViaIsogeny`): for `G` connected, a connected subgroup is `G`-completely reducible if and only if its projections to the
+  simple factors are.
+- **Commuting subgroups of classical groups** (`classicalFactorCommutingGCR`): the product of two commuting connected completely reducible subgroups of a
+  simple group of classical type is completely reducible, in good characteristic or if `p > 3`.
 - **Characteristic zero** (`serreCharZeroCR`): a connected closed subgroup of a connected reductive `G` is `G`-completely reducible if and only if it is reductive.
 - **The Borel–Tits theorem** (`malleTestermanBorelTits`), for `G` connected.
 - **Parabolic subgroups over a subfield** come from cocharacters over it (`parabolicOverSubfieldIsDynamic`), for `G` connected.

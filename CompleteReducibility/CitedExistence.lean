@@ -6,7 +6,7 @@ Authors: Alastair Litterick
 import CompleteReducibility.CitedSubgroupStructure
 
 /-!
-# Existence of simply connected groups, and `F₄` by folding `E₆` (cited)
+# Existence of simply connected groups, and `F₄` by folding `E₆` (statements)
 
 * `SimplyConnectedGroupExists k`: for every irreducible Dynkin type `t` there is a simply connected
   simple algebraic group of type `t` over the algebraically closed field `k`.
@@ -14,8 +14,8 @@ import CompleteReducibility.CitedSubgroupStructure
   `σ` with `σ² = 1` such that `(G^σ)°` is connected reductive of type `F₄`.
 
 Both are from T. A. Springer, *Linear Algebraic Groups*, 2nd ed., Birkhäuser 1998 (Progress in
-Math. 9), Chapter 10, and hold in every characteristic. They are cited statements (`Prop`s, never
-axioms): theorems that use them take them as hypotheses.
+Math. 9), Chapter 10, and hold in every characteristic. They are proved in
+`CompleteReducibility.FoldedTypes` (`simplyConnectedGroupExists`, `f4FoldingOfE6`).
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -25,7 +25,7 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-/-- **Existence theorem, simply connected simple case (cited, Springer 10.1.1).** For every
+/-- **Existence theorem, simply connected simple case (Springer 10.1.1).** For every
 irreducible Dynkin type `t` there is a simply connected simple algebraic group `G = Spec E` of type
 `t` over `k = k̄`. No restriction on the characteristic.
 
