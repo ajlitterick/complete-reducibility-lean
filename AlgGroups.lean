@@ -260,6 +260,27 @@ import AlgGroups.Structure.TorusIndependence
 import AlgGroups.Structure.TorusIndependenceSemisimple
 import AlgGroups.Structure.Transporter.LeadingTerm
 import AlgGroups.Structure.Transporter.LiftNoMultiple
+import AlgGroups.LinearAlgebra.FieldOfDefinition
+import AlgGroups.Structure.BorelCover
+import AlgGroups.Structure.Disconnected.FixedFactors
+import AlgGroups.Structure.Dynamic.CocharacterDescent
+import AlgGroups.Structure.Dynamic.CocharacterGalois
+import AlgGroups.Structure.Dynamic.CommutingFiltrations
+import AlgGroups.Structure.Dynamic.FiltrationRationality
+import AlgGroups.Structure.Dynamic.WeightFiltration
+import AlgGroups.Structure.GIT.SignLemma
+import AlgGroups.Structure.Kempf.BruhatDecomposition
+import AlgGroups.Structure.Kempf.KempfTheorem
+import AlgGroups.Structure.Kempf.OrbitBoundary
+import AlgGroups.Structure.Kempf.QuadraticMin
+import AlgGroups.Structure.Kempf.RationalRep
+import AlgGroups.Structure.Kempf.StateFunction
+import AlgGroups.Structure.LevelsIrreducible
+import AlgGroups.Structure.NilpotentBorel
+import AlgGroups.Structure.RootDatum.D4Roots
+import AlgGroups.Structure.RootDatum.LeviSubdatum
+import AlgGroups.Structure.RootDatum.RescaledRoots
+import AlgGroups.Structure.RootDatum.RootCoordinates
 
 /-!
 # `AlgGroups`: affine group schemes and the structure theory of reductive groups

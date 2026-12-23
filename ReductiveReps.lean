@@ -43,6 +43,30 @@ import ReductiveReps.HighestWeight.Primitive
 import ReductiveReps.HighestWeight.Multiples
 import ReductiveReps.HighestWeight.Divide
 import ReductiveReps.HighestWeight.Existence
+import ReductiveReps.Existence.ChevalleyAlgebra
+import ReductiveReps.Existence.ChevalleyGroup
+import ReductiveReps.Existence.DiagonalTorus
+import ReductiveReps.Existence.E8
+import ReductiveReps.Existence.FixedReductive
+import ReductiveReps.Existence.LatticeModel
+import ReductiveReps.Existence.UnimodularForm
+import ReductiveReps.HighestWeight.Casimir
+import ReductiveReps.HighestWeight.LieAction
+import ReductiveReps.HighestWeight.Linked
+import ReductiveReps.HighestWeight.LinkedLevi
+import ReductiveReps.HighestWeight.PAdic
+import ReductiveReps.HighestWeight.Premet
+import ReductiveReps.HighestWeight.RestrictedReduction
+import ReductiveReps.Isomorphism.GenericWords
+import ReductiveReps.Isomorphism.IsogenyData
+import ReductiveReps.Isomorphism.KummerExtension
+import ReductiveReps.Isomorphism.Pinning
+import ReductiveReps.Isomorphism.SemisimpleGeneration
+import ReductiveReps.SL2.SkewForms
+import ReductiveReps.Weights.MajorCount
+import ReductiveReps.Weights.RankOneDigits
+import ReductiveReps.Weights.RankOneSmall
+import ReductiveReps.Weights.ShortRootModule
 
 /-!
 # Representation theory of reductive groups
