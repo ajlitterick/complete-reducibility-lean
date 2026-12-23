@@ -335,12 +335,8 @@ theorem exists_maximalTorus_contains_diag_of_solvable {A M : Type u}
         -- Show `algDim (A ⧸ I_C0) - algDim ((A ⧸ I_C0) ⧸ unipotentPartIdeal k (A ⧸ I_C0)) = algDim Q`.
         let mkC0 : A →ₐc[k] (A ⧸ I_C0) := Bialgebra.Quotient.mkBialgHom I_C0
         let ψ : Q →ₐc[k] (A ⧸ I_C0) := mkC0.comp incl
-        have hC0_solv : Group.IsSolvable (WithConv ((A ⧸ I_C0) →ₐ[k] k)) := by
-          have hinj : Function.Injective (kPointsPullHom (k := k) mkC0) := fun x y h => by
-            apply WithConv.ofConv_injective; apply AlgHom.ext; intro z
-            obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
-            exact AlgHom.congr_fun (congrArg WithConv.ofConv h) a
-          exact Group.isSolvable_of_isSolvable_injective hinj
+        have hC0_solv : Group.IsSolvable (WithConv ((A ⧸ I_C0) →ₐ[k] k)) :=
+          Group.isSolvable_of_isSolvable_injective (kPointsPullHom_mk_injective I_C0)
         have hC0_rank : algDim (A ⧸ I_C0) - algDim ((A ⧸ I_C0) ⧸ unipotentPartIdeal k (A ⧸ I_C0)) =
             algDim Q := by
           have hψ_surj : Function.Surjective (kPointsPullHom (k := k) ψ) := by
@@ -616,13 +612,8 @@ theorem exists_maximalTorus_contains_diag_of_solvable {A M : Type u}
               isDomain_unipotentPartIdeal_and_torus_quotient_of_solvable (k := k) (A := A) hsolv
             omega
           omega
-        have hH_solv : Group.IsSolvable (WithConv ((A ⧸ I_H) →ₐ[k] k)) := by
-          let emb := kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom I_H)
-          have hinj : Function.Injective emb := fun u v h => by
-            apply WithConv.ofConv_injective; apply AlgHom.ext; intro z
-            obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
-            exact AlgHom.congr_fun (congrArg WithConv.ofConv h) a
-          exact Group.isSolvable_of_isSolvable_injective hinj
+        have hH_solv : Group.IsSolvable (WithConv ((A ⧸ I_H) →ₐ[k] k)) :=
+          Group.isSolvable_of_isSolvable_injective (kPointsPullHom_mk_injective I_H)
         -- Show `I_H ≤ I_D`.
         have hIH_le_ID : I_H ≤ I_D := by
           intro a ha

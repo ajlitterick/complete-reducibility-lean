@@ -1116,13 +1116,8 @@ private lemma unipotent_decomp_of_comm_unipotent {A : Type u}
   have _ : Algebra.FiniteType k (A ⧸ I_Up) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k I_Up) Ideal.Quotient.mk_surjective
   -- `L_B(c)` is connected solvable; define its unipotent part `I_Lu`.
-  have hL_solv : Group.IsSolvable (WithConv ((A ⧸ I_L) →ₐ[k] k)) := by
-    let embL := kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom I_L)
-    have hinj : Function.Injective embL := by
-      intro x y hxy; apply WithConv.ofConv_injective; apply AlgHom.ext; intro z
-      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
-      exact AlgHom.congr_fun (congrArg WithConv.ofConv hxy) a
-    exact Group.isSolvable_of_isSolvable_injective hinj
+  have hL_solv : Group.IsSolvable (WithConv ((A ⧸ I_L) →ₐ[k] k)) :=
+    Group.isSolvable_of_isSolvable_injective (kPointsPullHom_mk_injective I_L)
   have ⟨hLu_hopf, _, hLu_kills, _, _, _, _⟩ :=
     unipotentPartIdeal_properties_of_solvable (k := k) (A := A ⧸ I_L) hL_solv
   have _ : IsDomain ((A ⧸ I_L) ⧸ unipotentPartIdeal k (A ⧸ I_L)) :=

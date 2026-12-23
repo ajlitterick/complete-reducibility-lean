@@ -1722,37 +1722,8 @@ theorem borel_fixed_point {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k 
         have hJ_ft : Algebra.FiniteType k (A ⧸ J) :=
           Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k J) Ideal.Quotient.mk_surjective
         let mkJ : A →ₐc[k] (A ⧸ J) := Bialgebra.Quotient.mkBialgHom J
-        have hJ_solv : Group.IsSolvable (WithConv ((A ⧸ J) →ₐ[k] k)) := by
-          let emb : WithConv ((A ⧸ J) →ₐ[k] k) →* WithConv (A →ₐ[k] k) :=
-            { toFun := fun h => WithConv.toConv (h.ofConv.comp mkJ.toAlgHom)
-              map_one' := by
-                apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
-                exact LinearMap.congr_fun mkJ.counit_comp a
-              map_mul' := fun h₁ h₂ => by
-                apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
-                change (Algebra.TensorProduct.lmul' k) ((Algebra.TensorProduct.map h₁.ofConv h₂.ofConv)
-                  (Coalgebra.comul (R := k) (mkJ a))) =
-                  (Algebra.TensorProduct.lmul' k) ((Algebra.TensorProduct.map (h₁.ofConv.comp mkJ.toAlgHom)
-                    (h₂.ofConv.comp mkJ.toAlgHom)) (Coalgebra.comul (R := k) a))
-                have h1 := LinearMap.congr_fun mkJ.map_comp_comul a
-                simp only [LinearMap.comp_apply] at h1
-                change TensorProduct.map mkJ.toLinearMap mkJ.toLinearMap (Coalgebra.comul (R := k) a) =
-                  Coalgebra.comul (R := k) (mkJ a) at h1
-                rw [← h1]
-                have h2 : (Algebra.TensorProduct.lmul' k).comp
-                    ((Algebra.TensorProduct.map h₁.ofConv h₂.ofConv).comp
-                      (Algebra.TensorProduct.map mkJ.toAlgHom mkJ.toAlgHom)) =
-                    (Algebra.TensorProduct.lmul' k).comp
-                      (Algebra.TensorProduct.map (h₁.ofConv.comp mkJ.toAlgHom)
-                        (h₂.ofConv.comp mkJ.toAlgHom)) := by
-                  apply Algebra.TensorProduct.ext'; intro a₁ a₂; rfl
-                exact AlgHom.congr_fun h2 (Coalgebra.comul (R := k) a) }
-          have hemb_inj : Function.Injective emb := by
-            intro h₁ h₂ h
-            apply WithConv.ofConv_injective; apply AlgHom.ext; intro z
-            obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
-            exact AlgHom.congr_fun (congrArg WithConv.ofConv h) a
-          exact Group.isSolvable_of_isSolvable_injective hemb_inj
+        have hJ_solv : Group.IsSolvable (WithConv ((A ⧸ J) →ₐ[k] k)) :=
+          Group.isSolvable_of_isSolvable_injective (kPointsPullHom_mk_injective J)
         -- Apply IH to `A ⧸ J`.
         obtain ⟨v₁, hv₁_Z, hv₁_eig⟩ := ih' (A ⧸ J) hJ_lt hJ_solv (comoduleMap ρ mkJ) hZ
           (fun h v hv => by rw [comoduleMap_toAutHom]; exact hZ_inv _ v hv)
@@ -2160,37 +2131,8 @@ theorem borel_fixed_point {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k 
         algDim_quotient_lt_of_ne_bot (k := k) hJ_ne_bot
           ((Ideal.Quotient.isDomain_iff_prime J).mp hJ_dom).ne_top
       let mkJ : A →ₐc[k] (A ⧸ J) := Bialgebra.Quotient.mkBialgHom J
-      have hJ_solv : Group.IsSolvable (WithConv ((A ⧸ J) →ₐ[k] k)) := by
-        let emb : WithConv ((A ⧸ J) →ₐ[k] k) →* WithConv (A →ₐ[k] k) :=
-          { toFun := fun h => WithConv.toConv (h.ofConv.comp mkJ.toAlgHom)
-            map_one' := by
-              apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
-              exact LinearMap.congr_fun mkJ.counit_comp a
-            map_mul' := fun h₁ h₂ => by
-              apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
-              change (Algebra.TensorProduct.lmul' k) ((Algebra.TensorProduct.map h₁.ofConv h₂.ofConv)
-                (Coalgebra.comul (R := k) (mkJ a))) =
-                (Algebra.TensorProduct.lmul' k) ((Algebra.TensorProduct.map (h₁.ofConv.comp mkJ.toAlgHom)
-                  (h₂.ofConv.comp mkJ.toAlgHom)) (Coalgebra.comul (R := k) a))
-              have h1 := LinearMap.congr_fun mkJ.map_comp_comul a
-              simp only [LinearMap.comp_apply] at h1
-              change TensorProduct.map mkJ.toLinearMap mkJ.toLinearMap (Coalgebra.comul (R := k) a) =
-                Coalgebra.comul (R := k) (mkJ a) at h1
-              rw [← h1]
-              have h2 : (Algebra.TensorProduct.lmul' k).comp
-                  ((Algebra.TensorProduct.map h₁.ofConv h₂.ofConv).comp
-                    (Algebra.TensorProduct.map mkJ.toAlgHom mkJ.toAlgHom)) =
-                  (Algebra.TensorProduct.lmul' k).comp
-                    (Algebra.TensorProduct.map (h₁.ofConv.comp mkJ.toAlgHom)
-                      (h₂.ofConv.comp mkJ.toAlgHom)) := by
-                apply Algebra.TensorProduct.ext'; intro a₁ a₂; rfl
-              exact AlgHom.congr_fun h2 (Coalgebra.comul (R := k) a) }
-        have hemb_inj : Function.Injective emb := by
-          intro h₁ h₂ h
-          apply WithConv.ofConv_injective; apply AlgHom.ext; intro z
-          obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
-          exact AlgHom.congr_fun (congrArg WithConv.ofConv h) a
-        exact Group.isSolvable_of_isSolvable_injective hemb_inj
+      have hJ_solv : Group.IsSolvable (WithConv ((A ⧸ J) →ₐ[k] k)) :=
+        Group.isSolvable_of_isSolvable_injective (kPointsPullHom_mk_injective J)
       -- Apply IH to `A ⧸ J`.
       obtain ⟨v₁, hv₁_Z, hv₁_eig⟩ := ih' (A ⧸ J) hJ_lt hJ_solv (comoduleMap ρ mkJ) hZ
         (fun h v hv => by rw [comoduleMap_toAutHom]; exact hZ_inv _ v hv)

@@ -888,14 +888,8 @@ lemma noncomm_unipotent_quotient_reduction {A : Type u} [CommRing A] [IsDomain A
     have h1 := AlgHom.congr_fun (congrArg WithConv.ofConv hpt1) (Ideal.Quotient.mk JΓ y)
     change ⁅x₁, x₂⁆.ofConv y = Coalgebra.counit (R := k) (Ideal.Quotient.mk JΓ y) at h1
     rwa [Bialgebra.Quotient.counit_mk] at h1
-  have hU_solv : Group.IsSolvable (WithConv ((A ⧸ Iu) →ₐ[k] k)) := by
-    let emb := kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom Iu)
-    have hinj : Function.Injective emb := by
-      intro y₁ y₂ h12
-      apply WithConv.ofConv_injective; apply AlgHom.ext; intro z
-      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
-      exact AlgHom.congr_fun (congrArg WithConv.ofConv h12) a
-    exact Group.isSolvable_of_isSolvable_injective hinj
+  have hU_solv : Group.IsSolvable (WithConv ((A ⧸ Iu) →ₐ[k] k)) :=
+    Group.isSolvable_of_isSolvable_injective (kPointsPullHom_mk_injective Iu)
   have hZ0_lt_Iu : algDim (A ⧸ I_Z0) < algDim (A ⧸ Iu) := by
     rw [algDim_eq_of_ringEquiv eZ0.toRingEquiv]
     have hJΓ_ne_bot : JΓ ≠ ⊥ := by
