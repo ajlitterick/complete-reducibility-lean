@@ -9,6 +9,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.RingTheory.HopfAlgebra.TensorProduct
+import AlgGroups.Foundations.GLReductive.UnipotentPowers
 
 /-!
 # Multiplicative Jordan–Chevalley Decomposition, Kolchin's Theorem, and Unipotent Radical
@@ -1400,15 +1401,6 @@ private lemma regularSubcomoduleMulMap_intertwine
     regularSubcomodule_toAutHom_apply, regularSubcomodule_toAutHom_apply,
     regularSubcomoduleMulMap_tmul_val, map_mul]
 
-omit [IsAlgClosed k] in
-private lemma tensorCongr_mul {V W : Type*} [AddCommGroup V] [Module k V]
-    [AddCommGroup W] [Module k W] (f₁ f₂ : V ≃ₗ[k] V) (g₁ g₂ : W ≃ₗ[k] W) :
-    TensorProduct.congr (f₁ * f₂) (g₁ * g₂) =
-      TensorProduct.congr f₁ g₁ * TensorProduct.congr f₂ g₂ := by
-  apply LinearEquiv.toLinearMap_injective
-  apply TensorProduct.ext'; intro x y
-  simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, TensorProduct.congr_tmul]
-
 /-- Abstract tensor-product intertwining for multiplicative Jordan–Chevalley, keeping `V₁, V₂, V₃`
 abstract so typeclass synthesis on `V₁ ⊗[k] V₂` never encounters concrete `Submodule` diamonds. -/
 private lemma mul_jordan_chevalley_intertwine_tensor
@@ -1427,10 +1419,10 @@ private lemma mul_jordan_chevalley_intertwine_tensor
     T ∘ₗ (TensorProduct.congr gs₁ gs₂).toLinearMap = gs₃.toLinearMap ∘ₗ T ∧
     T ∘ₗ (TensorProduct.congr gu₁ gu₂).toLinearMap = gu₃.toLinearMap ∘ₗ T := by
   have hcomm_ten : Commute (TensorProduct.congr gs₁ gs₂) (TensorProduct.congr gu₁ gu₂) := by
-    rw [Commute, SemiconjBy, ← tensorCongr_mul, ← tensorCongr_mul, hc₁.eq, hc₂.eq]
+    rw [Commute, SemiconjBy, ← TensorProduct.congr_mul, ← TensorProduct.congr_mul, hc₁.eq, hc₂.eq]
   have hmul_ten : TensorProduct.congr g₁ g₂ =
       TensorProduct.congr gs₁ gs₂ * TensorProduct.congr gu₁ gu₂ := by
-    rw [← tensorCongr_mul, heq₁, heq₂]
+    rw [← TensorProduct.congr_mul, heq₁, heq₂]
   exact mul_jordan_chevalley_intertwine
     (gV := TensorProduct.congr g₁ g₂)
     (gsV := TensorProduct.congr gs₁ gs₂)
@@ -2406,37 +2398,6 @@ open scoped CategoryTheory.MonObj
 
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
 
-omit [IsAlgClosed k] in
-/-- Helper: every upper unitriangular matrix `M ∈ GL_m(k)` defines a unipotent automorphism of
-`Fin m → k`. -/
-lemma isUnipotentElem_of_upperUnitriangular {m : ℕ} (M : Matrix (Fin m) (Fin m) k)
-    (hdiag : ∀ i, M i i = 1) (hlow : ∀ i j, j < i → M i j = 0) :
-    IsNilpotent (M - 1) := by
-  -- Prove by induction on `r : ℕ` that `((M - 1) ^ r) i j = 0` whenever `j.1 < i.1 + r`.
-  let N : Matrix (Fin m) (Fin m) k := M - 1
-  have hN : ∀ i j : Fin m, j.1 ≤ i.1 → N i j = 0 := by
-    intro i j hij
-    rcases eq_or_lt_of_le hij with heq | hlt
-    · have : j = i := Fin.ext heq
-      subst this; simp [N, hdiag]
-    · have hij' : i ≠ j := fun h => by subst h; exact lt_irrefl _ hlt
-      simp [N, hlow i j hlt, Matrix.one_apply_ne hij']
-  have hpow : ∀ r : ℕ, ∀ i j : Fin m, j.1 < i.1 + r → (N ^ r) i j = 0 := by
-    intro r
-    induction r with
-    | zero => intro i j h; exact Matrix.one_apply_ne fun h' => by omega
-    | succ r ih =>
-      intro i j hij
-      rw [pow_succ, Matrix.mul_apply]
-      refine Finset.sum_eq_zero fun l _ => ?_
-      by_cases hl : l.1 < i.1 + r
-      · rw [ih i l hl, zero_mul]
-      · have hjl : j.1 ≤ l.1 := by omega
-        rw [hN l j hjl, mul_zero]
-  refine ⟨m, ?_⟩
-  ext i j
-  exact hpow m i j (by omega)
-
 /-- The matrix coefficients of a subcomodule of `A` which contains generators of the algebra `A` generate `A`: the
 corresponding homomorphism `G → GL(W)` is a closed immersion. -/
 lemma glBialgHom_surjective_of_adjoin_eq_top {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] {S : Finset A}
@@ -2588,7 +2549,7 @@ theorem isUnipotent_iff_forall_isUnipotentPoint [Algebra.FiniteType k A] [_root_
       rw [hρ_mat, hρ_mat] at hm
       exact hm
     have hgGL_unip : IsUnipotentElem (ρStd.toAutHom gGL) := by
-      obtain ⟨r, hr⟩ := isUnipotentElem_of_upperUnitriangular M hM_diag hM_low
+      obtain ⟨r, hr⟩ := isNilpotent_sub_one_of_unitriangular M hM_low hM_diag
       refine ⟨r, ?_⟩
       apply (LinearMap.toMatrixAlgEquiv eStd).injective
       rw [map_pow, map_sub, map_one, map_zero]
@@ -3227,15 +3188,6 @@ theorem isUnipotentPoint_iff_forall_nilpotent {k A : Type u} [Field k] [IsAlgClo
 
 section ReductiveCharacterization
 
-lemma isMonHom_iso_inv {S : Scheme.{u}} {G₁ G₂ : Over S} [GrpObj G₁] [GrpObj G₂]
-    (e : G₁ ≅ G₂) [IsMonHom e.hom] : IsMonHom e.inv where
-  one_hom := by
-    rw [← cancel_mono e.hom, Category.assoc, e.inv_hom_id, Category.comp_id, IsMonHom.one_hom]
-  mul_hom := by
-    rw [← cancel_mono e.hom, Category.assoc, e.inv_hom_id, Category.comp_id,
-      Category.assoc, IsMonHom.mul_hom, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-      e.inv_hom_id, MonoidalCategory.id_tensorHom_id, Category.id_comp]
-
 /-- Base change along mutually inverse morphisms is isomorphic to the identity. -/
 noncomputable def baseChangePairIso {S S' : Scheme.{u}} (f : S' ⟶ S) (g : S ⟶ S')
     (hgf : g ≫ f = 𝟙 S) (hfg : f ≫ g = 𝟙 S') (G : Over S) :
@@ -3385,7 +3337,6 @@ theorem isReductive_iff_unipotentRadical_trivial [Algebra.FiniteType k A] [_root
   have htransfer_iso : ∀ {K : Type u} [Field K] (G₁ G₂ : Over (Spec ↧K)) [GrpObj G₁] [GrpObj G₂],
       (∃ e : G₁ ≅ G₂, IsMonHom e.hom) → (IsUnipotent K G₁ ↔ IsUnipotent K G₂) := by
     rintro K _ G₁ G₂ _ _ ⟨e, he⟩
-    have : IsMonHom e.inv := isMonHom_iso_inv e
     have : IsIso e.hom.left := (Over.forget _).map_isIso e.hom
     have : IsIso e.inv.left := (Over.forget _).map_isIso e.inv
     exact ⟨fun ⟨m, φ, _, _⟩ => ⟨m, e.inv ≫ φ, inferInstance, by rw [Over.comp_left]; infer_instance⟩,
@@ -3569,7 +3520,6 @@ theorem isReductive_iff_unipotentRadical_trivial [Algebra.FiniteType k A] [_root
     refine ⟨inferInstanceAs (IsAffine (Spec ↧A)), hSmoothG, fun U hUnorm hUsmooth hUconn hUunip => ?_⟩
     let e_back := baseChangePairIso f g hgf hfg (Spec[k] A)
     have : IsMonHom e_back.hom := isMonHom_baseChangePairIso f g hgf hfg (Spec[k] A)
-    have : IsMonHom e_back.inv := isMonHom_iso_inv e_back
     have : IsIso e_back.hom.left := (Over.forget _).map_isIso e_back.hom
     let H : ClosedSubgroupScheme (Spec[k] A) :=
       { carrier := (U.baseChange g).carrier

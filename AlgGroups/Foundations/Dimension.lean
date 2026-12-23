@@ -190,44 +190,8 @@ theorem eq_bot_of_algDim_quotient_eq {k A : Type*} [Field k] [CommRing A] [IsDom
 lemma algebraFiniteType_tensorProduct {k A B : Type*} [CommRing k]
     [CommRing A] [Algebra k A] [Algebra.FiniteType k A]
     [CommRing B] [Algebra k B] [Algebra.FiniteType k B] :
-    Algebra.FiniteType k (A ⊗[k] B) := by
-  classical
-  obtain ⟨SA, hSA⟩ := Algebra.FiniteType.out (R := k) (A := A)
-  obtain ⟨SB, hSB⟩ := Algebra.FiniteType.out (R := k) (A := B)
-  refine ⟨⟨SA.image (fun a => a ⊗ₜ[k] (1 : B)) ∪ SB.image (fun b => (1 : A) ⊗ₜ[k] b), ?_⟩⟩
-  rw [eq_top_iff]
-  intro z _
-  set T : Subalgebra k (A ⊗[k] B) := Algebra.adjoin k
-    (↑(SA.image (fun a => a ⊗ₜ[k] (1 : B)) ∪ SB.image (fun b => (1 : A) ⊗ₜ[k] b)))
-  have hA : ∀ a : A, a ⊗ₜ[k] (1 : B) ∈ T := by
-    intro a
-    have ha : a ∈ Algebra.adjoin k (SA : Set A) := by rw [hSA]; trivial
-    have hsub : Algebra.adjoin k (SA : Set A) ≤
-        T.comap (Algebra.TensorProduct.includeLeft : A →ₐ[k] A ⊗[k] B) := by
-      rw [Algebra.adjoin_le_iff]
-      intro s hs
-      exact Algebra.subset_adjoin (Finset.mem_coe.mpr (Finset.mem_union_left _
-        (Finset.mem_image_of_mem _ hs)))
-    exact hsub ha
-  have hB : ∀ b : B, (1 : A) ⊗ₜ[k] b ∈ T := by
-    intro b
-    have hb : b ∈ Algebra.adjoin k (SB : Set B) := by rw [hSB]; trivial
-    have hsub : Algebra.adjoin k (SB : Set B) ≤
-        T.comap (Algebra.TensorProduct.includeRight : B →ₐ[k] A ⊗[k] B) := by
-      rw [Algebra.adjoin_le_iff]
-      intro s hs
-      exact Algebra.subset_adjoin (Finset.mem_coe.mpr (Finset.mem_union_right _
-        (Finset.mem_image_of_mem _ hs)))
-    exact hsub hb
-  have hmem : ∀ z : A ⊗[k] B, z ∈ T := by
-    intro z
-    induction z using TensorProduct.inductionOn with
-    | tmul a b =>
-      have hprod : a ⊗ₜ[k] b = (a ⊗ₜ[k] (1 : B)) * ((1 : A) ⊗ₜ[k] b) := by simp
-      rw [hprod]
-      exact T.mul_mem (hA a) (hB b)
-    | add x y hx hy => exact T.add_mem hx hy
-  exact hmem z
+    Algebra.FiniteType k (A ⊗[k] B) :=
+  Algebra.FiniteType.trans (S := A) inferInstance inferInstance
 
 /-- Tensor product of two integral algebra homomorphisms over a field is integral and injective. -/
 private lemma tensorProduct_map_injective_and_isIntegral {k R₁ R₂ A₁ A₂ : Type*} [Field k]
@@ -293,7 +257,6 @@ theorem algDim_tensorProduct {k A B : Type*} [Field k]
     [CommRing A] [Nontrivial A] [Algebra k A] [Algebra.FiniteType k A]
     [CommRing B] [Nontrivial B] [Algebra k B] [Algebra.FiniteType k B] :
     algDim (A ⊗[k] B) = algDim A + algDim B := by
-  have : Nontrivial (A ⊗[k] B) := nontrivial_tensorProduct_of_field (k := k) (A := A) (B := B)
   have : Algebra.FiniteType k (A ⊗[k] B) := algebraFiniteType_tensorProduct (k := k) (A := A) (B := B)
   obtain ⟨r, gA, hinjA, hintA⟩ := exists_integral_inj_algHom_of_fg k A
   obtain ⟨s, gB, hinjB, hintB⟩ := exists_integral_inj_algHom_of_fg k B

@@ -64,18 +64,6 @@ lemma comul_coord (i j : Fin 2) :
 
 /-! ### The three one-parameter subgroups -/
 
-lemma gm_counit_T (n : ℤ) :
-    Coalgebra.counit (R := R) (LaurentPolynomial.T n : GmHopf R) = 1 := by
-  change Coalgebra.counit (R := R) (AddMonoidAlgebra.single n (1 : R)) = 1
-  simp
-
-lemma gm_comul_T (n : ℤ) :
-    Coalgebra.comul (R := R) (LaurentPolynomial.T n : GmHopf R) =
-      (LaurentPolynomial.T n : GmHopf R) ⊗ₜ[R] (LaurentPolynomial.T n : GmHopf R) := by
-  change Coalgebra.comul (R := R) (AddMonoidAlgebra.single n (1 : R)) = _
-  rw [AddMonoidAlgebra.comul_single]
-  rfl
-
 /-- Comorphism of `x : 𝔾ₐ → SL₂`, `a ↦ [[1, a], [0, 1]]`, as an algebra map. -/
 noncomputable def upperAlgHom : SLHopf R (Fin 2) →ₐ[R] GaHopf R :=
   lift !![1, GaHopf.X R; 0, 1] (by simp [Matrix.det_fin_two_of])
@@ -283,7 +271,7 @@ theorem lieToMatrix_map_lowerComorph (D : PointDerivation k (GaHopf k)) :
 lemma gm_apply_T_neg_one (D : PointDerivation k (GmHopf k)) :
     D (LaurentPolynomial.T (-1)) = -D (LaurentPolynomial.T 1) := by
   have h := congrArg D (T_mul_T_neg_one k)
-  rw [D.apply_mul, D.apply_one, gm_counit_T, gm_counit_T] at h
+  rw [D.apply_mul, D.apply_one, LaurentPolynomial.counit_T, LaurentPolynomial.counit_T] at h
   linear_combination h
 
 theorem lieToMatrix_map_diagComorph (D : PointDerivation k (GmHopf k)) :

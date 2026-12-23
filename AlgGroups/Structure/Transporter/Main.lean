@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.RootSubgroups.Coordinate
 import AlgGroups.Structure.Transporter.Mult
 
 /-!
@@ -176,23 +177,6 @@ lemma ptT_self (j : WithConv (A →ₐ[k] k)) : ptT k j = j := by
   apply WithConv.ofConv_injective; apply AlgHom.ext; intro x
   rw [convPost_ofConv_apply]; rfl
 
-/-- Conjugation by `g ∈ L_λ(k)` preserves `I_{U_G(λ)}`. -/
-lemma conjAlgEquiv_mem_dynamicUnipotentIdeal_of_mem {c : Cocharacter k (Spec[k] A)}
-    {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) {a : A}
-    (ha : a ∈ dynamicUnipotentIdeal k A c) : conjAlgEquiv g a ∈ dynamicUnipotentIdeal k A c := by
-  have hle : dynamicUnipotentIdeal k A c ≤
-      (dynamicUnipotentIdeal k A c).comap (conjAlgEquiv g : A →+* A) := by
-    refine Ideal.span_le.2 fun x hx => ?_
-    rw [SetLike.mem_coe, Ideal.mem_comap]
-    rcases hx with ⟨b, n, hn, rfl⟩ | ⟨b, rfl⟩
-    · change conjAlgEquiv g (dynCoeff k c n b) ∈ _
-      rw [← dynCoeff_conjAlgEquiv hg]
-      exact Ideal.subset_span (Or.inl ⟨_, n, hn, rfl⟩)
-    · change conjAlgEquiv g (dynCoeff k c 0 b - algebraMap k A (Coalgebra.counit (R := k) b)) ∈ _
-      rw [map_sub, AlgEquiv.commutes, ← dynCoeff_conjAlgEquiv hg, ← counit_conjAlgEquiv g b]
-      exact Ideal.subset_span (Or.inr ⟨_, rfl⟩)
-  exact hle ha
-
 variable [IsAlgClosed k] [Algebra.FiniteType k A]
   (c : Cocharacter k (Spec[k] A))
 
@@ -234,7 +218,7 @@ theorem exists_unipotent_mul_eq_of_killsIdeal_transporterIdeal (I_H : Ideal A) [
     obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := Submodule.mem_sup.1 ha
     rw [map_add]
     exact Ideal.add_mem _ (Ideal.mem_sup_left (conjAlgEquiv_mem I_H (hJH j hj) ha₁))
-      (Ideal.mem_sup_right (conjAlgEquiv_mem_dynamicUnipotentIdeal_of_mem (hJL hj) ha₂))
+      (Ideal.mem_sup_right (conjAlgEquiv_mem_dynamicUnipotentIdeal (hJL hj) ha₂))
   -- S1 + S2: `Lie Z ≤ Lie Γ + Lie R`
   have hLie := pointDerivationKill_transporterIdeal_le_sup I_Q I_R J hconj V hVR hVQ hVJ
     (lieFixed_inf_le_of_algDim_eq hJL hdim)
@@ -257,7 +241,7 @@ theorem exists_unipotent_mul_eq_of_killsIdeal_transporterIdeal (I_H : Ideal A) [
   have hε : ∀ a ∈ I_Z, Coalgebra.counit (R := k) a = 0 := by
     have hR : ∀ f ∈ I_R, Coalgebra.counit (R := k) f = 0 := by
       intro f hf
-      have h := (killsIdeal_sup_iff I_H I_Q (1 : WithConv (A →ₐ[k] k))).2
+      have h := (CommutingCocharacters.killsIdeal_sup_iff I_H I_Q (1 : WithConv (A →ₐ[k] k))).2
         ⟨killsIdeal_one I_H, killsIdeal_one I_Q⟩ f hf
       exact h
     have hle : I_Z ≤ RingHom.ker (Bialgebra.counitAlgHom k A : A →+* k) := by
@@ -337,7 +321,7 @@ theorem exists_unipotent_mul_eq_of_killsIdeal_transporterIdeal (I_H : Ideal A) [
       rw [← comp_conjAlgEquiv]; exact hr _ (hconj j hj a ha)
     have hcH : KillsIdeal k A I_H (j * r * j⁻¹) := fun a ha => hc' a (Ideal.mem_sup_left ha)
     have hcQ : KillsIdeal k A I_Q (j * r * j⁻¹) := fun a ha => hc' a (Ideal.mem_sup_right ha)
-    refine (killsIdeal_sup_iff I_H I_Q _).2 ⟨?_, ?_⟩
+    refine (CommutingCocharacters.killsIdeal_sup_iff I_H I_Q _).2 ⟨?_, ?_⟩
     · exact (mem_killSubgroup_iff I_H _).1 ((killSubgroup I_H).mul_mem
         ((killSubgroup I_H).inv_mem ((mem_killSubgroup_iff I_H _).2 hrH))
         ((mem_killSubgroup_iff I_H _).2 hcH))

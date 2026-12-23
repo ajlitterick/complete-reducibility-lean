@@ -30,7 +30,8 @@ universe u
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-private lemma isZariskiClosedPoints_of_finite_aux {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] (S : Subgroup (WithConv (A →ₐ[k] k)))
+/-- A finite subgroup of `G(k)` is Zariski closed. -/
+lemma isZariskiClosedPoints_of_finite {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A] (S : Subgroup (WithConv (A →ₐ[k] k)))
     (hS : (S : Set (WithConv (A →ₐ[k] k))).Finite) : IsZariskiClosedPoints S := by
   classical
   intro x hx
@@ -145,7 +146,7 @@ theorem isGCompletelyReducible_coxeterS3_of_isG2Base (h2 : (2 : k) = 0) (hred : 
     rw [hγα]; exact (weylRootDatum I hred hT).coroot_self i.2
   refine isGCompletelyReducible_of_torus_of_weyl I hred hT hlam (cocharEval_kills I γ hγ ζ) (fun α hα hα0 => ?_) (m := 3) (by norm_num) h3 ht3 hm
     (steinM_mem_leviSubgroup_of_eq_zero I hred hT i.2 hlam hi d 1)
-    (isZariskiClosedPoints_of_finite_aux _ (finite_closure_torus_involution I hT.isTorus (cocharEval_kills I γ hγ ζ) (m := 3) (by norm_num) ht3
+    (isZariskiClosedPoints_of_finite _ (finite_closure_torus_involution I hT.isTorus (cocharEval_kills I γ hγ ζ) (m := 3) (by norm_num) ht3
       (steinM_one_sq_eq_one_of_two I hred hT h2 i.2 d) hm))
   rw [torusPtChar_cocharEval I γ hγ ζ α]
   have key : ∀ v ∈ RootPairing.G2.positiveRoots i.1 j.1, cocharLatticeOf I lam hlam v = 0 → v = i.1 := by

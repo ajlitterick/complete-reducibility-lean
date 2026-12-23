@@ -1072,31 +1072,6 @@ lemma gmEvalUnit_polyToLaurent (t : kˣ) (p : Polynomial k) :
     simp only [AlgHom.comp_apply, Polynomial.aeval_X, polyToLaurent, GmHopf.evalUnit_T, zpow_one]
   exact AlgHom.congr_fun h p
 
-private lemma gmHopf_as_sum (f : GmHopf k) :
-    f = ∑ n ∈ f.coeff.support, AddMonoidAlgebra.single n (f.coeff n) := by
-  apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro q
-  change f.coeff q = (∑ n ∈ f.coeff.support, AddMonoidAlgebra.single n (f.coeff n)).coeff q
-  have hsum : ∀ (s : Finset ℤ) (g : ℤ → GmHopf k),
-      (∑ n ∈ s, g n).coeff q = ∑ n ∈ s, (g n).coeff q := by
-    intro s g
-    induction s using Finset.cons_induction with
-    | empty => simp
-    | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, AddMonoidAlgebra.coeff_add, add_apply, ih]
-  rw [hsum]
-  simp_rw [AddMonoidAlgebra.coeff_single]
-  by_cases hq : q ∈ f.coeff.support
-  · rw [Finset.sum_eq_single q (fun n _ hnq => Finsupp.single_eq_of_ne (Ne.symm hnq)) (fun h => absurd hq h),
-      Finsupp.single_eq_same]
-  · rw [Finsupp.notMem_support_iff.mp hq]
-    exact (Finset.sum_eq_zero fun n hn =>
-      Finsupp.single_eq_of_ne (fun h : q = n => hq (h ▸ hn))).symm
-
-private lemma poly_finset_sum_coeff_k {ι : Type*} (s : Finset ι) (f : ι → Polynomial k) (r : ℕ) :
-    (∑ i ∈ s, f i).coeff r = ∑ i ∈ s, (f i).coeff r := by
-  induction s using Finset.cons_induction with
-  | empty => simp
-  | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, Polynomial.coeff_add, ih]
-
 /-- Helper: if a reduced finite-type Hopf algebra `B` over `k = k̄` has every `k`-point killing
 `identityComponentIdeal k B`, then `B` is an integral domain (`Spec B` is connected). -/
 theorem isDomain_of_forall_kPoint_kills_identityComponent [IsAlgClosed k]
@@ -1672,7 +1647,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
             rw [Finsupp.notMem_support_iff.mp hn, zero_smul]
           · simp only [LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul,
               AlgHom.toLinearMap_apply]
-            conv_lhs => rw [gmHopf_as_sum f]
+            conv_lhs => rw [addMonoidAlgebra_as_sum f]
             rw [map_sum, Finset.sum_smul]
             refine Finset.sum_congr rfl fun n _ => ?_
             change (GmHopf.evalUnit k t (AddMonoidAlgebra.single n (f.coeff n))) • x =
@@ -1874,7 +1849,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
     have hcoeff0 := congrArg (fun p : Polynomial k => p.coeff 0) hpoly_zero
     dsimp only [poly] at hcoeff0
     rw [Polynomial.coeff_sub, Polynomial.coeff_zero, Polynomial.coeff_C_zero,
-      poly_finset_sum_coeff_k] at hcoeff0
+      Polynomial.finsetSum_coeff] at hcoeff0
     have hsum0 : (∑ r ∈ Finset.range (D + 1), (Polynomial.C (cR r) * Polynomial.X ^ (r + k')).coeff 0) = 0 := by
       refine Finset.sum_eq_zero fun r _ => ?_
       rw [Polynomial.coeff_C_mul_X_pow]
@@ -1921,7 +1896,7 @@ theorem isUnipotentPoint_of_mem_uniSubgroup [IsAlgClosed k]
     have hcoeff0 := congrArg (fun p : Polynomial k => p.coeff 0) hpoly_zero
     dsimp only [poly] at hcoeff0
     rw [Polynomial.coeff_sub, Polynomial.coeff_zero, Polynomial.coeff_C_zero,
-      poly_finset_sum_coeff_k] at hcoeff0
+      Polynomial.finsetSum_coeff] at hcoeff0
     simp_rw [Polynomial.coeff_C_mul_X_pow] at hcoeff0
     rw [Finset.sum_eq_single 0 (fun r _ hr => by simp [Ne.symm hr])
       (fun h => absurd (Finset.mem_range.mpr (Nat.zero_lt_succ D)) h)] at hcoeff0

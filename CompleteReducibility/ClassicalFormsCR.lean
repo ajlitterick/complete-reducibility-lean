@@ -644,25 +644,6 @@ theorem gram_diagonal {B : LinearMap.BilinForm k (n → k)} (P : Matrix n n k) (
     gram B (P * diagonal d) i j = d i * gram B P i j * d j := by
   rw [gram_mul, Matrix.diagonal_transpose, Matrix.mul_diagonal, Matrix.diagonal_mul]
 
-/-- For a unit of infinite order. -/
-theorem exists_zpow_ne_one (k : Type*) [Field k] [IsAlgClosed k] {m : ℤ} (hm : m ≠ 0) : ∃ t : kˣ, t ^ m ≠ 1 := by
-  by_contra! h
-  have h1 : ∀ t : kˣ, t ^ m.natAbs = 1 := fun t => by
-    rcases Int.natAbs_eq m with h2 | h2
-    · have := h t; rw [h2, zpow_natCast] at this; exact this
-    · have := h t; rw [h2, _root_.zpow_neg, inv_eq_one, zpow_natCast] at this; exact this
-  have hN : m.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hm
-  have : (X * (X ^ m.natAbs - 1) : k[X]) = 0 := by
-    refine Polynomial.funext fun t => ?_
-    by_cases ht : t = 0
-    · simp [ht]
-    · have := congrArg Units.val (h1 (Units.mk0 t ht))
-      simp only [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one] at this
-      simp [this]
-  rcases mul_eq_zero.1 this with h2 | h2
-  · exact X_ne_zero h2
-  · exact (X_pow_sub_C_ne_zero (Nat.pos_of_ne_zero hN) (1 : k)) (by rwa [C_1])
-
 end gram
 
 section group
@@ -750,7 +731,7 @@ theorem isom_cochar_iff (B : LinearMap.BilinForm k (n → k)) (g : WithConv (GLH
     rw [cocharEval_cocharConj, ← pm_mul, inv_mul_cancel_right, pm_mul, pm_cocharEval]
   constructor
   · intro h i j hij
-    obtain ⟨t, ht⟩ := exists_zpow_ne_one k hij
+    obtain ⟨t, ht⟩ := Orth.exists_unit_zpow_ne_one (k := k) hij
     have h1 := congrFun (congrFun ((h t).gram (pointMatrix g)) i) j
     rw [e, gram_diagonal] at h1
     have h2 : ((t : k) ^ (ν i + ν j) - 1) * gram B (pointMatrix g) i j = 0 := by

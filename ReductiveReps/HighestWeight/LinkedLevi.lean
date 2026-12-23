@@ -197,7 +197,7 @@ theorem mem_genSub_levi [FiniteDimensional k V] (hρ : IsRational ρ) {c : Cocha
       · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hz
         exact h.fixed ⟨αs i, (hαs i).1⟩ (isPos_of_cochar_pos hc0 (hαs i).2) _
     have hxV : ∀ w ∈ Vle, ρ x w - w ∈ Vlt := by
-      have hc' := cocharFactorsThrough_neg I hc
+      have hc' := CocharFactorsThrough.neg I hc
       obtain ⟨n, αs, hαs, hinj, hall⟩ := exists_posRootFamily I hT c.neg hc'
       obtain ⟨a, ha, -⟩ := existsUnique_prodPt_eq I hred hT c.neg hc' αs hαs hinj hall x hx
       rw [← ha]

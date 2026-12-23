@@ -6,6 +6,7 @@ Authors: Alastair Litterick
 import AlgGroups.Structure.RootSubgroups.Steinberg
 import AlgGroups.Structure.RootSubgroups.Commutator
 import Mathlib.Algebra.Category.Grp.Injective
+import AlgGroups.Structure.FixedPoints.FixedRadical
 
 /-!
 # The structure of a connected reductive group on `k`-points
@@ -140,35 +141,12 @@ end Lattice
 
 section Divisible
 
-/-- `kˣ` is a divisible group (`k` algebraically closed). -/
-private lemma divisibleByUnitsInt : IsDivisibleBy (Additive kˣ) ℤ :=
-  (isDivisibleBy_iff_smul_surjective (Additive kˣ) ℤ).2 fun {n} hn x => by
-    rcases lt_or_gt_of_ne hn with h | h
-    · obtain ⟨r, hr⟩ := exists_units_zpow_eq (k := k) (m := -n) (by omega) (Additive.toMul x)
-      refine ⟨Additive.ofMul r⁻¹, ?_⟩
-      apply Additive.toMul.injective
-      rw [toMul_zsmul, toMul_ofMul]
-      ext
-      rw [← hr, Units.val_zpow_eq_zpow_val, Units.val_inv_eq_inv_val, inv_zpow, zpow_neg]
-    · obtain ⟨r, hr⟩ := exists_units_zpow_eq (k := k) (m := n) h (Additive.toMul x)
-      refine ⟨Additive.ofMul r, ?_⟩
-      apply Additive.toMul.injective
-      rw [toMul_zsmul, toMul_ofMul]
-      ext
-      rw [← hr, Units.val_zpow_eq_zpow_val]
-
-private lemma divisibleByUnits : IsDivisibleBy (Additive kˣ) ℕ :=
-  ⟨fun a {n} hn => by
-    obtain ⟨m, hm⟩ := (divisibleByUnitsInt (k := k)).exists_div a (n := (n : ℤ))
-      (by exact_mod_cast hn)
-    exact ⟨m, by simpa using hm⟩⟩
-
 /-- Homomorphisms into `kˣ` extend along injective maps (`kˣ` is divisible, hence an injective
 `ℤ`-module). -/
 private lemma exists_extend_units {M N : Type u} [AddCommGroup M] [AddCommGroup N] (f : M →+ N)
     (hf : Function.Injective f) (ξ : M →+ Additive kˣ) :
     ∃ η : N →+ Additive kˣ, η.comp f = ξ :=
-  letI := divisibleByUnits (k := k)
+  letI : IsDivisibleBy (Additive kˣ) ℕ := AddGroup.isDivisibleBy_int_iff_isDivisibleBy_nat.1 (divAddUnits k)
   (Module.Baer.of_isDivisibleBy (Additive kˣ)).extension_property_addMonoidHom f hf ξ
 
 end Divisible
@@ -341,11 +319,6 @@ section Decomposition
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 
-/-- The `k`-points of the radical form a normal subgroup (they are central). -/
-theorem normal_radicalPoints (hred : IsReductive k (Spec[k] A)) :
-    (radicalPoints k A).Normal :=
-  ⟨fun n hn g => by rw [radicalPoints_central hred g hn, mul_inv_cancel_right]; exact hn⟩
-
 /-- **Borel, Prop. 14.2 (on `k`-points).** For a connected reductive group `G`,
 `G(k) = R(G)(k) ⊔ [G(k), G(k)]`.
 
@@ -354,7 +327,7 @@ products of root elements, which are commutators (`rootPt_mem_derivedPoints`), a
 `T(k) ⊆ R(G)(k) [G(k), G(k)]` (`exists_radical_mul_derived_of_torus`). -/
 theorem radicalPoints_sup_derivedPoints (hred : IsReductive k (Spec[k] A)) :
     radicalPoints k A ⊔ derivedPoints k A = ⊤ := by
-  have := normal_radicalPoints hred
+  have := radicalPoints_normal (k := k) (A := A)
   refine eq_top_iff.mpr fun g _ => ?_
   obtain ⟨I, hT⟩ := exists_isMaxTorusIdeal (k := k) A
   have := hT.isHopfIdeal

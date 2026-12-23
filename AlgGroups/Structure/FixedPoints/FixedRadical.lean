@@ -15,8 +15,7 @@ bialgebra automorphism of `A` with `(e^*)ⁿ = id` on `G(k)`, `(n : k) ≠ 0`; `
   subgroups, and a twisted form.
 * `killsIdeal_unipotentRadicalIdeal_pointsPullHom`, `killsIdeal_fixedRadicalIdeal_conj`: the unipotent
   radical is stable under automorphisms; `R_u((G^σ)°)(k)` is normalised by `G(k)^σ`.
-* `exists_twist_comodule`, `exists_linCut_twist`: the twist `τ^σ` of a representation, and the
-  direct sum `τ ⊕ τ^σ`, in which the condition `τ(σ^* g) w = τ(g) w` is linear.
+* `exists_linCut_twist`: the direct sum `τ ⊕ τ^σ` of a representation and its twist, in which the condition `τ(σ^* g) w = τ(g) w` is linear.
 * `exists_unipotent_twist_eq`: vanishing of `H¹(⟨σ⟩, B_u(k))` for a stable connected solvable `B`.
 * `exists_fixed_conj_into_stable_borel`: a connected solvable subgroup fixed pointwise by `σ` is
   conjugate into a given `σ`-stable Borel subgroup by a `σ`-fixed element of `G(k)`.
@@ -268,14 +267,6 @@ end Two
 
 
 
-
-omit [IsAlgClosed k] in
-/-- (1) The twist of a representation by a bialgebra endomorphism. -/
-theorem exists_twist_comodule {A : Type u} [CommRing A] [HopfAlgebra k A] {m : ℕ}
-    (τ : Comodule k A (Fin m → k)) (σ : A →ₐc[k] A) :
-    ∃ τ' : Comodule k A (Fin m → k), ∀ (g : WithConv (A →ₐ[k] k)) (v : Fin m → k),
-      τ'.toAutHom g v = τ.toAutHom (pointsPullHom σ k g) v :=
-  ⟨comoduleMap τ σ, fun g v => comoduleMap_toAutHom τ σ g v⟩
 
 /-- Block-diagonal matrix comodule. -/
 noncomputable def blockDiagComodule {A : Type u} [CommRing A] [HopfAlgebra k A]

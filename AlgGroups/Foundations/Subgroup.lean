@@ -305,73 +305,6 @@ instance isMonHom_conjBy {G : Over S} [GrpObj G] (x : kPoints G) : IsMonHom (con
     rw [hμ]
     group
 
-/-- Helper: the equaliser of two morphisms `f g : X ⟶ Y` in `Over S` is a closed immersion when
-`Y` is separated over `S`. -/
-lemma isClosedImmersion_equaliser_ι_over {X Y : Over S} (f g : X ⟶ Y) [IsSeparated Y.hom] :
-    IsClosedImmersion (Limits.equalizer.ι f g).left := by
-  have hw : (Limits.equalizer.ι f g).left ≫ (lift f g).left =
-      ((Limits.equalizer.ι f g).left ≫ f.left) ≫ pullback.diagonal Y.hom := by
-    ext
-    · simp
-    · have hcond := congrArg CommaMorphism.left (Limits.equalizer.condition f g)
-      simpa using hcond.symm
-  have hpb : IsPullback (Limits.equalizer.ι f g).left ((Limits.equalizer.ι f g).left ≫ f.left)
-      (lift f g).left (pullback.diagonal Y.hom) := by
-    refine ⟨⟨hw⟩, ⟨PullbackCone.IsLimit.mk _
-      (fun s => by
-        let T : Over S := Over.mk (s.fst ≫ X.hom)
-        let s' : T ⟶ X := Over.homMk s.fst rfl
-        have hfg : s' ≫ f = s' ≫ g := by
-          ext1
-          have h1 := congrArg (· ≫ pullback.fst Y.hom Y.hom) s.condition
-          have h2 := congrArg (· ≫ pullback.snd Y.hom Y.hom) s.condition
-          simp only [Category.assoc, pullback.diagonal_fst, pullback.diagonal_snd, Category.comp_id,
-            Over.lift_left, pullback.lift_fst, pullback.lift_snd] at h1 h2
-          exact h1.trans h2.symm
-        exact (Limits.equalizer.lift s' hfg).left)
-      (fun s => by
-        let T : Over S := Over.mk (s.fst ≫ X.hom)
-        let s' : T ⟶ X := Over.homMk s.fst rfl
-        have hfg : s' ≫ f = s' ≫ g := by
-          ext1
-          have h1 := congrArg (· ≫ pullback.fst Y.hom Y.hom) s.condition
-          have h2 := congrArg (· ≫ pullback.snd Y.hom Y.hom) s.condition
-          simp only [Category.assoc, pullback.diagonal_fst, pullback.diagonal_snd, Category.comp_id,
-            Over.lift_left, pullback.lift_fst, pullback.lift_snd] at h1 h2
-          exact h1.trans h2.symm
-        exact congrArg CommaMorphism.left (Limits.equalizer.lift_ι s' hfg))
-      (fun s => by
-        let T : Over S := Over.mk (s.fst ≫ X.hom)
-        let s' : T ⟶ X := Over.homMk s.fst rfl
-        have hfg : s' ≫ f = s' ≫ g := by
-          ext1
-          have h1 := congrArg (· ≫ pullback.fst Y.hom Y.hom) s.condition
-          have h2 := congrArg (· ≫ pullback.snd Y.hom Y.hom) s.condition
-          simp only [Category.assoc, pullback.diagonal_fst, pullback.diagonal_snd, Category.comp_id,
-            Over.lift_left, pullback.lift_fst, pullback.lift_snd] at h1 h2
-          exact h1.trans h2.symm
-        have h1 := congrArg (· ≫ pullback.fst Y.hom Y.hom) s.condition
-        simp only [Category.assoc, pullback.diagonal_fst, Category.comp_id, Over.lift_left,
-          pullback.lift_fst] at h1
-        have h2 := congrArg CommaMorphism.left (Limits.equalizer.lift_ι s' hfg)
-        rw [← Category.assoc]
-        exact (congrArg (· ≫ f.left) h2).trans h1)
-      (fun s m hm₁ _ => by
-        have hmono : Mono (Limits.equalizer.ι f g).left :=
-          (Over.forget S).map_mono (Limits.equalizer.ι f g)
-        rw [← cancel_mono (Limits.equalizer.ι f g).left, hm₁]
-        let T : Over S := Over.mk (s.fst ≫ X.hom)
-        let s' : T ⟶ X := Over.homMk s.fst rfl
-        have hfg : s' ≫ f = s' ≫ g := by
-          ext1
-          have h1 := congrArg (· ≫ pullback.fst Y.hom Y.hom) s.condition
-          have h2 := congrArg (· ≫ pullback.snd Y.hom Y.hom) s.condition
-          simp only [Category.assoc, pullback.diagonal_fst, pullback.diagonal_snd, Category.comp_id,
-            Over.lift_left, pullback.lift_fst, pullback.lift_snd] at h1 h2
-          exact h1.trans h2.symm
-        exact (congrArg CommaMorphism.left (Limits.equalizer.lift_ι s' hfg)).symm)⟩⟩
-  exact MorphismProperty.of_isPullback hpb.flip (IsSeparated.isClosedImmersion_diagonal (f := Y.hom))
-
 /-- The scheme-theoretic centraliser `C_G(x)` of a rational point `x : kPoints G` in a separated
 group scheme `G` over `S`, constructed as the equaliser of `conjBy x` and `𝟙 G` in `Grp (Over S)`. -/
 noncomputable def ClosedSubgroupScheme.centraliserPt {G : Over S} [GrpObj G] [IsSeparated G.hom]
@@ -392,7 +325,7 @@ noncomputable def ClosedSubgroupScheme.centraliserPt {G : Over S} [GrpObj G] [Is
     isClosedImmersion := by
       rw [hι, Over.comp_left]
       have : IsClosedImmersion (Limits.equalizer.ι (conjBy x) (𝟙 G)).left :=
-        isClosedImmersion_equaliser_ι_over (conjBy x) (𝟙 G)
+        isClosedImmersion_equalizer_ι_left (conjBy x) (𝟙 G)
       have : IsIso iso.hom.left := (Over.forget S).map_isIso iso.hom
       infer_instance }
 

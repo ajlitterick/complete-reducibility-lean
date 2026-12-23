@@ -68,7 +68,7 @@ private lemma exists_Ad_eq (D : PointDerivation k A) (b : A) : ∃ a : A, ∀ g 
 
 omit [IsAlgClosed k] in
 /-- The adjoint representation is rational. -/
-theorem isRationalRep_Ad : IsRationalRep (AdRep k A) := by
+theorem isRationalRep_Ad : IsRational (AdRep k A) := by
   intro f v
   -- the evaluations at elements of `A` span the dual of `Lie G`
   let ev : A → Module.Dual k (PointDerivation k A) := fun b =>
@@ -113,7 +113,7 @@ theorem leastWeight_Ad [IsDomain A] (γ : Cocharacter k (Spec[k] A)) {v : PointD
         exact pdWeightProj_minWeight_ne_zero γ hv ((Module.forall_dual_apply_eq_zero_iff k _).1 h0)
       obtain ⟨q, hq⟩ := h (f ∘ₗ pdWeightProj γ (minWeight γ v))
       refine le_of_forall_mul_zpow_eq hf (q := q) fun t => ?_
-      rw [← hq t, LinearMap.comp_apply, AdRep_apply, pdWeightProj_Ad (cocharEval_mem_leviSubgroup γ t), hw, map_smul, smul_eq_mul, mul_comm]
+      rw [← hq t, LinearMap.comp_apply, AdRep_apply, pdWeightProj_Ad (mem_leviSubgroup_cocharEval γ t), hw, map_smul, smul_eq_mul, mul_comm]
     · intro hn f
       obtain ⟨S, hS⟩ := exists_finset_pdWeightProj_eq_zero (k := k) (A := A) γ
       have hsum : ∑ i ∈ S, pdWeightProj γ i v = v := by

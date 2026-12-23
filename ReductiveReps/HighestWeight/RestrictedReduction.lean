@@ -353,7 +353,7 @@ theorem InfTriv.exists_pow (b : (reductiveRootDatum I hred hT).Base) (hρ : IsRa
   obtain ⟨c, hc, rfl⟩ := exists_cocharLatticeOf_eq I hT.isTorus y
   have hLT : dynamicLeviIdeal k A c = I := dynamicLeviIdeal_eq_of_isRegularCochar I hred hT c hc hy.isRegularCochar
   let B := Module.finBasis k V
-  choose eU hU using fun i => h.exists_pow_unipotent p hρ (cocharFactorsThrough_neg I hc) f (B i)
+  choose eU hU using fun i => h.exists_pow_unipotent p hρ (CocharFactorsThrough.neg I hc) f (B i)
   choose eT hT' using fun i j => exists_pow_torus (hT := hT) p hρ hw (B.coord i) (B j)
   choose eX hX using fun j => h.exists_pow_unipotent p hρ hc (B.coord j) v
   choose EX hEX using fun j => exists_eq_limit_inv_mul c (eX j)

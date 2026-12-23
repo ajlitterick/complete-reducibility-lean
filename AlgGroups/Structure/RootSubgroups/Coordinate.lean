@@ -324,7 +324,7 @@ lemma rootConj_inv_rootConj (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)
   congr 1
   have h := conjAlgEquiv_mul_eq_trans t t⁻¹
   rw [mul_inv_cancel] at h
-  rw [← AlgEquiv.trans_apply, ← h, conjAlgEquiv_one']
+  rw [← AlgEquiv.trans_apply, ← h, conjAlgEquiv_one]
 
 omit [IsDomain A] in
 lemma counit_rootConj (hT : IsMaxTorusIdeal k A I) (α : CharLattice k I)

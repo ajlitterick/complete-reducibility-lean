@@ -310,15 +310,12 @@ private lemma hK (hK : ∀ i j, (reductiveRootDatum I hred hT).pairing (α i) (�
   rw [← hK]
   rfl
 
-private lemma hpos : ∀ v : CharLattice k I →+ ℚ, v ≠ 0 → 0 < weylInvariantForm hT v v :=
-  weylInvariantForm_pos_of_ne_zero hT
-
 /-- `s_i = 2 / B(α_i^∨, α_i^∨)` is a positive symmetriser of `K`. -/
 theorem isCartanSymmetriser_weylSymmetriser
     (hK' : ∀ i j, (reductiveRootDatum I hred hT).pairing (α i) (α j) = K i j) :
     IsCartanSymmetriser K (weylSymmetriser hred hT α) :=
   isCartanSymmetriser_of_bilinForm (weylInvariantForm hT) (fun i => evalRat (α i).1) (corootToRat hred hT α)
-    (fun u v => (weylInvariantForm_isSymm hT).eq u v) (hpos hT) (hasCoroot_apply_eq_two hred hT α) (hB hred hT α) K
+    (fun u v => (weylInvariantForm_isSymm hT).eq u v) (weylInvariantForm_pos_of_ne_zero hT) (hasCoroot_apply_eq_two hred hT α) (hB hred hT α) K
     (hK hred hT α K hK')
 
 /-- every `y` in the `ℚ`-span of the coroots is `Σ_i ⟨α_i, y⟩ ω_i`. -/
@@ -328,7 +325,7 @@ theorem eq_sum_evalRat_smul_fundamentalCoweight (ω : Fin n → CharLattice k I 
     {y : CharLattice k I →+ ℚ} (hy : y ∈ Submodule.span ℚ (Set.range (corootToRat hred hT α))) :
     y = ∑ i, y (α i).1 • ω i :=
   eq_sum_apply_smul_of_posDef (weylInvariantForm hT) (fun i => evalRat (α i).1) (corootToRat hred hT α)
-    (hpos hT) (hB hred hT α) ω hωs hω hy
+    (weylInvariantForm_pos_of_ne_zero hT) (hB hred hT α) ω hωs hω hy
 
 /-- `B(ω_i, ω_j) = coweightGram K s i j`. -/
 theorem weylInvariantForm_fundamentalCoweight_eq_coweightGram
@@ -338,7 +335,7 @@ theorem weylInvariantForm_fundamentalCoweight_eq_coweightGram
     (hω : ∀ i j, ω i (α j).1 = if j = i then 1 else 0) (i j : Fin n) :
     weylInvariantForm hT (ω i) (ω j) = coweightGram K (weylSymmetriser hred hT α) i j :=
   coweight_inner_eq_coweightGram (weylInvariantForm hT) (fun i => evalRat (α i).1) (corootToRat hred hT α)
-    (hpos hT) (hasCoroot_apply_eq_two hred hT α) (hB hred hT α) K (hK hred hT α K hK') ω hωs hω i j
+    (weylInvariantForm_pos_of_ne_zero hT) (hasCoroot_apply_eq_two hred hT α) (hB hred hT α) K (hK hred hT α K hK') ω hωs hω i j
 
 /-- for `τ = Σ Δ_i ω_i`, `B(τ, τ) = gramNormSq (coweightGram K s) Δ`. -/
 theorem weylInvariantForm_sum_smul_eq_gramNormSq
@@ -349,7 +346,7 @@ theorem weylInvariantForm_sum_smul_eq_gramNormSq
     weylInvariantForm hT (∑ i, Δ i • ω i) (∑ i, Δ i • ω i) =
       gramNormSq (coweightGram K (weylSymmetriser hred hT α)) Δ :=
   bilin_sum_smul_eq_gramNormSq (weylInvariantForm hT) (fun i => evalRat (α i).1) (corootToRat hred hT α)
-    (hpos hT) (hasCoroot_apply_eq_two hred hT α) (hB hred hT α) K (hK hred hT α K hK') ω hωs hω Δ
+    (weylInvariantForm_pos_of_ne_zero hT) (hasCoroot_apply_eq_two hred hT α) (hB hred hT α) K (hK hred hT α K hK') ω hωs hω Δ
 
 /-- Existence of the fundamental coweights `ω_i` in the span of the coroots when `K` is
 invertible over `ℚ`: `ω_i = Σ_j (K⁻¹)_{j i} α_j^∨`. -/

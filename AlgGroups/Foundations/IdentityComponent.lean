@@ -126,29 +126,6 @@ lemma basis_coord_evalLeftAlgHom {idx : Type*} (b : Module.Basis idx k B) (φ : 
   | add x y hx hy =>
     simp only [map_add, hx, hy]
 
-/-- The tensor product of two nontrivial algebras over a field `k` is nontrivial. -/
-lemma nontrivial_tensorProduct_of_field [Nontrivial A] [Nontrivial B] :
-    Nontrivial (A ⊗[k] B) := by
-  have h1A : (1 : A) ≠ 0 := one_ne_zero
-  have h1B : (1 : B) ≠ 0 := one_ne_zero
-  let bA := Module.Basis.ofVectorSpace k A
-  let bB := Module.Basis.ofVectorSpace k B
-  obtain ⟨i, hi⟩ : ∃ i, bA.coord i (1 : A) ≠ 0 := by
-    by_contra hall; push Not at hall
-    have h0 : bA.repr (1 : A) = 0 := Finsupp.ext hall
-    exact h1A (bA.repr.injective (by simp [h0]))
-  obtain ⟨j, hj⟩ : ∃ j, bB.coord j (1 : B) ≠ 0 := by
-    by_contra hall; push Not at hall
-    have h0 : bB.repr (1 : B) = 0 := Finsupp.ext hall
-    exact h1B (bB.repr.injective (by simp [h0]))
-  let f : A ⊗[k] B →ₗ[k] k :=
-    (TensorProduct.lid k k).toLinearMap ∘ₗ TensorProduct.map (bA.coord i) (bB.coord j)
-  refine nontrivial_of_ne (1 ⊗ₜ[k] 1) 0 fun h => ?_
-  have hf := congrArg f h
-  simp only [f, LinearMap.comp_apply, TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap,
-    TensorProduct.lid_tmul, smul_eq_mul, map_zero] at hf
-  exact mul_ne_zero hi hj hf
-
 end TensorEvalLeft
 
 section Nullstellensatz
@@ -227,7 +204,6 @@ theorem isDomain_tensorProduct_of_isAlgClosed [IsAlgClosed k] {A B : Type u}
     [CommRing A] [Algebra k A] [Algebra.FiniteType k A] [IsDomain A]
     [CommRing B] [Algebra k B] [IsDomain B] :
     IsDomain (A ⊗[k] B) := by
-  have : Nontrivial (A ⊗[k] B) := nontrivial_tensorProduct_of_field (k := k) (A := A) (B := B)
   have : NoZeroDivisors (A ⊗[k] B) := ⟨fun {x y} hxy => by
     by_contra h
     push Not at h

@@ -7,6 +7,7 @@ import AlgGroups.Structure.Isogeny.Cocharacters
 import AlgGroups.Structure.Dynamic.ScalarExtension
 import AlgGroups.Structure.Transporter.Cell
 import AlgGroups.Structure.Transporter.LeadingTerm
+import AlgGroups.Structure.Dynamic.CocharacterGalois
 
 /-!
 # Descent of conjugacy into a Levi subgroup
@@ -144,14 +145,14 @@ private lemma conj_invariant {q g : WithConv (A →ₐ[k] k)} (hq : q ∈ uniSub
     rw [linear_comp_conj, ← mul_assoc, ← mul_assoc, ← lin_mul, heq, mul_assoc, ← lin_mul,
       mul_inv_cancel, lin_one, mul_one]
   have h2 := lin_mul_apply hq (D := D ∘ₗ (conjAlgEquiv g).toAlgHom.toLinearMap)
-    (fun a ha => hD _ (conjAlgEquiv_mem_dynamicUnipotentIdeal_of_mem hg ha)) (n := n)
+    (fun a ha => hD _ (conjAlgEquiv_mem_dynamicUnipotentIdeal hg ha)) (n := n)
     (fun m hm a ha => hlt m hm _ (by
       change Ideal.Quotient.mk I_Q (conjAlgEquiv g a) ∈ _
       rw [mem_uniGradeSubmodule_iff, uniGrade_mk] at ha ⊢
       rw [dynCoeff_conjAlgEquiv hg]
       rw [Ideal.Quotient.eq] at ha ⊢
       rw [← map_sub]
-      exact conjAlgEquiv_mem_dynamicUnipotentIdeal_of_mem hg ha)) ha
+      exact conjAlgEquiv_mem_dynamicUnipotentIdeal hg ha)) ha
   rw [h1] at h2
   exact h2.symm
 
@@ -196,13 +197,6 @@ private lemma conv_one_tmul (f g : (k ⊗[F] A₀) →ₗ[k] k) {a : A₀} {X : 
   rw [TensorProduct.comul_tmul, ← 𝓡.eq, CommSemiring.comul_apply, TensorProduct.tmul_sum]
   simp only [map_sum, TensorProduct.AlgebraTensorModule.tensorTensorTensorComm_tmul,
     TensorProduct.map_tmul, LinearMap.mul'_apply]
-
-/-- Two functionals on `k ⊗ A₀` that agree on `1 ⊗ a` for all `a` are equal. -/
-private lemma functional_ext {f g : (k ⊗[F] A₀) →ₗ[k] k}
-    (h : ∀ a : A₀, f (1 ⊗ₜ a) = g (1 ⊗ₜ a)) : f = g := by
-  apply (LinearMap.liftBaseChangeEquiv (R := F) (M := A₀) (N := k) k).symm.injective
-  ext a
-  exact h a
 
 private lemma map_eq_zero_of_mem_span {R : Type*} [CommRing R] {S : Set R} (θ : R →+ k)
     (hθ : ∀ s ∈ S, ∀ y, θ (y * s) = 0) {x : R} (hx : x ∈ Ideal.span S) : θ x = 0 := by
@@ -273,7 +267,7 @@ private lemma twist_equation [IsAlgClosed k] [Algebra.FiniteType F A₀]
       toConv ((σ ∘ₗ (z.ofConv.toLinearMap.restrictScalars F) ∘ₗ
         (inclA).toLinearMap).liftBaseChange k) * lin (g h) := by
   apply WithConv.ofConv_injective
-  apply functional_ext
+  apply WeightFiltration.linearMap_ext_one_tmul
   intro a
   let 𝓡 := Coalgebra.Repr.arbitrary F a
   rw [conv_one_tmul k _ _ 𝓡, conv_one_tmul k _ _ 𝓡]

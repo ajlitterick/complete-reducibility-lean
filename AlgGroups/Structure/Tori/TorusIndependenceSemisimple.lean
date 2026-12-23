@@ -13,7 +13,7 @@ import Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
 Let `G = Spec A` be connected reductive with maximal tori `T' = Spec (A ⧸ I')` and
 `T'' = Spec (A ⧸ I'')`. If `G` is semisimple at `T'` (`IsSemisimpleGroup`), then it is semisimple
 at `T''` (`isSemisimpleGroup_of_maxTorus`). For the Dynkin type and simple connectedness see
-`isOfDynkinType_of_maxTorus` and `isSimplyConnected_of_maxTorus` in `BialgEquivTransport`.
+`isOfDynkinType_of_isMaxTorus` and `isSimplyConnected_of_isMaxTorus` in `BialgEquivTransport`.
 
 Conjugacy of maximal tori gives `ψ : X(T'') ≃ X(T')` mapping roots onto roots
 (`exists_charLatticeEquiv_image_rootSet`), but says nothing directly about coroots. The proof is

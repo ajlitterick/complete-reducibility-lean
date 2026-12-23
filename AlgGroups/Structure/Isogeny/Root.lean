@@ -88,7 +88,7 @@ lemma imageStable_conn : ImageStable k fun _ _ _ _ X => IsConnectedClosedPoints 
       refine ⟨kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) J) w,
         h.1 _ (killsIdeal_kPointsPullHom_mk J w), rfl⟩
   rw [hZ]
-  exact isConnectedClosedPoints_killSubgroup_of_isDomain N
+  exact isConnectedClosedPoints_killSubgroup N
 
 /-! ### Kernels and dimensions -/
 
@@ -634,7 +634,7 @@ theorem isReductive_of_finite_ker (hred : IsReductive k (Spec[k] A))
   have hs : Function.Surjective π := kPointsPullHom_surjective_of_injective g hg
   set V := (killSubgroup (k := k) U).map π with hV
   have hVc : IsConnectedClosedPoints V :=
-    imageStable_conn A A' g _ (isConnectedClosedPoints_killSubgroup_of_isDomain U)
+    imageStable_conn A A' g _ (isConnectedClosedPoints_killSubgroup U)
   set M := vanishingIdeal k A V with hM
   have : M.IsHopfIdeal k := isHopfIdeal_vanishingIdeal k A V
   have : IsDomain (A ⧸ M) := (Ideal.Quotient.isDomain_iff_prime M).2 hVc.2
@@ -689,7 +689,7 @@ lemma map_identity_preimage (g : A →ₐc[k] A') (hg : Function.Injective g)
   · classical
     obtain ⟨F, hF⟩ := CentreQuotient.kills_coset P
     refine le_of_finite_cosets hY
-      (imageStable_conn A A' g _ (isConnectedClosedPoints_killSubgroup_of_isDomain _)).1
+      (imageStable_conn A A' g _ (isConnectedClosedPoints_killSubgroup _)).1
       (F.image π) fun y hy => ?_
     obtain ⟨x, rfl⟩ := kPointsPullHom_surjective_of_injective g hg y
     obtain ⟨h, hh, hq⟩ := hF x hy

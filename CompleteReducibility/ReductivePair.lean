@@ -163,7 +163,7 @@ theorem exists_conj_eq_limitImage_of_dim_eq (hred : IsReductive k (Spec[k] A))
     obtain ⟨x, hx, rfl⟩ := (hJ j).1 hj
     have he : u⁻¹ * (u * x * u⁻¹) * u * (u * x * u⁻¹)⁻¹ = x * (u * x * u⁻¹)⁻¹ := by group
     rw [he]
-    refine (killsIdeal_sup_iff I_H I_Q _).2 ⟨?_, ?_⟩
+    refine (CommutingCocharacters.killsIdeal_sup_iff I_H I_Q _).2 ⟨?_, ?_⟩
     · have hj' := hJH _ hj
       exact (mem_killSubgroup_iff I_H _).1 ((killSubgroup I_H).mul_mem
         ((mem_killSubgroup_iff I_H _).2 (hXH x hx))

@@ -303,7 +303,7 @@ theorem dynamicUnipotent_inf_eq_unipotentRadicalOfPoints_ofHopfIdeal (J : Ideal 
       (ClosedSubgroupScheme.ofHopfIdeal k A J).pointsSubgroup (baseSpec k)).comap
         (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom = killSubgroup (k := k) S := by
     ext g
-    rw [Subgroup.mem_comap, mem_killSubgroup_iff, hSsup, killsIdeal_sup_iff, Subgroup.mem_inf,
+    rw [Subgroup.mem_comap, mem_killSubgroup_iff, hSsup, CommutingCocharacters.killsIdeal_sup_iff, Subgroup.mem_inf,
       MulEquiv.coe_toMonoidHom, ← killsIdeal_parabolic_iff_mem]
     exact and_congr_right fun _ => mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal J g
   have hV : vanishingIdeal k A ((dynamicParabolic k A c ⊓
@@ -316,7 +316,7 @@ theorem dynamicUnipotent_inf_eq_unipotentRadicalOfPoints_ofHopfIdeal (J : Ideal 
   ext p
   obtain ⟨g, rfl⟩ := (Spec.mapMulEquiv (R := k) (S := A) (T := k)).surjective p
   rw [mem_unipotentRadicalOfPoints_iff, mem_unipotentRadicalOf_iff_of_eq _ S hV, hRU,
-    killsIdeal_sup_iff, Subgroup.mem_inf, ← killsIdeal_unipotent_iff_mem]
+    CommutingCocharacters.killsIdeal_sup_iff, Subgroup.mem_inf, ← killsIdeal_unipotent_iff_mem]
   exact and_congr_right fun _ => mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal J g
 
 /-- **`P_c(K) = P_c(G) ∩ K`, on points.**  Let `K = Spec (A ⧸ J)` and let `c'` be the restriction

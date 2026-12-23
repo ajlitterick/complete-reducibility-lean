@@ -101,7 +101,7 @@ theorem isGIrreducible_centraliser_maxTorus_iff [IsDomain A] (hred : IsReductive
   rw [eq_top_iff]
   intro y _
   obtain ⟨y, rfl⟩ := (Spec.mapMulEquiv (R := k) (S := A ⧸ J) (T := k)).surjective y
-  rw [mem_dynamicParabolic_mapMulEquiv_iff, ← parSubgroup_cocharConj_of_mem (mem_parSubgroup_of_mem_uniSubgroup hu)]
+  rw [mem_dynamicParabolic_mapMulEquiv_iff, ← WeightFiltration.parSubgroup_cocharConj_of_mem (mem_parSubgroup_of_mem_uniSubgroup hu)]
   exact leviSubgroup_le_parSubgroup e₀ k (hcent y)
 
 variable (k A) in

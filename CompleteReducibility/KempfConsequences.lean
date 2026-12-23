@@ -179,7 +179,7 @@ lemma mem_parSubgroup_of_mem_uniSubgroup {c : Cocharacter k (Spec[k] A)} {u : Wi
 omit [Algebra.FiniteType k A] [IsDomain A] in
 lemma eq_one_of_par_neg {c : Cocharacter k (Spec[k] A)} {x : WithConv (A →ₐ[k] k)} (h : x ∈ parSubgroup k k c)
     (h' : x ∈ uniSubgroup k k c.neg) : x = 1 := by
-  have h1 := mem_leviSubgroup_of_mem_parSubgroup_neg c h (mem_parSubgroup_of_mem_uniSubgroup h')
+  have h1 := mem_leviSubgroup_of_mem_parSubgroup_of_neg c h (mem_parSubgroup_of_mem_uniSubgroup h')
   exact eq_one_of_mem_leviSubgroup_of_mem_uniSubgroup c.neg (by rw [leviSubgroup_neg]; exact h1) h'
 
 /-- A connected unipotent closed subgroup which is `G`-completely reducible is trivial. -/

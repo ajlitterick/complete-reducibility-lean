@@ -535,7 +535,7 @@ lemma eigChar_charTwist (σ : A →ₐc[k] A) (hσT : ∀ a ∈ I_T, σ a ∈ I_
     {ξ : CharLattice k I_T} (hξ : EigChar I_B I_T ξ) :
     EigChar I_B I_T (charTwist I_T σ hσT ξ) := by
   obtain ⟨m, τ, w, hw, hstab, hf⟩ := hξ
-  obtain ⟨τ', hτ'⟩ := exists_twist_comodule τ σ
+  obtain ⟨τ', hτ'⟩ := exists_twistComodule σ τ
   refine ⟨m, τ', w, hw, ?_, ?_⟩
   · rintro g ⟨c, hc, hg⟩
     rw [hτ'] at hg

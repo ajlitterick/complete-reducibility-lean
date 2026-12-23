@@ -133,7 +133,7 @@ theorem existsUnique_killsIdeal_inv_mul_rootPt_inv_mul
   have hneg : ∀ x : WithConv (A →ₐ[k] k), KillsIdeal k A (rootSubgroupIdeal I hT (-α)) x →
       KillsIdeal k A (J ⊔ dynamicParabolicIdeal k A μ) x → x = 1 := by
     intro x hx hxB
-    have hμn := cocharFactorsThrough_neg I hμ
+    have hμn := CocharFactorsThrough.neg I hμ
     have hposn : 0 < cocharLatticeOf I μ.neg hμn (-α) := by
       rw [cocharLatticeOf_neg, map_neg, neg_neg]; exact hpos
     rw [← rootSubgroupIdealOf_eq_rootSubgroupIdeal I hred hT hα' μ.neg hμn hposn] at hx
@@ -336,7 +336,7 @@ theorem rankOne_bruhat (hred : IsReductive k (Spec[k] A))
       (hμ : CocharFactorsThrough I μ), dynamicLeviIdeal k A μ = I ∧
         0 < cocharLatticeOf I μ hμ α := by
     rcases lt_or_gt_of_ne hcα with h | h
-    · refine ⟨c.neg, cocharFactorsThrough_neg I hc, hreg _ (cocharFactorsThrough_neg I hc)
+    · refine ⟨c.neg, CocharFactorsThrough.neg I hc, hreg _ (CocharFactorsThrough.neg I hc)
         fun β hβ => ?_, ?_⟩
       · rw [cocharLatticeOf_neg I c hc, hcy, neg_ne_zero]; exact hy β hβ
       · rw [cocharLatticeOf_neg I c hc]; linarith

@@ -5,6 +5,7 @@ Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.Levi.LeviConjugacy
 import AlgGroups.Structure.Dynamic.ParabolicLeviStatements
+import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
 
 /-!
 # Lemma 6.2 of Bate–Martin–Röhrle, parts (i) and (iii), and half of (ii)
@@ -209,20 +210,6 @@ section Tori
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
-/-- A cocharacter factors through the identity component. -/
-lemma cocharFactorsThrough_identityComponentIdeal_of_mem [Algebra.FiniteType k A]
-    (c : Cocharacter k (Spec[k] A)) :
-    CocharFactorsThrough (identityComponentIdeal k A) c := by
-  have _ : (RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom).IsHopfIdeal k :=
-    isHopfIdeal_ker_bialgHom (cocharBialgHom c)
-  have _ : (RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom).IsPrime := RingHom.ker_isPrime _
-  intro a ha
-  have h := identityComponentIdeal_le_of_isPrime (k := k)
-    (RingHom.ker (cocharBialgHom c).toAlgHom.toRingHom) ha
-  rw [← cocharBialgHom_toAlgHom c]
-  exact h
-
-
 omit [IsAlgClosed k] in
 lemma dynamicLeviIdeal_cocharRestrict_le_map (J : Ideal A) [J.IsHopfIdeal k]
     (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough J c) :
@@ -245,7 +232,7 @@ lemma cocharFactorsThrough_of_dynamicLeviIdeal_le_of_commute [Algebra.FiniteType
   have _ := hT.isDomain
   have hprime : I.IsPrime := (Ideal.Quotient.isDomain_iff_prime I).mp hT.isDomain
   have hJI : identityComponentIdeal k A ≤ I := identityComponentIdeal_le_of_isPrime I
-  have hc₀ := cocharFactorsThrough_identityComponentIdeal_of_mem c
+  have hc₀ := cocharFactorsThrough_identityComponentIdeal' c
   have hT' := hT.map_mk (identityComponentIdeal k A) hJI
   have hle' : dynamicLeviIdeal k (A ⧸ identityComponentIdeal k A)
       (cocharRestrict (identityComponentIdeal k A) c hc₀) ≤

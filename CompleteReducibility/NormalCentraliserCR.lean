@@ -103,7 +103,7 @@ theorem exists_uniSubgroup_commute_conj_le_leviSubgroup {C : Type u} [CommRing C
   let p : A →ₐc[k] (A ⧸ J) := Bialgebra.Quotient.mkBialgHom (R := k) J
   have hp : Function.Surjective p := Ideal.Quotient.mk_surjective
   have hmem : ∀ x : WithConv (A →ₐ[k] k), x ∈ Subgroup.centralizer (X : Set _) → KillsIdeal k A J x := fun x hx a ha => (mem_vanishingIdeal_iff k A _ a).1 ha x hx
-  let g : (A ⧸ J) →ₐc[k] C := quotLiftBialgHom J f fun a ha => eq_zero_of_forall_ofConv_of_isReduced fun s => hmem _ (hX s) a ha
+  let g : (A ⧸ J) →ₐc[k] C := quotLiftBialgHom J f fun a ha => eq_zero_of_forall_ofConv fun s => hmem _ (hX s) a ha
   have hg : ∀ s, kPointsPullHom (k := k) p (kPointsPullHom (k := k) g s) = kPointsPullHom (k := k) f s := fun s => rfl
   have hcJ : CocharFactorsThrough J c := (cocharFactorsThrough_iff_forall_cocharEval J c).2 fun t => hmem _ (Subgroup.mem_centralizer_iff.2 fun x hx =>
     ((mem_leviSubgroup_iff_commute c x).1 (hXc hx) t).symm)
@@ -147,7 +147,7 @@ theorem exists_conj_le_leviSubgroup_of_cochar_normalises [_root_.IsReduced A] (K
     ((cocharFactorsThrough_iff_forall_cocharEval K d).mpr fun t => (mem_killSubgroup_iff _ _).mp (hd t))
     fun x hx => (hpar x (hXN x hx)).mpr (hXc hx)
   have huN : u ∈ killSubgroup (k := k) K := (mem_killSubgroup_iff _ _).mpr huK
-  have huP : u ∈ parSubgroup k k c := (hpar u huN).mp (uni_le_par _ hu)
+  have huP : u ∈ parSubgroup k k c := (hpar u huN).mp (mem_parSubgroup_of_mem_uniSubgroup hu)
   obtain ⟨l, v, hl, hv, hlv⟩ := exists_levi_mul_unipotent c ((killsIdeal_parabolic_iff k _).mpr (inv_mem huP))
   rw [killsIdeal_levi_iff] at hl
   rw [killsIdeal_unipotent_iff] at hv
@@ -247,7 +247,7 @@ private theorem normalCentraliser_iff_aux (J : Ideal A) [J.IsHopfIdeal k] [_root
       exact ((mem_leviSubgroup_iff_commute δ _).1 (hδS s) t).symm
     have hYδ : Y ≤ parSubgroup k k δ := fun y hy => by
       rw [hδ, mem_par_conj, inv_inv]
-      exact mul_mem (mul_mem (uni_le_par γ hp) (hγ (Subgroup.mem_sup_left hy))) (inv_mem (uni_le_par γ hp))
+      exact mul_mem (mul_mem (mem_parSubgroup_of_mem_uniSubgroup hp) (hγ (Subgroup.mem_sup_left hy))) (inv_mem (mem_parSubgroup_of_mem_uniSubgroup hp))
     obtain ⟨v, hv, hvY⟩ := exists_conj_le_leviSubgroup_of_cochar_normalises J hH δ
       (fun t x hx => (mem_killSubgroup_iff _ _).2 ((hkJ _).1 (conj_mem_killSubgroup_closureIdentityIdeal (conj_mem_normalCentraliser K hK f (hδC t))
         ((hkJ x).2 ((mem_killSubgroup_iff _ _).1 hx))))) X hX hYδ
@@ -272,7 +272,7 @@ private theorem normalCentraliser_iff_aux (J : Ideal A) [J.IsHopfIdeal k] [_root
     have huX' : ∀ y ∈ Y, u * y * u⁻¹ ∈ leviSubgroup k k c := fun y hy => by have := huX₀ y hy; rwa [inv_inv] at this
     -- `d = u⁻¹ c u` centralises `X`
     set d := cocharConj u⁻¹ c with hd
-    have huP := uni_le_par c hu
+    have huP := mem_parSubgroup_of_mem_uniSubgroup hu
     obtain ⟨v, hv, hvX, hvS⟩ := exists_uniSubgroup_commute_conj_le_leviSubgroup hC f (X := Y)
       (fun s => Subgroup.mem_centralizer_iff.2 fun y hy => (hcomm y (hJΓ y (hYJ y hy)) s).eq) d
       (fun y hy => by rw [hd, mem_levi_conj, inv_inv]; exact huX' y hy)

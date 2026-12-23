@@ -70,19 +70,6 @@ section DedekindAndDiagSubgroups
 
 variable {k : Type u} [Field k]
 
-/-- Helper: every nonzero vector in a vector space over a field admits a linear functional not
-vanishing on it. -/
-private lemma exists_linearMap_ne_zero {V : Type*} [AddCommGroup V] [Module k V]
-    {v : V} (hv : v ≠ 0) : ∃ φ : V →ₗ[k] k, φ v ≠ 0 := by
-  classical
-  let b := Module.Basis.ofVectorSpace k V
-  have hne : b.repr v ≠ 0 := fun h => hv (b.repr.injective (h.trans (map_zero _).symm))
-  obtain ⟨i, hi⟩ : ∃ i, b.repr v i ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    exact hne (Finsupp.ext hall)
-  exact ⟨b.coord i, hi⟩
-
 /-- Helper: every `AddMonoidHom` `f : M →+ Q` induces a bialgebra homomorphism
 `DiagHopf R M →ₐc[R] DiagHopf R Q`. -/
 noncomputable def diagMapBialgHom (R : Type u) [CommRing R] {M Q : Type u}
@@ -782,7 +769,6 @@ theorem isTorus_iff_isSplitTorus_of_isAlgClosed {k : Type u} [Field k] [IsAlgClo
     have : IsMonHom e.hom := he
     let e_back : baseChange g (geom k G) ≅ G := baseChangePairIso f g hgf hfg G
     have : IsMonHom e_back.hom := isMonHom_baseChangePairIso f g hgf hfg G
-    have : IsMonHom e_back.inv := isMonHom_iso_inv e_back
     let e_bc : baseChange g (geom k G) ≅ baseChange g (SplitTorus L r) :=
       (Over.pullback g).mapIso e
     have : IsMonHom e_bc.hom := instIsMonHomBaseChangeHom g e.hom

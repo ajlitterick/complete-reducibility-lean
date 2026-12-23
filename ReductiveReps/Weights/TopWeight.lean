@@ -114,7 +114,7 @@ theorem IsTop.apply_eq_zero [FiniteDimensional k V] (hρ : IsRational ρ) {y : C
     · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hz
       exact h.rootPt_apply hred hT hρ _ (hαs i).2 hv _
   have hfu : ∀ w, f (ρ u w) = f w := by
-    have hc' := cocharFactorsThrough_neg I hc
+    have hc' := CocharFactorsThrough.neg I hc
     obtain ⟨N, αs, hαs, hinj, hall⟩ := exists_posRootFamily I hT c.neg hc'
     obtain ⟨a, ha, -⟩ := existsUnique_prodPt_eq I hred hT c.neg hc' αs hαs hinj hall u hu
     rw [← ha]

@@ -257,13 +257,6 @@ theorem complementPoints_le_leviSubgroup (C : GroupRootComponent I hred hT)
   (killsIdeal_levi_iff k m).mp ((killsIdeal_dynamicLeviIdeal_iff_commute c m).mpr fun lam =>
     commute_of_mem_simpleFactorPoints_of_mem_complementPoints I hred hT (hc lam) hm)
 
-omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
-/-- `L_G(c)(k) ≤ P_G(c)(k)`. -/
-lemma leviSubgroup_le_parSubgroup_kPoints (c : Cocharacter k (Spec[k] A)) :
-    leviSubgroup k k c ≤ parSubgroup k k c :=
-  fun g hg => (mem_parSubgroup_iff k k c g).mpr fun a n hn =>
-    (mem_leviSubgroup_iff k k c g).mp hg a n hn.ne
-
 /-- **Parabolic subgroups**: for a cocharacter `c` with values in `H_C`,
 `p_C(φ⁻¹K) ≤ P_G(c)` implies `K ≤ P_G(c)`. -/
 theorem le_parSubgroup_of_projectionImage_le (C : GroupRootComponent I hred hT)
@@ -272,7 +265,7 @@ theorem le_parSubgroup_of_projectionImage_le (C : GroupRootComponent I hred hT)
     {K : Subgroup (WithConv (A →ₐ[k] k))} (h : projectionImage I hred hT C K ≤ parSubgroup k k c) :
     K ≤ parSubgroup k k c :=
   (le_projectionImage_sup_complementPoints I hred hT C K).trans (sup_le h
-    ((complementPoints_le_leviSubgroup I hred hT C hc).trans (leviSubgroup_le_parSubgroup_kPoints c)))
+    ((complementPoints_le_leviSubgroup I hred hT C hc).trans (leviSubgroup_le_parSubgroup c k)))
 
 /-- **Parabolic subgroups (connected form)**: for `K` closed connected and `c` with values in
 `H_C`, `π_C(K) ≤ P_G(c)` implies `K ≤ P_G(c)`. -/
@@ -283,7 +276,7 @@ theorem le_parSubgroup_of_connectedProjection_le (C : GroupRootComponent I hred 
     (h : killSubgroup (k := k) (connectedProjection I hred hT C K) ≤ parSubgroup k k c) :
     K ≤ parSubgroup k k c :=
   (le_connectedProjection_sup_complementPoints I hred hT C hK).trans (sup_le h
-    ((complementPoints_le_leviSubgroup I hred hT C hc).trans (leviSubgroup_le_parSubgroup_kPoints c)))
+    ((complementPoints_le_leviSubgroup I hred hT C hc).trans (leviSubgroup_le_parSubgroup c k)))
 
 /-- **Irreducibility**: if `K` is irreducible for cocharacters valued in `L(k)` (every
 `P_G(c) ⊇ K` with `c` valued in `L` contains `L`), then `p_C(φ⁻¹K)` is irreducible for

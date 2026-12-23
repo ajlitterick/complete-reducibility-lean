@@ -6,6 +6,7 @@ Authors: Alastair Litterick
 import AlgGroups.Structure.RootSubgroups.CommutatorUnit
 import AlgGroups.Structure.RootSubgroups.SL2Triple
 import AlgGroups.Structure.Radical.CommutingProduct
+import AlgGroups.Structure.RootSubgroups.SL2Hom
 
 /-!
 # Root elements acting on root vectors
@@ -54,13 +55,6 @@ private lemma polyPt_ext {P Q : WithConv (A →ₐ[k] Polynomial k)}
   have h2 := congrArg (fun v : WithConv (A →ₐ[k] k) => v.ofConv a) (h b)
   simpa only [convPost_ofConv_apply, Polynomial.coe_aeval_eq_eval] using h2
 
-omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
-private lemma aeval_convPost_ofId (b : k) (g : WithConv (A →ₐ[k] k)) :
-    convPost k A (Polynomial.aeval b) (convPost k A (Algebra.ofId k (Polynomial k)) g) = g := by
-  apply WithConv.ofConv_injective
-  ext a
-  simp [convPost_ofConv_apply]
-
 omit [IsDomain (A ⧸ I)] in
 private lemma aeval_rootPtGen {ρ : CharLattice k I} (hρ : ρ ∈ rootSet I hT.isTorus) (b c : k) :
     convPost k A (Polynomial.aeval b) (rootPtGen I hred hT hρ (c • Polynomial.X : Polynomial k)) =
@@ -87,7 +81,7 @@ private lemma Ad_rootDer_of_conj {ρ σ : CharLattice k I} (hρ : ρ ∈ rootSet
         rootPtGen I hred hT hρ (Polynomial.X : Polynomial k) *
           convPost k A (Algebra.ofId k (Polynomial k)) g := by
     refine polyPt_ext fun b => ?_
-    simp only [map_mul, aeval_convPost_ofId, aeval_rootPtGen, aeval_rootPtGen_X]
+    simp only [map_mul, convPost_convPost_ofId, aeval_rootPtGen, aeval_rootPtGen_X]
     exact h b
   have hd := isDerAt_lcoeff_one (k := k)
   have hx : ∀ c : k, Polynomial.aeval (0 : k) (c • Polynomial.X : Polynomial k) = 0 := by simp
@@ -330,7 +324,8 @@ section Main
 variable {δ ρ : CharLattice k I}
 
 omit [IsDomain (A ⧸ I)] in
-private lemma exists_eq_smul_rootDer (hρ : ρ ∈ rootSet I hT.isTorus) {x : PointDerivation k A}
+/-- An element of the root space `𝔤_ρ` is a multiple of `rootDer`. -/
+lemma exists_eq_smul_rootDer (hρ : ρ ∈ rootSet I hT.isTorus) {x : PointDerivation k A}
     (hx : x ∈ pdWeightSpace I hT.isTorus ρ) : ∃ c : k, x = c • rootDer I hred hT hρ := by
   rw [pdWeightSpace_eq_span_rootDer I hred hT hρ] at hx
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hx

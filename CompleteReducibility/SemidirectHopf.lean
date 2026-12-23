@@ -5,6 +5,7 @@ Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.FixedPoints.LinearlyReductive
 import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
+import AlgGroups.Structure.SimpleFactors.CentralProduct
 
 /-!
 # Semidirect products of affine algebraic groups
@@ -34,13 +35,6 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 
 section Points
 
-/-- Algebra maps into a reduced algebra of finite type are determined by the `k`-points. -/
-theorem algHom_ext_of_forall_points {E F : Type u} [CommRing E] [Algebra k E] [CommRing F] [Algebra k F] [Algebra.FiniteType k F] [_root_.IsReduced F]
-    {f g : E →ₐ[k] F} (h : ∀ p : F →ₐ[k] k, p.comp f = p.comp g) : f = g := by
-  apply AlgHom.ext; intro a
-  rw [← sub_eq_zero]
-  exact (isNilpotent_of_forall_algHom_eq_zero (k := k) fun p => by rw [map_sub, sub_eq_zero]; exact AlgHom.congr_fun (h p) a).eq_zero
-
 omit [IsAlgClosed k] in
 /-- The points of a tensor product are pairs of points. -/
 lemma exists_lift_eq {E F : Type u} [CommRing E] [Algebra k E] [CommRing F] [Algebra k F] (h : E ⊗[k] F →ₐ[k] k) :
@@ -66,7 +60,7 @@ noncomputable abbrev bialgebraOfPoints (Δ : E →ₐ[k] E ⊗[k] E) (ε : E →
   have _ : Algebra.FiniteType k (E ⊗[k] k) := algebraFiniteType_tensorProduct (k := k)
   have _ : _root_.IsReduced (E ⊗[k] k) := isReduced_tensorProduct_of_isAlgClosed
   Bialgebra.ofAlgHom Δ ε
-    (algHom_ext_of_forall_points fun h => by
+    (algHom_ext_of_points fun h => by
       obtain ⟨p, h', rfl⟩ := exists_lift_eq h
       obtain ⟨q, r, rfl⟩ := exists_lift_eq h'
       have h1 : ((Algebra.TensorProduct.lift p (Algebra.TensorProduct.lift q r fun _ _ => Commute.all _ _) fun _ _ => Commute.all _ _).comp
@@ -90,7 +84,7 @@ noncomputable abbrev bialgebraOfPoints (Δ : E →ₐ[k] E ⊗[k] E) (ε : E →
         simp [ptMul]
       rw [← AlgHom.comp_assoc, ← AlgHom.comp_assoc, h1, ← AlgHom.comp_assoc, h3]
       exact hassoc p q r)
-    (algHom_ext_of_forall_points fun h => by
+    (algHom_ext_of_points fun h => by
       obtain ⟨e, p, rfl⟩ := exists_lift_eq h
       obtain rfl : e = AlgHom.id k k := Subsingleton.elim _ _
       have h1 : (Algebra.TensorProduct.lift (AlgHom.id k k) p fun _ _ => Commute.all _ _).comp (Algebra.TensorProduct.map ε (.id k E)) =
@@ -102,7 +96,7 @@ noncomputable abbrev bialgebraOfPoints (Δ : E →ₐ[k] E ⊗[k] E) (ε : E →
       refine (hone p).trans ?_
       ext a
       simp)
-    (algHom_ext_of_forall_points fun h => by
+    (algHom_ext_of_points fun h => by
       obtain ⟨p, e, rfl⟩ := exists_lift_eq h
       obtain rfl : e = AlgHom.id k k := Subsingleton.elim _ _
       have h1 : (Algebra.TensorProduct.lift p (AlgHom.id k k) fun _ _ => Commute.all _ _).comp (Algebra.TensorProduct.map (.id k E) ε) =
@@ -121,7 +115,7 @@ noncomputable abbrev hopfAlgebraOfPoints (Δ : E →ₐ[k] E ⊗[k] E) (ε : E �
     (hinv : ∀ p : E →ₐ[k] k, ptMul Δ (p.comp σ) p = ε) (hinv' : ∀ p : E →ₐ[k] k, ptMul Δ p (p.comp σ) = ε) : HopfAlgebra k E :=
   letI := bialgebraOfPoints Δ ε hassoc hone hone'
   HopfAlgebra.ofAlgHom σ
-    (algHom_ext_of_forall_points fun p => by
+    (algHom_ext_of_points fun p => by
       rw [← AlgHom.comp_assoc]
       have h1 : p.comp (Algebra.TensorProduct.lift σ (.id k E) fun _ => Commute.all _) = Algebra.TensorProduct.lift (p.comp σ) p fun _ _ => Commute.all _ _ := by
         apply Algebra.TensorProduct.ext'
@@ -132,7 +126,7 @@ noncomputable abbrev hopfAlgebraOfPoints (Δ : E →ₐ[k] E ⊗[k] E) (ε : E �
       ext a
       change ε a = p (algebraMap k E (ε a))
       rw [AlgHom.commutes]; rfl)
-    (algHom_ext_of_forall_points fun p => by
+    (algHom_ext_of_points fun p => by
       rw [← AlgHom.comp_assoc]
       have h1 : p.comp (Algebra.TensorProduct.lift (.id k E) σ fun _ _ => Commute.all _ _) = Algebra.TensorProduct.lift p (p.comp σ) fun _ _ => Commute.all _ _ := by
         apply Algebra.TensorProduct.ext'

@@ -469,13 +469,13 @@ theorem exists_le_parSubgroup_of_fixed_two_root {α β : CharLattice k I}
   have hQP : Subgroup.closure S ≤ parSubgroup k k a := by
     rw [Subgroup.closure_le]
     rintro x ((hx | ⟨t, rfl⟩) | ⟨γ, hγ, t, rfl⟩)
-    · refine leviSubgroup_le_parSubgroup_kPoints a ((killsIdeal_levi_iff k x).mp
+    · refine leviSubgroup_le_parSubgroup a k ((killsIdeal_levi_iff k x).mp
         ((killsIdeal_dynamicLeviIdeal_iff_commute a x).mpr fun lam => ?_))
       exact Eq.symm <| mul_comm_of_mem_killSubgroup_torus I hT.isTorus
         (s := x) (t := cocharEval (k := k) a lam) hx
         ((mem_killSubgroup_iff I _).mpr (cocharEval_kills I a ha lam))
     · exact rootPt_mem_parSubgroup_of_pos I hred hT hα ha (by rw [haα, hαα]; norm_num) t
-    · exact leviSubgroup_le_parSubgroup_kPoints a
+    · exact leviSubgroup_le_parSubgroup a k
         (rootPt_mem_leviSubgroup_of_eq_zero I hred hT γ.2 ha (hΨ0 γ hγ) t)
   -- an element of `Γ` fixing a nonzero vector of `W₂` lies in `P_G(a)`
   have key : ∀ g ∈ Γ, ∀ x ∈ W₂, x ≠ 0 → Ad g x = x → g ∈ parSubgroup k k a := by

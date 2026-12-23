@@ -5,6 +5,7 @@ Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.Isogeny.Cocharacters
 import AlgGroups.Structure.RootDatum.DimRootBound
+import AlgGroups.Structure.Subgroups.RankTwoSubgroup
 
 /-!
 # Isogenies which are surjective on the root spaces
@@ -143,39 +144,6 @@ theorem algDim_eq_of_finite_ker (hf : Function.Injective f) (hfin : ((kPointsPul
     exact p.commutes _
   · refine Ideal.Quotient.algHom_ext _ (AlgHom.ext fun a => ?_)
     exact AlgHom.congr_fun (congrArg WithConv.ofConv (congrArg Subtype.val h)) a
-
-/-- `dim G ≤ dim T + |Φ(G, T)|` for `G` connected reductive. -/
-theorem algDim_le_add_ncard_rootSet (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hred : IsReductive k (Spec[k] A))
-    (hT : IsMaxTorusIdeal k A I) : algDim A ≤ algDim (A ⧸ I) + (rootSet I hT.isTorus).ncard := by
-  classical
-  have hfin := finite_rootSet I hT.isTorus
-  have : Module.Finite k (PointDerivation k A) := inferInstance
-  have htop : (⊤ : Submodule k (PointDerivation k A)) ≤ pdWeightSpace I hT.isTorus 0 ⊔ hfin.toFinset.sup (fun α => pdWeightSpace I hT.isTorus α) := by
-    rw [← iSup_pdWeightSpace I hT.isTorus]
-    refine iSup_le fun α => ?_
-    by_cases h0 : α = 0
-    · subst h0; exact le_sup_left
-    by_cases hb : pdWeightSpace I hT.isTorus α = ⊥
-    · rw [hb]; exact bot_le
-    · exact le_sup_of_le_right (Finset.le_sup (f := fun α => pdWeightSpace I hT.isTorus α) (hfin.mem_toFinset.mpr ⟨h0, hb⟩))
-  have h1 : ∀ s : Finset (CharLattice k I), Module.finrank k ↥(s.sup (fun α => pdWeightSpace I hT.isTorus α)) ≤
-      ∑ α ∈ s, Module.finrank k (pdWeightSpace I hT.isTorus α) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert a s ha ih =>
-      rw [Finset.sup_insert, Finset.sum_insert ha]
-      exact (Submodule.finrank_add_le_finrank_add_finrank _ _).trans (by omega)
-  have h2 : ∑ α ∈ hfin.toFinset, Module.finrank k (pdWeightSpace I hT.isTorus α) = (rootSet I hT.isTorus).ncard := by
-    rw [Set.ncard_eq_toFinset_card _ hfin, Finset.card_eq_sum_ones]
-    exact Finset.sum_congr rfl fun α hα => finrank_pdWeightSpace_eq_one_of_mem_rootSet I hred hT α (hfin.mem_toFinset.mp hα)
-  have h0 : Module.finrank k (pdWeightSpace I hT.isTorus 0) = algDim (A ⧸ I) := by
-    rw [pdWeightSpace_zero_of_isReductive I hred hT, ← algDim_eq_finrank_pointDerivation (k := k) (A := A ⧸ I), (pointDerivationQuotEquiv (k := k) I).finrank_eq]
-  have h3 := Submodule.finrank_mono htop
-  rw [finrank_top, algDim_eq_finrank_pointDerivation (k := k) (A := A)] at h3
-  have h4 := Submodule.finrank_add_le_finrank_add_finrank (pdWeightSpace I hT.isTorus 0) (hfin.toFinset.sup (fun α => pdWeightSpace I hT.isTorus α))
-  have h5 := h1 hfin.toFinset
-  omega
 
 /-! ### Spans of the roots and of the coroots of a semisimple group -/
 

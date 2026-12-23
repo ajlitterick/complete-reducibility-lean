@@ -175,7 +175,7 @@ theorem torusVal_sq_root {n : normaliserPoints k I} (hn : ActsAsNeg n) {α : Cha
   rw [h6, h7, e2] at e1
   -- compare the components in `U_{-α}` modulo the parabolic subgroup
   let P := parSubgroup k k γ
-  have hTP : ∀ r : kˣ, cocharEval γ r ∈ P := fun r => leviSubgroup_le_parSubgroup_kPoints γ (mem_leviSubgroup_cocharEval γ r)
+  have hTP : ∀ r : kˣ, cocharEval γ r ∈ P := fun r => leviSubgroup_le_parSubgroup γ k (mem_leviSubgroup_cocharEval γ r)
   have hUP : ∀ s, rootPt I hred hT hα s ∈ P := fun s => rootPt_mem_parSubgroup_of_pos I hred hT hα hγ (by omega) s
   have h8 : ∀ s s' : k, ∀ x ∈ P, ∀ x' ∈ P, rootPt I hred hT hα' s * x = rootPt I hred hT hα' s' * x' → s = s' := fun s s' x hx x' hx' h => by
     have h9 : rootPt I hred hT hα' (-s' + s) = x' * x⁻¹ := by

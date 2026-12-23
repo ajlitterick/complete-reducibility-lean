@@ -73,7 +73,7 @@ theorem NonDescendingWitness.comp_of_isGHereditaryHom {A B C : Type u} [CommRing
     exact ⟨a, rfl⟩
   · have hX' := isConnectedClosedPoints_map_pullHom_of_surjective g hgs X hX
     have := (hf.2.2 _ hX').1 hB
-    rw [kPointsPullHom_comp', ← Subgroup.map_map]
+    rw [kPointsPullHom_comp, ← Subgroup.map_map]
     exact this
 
 
@@ -99,7 +99,7 @@ lemma imagePoints_comp_mk_top {A C : Type u} [CommRing A] [HopfAlgebra k A] [Com
     imagePoints k ((Bialgebra.Quotient.mkBialgHom (R := k) J).comp g) ⊤ =
       imagePoints k g (killSubgroup (k := k) J) := by
   unfold imagePoints
-  rw [kPointsPullHom_comp', ← Subgroup.map_map, map_top_pull_mk_eq_killSubgroup]
+  rw [kPointsPullHom_comp, ← Subgroup.map_map, map_top_pull_mk_eq_killSubgroup]
 
 end GroupScheme
 end AlgebraicGeometry

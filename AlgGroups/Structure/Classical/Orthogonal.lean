@@ -143,13 +143,10 @@ end D2
 section B
 variable {l : Type} [Fintype l] [DecidableEq l] {k : Type*} [Field k]
 
-lemma qB_eq (x : Option (l ⊕ l) → k) :
-    qB l k x = x none ^ 2 + qD l k (fun a => x (some a)) := qB_apply_eq_qD l k x
-
 lemma qB_add_single_none_some (v : Option (l ⊕ l) → k) (α : k) (c : l ⊕ l) (β : k) :
     qB l k (v + Pi.single none α + Pi.single (some c) β) =
       (v none + α) ^ 2 + qD l k (fun a => v (some a)) + β * v (some c.swap) := by
-  rw [qB_eq]
+  rw [ClassicalForms.qB_apply_eq_qD]
   have h : (fun a => (v + Pi.single none α + Pi.single (some c) β : Option (l ⊕ l) → k) (some a)) =
       (fun a => v (some a)) + Pi.single c β := by
     funext a
@@ -160,7 +157,7 @@ lemma qB_add_single_none_some (v : Option (l ⊕ l) → k) (α : k) (c : l ⊕ l
 
 lemma qB_add_single_some (v : Option (l ⊕ l) → k) (a : l ⊕ l) (c : k) :
     qB l k (v + Pi.single (some a) c) = qB l k v + c * v (some a.swap) := by
-  rw [qB_eq, qB_eq]
+  rw [ClassicalForms.qB_apply_eq_qD, ClassicalForms.qB_apply_eq_qD]
   have h : (fun x => (v + Pi.single (some a) c : Option (l ⊕ l) → k) (some x)) =
       (fun x => v (some x)) + Pi.single a c := by
     funext x
@@ -282,7 +279,7 @@ theorem isCurveIn_oGroup_rootBs (c : l ⊕ l) :
   change qB l k ((1 + t • rootBsN c + t ^ 2 • rootBsM c :
     Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) k).mulVec v) = _
   rw [mulVec_rootBs_curve, qB_add_single_none_some]
-  simp only [qB_eq]
+  simp only [ClassicalForms.qB_apply_eq_qD]
   ring
 
 end B
@@ -426,7 +423,7 @@ lemma mem_oGroup_qB_of_diagonal {l : Type} [Fintype l] [DecidableEq l] {K : Type
     g ∈ oGroup K (Option (l ⊕ l)) (qB l K) := by
   rw [mem_oGroup_iff]
   intro v
-  rw [mulVec_of_diag _ hoff, qB_eq, qB_eq]
+  rw [mulVec_of_diag _ hoff, ClassicalForms.qB_apply_eq_qD, ClassicalForms.qB_apply_eq_qD]
   show ((g : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) K) none none * v none) ^ 2 +
     qD l K (fun a => (g : Matrix (Option (l ⊕ l)) (Option (l ⊕ l)) K) (some a) (some a) *
       v (some a)) = _

@@ -63,7 +63,7 @@ include hT hc in
 /-- `n T n⁻¹ ≤ B`. -/
 private lemma conj_torus_mem {t : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A I t) (n : normaliserPoints k I) :
     n.1 * t * n.1⁻¹ ∈ parSubgroup k k c :=
-  leviSubgroup_le_parSubgroup_kPoints c (mem_leviSubgroup_of_torus I hT hc _ ((mem_normaliserPoints_iff I n.1).1 n.2 t ht).1)
+  leviSubgroup_le_parSubgroup c k (mem_leviSubgroup_of_torus I hT hc _ ((mem_normaliserPoints_iff I n.1).1 n.2 t ht).1)
 
 /-- `B = B' U_α` with `n_α B' n_α⁻¹ ≤ B`, for `α` simple and `n_α` representing `s_α`. -/
 private lemma exists_simple_decomp (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c hc)) {α : CharLattice k I}
@@ -192,7 +192,7 @@ theorem exists_bruhat (hreg : IsRegularCochar I hT.isTorus (cocharLatticeOf I c 
     rintro b hb _ ⟨b₁, hb₁, m, hm, b₂, hb₂, rfl⟩
     exact ⟨_, mul_mem hb hb₁, m, hm, b₂, hb₂, by group⟩
   have hTB : ∀ t, KillsIdeal k A I t → t ∈ parSubgroup k k c := fun t ht =>
-    leviSubgroup_le_parSubgroup_kPoints c (mem_leviSubgroup_of_torus I hT hc t ht)
+    leviSubgroup_le_parSubgroup c k (mem_leviSubgroup_of_torus I hT hc t ht)
   -- `N_G(T)` preserves `B N_G(T) B`
   have hW : ∀ w : WeylGroup k I, ∀ n : normaliserPoints k I, (QuotientGroup.mk n : WeylGroup k I) = w → ∀ g, R g → R (n.1 * g) := by
     intro w

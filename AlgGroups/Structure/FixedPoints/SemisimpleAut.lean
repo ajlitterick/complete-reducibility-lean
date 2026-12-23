@@ -7,6 +7,7 @@ import AlgGroups.Structure.FixedPoints.TwistedCover
 import AlgGroups.Structure.Borel.NilpotentH1
 import AlgGroups.Structure.Tori.TorusCent
 import AlgGroups.Structure.RootDatum.Roots
+import AlgGroups.Structure.Borel.Regular
 
 /-!
 # Fixed points of semisimple automorphisms of reductive groups
@@ -618,12 +619,6 @@ lemma iterate_conj {G : Type*} [Group G] (y : G) (f : G → G)
     rw [Function.iterate_succ_apply', ih, hf, pow_succ']
     group
 
-lemma iterate_iff {G : Type*} (f : G → G) (P : G → Prop) (h : ∀ x, P (f x) ↔ P x) (j : ℕ)
-    (x : G) : P (f^[j] x) ↔ P x := by
-  induction j with
-  | zero => rfl
-  | succ j ih => rw [Function.iterate_succ_apply', h, ih]
-
 lemma iff_of_forward_of_iterate {G : Type*} (f : G → G) (P : G → Prop) (h : ∀ x, P x → P (f x))
     {n : ℕ} (hn : 0 < n) (hf : ∀ x, f^[n] x = x) (x : G) : P (f x) ↔ P x := by
   refine ⟨fun hx => ?_, h x⟩
@@ -870,26 +865,13 @@ lemma parabolic_levi_cocharTwist (τ : A ≃ₐc[k] A) {I_B I_T : Ideal A}
 
 
 omit [IsAlgClosed k] [IsDomain A] [Algebra.FiniteType k A] in
-lemma cocharLatticeOf_congr (I : Ideal A) [I.IsHopfIdeal k]
-    {c c' : Cocharacter k (Spec[k] A)} (h : c = c')
-    (hc : CocharFactorsThrough I c) (hc' : CocharFactorsThrough I c') :
-    cocharLatticeOf I c hc = cocharLatticeOf I c' hc' := by
-  subst h; rfl
-
-omit [IsAlgClosed k] [IsDomain A] [Algebra.FiniteType k A] in
-lemma cocharFactorsThrough_neg (I : Ideal A)
-    {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c) :
-    CocharFactorsThrough I c.neg := fun a ha => by
-  rw [cocharAlg_neg, AlgHom.comp_apply, hc a ha, map_zero]
-
-omit [IsAlgClosed k] [IsDomain A] [Algebra.FiniteType k A] in
 /-- The class of `-c` in `Y(T)` is the negative of the class of `c`. -/
 lemma cocharLatticeOf_neg (I : Ideal A) [I.IsHopfIdeal k]
     (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c)
     (α : CharLattice k I) :
-    cocharLatticeOf I c.neg (cocharFactorsThrough_neg I hc) α = -cocharLatticeOf I c hc α := by
+    cocharLatticeOf I c.neg (CocharFactorsThrough.neg I hc) α = -cocharLatticeOf I c hc α := by
   obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (Additive.toMul α).val
-  have h1 := cocharQuot_groupLike I c.neg (cocharFactorsThrough_neg I hc) (Additive.toMul α)
+  have h1 := cocharQuot_groupLike I c.neg (CocharFactorsThrough.neg I hc) (Additive.toMul α)
   have h2 := cocharQuot_groupLike I c hc (Additive.toMul α)
   rw [← ha, cocharQuot_mk] at h1 h2
   rw [cocharAlg_neg, AlgHom.comp_apply, h2, powAlgHom_neg_one_single] at h1
@@ -991,7 +973,7 @@ theorem fixedRegularCocharProperty_of_regularCocharProperty (hR : RegularCocharP
     have h3 := Finset.sum_range_succ (fun i => cocharLatticeOf I_T (cs i) (hcsF i) χ) m
     have h4 : cocharLatticeOf I_T (cs m) (hcsF m) χ = cocharLatticeOf I_T (cs 0) (hcsF 0) χ :=
       congrArg (fun y : CocharLattice k I_T => y χ)
-        (cocharLatticeOf_congr I_T hcs_m (hcsF m) (hcsF 0))
+        (cocharLatticeOf_eq_of_eq I_T hcs_m (hcsF m) (hcsF 0))
     linarith
   refine ⟨c', ?_, ?_, ?_, ?_⟩
   · apply AlgHom.ext; intro a
@@ -1006,7 +988,7 @@ theorem fixedRegularCocharProperty_of_regularCocharProperty (hR : RegularCocharP
       hc').mpr fun α hα => (hsign α hα).2.1.symm
   · have h1 : dynamicParabolicIdeal k A c'.neg = dynamicParabolicIdeal k A c.neg :=
       (dynamicParabolicIdeal_eq_dynamicParabolicIdeal_iff I_T hT.isTorus c'.neg c.neg
-        (cocharFactorsThrough_neg I_T hc') (cocharFactorsThrough_neg I_T (hcsF 0))).mpr
+        (CocharFactorsThrough.neg I_T hc') (CocharFactorsThrough.neg I_T (hcsF 0))).mpr
         fun α hα => by
           rw [cocharLatticeOf_neg, cocharLatticeOf_neg]
           exact (hsign α hα).2.2
@@ -1091,8 +1073,8 @@ theorem exists_stable_borel (hF : FixedRegularCocharProperty k A)
     rw [iterate_twist_twistedNorm s (ν * g) _ ht, hen]
   have hy'T : KillsIdeal k A I_T (twistedNorm s (ν * g) n) :=
     killsIdeal_maxTorus_of_normalises hF hT hB hle _
-      (fun x => by rw [← hiter]; exact iterate_iff _ (KillsIdeal k A I_B) htB n x)
-      (fun x => by rw [← hiter]; exact iterate_iff _ (KillsIdeal k A I_T) htT n x)
+      (fun x => by rw [← hiter]; exact Function.iterate_iff (P := KillsIdeal k A I_B) htB n x)
+      (fun x => by rw [← hiter]; exact Function.iterate_iff (P := KillsIdeal k A I_T) htT n x)
   obtain ⟨c, hc, hBc, hTc, -⟩ := hF I_T I_B hT hB hle τ n hn htB htT (fun x hx => by
     rw [hiter, mul_comm_of_killsIdeal_isTorus I_T hT.isTorus hy'T hx]; group)
   have hy'L : twistedNorm s (ν * g) n ∈ leviSubgroup k k c :=

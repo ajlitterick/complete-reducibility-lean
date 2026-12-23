@@ -294,7 +294,8 @@ private theorem semisimpleOfType_simpleFactor (b : (reductiveRootDatum I hred hT
       exact (killsIdeal_derivedIdeal_iff z).mpr hz _ ha
   exact .of_ideal_eq hK (.of_bialgEquiv (quotComapBialgEquiv K _).symm hder)
 
-private lemma isCanonical_simpleFactorType (b : (reductiveRootDatum I hred hT).Base)
+/-- The Dynkin type of a simple factor is canonical. -/
+lemma isCanonical_simpleFactorType (b : (reductiveRootDatum I hred hT).Base)
     (C : GroupRootComponent I hred hT) : (simpleFactorType I hred hT b C).IsCanonical := by
   have : Finite (rootSet I hT.isTorus) := finite_rootSet_subtype I hT
   obtain ⟨i, rfl⟩ := rootComp_surjective C

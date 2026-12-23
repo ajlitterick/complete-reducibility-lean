@@ -309,7 +309,7 @@ theorem isGCompletelyReducible_imagePoints_comp_iff {C : Type u} [CommRing C] [H
     IsGCompletelyReducible k B (imagePoints k (f.comp e.symm.toBialgHom) X) ↔
       IsGCompletelyReducible k A (imagePoints k f X) := by
   unfold imagePoints
-  rw [kPointsPullHom_comp', ← Subgroup.map_map]
+  rw [kPointsPullHom_comp, ← Subgroup.map_map]
   exact isGCompletelyReducible_map_kPointsPullHom_iff e.symm _
 
 /-- `G`-irreducibility version of `isGCompletelyReducible_imagePoints_comp_iff`. -/
@@ -318,7 +318,7 @@ theorem isGIrreducible_imagePoints_comp_iff {C : Type u} [CommRing C] [HopfAlgeb
     IsGIrreducible k B (imagePoints k (f.comp e.symm.toBialgHom) X) ↔
       IsGIrreducible k A (imagePoints k f X) := by
   unfold imagePoints
-  rw [kPointsPullHom_comp', ← Subgroup.map_map]
+  rw [kPointsPullHom_comp, ← Subgroup.map_map]
   exact isGIrreducible_map_kPointsPullHom_iff e.symm _
 
 end ClosedSubgroups

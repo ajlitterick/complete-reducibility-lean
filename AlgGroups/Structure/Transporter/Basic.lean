@@ -129,18 +129,13 @@ lemma killsIdeal_iff_le_ker (I : Ideal A) {T : Type u} [CommRing T] [Algebra k T
     (u : WithConv (A →ₐ[k] T)) : KillsIdeal k A I u ↔ I ≤ RingHom.ker (u.ofConv : A →+* T) :=
   Iff.rfl
 
-lemma killsIdeal_sup_iff (I I' : Ideal A) {T : Type u} [CommRing T] [Algebra k T]
-    (u : WithConv (A →ₐ[k] T)) :
-    KillsIdeal k A (I ⊔ I') u ↔ KillsIdeal k A I u ∧ KillsIdeal k A I' u := by
-  simp only [killsIdeal_iff_le_ker, sup_le_iff]
-
 /-- **Points of the transporter**: `u ∈ Z(T)` iff `u ∈ Q(T)` and `u⁻¹ j_T u j_T⁻¹ ∈ R(T)` for
 every `j ∈ J`. -/
 theorem killsIdeal_transporterIdeal_iff (I_Q I_R : Ideal A) (J : Set (WithConv (A →ₐ[k] k)))
     {T : Type u} [CommRing T] [Algebra k T] (u : WithConv (A →ₐ[k] T)) :
     KillsIdeal k A (transporterIdeal I_Q I_R J) u ↔
       KillsIdeal k A I_Q u ∧ ∀ j ∈ J, KillsIdeal k A I_R (u⁻¹ * ptT T j * u * (ptT T j)⁻¹) := by
-  rw [transporterIdeal, killsIdeal_sup_iff, killsIdeal_span_iff]
+  rw [transporterIdeal, CommutingCocharacters.killsIdeal_sup_iff, killsIdeal_span_iff]
   refine and_congr Iff.rfl ⟨fun h j hj f hf => ?_, fun h x hx => ?_⟩
   · rw [← transporterAlgHom_apply_eq]
     exact h _ ⟨j, hj, f, hf, rfl⟩

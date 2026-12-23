@@ -507,18 +507,6 @@ lemma mem_leviSubgroup_iff_commute (x : WithConv (A →ₐ[k] k)) :
     x ∈ leviSubgroup k k c ↔ ∀ s : kˣ, cocharEval (k := k) c s * x = x * cocharEval (k := k) c s := by
   rw [← killsIdeal_levi_iff, killsIdeal_dynamicLeviIdeal_iff_commute]
 
-omit [IsAlgClosed k] in
-/-- `P_c ∩ P_{-c} = L_c`. -/
-lemma mem_leviSubgroup_of_mem_parSubgroup_neg {x : WithConv (A →ₐ[k] k)} (h : x ∈ parSubgroup k k c) (h' : x ∈ parSubgroup k k c.neg) :
-    x ∈ leviSubgroup k k c := by
-  rw [mem_parSubgroup_iff] at h h'
-  rw [mem_leviSubgroup_iff]
-  intro a n hn
-  rcases lt_or_gt_of_ne hn with hn | hn
-  · exact h a n hn
-  · have := h' a (-n) (neg_neg_of_pos hn)
-    rwa [dynCoeff_neg, neg_neg] at this
-
 /-- If `x` commutes with `c` and `σ(t) = c(t)ᵐ d(t)`, then `x ∈ U_σ` iff `x ∈ U_d`. -/
 lemma mem_uniSubgroup_iff_of_commute {d σ : Cocharacter k (Spec[k] A)} {m : ℕ}
     (hσ : ∀ t : kˣ, cocharEval (k := k) σ t = cocharEval (k := k) c t ^ m * cocharEval (k := k) d t)
@@ -661,7 +649,7 @@ theorem isGCompletelyReducible_of_levi [IsDomain A] (hred : IsReductive k (Spec[
     have e2 : (u * h)⁻¹ * x * (u * h) = (u * h)⁻¹ * x * ((u * h)⁻¹)⁻¹ := by rw [inv_inv]
     rw [e2, hvp]; group
   have h5 : (m * w) * x * (m * w)⁻¹ ∈ leviSubgroup k k l := by
-    refine mem_leviSubgroup_of_mem_parSubgroup_neg l (mul_mem (mul_mem hp (hXl hx)) (inv_mem hp)) ?_
+    refine mem_leviSubgroup_of_mem_parSubgroup_of_neg l (mul_mem (mul_mem hp (hXl hx)) (inv_mem hp)) ?_
     rw [e1]
     exact mul_mem (mul_mem (inv_mem hvn) hzn) hvn
   have h6 := mul_mem (mul_mem (inv_mem hm) h5) hm

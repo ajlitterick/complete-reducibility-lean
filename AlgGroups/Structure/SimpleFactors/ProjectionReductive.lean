@@ -136,7 +136,7 @@ theorem isReductive_of_isIsogeny {D E : Type u} [CommRing D] [HopfAlgebra k D]
       (killsIdeal_conj_of_isNormal U hN g' hu)
     have : kPointsPullHom (k := k) f g' * kPointsPullHom (k := k) ψ e *
         (kPointsPullHom (k := k) f g')⁻¹ = kPointsPullHom (k := k) ψ e' := by
-      rw [← map_inv, kPointsPullHom_comp', MonoidHom.comp_apply, MonoidHom.comp_apply, he',
+      rw [← map_inv, kPointsPullHom_comp, MonoidHom.comp_apply, MonoidHom.comp_apply, he',
         map_mul, map_mul]
     rw [this]
     exact hpsi e'

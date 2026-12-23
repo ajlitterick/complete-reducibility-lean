@@ -152,7 +152,7 @@ lemma exists_point_of_pointDerivation {n : ℕ} (hn : 0 < n) (D : PointDerivatio
   have hbot : centraliserPtsIdeal (⊥ : Subgroup (WithConv (A →ₐ[k] k))) = ⊥ := by
     rw [centraliserPtsIdeal, Ideal.span_eq_bot]
     rintro x ⟨g, hg, a, rfl⟩
-    rw [Subgroup.mem_bot.1 hg, conjAlgEquiv_one', sub_self]
+    rw [Subgroup.mem_bot.1 hg, conjAlgEquiv_one, sub_self]
   have hdim := (algDim_cellFixed_eq_iff_isReduced c ⊥ hJ).2 (by rw [hbot, sup_bot_eq]; exact isReduced_dynamicUnipotent c)
   obtain ⟨φ, hφ, -, hφ0, hφn⟩ := LeadingTerm.exists_leadingTerm hJ hdim hn (D := D)
     ⟨fun g hg => by rw [Subgroup.mem_bot.1 hg, map_one]; rfl, fun a ha => (hDI a ha).1⟩

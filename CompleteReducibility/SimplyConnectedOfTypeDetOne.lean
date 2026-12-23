@@ -14,7 +14,7 @@ import AlgGroups.Structure.Tori.TorusIndependenceSemisimple
 Let `G = Spec A` be connected reductive of Dynkin type `t` (`IsConnectedReductiveOfType`). Then
 `[G, G] = Spec (A ⧸ derivedIdeal k A)` is semisimple of type `t` at some maximal torus
 (`exists_derived_isSemisimple_isOfDynkinType`), hence at every maximal torus
-(`isSemisimpleGroup_of_maxTorus`, `isOfDynkinType_of_maxTorus`). If the Cartan matrix of `t` is
+(`isSemisimpleGroup_of_maxTorus`, `isOfDynkinType_of_isMaxTorus`). If the Cartan matrix of `t` is
 unimodular (`t ∈ {G₂, F₄, E₈}`), every semisimple group of type `t` is simply connected
 (`isSimplyConnected_of_isUnit_det`), so `[G, G]` satisfies `IsSimplyConnectedOfType`.
 
@@ -42,7 +42,7 @@ theorem isSimplyConnectedOfType_derived_of_isUnit_det {t : SimpleDynkinType}
   refine ⟨⟨inferInstance, isReductive_derivedSubgroup hred, I', ‹_›, ‹_›, hT', ht'⟩, ?_⟩
   intro _ hred'' J _ _ hJ
   have hss'' := isSemisimpleGroup_of_maxTorus hred'' hT' hJ hss'
-  have ht'' := isOfDynkinType_of_maxTorus hred'' hT' hJ ht'
+  have ht'' := isOfDynkinType_of_isMaxTorus hJ ht'
   exact ⟨ht'', isSimplyConnected_of_isUnit_det J hred'' hJ hss'' ht'' hdet⟩
 
 /-- **`[G, G]` is simply connected of type `G₂`** for `G` connected reductive of type `G₂`. -/

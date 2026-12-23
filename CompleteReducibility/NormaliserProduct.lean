@@ -62,11 +62,6 @@ private lemma uniSubgroup_le_parSubgroup' (c : Cocharacter k (Spec[k] A)) :
     uniSubgroup k k c ≤ parSubgroup k k c :=
   fun g hg => (mem_parSubgroup_iff k k c g).mpr ((mem_uniSubgroup_iff k k c g).mp hg).1
 
-private lemma leviSubgroup_le_parSubgroup' (c : Cocharacter k (Spec[k] A)) :
-    leviSubgroup k k c ≤ parSubgroup k k c :=
-  fun g hg => (mem_parSubgroup_iff k k c g).mpr fun a n hn =>
-    (mem_leviSubgroup_iff k k c g).mp hg a n hn.ne
-
 variable (I_M : Ideal A) [I_M.IsHopfIdeal k]
 
 local notation "pull" => kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) I_M)
@@ -195,7 +190,7 @@ theorem isGCompletelyReducible_of_sup_of_le_centraliser
     rw [← killsIdeal_levi_iff, killsIdeal_dynamicLeviIdeal_iff_commute]
     exact fun lam => ((Subgroup.mem_centralizer_iff.1 (hcX lam)) x hx).symm
   have hZP : X ⊔ Y.map pull ≤ parSubgroup k k c :=
-    sup_le (hXL.trans (leviSubgroup_le_parSubgroup' c)) hYP
+    sup_le (hXL.trans (leviSubgroup_le_parSubgroup c k)) hYP
   obtain ⟨u, hu, hz⟩ := exists_uniSubgroup_conj_eq_limitMapPoints c hred hZP hXY
   have hconj : ∀ z ∈ X ⊔ Y.map pull, u * z * u⁻¹ ∈ leviSubgroup k k c := fun z hz' => by
     rw [← hz z hz']
@@ -217,7 +212,7 @@ theorem isGCompletelyReducible_of_sup_of_le_centraliser
   -- so `u ∈ C_G(X)° ≤ M`
   have hkill := killsIdeal_centraliserIdentityIdeal_of_mem_uniSubgroup
     (X : Set (WithConv (A →ₐ[k] k))) c hcX hu huX
-  refine ⟨u, (killsIdeal_sup_iff _ _ _).2 ⟨fun a ha => hkill a (hCM ha),
+  refine ⟨u, (CommutingCocharacters.killsIdeal_sup_iff _ _ _).2 ⟨fun a ha => hkill a (hCM ha),
     (killsIdeal_unipotent_iff k u).2 hu⟩, ?_⟩
   rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

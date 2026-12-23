@@ -22,12 +22,6 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 
-/-- A regular function which vanishes at all points is zero. -/
-theorem eq_zero_of_forall_ofConv {a : A} (h : ∀ g : WithConv (A →ₐ[k] k), g.ofConv a = 0) : a = 0 := by
-  have : IsDomain (A ⧸ (⊥ : Ideal A)) := (Ideal.Quotient.isDomain_iff_prime _).2 Ideal.isPrime_bot
-  have h1 := mem_of_forall_killsIdeal (k := k) (⊥ : Ideal A) (a := a) fun g _ => h g
-  exact (Submodule.mem_bot A).1 h1
-
 /-- A tensor in `V ⊗ A` which vanishes at all points of the second factor is zero. -/
 theorem tensor_eq_zero_of_points {V : Type*} [AddCommGroup V] [Module k V] {z : V ⊗[k] A}
     (h : ∀ g : WithConv (A →ₐ[k] k), TensorProduct.rid k V (g.ofConv.toLinearMap.lTensor V z) = 0) : z = 0 := by

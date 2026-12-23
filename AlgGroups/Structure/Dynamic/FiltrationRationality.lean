@@ -88,7 +88,7 @@ theorem exists_conj_into_torus [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomai
   · refine (cocharFactorsThrough_iff_forall_cocharEval I _).2 fun t => ?_
     rw [cocharEval_cocharConj, inv_inv]
     exact hq2 _ ((cocharFactorsThrough_iff_forall_cocharEval I' d).1 (cocharFactorsThrough_of_dynamicLeviIdeal_le d hI' hLI') t)
-  · rw [← hdP]; exact dynamicParabolicIdeal_eq_of_parSubgroup (parSubgroup_cocharConj_of_mem hqd)
+  · rw [← hdP]; exact dynamicParabolicIdeal_eq_of_parSubgroup (WeightFiltration.parSubgroup_cocharConj_of_mem hqd)
 
 end Generation
 

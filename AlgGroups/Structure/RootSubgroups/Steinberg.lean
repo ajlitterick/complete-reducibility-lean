@@ -183,7 +183,7 @@ theorem weyl_mul_coroot_mul_inv (n : normaliserPoints k I)
     n.1 * cocharEval (k := k) γ r * n.1⁻¹ = (cocharEval (k := k) γ r)⁻¹ := by
   rw [← cocharEval_neg]
   refine (cocharEval_eq_conj_of_cocharLatticeOf_eq_smul I hT.isTorus n γ γ.neg hγ
-    (cocharFactorsThrough_neg I hγ) ?_ r).symm
+    (CocharFactorsThrough.neg I hγ) ?_ r).symm
   refine AddMonoidHom.ext fun x => ?_
   rw [cocharLatticeOf_neg I γ hγ, weylGroup_smul_cocharLattice_apply, hn, hγα,
     (weylRootDatum I hred hT).s_inv_smul hα,
@@ -266,7 +266,7 @@ theorem exists_steinM_mem_normaliserPoints :
       g ∈ HB → g = 1 := by
     intro g hg hgB
     rw [hHB] at hgB
-    have hμn := cocharFactorsThrough_neg I hμ
+    have hμn := CocharFactorsThrough.neg I hμ
     have hposn : 0 < cocharLatticeOf I μ.neg hμn (-α) := by
       rw [cocharLatticeOf_neg, map_neg, neg_neg]; exact hpos
     rw [← rootSubgroupIdealOf_eq_rootSubgroupIdeal I hred hT hα' μ.neg hμn hposn] at hg

@@ -61,7 +61,7 @@ theorem exists_fundamental {i : rootSet I hT.isTorus} (hi : i ∈ b.support) : �
   have hfix : ∀ α (hα : α ∈ rootSet I hT.isTorus), 0 ≤ y α → ∀ a, τ.rep (rootPt I hred hT hα a) v = v := fun α hα h0 =>
     rootPt_apply_of_line hχ hv0 hα fun a => (hstab' _).1 ((killsIdeal_parabolic_iff k _).2 (by
       rcases h0.eq_or_lt with h | h
-      · exact leviSubgroup_le_parSubgroup_kPoints c (rootPt_mem_leviSubgroup_of_eq_zero I hred hT hα hc (by rw [hcy, ← h]) a)
+      · exact leviSubgroup_le_parSubgroup c k (rootPt_mem_leviSubgroup_of_eq_zero I hred hT hα hc (by rw [hcy, ← h]) a)
       · exact rootPt_mem_parSubgroup_of_pos I hred hT hα hc (by rw [hcy]; exact h) a))
   have hs : HasSimple b χ := hasSimple_of_fixed hrat hχ hv0 fun j hj => hfix j.1 j.2 (hypos j hj)
   refine ⟨χ, hs, fun j hj hji => coroot_eq_zero_of_fixed hχ hv0 j.2 (hfix _ _ (hyj j hj hji).ge)

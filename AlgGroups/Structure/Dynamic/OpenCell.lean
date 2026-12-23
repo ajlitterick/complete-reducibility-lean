@@ -5,6 +5,7 @@ Authors: Alastair Litterick
 -/
 import AlgGroups.Foundations.EpiGeneric
 import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
+import AlgGroups.Structure.Transporter.Cell
 
 /-!
 # The open cell `U_{-λ} × P_λ ⟶ G`
@@ -128,17 +129,6 @@ private lemma par_of_levi {T : Type u} [CommRing T] [Algebra k T] {g : WithConv 
 private lemma par_of_uni {T : Type u} [CommRing T] [Algebra k T] {g : WithConv (A →ₐ[k] T)}
     (h : g ∈ uniSubgroup k T c) : g ∈ parSubgroup k T c :=
   (mem_parSubgroup_iff k T c g).mpr ((mem_uniSubgroup_iff k T c g).mp h).1
-
-/-- `L_λ(T) ∩ U_λ(T) = 1`. -/
-private lemma eq_one_of_levi_uni {T : Type u} [CommRing T] [Algebra k T]
-    {g : WithConv (A →ₐ[k] T)} (hl : g ∈ leviSubgroup k T c) (hu : g ∈ uniSubgroup k T c) :
-    g = 1 := by
-  obtain ⟨-, h0⟩ := (mem_uniSubgroup_iff k T c g).mp hu
-  have hl' := (mem_leviSubgroup_iff k T c g).mp hl
-  refine eq_one_of_mem_uniSubgroup_neg_inf_parSubgroup c
-    ((mem_uniSubgroup_iff k T c.neg g).mpr ⟨fun a n hn => ?_, fun a => ?_⟩) (par_of_levi c hl)
-  · rw [dynCoeff_neg]; exact hl' a (-n) (by omega)
-  · rw [dynCoeff_neg, neg_zero]; exact h0 a
 
 private lemma unique_of_inf {Γ : Type*} [Group Γ] {H K : Subgroup Γ}
     (h1 : ∀ x ∈ H, x ∈ K → x = 1) {u u' p p' : Γ} (hu : u ∈ H) (hu' : u' ∈ H) (hp : p ∈ K)
@@ -312,7 +302,7 @@ private lemma cellHom_injective_aux [IsAlgClosed k] [Algebra.FiniteType k A] [Is
       (fun x hx hx' => eq_one_of_mem_uniSubgroup_neg_inf_parSubgroup c hx hx')
       (hu' Z φ) (hu' Z ψ) (mul_mem (par_of_levi c (hl' Z φ)) (par_of_uni c (hv' Z φ)))
       (mul_mem (par_of_levi c (hl' Z ψ)) (par_of_uni c (hv' Z ψ))) h'
-    obtain ⟨h3, h4⟩ := unique_of_inf (fun x hx hx' => eq_one_of_levi_uni c hx hx')
+    obtain ⟨h3, h4⟩ := unique_of_inf (fun x hx hx' => eq_one_of_mem_leviSubgroup_inf_uniSubgroup hx hx')
       (hl' Z φ) (hl' Z ψ) (hv' Z φ) (hv' Z ψ) h2
     exact hext Z φ ψ h1 h3 h4
   have hinj := injective_of_epi_of_algDim_eq f hdim
@@ -428,20 +418,13 @@ private lemma IsDenom.map {B : Type u} [CommRing B] {φ : A →+* B} {f : A} (h 
   refine ⟨σ a, n, ?_⟩
   rw [← map_pow, ← e, ← e, ← map_mul, hab]
 
-private lemma convPost_convPost {T T' T'' : Type u} [CommRing T] [Algebra k T] [CommRing T']
-    [Algebra k T'] [CommRing T''] [Algebra k T''] (φ : T →ₐ[k] T') (ψ : T' →ₐ[k] T'')
-    (x : WithConv (A →ₐ[k] T)) :
-    convPost k A ψ (convPost k A φ x) = convPost k A (ψ.comp φ) x := by
-  apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
-  simp only [convPost_ofConv_apply]; rfl
-
 /-- The constant `T`-point attached to a `k`-point. -/
 private noncomputable def cst (T : Type u) [CommRing T] [Algebra k T] (g : WithConv (A →ₐ[k] k)) :
     WithConv (A →ₐ[k] T) := convPost k A (Algebra.ofId k T) g
 
 private lemma convPost_cst {T T' : Type u} [CommRing T] [Algebra k T] [CommRing T'] [Algebra k T']
     (φ : T →ₐ[k] T') (g : WithConv (A →ₐ[k] k)) : convPost k A φ (cst T g) = cst T' g := by
-  rw [cst, convPost_convPost, cst]
+  rw [cst, convPost_comp, cst]
   exact congrArg (fun r : k →ₐ[k] T' => convPost k A r g) (Subsingleton.elim _ _)
 
 /-- The translation `(u', p') ↦ (u u', p' p)` of `U_{-λ} × P_λ` by a `k`-point `(u, p)`. -/
@@ -466,10 +449,10 @@ private lemma translation_comp {u p : WithConv (A →ₐ[k] k)} {τ τ' : CellRi
     fun g => map_inv (convPost k A (Algebra.ofId k (CellRing c))) g
   refine pair_ext ?_ ?_
   · change convPost k A (τ.comp τ') (univU c) = convPost k A (AlgHom.id k _) (univU c)
-    rw [← convPost_convPost, h1', map_mul, convPost_cst, h1, convPost_id, hinv]
+    rw [← convPost_comp, h1', map_mul, convPost_cst, h1, convPost_id, hinv]
     exact inv_mul_cancel_left (G := WithConv (A →ₐ[k] CellRing c)) _ _
   · change convPost k A (τ.comp τ') (univP c) = convPost k A (AlgHom.id k _) (univP c)
-    rw [← convPost_convPost, h2', map_mul, convPost_cst, h2, convPost_id, hinv]
+    rw [← convPost_comp, h2', map_mul, convPost_cst, h2, convPost_id, hinv]
     exact mul_inv_cancel_right (G := WithConv (A →ₐ[k] CellRing c)) _ _
 
 private lemma cellHom_flat [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] :
@@ -512,9 +495,9 @@ private lemma cellHom_flat [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
     have hχτ : χ.comp τ = χ₀ := by
       refine pair_ext ?_ ?_
       · change convPost k A (χ.comp τ) (univU c) = convPost k A χ₀ (univU c)
-        rw [← convPost_convPost, h1, map_mul, convPost_cst, hcst, inv_mul_cancel_right]
+        rw [← convPost_comp, h1, map_mul, convPost_cst, hcst, inv_mul_cancel_right]
       · change convPost k A (χ.comp τ) (univP c) = convPost k A χ₀ (univP c)
-        rw [← convPost_convPost, h2, map_mul, convPost_cst, hcst, mul_inv_cancel_left]
+        rw [← convPost_comp, h2, map_mul, convPost_cst, hcst, mul_inv_cancel_left]
     let idA : WithConv (A →ₐ[k] A) := toConv (AlgHom.id k A)
     let σ : A →ₐ[k] A := (cst A u * idA * cst A p).ofConv
     have hidA : convPost k A (cellHom c) idA = univU c * univP c := by
@@ -643,7 +626,7 @@ private lemma exists_translation_to_one (χ : CellRing c →ₐ[k] k) :
       exact mul_assoc_middle (Γ := WithConv (A →ₐ[k] CellRing c)) _ _ _ _
     exact congr($this a)
   · have : toConv ((χ.comp τ).comp (cellHom c)) = 1 := by
-      rw [comp_cellHom, ← convPost_convPost, ← convPost_convPost, h1, h2, map_mul, map_mul,
+      rw [comp_cellHom, ← convPost_comp, ← convPost_comp, h1, h2, map_mul, map_mul,
         convPost_cst, convPost_cst, hcst, hcst, inv_mul_cancel, mul_inv_cancel, one_mul]
     exact congr(($this).ofConv a)
 

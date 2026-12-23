@@ -7,6 +7,7 @@ import AlgGroups.Foundations.FixedScheme
 import AlgGroups.Structure.Subgroups.GammaPoints
 import AlgGroups.Foundations.Quotient
 import AlgGroups.Structure.Transporter.Cell
+import AlgGroups.Structure.Dynamic.OpenCell
 
 /-!
 # The chart of `(G/P_λ)^J` at the base point
@@ -157,12 +158,6 @@ noncomputable abbrev unipotentFixedScheme (c : Cocharacter k (Spec[k] A))
     ClosedSubgroupScheme (Spec[k] A) :=
   ClosedSubgroupScheme.ofHopfIdeal k A (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J)
 
-/-- `L_{-λ}(T) = L_λ(T)`. -/
-private lemma leviSubgroup_neg_eq (c : Cocharacter k (Spec[k] A))
-    (T : Type u) [CommRing T] [Algebra k T] : leviSubgroup k T c.neg = leviSubgroup k T c := by
-  ext g
-  rw [← killsIdeal_levi_iff, ← killsIdeal_levi_iff, dynamicLeviIdeal_neg]
-
 /-- `L_λ(k) ≤ P_λ(k)`, in terms of ideals. -/
 private lemma killsIdeal_parabolic_of_mem_leviSubgroup
     {c : Cocharacter k (Spec[k] A)} {g : WithConv (A →ₐ[k] k)}
@@ -178,7 +173,7 @@ private lemma killsIdeal_unipotent_neg_conj
     KillsIdeal k A (dynamicUnipotentIdeal k A c.neg) (ptT T j * x * (ptT T j)⁻¹) := by
   rw [killsIdeal_unipotent_iff] at hx ⊢
   refine conj_mem_uniSubgroup_of_mem_leviSubgroup ?_ hx
-  rw [leviSubgroup_neg_eq]
+  rw [leviSubgroup_neg]
   exact ptT_mem_leviSubgroup T hj
 
 variable {c : Cocharacter k (Spec[k] A)}
@@ -209,7 +204,7 @@ theorem IsQuotient.exists_comp_fixedByIncl_iff_mem
   rw [hq.exists_comp_fixedByIncl_iff]
   obtain ⟨x, rfl⟩ := (pointsEquivGamma (k := k) (A := A) T).surjective u
   rw [pointsEquivGamma_mem_iff] at hu
-  rw [pointsEquivGamma_mem_iff, killsIdeal_sup_iff, killsIdeal_centraliserPtsIdeal_iff,
+  rw [pointsEquivGamma_mem_iff, CommutingCocharacters.killsIdeal_sup_iff, killsIdeal_centraliserPtsIdeal_iff,
     and_iff_right hu]
   refine forall₂_congr fun j hj => ?_
   have hP := inv_mem (toUnit_comp_ratPt_mem (dynamicParabolicIdeal k A c) T

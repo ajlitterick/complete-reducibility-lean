@@ -172,7 +172,7 @@ omit [IsAlgClosed k] in
 lemma kPointsPullHom_mem_uniSubgroup_cocharPush_iff (c : Cocharacter k (Spec[k] A)) (s : WithConv (A →ₐ[k] k)) :
     kPointsPullHom (k := k) p s ∈ uniSubgroup k k (cocharPush p c) ↔ s ∈ uniSubgroup k k c := by
   refine ⟨fun h1 => ?_, kPointsPullHom_mem_uniSubgroup_cocharPush p c⟩
-  have h2 : s ∈ parSubgroup k k c := (kPointsPullHom_mem_parSubgroup_cocharPush_iff p hp c s).1 (LinearlyReductiveExtension.uni_le_par _ h1)
+  have h2 : s ∈ parSubgroup k k c := (kPointsPullHom_mem_parSubgroup_cocharPush_iff p hp c s).1 (mem_parSubgroup_of_mem_uniSubgroup h1)
   have h3 := limitMapPoints_inv_mul_mem_uniSubgroup c h2
   have h4 := kPointsPullHom_mem_uniSubgroup_cocharPush p c h3
   have h5 := kPointsPullHom_mem_leviSubgroup_cocharPush p c (limitMapPoints_mem_leviSubgroup c ⟨s, h2⟩)
@@ -195,7 +195,7 @@ lemma conj_eq_limitMapPoints {A : Type u} [CommRing A] [HopfAlgebra k A] (c : Co
   have h4 : l⁻¹ * (s * x * s⁻¹) ∈ uniSubgroup k k c := by
     have h5 : l⁻¹ * (s * x * s⁻¹) = (l⁻¹ * s * l⁻¹⁻¹) * (l⁻¹ * x) * s⁻¹ := by group
     rw [h5]
-    exact mul_mem (mul_mem (conj_mem_uniSubgroup_of_mem_parSubgroup c (leviSubgroup_le_parSubgroup_kPoints c (inv_mem h3)) hs) h2) (inv_mem hs)
+    exact mul_mem (mul_mem (conj_mem_uniSubgroup_of_mem_parSubgroup c (leviSubgroup_le_parSubgroup c k (inv_mem h3)) hs) h2) (inv_mem hs)
   exact (inv_mul_eq_one.1 (eq_one_of_mem_leviSubgroup_of_mem_uniSubgroup c (mul_mem (inv_mem h3) h1) h4)).symm
 
 /-! ### Conjugation into the Levi subgroup -/
@@ -351,12 +351,6 @@ section Rational
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [_root_.IsReduced A]
 
-/-- A regular function on a reduced group which vanishes at all points is zero. -/
-theorem eq_zero_of_forall_ofConv_of_isReduced {a : A} (h : ∀ g : WithConv (A →ₐ[k] k), g.ofConv a = 0) : a = 0 := by
-  have : _root_.IsReduced (A ⧸ (⊥ : Ideal A)) := (Ideal.isRadical_iff_quotient_reduced _).1 (Ideal.isRadical_iff_quotient_reduced _ |>.2
-    (isReduced_of_injective (RingEquiv.quotientBot A).toRingHom (RingEquiv.quotientBot A).injective))
-  exact (Submodule.mem_bot A).1 (mem_of_forall_killsIdeal (k := k) (⊥ : Ideal A) (a := a) fun g _ => h g)
-
 /-- A tensor in `V ⊗ A` which vanishes at all points of the second factor is zero. -/
 theorem tensor_eq_zero_of_points_of_isReduced {V : Type*} [AddCommGroup V] [Module k V] {z : V ⊗[k] A}
     (h : ∀ g : WithConv (A →ₐ[k] k), TensorProduct.rid k V (g.ofConv.toLinearMap.lTensor V z) = 0) : z = 0 := by
@@ -366,7 +360,7 @@ theorem tensor_eq_zero_of_points_of_isReduced {V : Type*} [AddCommGroup V] [Modu
   have h1 : TensorProduct.comm k V A z = 0 := by
     refine e.repr.injective (Finsupp.ext fun i => ?_)
     rw [map_zero, zero_apply]
-    refine eq_zero_of_forall_ofConv_of_isReduced (k := k) fun g => ?_
+    refine eq_zero_of_forall_ofConv (k := k) fun g => ?_
     have h2 : ∀ z : V ⊗[k] A, g.ofConv (e.repr (TensorProduct.comm k V A z) i) = b.repr (TensorProduct.rid k V (g.ofConv.toLinearMap.lTensor V z)) i := fun z => by
       induction z using TensorProduct.inductionOn with
       | tmul v a =>
@@ -392,7 +386,7 @@ theorem exists_comodule_of_isRational {V : Type*} [AddCommGroup V] [Module k V] 
   have hcomul : ∀ i j, Coalgebra.comul (R := k) (F i j) = ∑ l, F i l ⊗ₜ[k] F l j := fun i j => by
     rw [← sub_eq_zero]
     refine tensor_eq_zero_of_points_of_isReduced (k := k) fun h => ?_
-    refine eq_zero_of_forall_ofConv_of_isReduced (k := k) fun g => ?_
+    refine eq_zero_of_forall_ofConv (k := k) fun g => ?_
     have h1 : ∀ z : A ⊗[k] A, g.ofConv (TensorProduct.rid k A (h.ofConv.toLinearMap.lTensor A z)) =
         Algebra.TensorProduct.lmul' k (Algebra.TensorProduct.map g.ofConv h.ofConv z) := fun z => by
       induction z using TensorProduct.inductionOn with

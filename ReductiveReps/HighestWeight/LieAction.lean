@@ -35,12 +35,6 @@ section Points
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
-/-- Regular functions on a reduced group are determined by their values at the points. -/
-theorem eq_of_forall_point [_root_.IsReduced A] {F F' : A} (h : ∀ g : WithConv (A →ₐ[k] k), g.ofConv F = g.ofConv F') : F = F' := by
-  by_contra hne
-  obtain ⟨φ, hφ⟩ := exists_algHom_ne_zero_of_isReduced (k := k) (sub_ne_zero.2 hne)
-  exact hφ (by rw [map_sub, sub_eq_zero]; exact h (WithConv.toConv φ))
-
 /-- Regular functions which agree on the points of a reduced closed subgroup `Spec (A ⧸ I)` agree modulo `I`. -/
 theorem mk_eq_of_forall_point {I : Ideal A} [_root_.IsReduced (A ⧸ I)] {F F' : A}
     (h : ∀ t : WithConv (A →ₐ[k] k), (∀ a ∈ I, t.ofConv a = 0) → t.ofConv F = t.ofConv F') : Ideal.Quotient.mk I F = Ideal.Quotient.mk I F' := by

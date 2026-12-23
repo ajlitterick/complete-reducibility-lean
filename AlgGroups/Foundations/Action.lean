@@ -355,7 +355,7 @@ noncomputable def fixedPointsIncl (α : Action G X) (g : kPoints G) :
 /-- When `X` is separated over `S`, the fixed-point subscheme `X^g ⟶ X` is a closed immersion. -/
 instance isClosedImmersion_fixedPointsIncl (α : Action G X) [IsSeparated X.hom] (g : kPoints G) :
     IsClosedImmersion (α.fixedPointsIncl g).left :=
-  isClosedImmersion_equaliser_ι_over _ _
+  isClosedImmersion_equalizer_ι_left _ _
 
 /-- The stabiliser subscheme `Stab_G(x)` of a rational point `x : 𝟙_ (Over S) ⟶ X` as an object
 over `S`, defined as the equaliser of `orbitMap α x` and the constant map `toUnit G ≫ x`. -/
@@ -371,7 +371,7 @@ noncomputable def stabiliserIncl (α : Action G X) (x : 𝟙_ (Over S) ⟶ X) :
 instance isClosedImmersion_stabiliserIncl (α : Action G X) [IsSeparated X.hom]
     (x : 𝟙_ (Over S) ⟶ X) :
     IsClosedImmersion (α.stabiliserIncl x).left :=
-  isClosedImmersion_equaliser_ι_over _ _
+  isClosedImmersion_equalizer_ι_left _ _
 
 /-- Universal property of `Stab_G(x)` on `T`-points: a `T`-point `g ∈ G(T)` factors through
 `Stab_G(x)` if and only if `g • x_T = x_T`. -/
@@ -535,7 +535,7 @@ noncomputable def relationSubschemeIncl (G : Over S) [GrpObj G] {n : ℕ} (w : G
 instance isClosedImmersion_relationSubschemeIncl (G : Over S) [GrpObj G] [IsSeparated G.hom]
     {n : ℕ} (w : GroupWord n) :
     IsClosedImmersion (relationSubschemeIncl G w).left :=
-  isClosedImmersion_equaliser_ι_over _ _
+  isClosedImmersion_equalizer_ι_left _ _
 
 /-- Auxiliary construction for `repScheme`: an iterated pullback of the relation subschemes
 `{w = 1} ⊆ G^n`, one for each relator `w` in the list, together with its morphism to `G^n`. (It is

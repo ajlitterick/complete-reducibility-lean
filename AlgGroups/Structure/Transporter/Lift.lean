@@ -865,7 +865,7 @@ theorem mem_lieCentraliserRed_of_top_weight (p : ℕ) [CharP k p] (hp : 0 < p) (
   have he1 : ∀ t, e 1 t = t := by
     intro t
     apply hcoeffp
-    rw [← hform 1 J.one_mem t, conjAlgEquiv_one', χ.curve_z hzX, hcoeff₀]
+    rw [← hform 1 J.one_mem t, conjAlgEquiv_one, χ.curve_z hzX, hcoeff₀]
   have hmul : ∀ g ∈ J, ∀ h ∈ J, ∀ t, e (g * h) t = e g (e h t) := by
     intro g hg h hh t
     apply hcoeffp

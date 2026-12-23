@@ -150,7 +150,7 @@ lemma limitMapPoints_eq_self {x : WithConv (A →ₐ[k] k)} (hx : x ∈ leviSubg
 
 omit [IsAlgClosed k] in
 lemma levi_le_par {x : WithConv (A →ₐ[k] k)} (hx : x ∈ leviSubgroup k k c) : x ∈ parSubgroup k k c :=
-  leviSubgroup_le_parSubgroup_kPoints c hx
+  leviSubgroup_le_parSubgroup c k hx
 
 omit [IsAlgClosed k] in
 lemma conj_mem_uni {p u : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k c) (hu : u ∈ uniSubgroup k k c) : p * u * p⁻¹ ∈ uniSubgroup k k c :=
@@ -503,10 +503,6 @@ lemma mem_uni_conj (h x : WithConv (A →ₐ[k] k)) : x ∈ uniSubgroup k k (coc
   rw [← killsIdeal_unipotent_iff, dynamicUnipotentIdeal_cocharConj, killsIdeal_comap_conjAlgEquiv_iff, killsIdeal_unipotent_iff]
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-lemma uni_le_par {x : WithConv (A →ₐ[k] k)} (hx : x ∈ uniSubgroup k k c) : x ∈ parSubgroup k k c :=
-  (killsIdeal_parabolic_iff k x).1 (killsIdeal_parabolic_of_unipotent _ ((killsIdeal_unipotent_iff k x).2 hx))
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- Conjugation into the Levi subgroup may be tested after replacing `c` by a `U_c(k)`-conjugate. -/
 lemma exists_conj_of_conj {g : WithConv (A →ₐ[k] k)} (hg : g ∈ uniSubgroup k k c) {X : Subgroup (WithConv (A →ₐ[k] k))}
     (h : ∃ w ∈ uniSubgroup k k (cocharConj g⁻¹ c), ∀ x ∈ X, w * x * w⁻¹ ∈ leviSubgroup k k (cocharConj g⁻¹ c)) :
@@ -522,11 +518,11 @@ omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 lemma par_conj_of_uni {g : WithConv (A →ₐ[k] k)} (hg : g ∈ uniSubgroup k k c) {x : WithConv (A →ₐ[k] k)} (hx : x ∈ parSubgroup k k c) :
     x ∈ parSubgroup k k (cocharConj g⁻¹ c) := by
   rw [mem_par_conj, inv_inv]
-  exact mul_mem (mul_mem (uni_le_par c hg) hx) (inv_mem (uni_le_par c hg))
+  exact mul_mem (mul_mem (mem_parSubgroup_of_mem_uniSubgroup hg) hx) (inv_mem (mem_parSubgroup_of_mem_uniSubgroup hg))
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-lemma limitMapPoints_uni {v : WithConv (A →ₐ[k] k)} (hv : v ∈ uniSubgroup k k c) : limitMapPoints c ⟨v, uni_le_par c hv⟩ = 1 := by
-  have h1 := mul_mem (limitMapPoints_inv_mul_mem_uniSubgroup c (uni_le_par c hv)) (inv_mem hv)
+lemma limitMapPoints_uni {v : WithConv (A →ₐ[k] k)} (hv : v ∈ uniSubgroup k k c) : limitMapPoints c ⟨v, mem_parSubgroup_of_mem_uniSubgroup hv⟩ = 1 := by
+  have h1 := mul_mem (limitMapPoints_inv_mul_mem_uniSubgroup c (mem_parSubgroup_of_mem_uniSubgroup hv)) (inv_mem hv)
   rw [mul_inv_cancel_right] at h1
   exact inv_eq_one.1 (eq_one_of_mem_leviSubgroup_of_mem_uniSubgroup c (inv_mem (limitMapPoints_mem_leviSubgroup c _)) h1)
 
@@ -537,7 +533,7 @@ lemma conj_mem_levi_iff {v x : WithConv (A →ₐ[k] k)} (hv : v ∈ uniSubgroup
   constructor
   · intro h
     have h1 := limitMapPoints_eq_self c h (levi_le_par c h)
-    have h2 : (⟨v * x * v⁻¹, levi_le_par c h⟩ : parSubgroup k k c) = ⟨v, uni_le_par c hv⟩ * ⟨x, hx⟩ * ⟨v, uni_le_par c hv⟩⁻¹ := rfl
+    have h2 : (⟨v * x * v⁻¹, levi_le_par c h⟩ : parSubgroup k k c) = ⟨v, mem_parSubgroup_of_mem_uniSubgroup hv⟩ * ⟨x, hx⟩ * ⟨v, mem_parSubgroup_of_mem_uniSubgroup hv⟩⁻¹ := rfl
     rw [h2, map_mul, map_mul, map_inv, limitMapPoints_uni c hv, one_mul, inv_one, mul_one] at h1
     rw [h1, inv_mul_cancel_right]
   · intro h

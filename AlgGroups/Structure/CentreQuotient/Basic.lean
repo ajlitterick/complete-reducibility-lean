@@ -42,7 +42,8 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
   [Algebra.FiniteType k A]
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-lemma conj_kills_van (Γ : Subgroup (WithConv (A →ₐ[k] k))) (g : WithConv (A →ₐ[k] k))
+/-- If `g` normalises `Γ ≤ G(k)`, then conjugation by `g` maps the Zariski closure of `Γ` into itself. -/
+lemma killsIdeal_vanishingIdeal_conj (Γ : Subgroup (WithConv (A →ₐ[k] k))) (g : WithConv (A →ₐ[k] k))
     (hg : ∀ s ∈ Γ, g * s * g⁻¹ ∈ Γ) (h : WithConv (A →ₐ[k] k))
     (hh : KillsIdeal k A (vanishingIdeal k A Γ) h) :
     KillsIdeal k A (vanishingIdeal k A Γ) (g * h * g⁻¹) := by
@@ -152,8 +153,8 @@ lemma commute_of_commute_mod_centre [IsDomain A]
         _ = _ := by rw [h1]; group
     rw [this]; exact h0
   obtain ⟨m, hm, hmc⟩ := exists_pow_central _ eD
-  have hgm := hmc g (fun h hh => ⟨conj_kills_van _ g (key g hg) h hh, by
-    simpa using conj_kills_van _ g⁻¹ (key _ hg') h hh⟩)
+  have hgm := hmc g (fun h hh => ⟨killsIdeal_vanishingIdeal_conj _ g (key g hg) h hh, by
+    simpa using killsIdeal_vanishingIdeal_conj _ g⁻¹ (key _ hg') h hh⟩)
   have hfix : ∀ t, (g * cocharEval c t * g⁻¹ * (cocharEval c t)⁻¹) ^ m = 1 := by
     intro t
     set z := g * cocharEval c t * g⁻¹ * (cocharEval c t)⁻¹ with hz

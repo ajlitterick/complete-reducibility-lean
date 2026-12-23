@@ -15,7 +15,7 @@ Let `f : A →ₐc[k] A'` be the comorphism of a homomorphism of affine group sc
 
 ## Main results
 
-* `ext_torusWeightProj`, `exists_cocharLattice_ne_zero`, `pdWeightSpace_eq_iInf_dynWeightSpace`:
+* `ext_torusWeightProj`, `exists_cocharLattice_apply_ne_zero`, `pdWeightSpace_eq_iInf_dynWeightSpace`:
   a derivation is determined by its weight components for a torus, and
   `𝔤_χ = ⋂_γ 𝔤(γ, ⟨χ, γ⟩)` over the cocharacters `γ` through `T`.
 * `charLatticeRes`: restriction of characters `X(T) → X(T')`, `χ ↦ χ ∘ π`, when `π(T') ≤ T`.
@@ -60,17 +60,6 @@ lemma ext_torusWeightProj {D E : PointDerivation k A}
   rw [← torusWeightProj_sum I hT hS D, ← torusWeightProj_sum I hT hS E]
   exact Finset.sum_congr rfl fun α _ => h α
 
-omit [Algebra.FiniteType k A] in
-/-- `X(T)` separates points by `Y(T)`. -/
-lemma exists_cocharLattice_ne_zero [IsDomain (A ⧸ I)]
-    (hT : IsTorus k (Spec[k] (A ⧸ I))) {x : CharLattice k I}
-    (hx : x ≠ 0) : ∃ y : CocharLattice k I, y x ≠ 0 := by
-  have : Module.Free ℤ (CharLattice k I) := free_charLattice I hT
-  let b := Module.Free.chooseBasis ℤ (CharLattice k I)
-  have : b.repr x ≠ 0 := fun h => hx (b.repr.injective (h.trans (map_zero _).symm))
-  obtain ⟨i, hi⟩ := Finsupp.ne_iff.mp this
-  exact ⟨(b.coord i).toAddMonoidHom, by simpa using hi⟩
-
 /-- `𝔤_χ = ⋂_γ 𝔤(γ, ⟨χ, γ⟩)`, over the cocharacters `γ` through `T`. -/
 theorem pdWeightSpace_eq_iInf_dynWeightSpace [IsDomain (A ⧸ I)]
     (χ : CharLattice k I) :
@@ -97,7 +86,7 @@ theorem pdWeightSpace_eq_iInf_dynWeightSpace [IsDomain (A ⧸ I)]
     · rw [ite_eq_left hα, hα]
     · rw [ite_eq_right hα]
       have hne : α - χ ≠ 0 := sub_ne_zero.mpr hα
-      obtain ⟨y, hy⟩ := exists_cocharLattice_ne_zero I hT hne
+      obtain ⟨y, hy⟩ := exists_cocharLattice_apply_ne_zero I hT hne
       obtain ⟨γ, hγ, hγy⟩ := exists_cocharLatticeOf_eq I hT y
       have hD' := (mem_dynWeightSpace_iff _ _ _).mp (hD γ hγ)
       rw [← hD', torusWeightProj_pdWeightProj I hT γ hγ, ite_eq_right]
@@ -246,7 +235,7 @@ omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 lemma Ad_apply_Ad_inv (g : WithConv (A →ₐ[k] k)) (v : PointDerivation k A) : Ad g (Ad g⁻¹ v) = v := by
   ext a
   change v (conjAlgEquiv g⁻¹ (conjAlgEquiv g a)) = v a
-  rw [← AlgEquiv.trans_apply, ← conjAlgEquiv_mul_eq_trans, mul_inv_cancel, conjAlgEquiv_one']
+  rw [← AlgEquiv.trans_apply, ← conjAlgEquiv_mul_eq_trans, mul_inv_cancel, conjAlgEquiv_one]
 
 
 section Inj

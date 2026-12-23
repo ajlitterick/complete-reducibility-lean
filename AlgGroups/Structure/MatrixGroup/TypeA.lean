@@ -33,26 +33,6 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
 
 section Conjugacy
 
-/-- **The Dynkin type does not depend on the maximal torus** (`G` connected reductive). -/
-theorem isOfDynkinType_of_isMaxTorus {I₀ I : Ideal A} [I₀.IsHopfIdeal k] [IsDomain (A ⧸ I₀)]
-    [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    {hred : IsReductive k (Spec[k] A)} {hT₀ : IsMaxTorusIdeal k A I₀}
-    (hT : IsMaxTorusIdeal k A I) {t : SimpleDynkinType} (h : IsOfDynkinType I₀ hred hT₀ t) :
-    IsOfDynkinType I hred hT t := by
-  obtain ⟨g, hg⟩ := maximalTori_conjugate I₀ hT₀ I hT
-  exact isOfDynkinType_of_iff (conjBialgEquiv g) I₀ I (fun a => by rw [← hg]; rfl)
-    hred hT₀ hred hT h
-
-/-- **Simple connectedness does not depend on the maximal torus** (`G` connected reductive). -/
-theorem isSimplyConnected_of_isMaxTorus {I₀ I : Ideal A} [I₀.IsHopfIdeal k] [IsDomain (A ⧸ I₀)]
-    [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-    {hred : IsReductive k (Spec[k] A)} {hT₀ : IsMaxTorusIdeal k A I₀}
-    (hT : IsMaxTorusIdeal k A I) (h : IsSimplyConnected I₀ hred hT₀) :
-    IsSimplyConnected I hred hT := by
-  obtain ⟨g, hg⟩ := maximalTori_conjugate I₀ hT₀ I hT
-  exact isSimplyConnected_of_iff (conjBialgEquiv g) I₀ I (fun a => by rw [← hg]; rfl)
-    hred hT₀ hred hT h
-
 /-- **The rank of `X(T)` does not depend on the maximal torus.** -/
 theorem finrank_charLattice_eq_of_isMaxTorus {I₀ I : Ideal A} [I₀.IsHopfIdeal k]
     [IsDomain (A ⧸ I₀)] [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT₀ : IsMaxTorusIdeal k A I₀)

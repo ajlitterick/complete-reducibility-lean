@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Dynamic.CocharacterDescent
 import AlgGroups.Structure.Kempf.BruhatDecomposition
 import AlgGroups.Structure.Kempf.QuadraticMin
 
@@ -51,16 +52,6 @@ lemma cocharConj_cocharConj (x y : WithConv (A →ₐ[k] k)) (c : Cocharacter k 
 lemma cocharConj_one (c : Cocharacter k (Spec[k] A)) : cocharConj 1 c = c := cochar_ext_eval fun t => by
   simp only [cocharEval_cocharConj]; group
 
-omit [IsAlgClosed k] in
-/-- `P_{pγp⁻¹} = P_γ` for `p ∈ P_γ`. -/
-lemma parSubgroup_cocharConj_of_mem {γ : Cocharacter k (Spec[k] A)} {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
-    parSubgroup k k (cocharConj p γ) = parSubgroup k k γ := by
-  ext x
-  rw [mem_parSubgroup_conj_iff]
-  refine ⟨fun h => ?_, fun h => mul_mem (mul_mem (inv_mem hp) h) hp⟩
-  have := mul_mem (mul_mem hp h) (inv_mem hp)
-  rwa [show p * (p⁻¹ * x * p) * p⁻¹ = x by group] at this
-
 end General
 
 /-- `m : Y(G) → ℤ` has finitely many states with respect to the subgroup `T = Spec (A ⧸ I)` (a maximal torus in all applications), and does not decrease under conjugation of `γ` by
@@ -91,7 +82,7 @@ omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 lemma eq_cocharConj (hm : IsStateFunction I m) {γ : Cocharacter k (Spec[k] A)} {p : WithConv (A →ₐ[k] k)}
     (hp : p ∈ parSubgroup k k γ) : m (cocharConj p γ) = m γ := by
   refine le_antisymm ?_ (hm.parabolic γ p hp)
-  have h := hm.parabolic (cocharConj p γ) p⁻¹ (by rw [parSubgroup_cocharConj_of_mem hp]; exact inv_mem hp)
+  have h := hm.parabolic (cocharConj p γ) p⁻¹ (by rw [WeightFiltration.parSubgroup_cocharConj_of_mem hp]; exact inv_mem hp)
   rwa [cocharConj_cocharConj, inv_mul_cancel, cocharConj_one] at h
 
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
@@ -286,7 +277,7 @@ theorem parSubgroup_eq_of_isOptimalFor (hm : IsStateFunction I m) (hpos : ∃ μ
     ext x
     rw [← killsIdeal_parabolic_iff, ← killsIdeal_parabolic_iff, h3]
   have hP : parSubgroup k k γ = parSubgroup k k γ' := by
-    rw [← parSubgroup_cocharConj_of_mem hp, ← parSubgroup_cocharConj_of_mem hq]
+    rw [← WeightFiltration.parSubgroup_cocharConj_of_mem hp, ← WeightFiltration.parSubgroup_cocharConj_of_mem hq]
     ext x
     have h3 := SetLike.ext_iff.1 hpar (g * x * g⁻¹)
     rw [mem_parSubgroup_conj_iff, mem_parSubgroup_conj_iff g] at h3

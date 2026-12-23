@@ -730,7 +730,7 @@ theorem borel_de_siebenthal_containment (b : P.Base) [Subsingleton (Component b)
           exact hmodV v (r + s).val (r.val + s.val) (by rw [ZMod.val_add, Nat.mod_mod])
         zero_smul := fun v => by change (0 : ZMod p).val • v = 0; simp }
     obtain ⟨v₀, hv₀⟩ := exists_ne (0 : V)
-    obtain ⟨φV, hφV⟩ := exists_dual_ne_zero_of_ne_zero (K := ZMod p) hv₀
+    obtain ⟨φV, hφV⟩ := Module.Projective.exists_dual_ne_zero (ZMod p) hv₀
     -- Compose `P.rootSpan ℤ → Q → V → ZMod p`.
     let ψ : P.rootSpan ℤ →+ ZMod p :=
       φV.toAddMonoidHom.comp
@@ -1061,7 +1061,7 @@ theorem borel_de_siebenthal_containment (b : P.Base) [Subsingleton (Component b)
     have hv₀_ne : v₀ ≠ 0 := by
       intro h0
       exact hx₀_not_mem ((Submodule.Quotient.mk_eq_zero U).mp h0)
-    obtain ⟨φ, hφ⟩ := exists_dual_ne_zero_of_ne_zero (K := ℚ) hv₀_ne
+    obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_ne_zero ℚ hv₀_ne
     let f : RootDualQ P :=
       (φ.comp (Submodule.mkQ U)).restrictScalars ℤ ∘ₗ ιQ
     have hf_ne : f ≠ 0 := fun h0 => hφ (by

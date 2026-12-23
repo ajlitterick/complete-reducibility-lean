@@ -176,7 +176,8 @@ section PPow
 variable [IsDomain A] [Algebra.FiniteType k A]
 
 omit [IsDomain A] [Algebra.FiniteType k A] in
-private lemma exists_units_zpow_ne {n m : ℤ} (h : n ≠ m) : ∃ s : kˣ, (s : k) ^ n ≠ (s : k) ^ m := by
+/-- For `n ≠ m` some `s ∈ kˣ` has `sⁿ ≠ sᵐ` (`k` infinite). -/
+lemma exists_units_zpow_ne {n m : ℤ} (h : n ≠ m) : ∃ s : kˣ, (s : k) ^ n ≠ (s : k) ^ m := by
   classical
   obtain ⟨x, hx⟩ := Infinite.exists_notMem_finset ({0, 1} : Finset k)
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
@@ -190,12 +191,6 @@ private lemma exists_units_zpow_ne {n m : ℤ} (h : n ≠ m) : ∃ s : kˣ, (s :
     rw [← hr, zpow_neg, key r hrr, inv_one]
   · obtain ⟨r, hr⟩ := exists_units_zpow_eq (k := k) hd s0
     exact ⟨r, fun hrr => hs0 (by rw [← hr, key r hrr])⟩
-
-omit [IsDomain A] [Algebra.FiniteType k A] in
-lemma cocharEval_mem_leviSubgroup (γ : Cocharacter k (Spec[k] A)) (s : kˣ) :
-    cocharEval (k := k) γ s ∈ leviSubgroup k k γ :=
-  (killsIdeal_levi_iff k _).mp ((killsIdeal_dynamicLeviIdeal_iff_commute γ _).mpr fun lam => by
-    rw [← cocharEval_mul, ← cocharEval_mul, mul_comm])
 
 /-- `Ad(γ(s)) D = s ^ n • D` for `D` of `γ`-weight `n`. -/
 theorem Ad_cocharEval_of_mem_dynWeightSpace (γ : Cocharacter k (Spec[k] A))
@@ -223,7 +218,7 @@ theorem mem_dynWeightSpace_of_Ad (γ : Cocharacter k (Spec[k] A)) {m : ℤ}
   have hn : ∀ n, n ≠ m → pdWeightProj γ n E = 0 := by
     intro n hnm
     obtain ⟨s, hs⟩ := exists_units_zpow_ne (k := k) hnm
-    have h1 := pdWeightProj_Ad (cocharEval_mem_leviSubgroup γ s) n E
+    have h1 := pdWeightProj_Ad (mem_leviSubgroup_cocharEval γ s) n E
     rw [h s, map_smul, Ad_cocharEval_of_mem_dynWeightSpace γ ⟨E, rfl⟩ s] at h1
     have h2 : ((s : k) ^ n - (s : k) ^ m) • pdWeightProj γ n E = 0 := by
       rw [sub_smul, h1, sub_self]
@@ -539,7 +534,7 @@ theorem eq_zero_of_mem_pdWeightSpace_nsmul_of_isReductive (p : ℕ) (hp : p.Prim
     have := hp.two_le
     omega
   by_cases hβ0 : β = 0
-  · obtain ⟨y, hy⟩ := exists_cocharLattice_ne_zero I_S hS hχ
+  · obtain ⟨y, hy⟩ := exists_cocharLattice_apply_ne_zero I_S hS hχ
     obtain ⟨γ, hγ, rfl⟩ := exists_cocharLatticeOf_eq I_S hS y
     have hγK : CocharFactorsThrough I_K γ := fun a ha => hγ a (hKS ha)
     have h := hres γ hγ hγK (cocharFactorsThrough_cocharRestrict I' hmem hγ hγK) β hβ

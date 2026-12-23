@@ -516,7 +516,7 @@ lemma diag_mem_spGroup (t : k) (ht : t ≠ 0) :
   refine ⟨diagGL _ (fun a => zpow_ne_zero _ ht), ?_, rfl⟩
   rw [spGroup, mem_invariantGroup_iff]
   intro vs
-  simp only [diagGL_mulVec, omega_eq]
+  simp only [diagGL_mulVec, ClassicalForms.ωStd_apply_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have := zpow_pair ht (a := flagNuD n m (Sum.inl i)) (b := flagNuD n m (Sum.inr i))
     (by simp)

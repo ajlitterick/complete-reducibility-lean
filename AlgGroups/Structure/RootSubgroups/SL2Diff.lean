@@ -19,8 +19,6 @@ Setting as in `SL2Bialg.lean`; `φ^* = sl2BialgHom : A →ₐc[k] S`, `S = SLHop
   (`φ ∘ diag = α^∨`, i.e. `γ`).
 * `map_sl2BialgHom_lieE, map_sl2BialgHom_lieF, map_sl2BialgHom_lieH`:
   `dφ(E) = D_α = rootDer α`, `dφ(F) = c • D_{-α}`, `dφ(H) = dγ(1) = cocharDer k γ`.
-* `lie_rootDer_smul_rootDer_neg`: `⁅D_α, c • D_{-α}⁆ = dγ(1)`, a second proof from `⁅E, F⁆ = H`
-  in `𝔰𝔩₂` and `map_lie`.
 * `exists_sl2Hom` (**S4**): there are `c ≠ 0` and, for every `γ` realising `α^∨`, a bialgebra map
   `φ^* : A →ₐc[k] SLHopf k (Fin 2)` with `φ(x(a)) = x_α(a)`, `φ(y(b)) = x_{-α}(c b)`,
   `φ(diag(t, t⁻¹)) = α^∨(t)`, `dφ(E) = D_α`, `dφ(F) = c • D_{-α}`, `dφ(H) = dγ(1)`.
@@ -203,15 +201,6 @@ theorem map_sl2BialgHom_lieH :
   rw [PointDerivation.map_apply, PointDerivation.map_apply, cocharDer_apply]
   exact congrArg ((PointDerivation.gmEquiv k).symm (1 : k) : PointDerivation k (GmHopf k))
     (AlgHom.congr_fun (diagAlgHom_comp_sl2Comorph I hred hT hα hm hms hγ hγα) a)
-
-include hm hms hγα in
-/-- **`⁅D_α, c • D_{-α}⁆ = dγ(1)`**, the image under `dφ` of `⁅E, F⁆ = H` in `𝔰𝔩₂`. -/
-theorem lie_rootDer_smul_rootDer_neg :
-    ⁅rootDer I hred hT hα, c • rootDer I hred hT (neg_mem_rootSet I hred hT hα)⁆ =
-      cocharDer k γ := by
-  rw [← map_sl2BialgHom_lieE I hred hT hα hm hms hγ hγα,
-    ← map_sl2BialgHom_lieF I hred hT hα hm hms hγ hγα,
-    ← map_sl2BialgHom_lieH I hred hT hα hm hms hγ hγα, ← PointDerivation.map_lie, SL2.lie_lieE_lieF]
 
 end Diff
 

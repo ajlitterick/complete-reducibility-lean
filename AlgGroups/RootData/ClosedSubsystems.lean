@@ -43,16 +43,6 @@ lemma coroot_reflectionPerm_self (P : RootDatum ι X Y) (α : ι) :
   change P.flip.root (P.flip.reflectionPerm α α) = -P.flip.root α
   rw [RootPairing.root_reflectionPerm, RootPairing.reflection_apply_self]
 
-lemma exists_dual_ne_zero_of_ne_zero {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {v : V} (hv : v ≠ 0) : ∃ φ : Module.Dual K V, φ v ≠ 0 := by
-  let b := Module.Basis.ofVectorSpace K V
-  by_contra hall
-  push Not at hall
-  apply hv
-  apply b.repr.injective
-  ext i
-  simpa [Module.Basis.coord_apply] using hall (b.coord i)
-
 /-- Reflection stability of any closed subsystem `Ψ ⊆ ι` of a finite reduced `RootDatum P`. -/
 lemma IsClosedSubsystem.reflectionPerm_mem [Finite ι] {P : RootDatum ι X Y} [P.IsReduced]
     {Ψ : Set ι} (hΨ : IsClosedSubsystem P Ψ) {α β : ι} (hα : α ∈ Ψ) (hβ : β ∈ Ψ) :

@@ -609,20 +609,8 @@ variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
 
 /-- Points of `𝔾ₘ` commute. -/
 lemma gmHopf_points_comm {T : Type u} [CommRing T] [Algebra k T]
-    (x₁ x₂ : WithConv (GmHopf k →ₐ[k] T)) : x₁ * x₂ = x₂ * x₁ := by
-  have h : ∀ z₁ z₂ : WithConv (GmHopf k →ₐ[k] T),
-      (z₁ * z₂).ofConv (LaurentPolynomial.T 1) =
-        z₁.ofConv (LaurentPolynomial.T 1) * z₂.ofConv (LaurentPolynomial.T 1) := by
-    intro z₁ z₂
-    change (Algebra.TensorProduct.lmul' k) ((Algebra.TensorProduct.map z₁.ofConv z₂.ofConv)
-      (Coalgebra.comul (R := k) (AddMonoidAlgebra.single (1 : ℤ) (1 : k)))) = _
-    rw [AddMonoidAlgebra.comul_single]
-    change (Algebra.TensorProduct.lmul' k) ((Algebra.TensorProduct.map z₁.ofConv z₂.ofConv)
-      (LaurentPolynomial.T 1 ⊗ₜ[k] LaurentPolynomial.T 1)) = _
-    rw [Algebra.TensorProduct.map_tmul, Algebra.TensorProduct.lmul'_apply_tmul]
-  apply WithConv.ofConv_injective
-  apply GmHopf.algHom_ext k
-  rw [h, h, mul_comm]
+    (x₁ x₂ : WithConv (GmHopf k →ₐ[k] T)) : x₁ * x₂ = x₂ * x₁ :=
+  mul_comm _ _
 
 lemma convPost_id {T : Type u} [CommRing T] [Algebra k T] (g : WithConv (A →ₐ[k] T)) :
     convPost k A (AlgHom.id k T) g = g := by

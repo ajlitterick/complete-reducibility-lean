@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.CentreQuotient.Basic
 import AlgGroups.Structure.Dynamic.ParabolicIntersection
 
 /-!
@@ -79,18 +80,6 @@ section Class
 
 variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
 
-/-- Powers of a `k`-point evaluate as powers on group-like elements. -/
-lemma convPow_apply_groupLike {B : Type u} [CommRing B] [HopfAlgebra k B]
-    (g : WithConv (B →ₐ[k] k)) (m : ℕ) (x : GroupLike k B) :
-    (g ^ m).ofConv x.val = g.ofConv x.val ^ m := by
-  induction m with
-  | zero =>
-    rw [pow_zero, pow_zero]
-    change (1 : WithConv (B →ₐ[k] k)).ofConv x.val = 1
-    rw [AlgHom.convOne_apply]
-    simp [x.2.counit_eq_one]
-  | succ n ih => rw [pow_succ, mul_ofConv_groupLike, ih, pow_succ]
-
 end Class
 
 section Class2
@@ -116,7 +105,7 @@ lemma ofConv_pow_mul_of_killsIdeal (I : Ideal A) [I.IsHopfIdeal k] {g h : WithCo
   rw [← map_pow, ← map_mul, ofConv_kPointsPullHom_mk, ofConv_kPointsPullHom_mk,
     ofConv_kPointsPullHom_mk]
   exact (mul_ofConv_groupLike (g₀ ^ m) h₀ ⟨_, ha⟩).trans
-    (by rw [convPow_apply_groupLike g₀ m ⟨_, ha⟩])
+    (by rw [CentreQuotient.pow_groupLike g₀ ⟨_, ha⟩ m])
 
 /-- The class in `Y(T)` of a cocharacter `σ` with `σ(t) = c(t)ᵐ d(t)` for the cocharacters `c, d`
 through the torus `T`. -/
@@ -331,8 +320,8 @@ private theorem exists_isMaxTorusIdeal_pair (c ν : Cocharacter k (Spec[k] A))
       dynamicParabolicIdeal k A c ≤ Ic.comap (Ideal.Quotient.mk (identityComponentIdeal k A)) ∧
       dynamicParabolicIdeal k A c ≤ Iν.comap (Ideal.Quotient.mk (identityComponentIdeal k A)) := by
   set J := identityComponentIdeal k A with hJ
-  have hcJ := cocharFactorsThrough_identityComponentIdeal_of_mem c
-  have hνJ := cocharFactorsThrough_identityComponentIdeal_of_mem ν
+  have hcJ := cocharFactorsThrough_identityComponentIdeal' c
+  have hνJ := cocharFactorsThrough_identityComponentIdeal' ν
   obtain ⟨Ic, hIc, hLc⟩ := exists_isMaxTorusIdeal_dynamicLeviIdeal_le (k := k) (A := A ⧸ J)
     (cocharRestrict J c hcJ)
   obtain ⟨Iν, hIν, hLν⟩ := exists_isMaxTorusIdeal_dynamicLeviIdeal_le (k := k) (A := A ⧸ J)
@@ -370,7 +359,7 @@ theorem killsIdeal_parabolic_of_killsIdeal_unipotent
     {g : WithConv (A →ₐ[k] k)} (hg : KillsIdeal k A (dynamicUnipotentIdeal k A c) g) :
     KillsIdeal k A (dynamicParabolicIdeal k A ν) g := by
   set J := identityComponentIdeal k A with hJ
-  have hcJ := cocharFactorsThrough_identityComponentIdeal_of_mem c
+  have hcJ := cocharFactorsThrough_identityComponentIdeal' c
   obtain ⟨Ic, Iν, hIc, hIν, hcT, hνT, hPc, hPν⟩ := exists_isMaxTorusIdeal_pair c ν hle
   have hTc := IsMaxTorusIdeal.comap_identityComponentIdeal hIc
   have hTν := IsMaxTorusIdeal.comap_identityComponentIdeal hIν
@@ -381,7 +370,7 @@ theorem killsIdeal_parabolic_of_killsIdeal_unipotent
     intro lam
     rw [cocharEval_cocharConj]
     exact hq _ ((cocharFactorsThrough_iff_forall_cocharEval _ ν).mp hνT lam)
-  have hν'J := cocharFactorsThrough_identityComponentIdeal_of_mem (cocharConj q ν)
+  have hν'J := cocharFactorsThrough_identityComponentIdeal' (cocharConj q ν)
   have hν'I := cocharFactorsThrough_cocharRestrict Ic (fun a ha => ha) hν'T hν'J
   have hqP' : q ∈ killSubgroup (k := k) (dynamicParabolicIdeal k A c) :=
     (mem_killSubgroup_iff _ _).mpr hqP

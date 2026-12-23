@@ -10,7 +10,7 @@ import AlgGroups.Structure.RootDatum.LevelsIrreducible
 # The least weight of a cocharacter in a vector of a rational representation
 
 Let `G = Spec A` over `k = k̄` and let `ρ` be a finite-dimensional representation of `G(k)` which is rational: its matrix coefficients are regular
-functions (`IsRationalRep`). For a cocharacter `γ` and a vector `v`, `leastWeight ρ γ v` is the largest `n` such that `t⁻ⁿ ρ(γ(t)) v` is polynomial in `t`;
+functions (`IsRational`). For a cocharacter `γ` and a vector `v`, `leastWeight ρ γ v` is the largest `n` such that `t⁻ⁿ ρ(γ(t)) v` is polynomial in `t`;
 this is the least weight of `γ` occurring in `v`.
 
 * `isStateFunction_leastWeight`: for `v ≠ 0` the function `γ ↦ leastWeight ρ γ v` is a state function (`IsStateFunction`), so Kempf's theorem
@@ -32,7 +32,7 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 variable {V : Type v} [AddCommGroup V] [Module k V]
 
 /-- The matrix coefficients of `ρ` are regular functions on `G`. -/
-def IsRationalRep (ρ : Representation k (WithConv (A →ₐ[k] k)) V) : Prop :=
+def IsRational (ρ : Representation k (WithConv (A →ₐ[k] k)) V) : Prop :=
   ∀ (f : Module.Dual k V) (v : V), ∃ a : A, ∀ g, f (ρ g v) = g.ofConv a
 
 /-- All weights of `γ` in `v` are at least `n`: the coordinates of `t⁻ⁿ ρ(γ(t)) v` are polynomials in `t`. -/
@@ -80,7 +80,7 @@ lemma exists_polynomial_conj_eq {γ : Cocharacter k (Spec[k] A)} {p : WithConv (
 
 omit [IsAlgClosed k] in
 /-- `P_γ(k)` preserves the filtration of `V` by the weights of `γ`. -/
-lemma WeightGE.map_of_mem [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ)
+lemma WeightGE.map_of_mem [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ)
     {γ : Cocharacter k (Spec[k] A)} {n : ℤ} {v : V} (h : WeightGE ρ γ n v) {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
     WeightGE ρ γ n (ρ p v) := by
   intro f
@@ -123,7 +123,7 @@ lemma leastWeight_cocharConj (ρ : Representation k (WithConv (A →ₐ[k] k)) V
   unfold leastWeight
   simp only [weightGE_cocharConj_iff]
 
-lemma leastWeight_cocharConj_of_mem [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ)
+lemma leastWeight_cocharConj_of_mem [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ)
     {γ : Cocharacter k (Spec[k] A)} (v : V) {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
     leastWeight ρ (cocharConj p γ) v = leastWeight ρ γ v := by
   have h1 : ∀ x y : WithConv (A →ₐ[k] k), ρ x (ρ y v) = ρ (x * y) v := fun x y => by rw [map_mul, mul_apply_eq_comp]
@@ -228,7 +228,7 @@ private lemma eq_zero_of_forall_sum_char {M : Type*} [AddCommGroup M] [Module k 
 open scoped Classical in
 include hT in
 /-- **Weight projections of `T` on a rational representation.** -/
-private lemma exists_weight_projections [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ) :
+private lemma exists_weight_projections [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) :
     ∃ (Φ : Finset (CharLattice k I)) (E : CharLattice k I → (V →ₗ[k] V)),
       (∀ (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0), ρ t = ∑ χ ∈ Φ, torusPtChar I t ht (Multiplicative.ofAdd χ) • E χ) ∧
       ∀ χ ∈ Φ, ∀ ψ ∈ Φ, E χ * E ψ = if χ = ψ then E ψ else 0 := by
@@ -280,7 +280,7 @@ private lemma exists_weight_projections [FiniteDimensional k V] {ρ : Representa
 
 include hT in
 /-- **The states of the vectors of `V`.** -/
-private lemma exists_states [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ) :
+private lemma exists_states [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) :
     ∃ Φ : Finset (CharLattice k I), ∀ v : V, v ≠ 0 → ∃ S ⊆ Φ, S.Nonempty ∧
       ∀ (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ) (n : ℤ),
         WeightGE ρ γ n v ↔ ∀ χ ∈ S, n ≤ cocharLatticeOf I γ hγ χ := by
@@ -322,7 +322,7 @@ private lemma exists_states [FiniteDimensional k V] {ρ : Representation k (With
 
 include hT in
 /-- **`γ ↦ leastWeight ρ γ v` is a state function**, for a rational representation `ρ` and `v ≠ 0`. -/
-theorem isStateFunction_leastWeight [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ) {v : V} (hv : v ≠ 0) :
+theorem isStateFunction_leastWeight [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) {v : V} (hv : v ≠ 0) :
     IsStateFunction I fun γ => leastWeight ρ γ v := by
   classical
   obtain ⟨Φ, hΦ⟩ := exists_states I hT hρ
@@ -352,7 +352,7 @@ noncomputable def leastWeightSet (ρ : Representation k (WithConv (A →ₐ[k] k
 
 include hT in
 /-- For a set `Y ⊆ V` with a nonzero element: the least weight of `γ` in `Y` is attained, and is at least `n` iff all weights in `Y` are. -/
-theorem weightGE_leastWeightSet_iff [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ) {Y : Set V}
+theorem weightGE_leastWeightSet_iff [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) {Y : Set V}
     (hY : ∃ y ∈ Y, y ≠ 0) (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ) (n : ℤ) :
     n ≤ leastWeightSet ρ γ Y ↔ ∀ y ∈ Y, WeightGE ρ γ n y := by
   classical
@@ -386,7 +386,7 @@ lemma leastWeightSet_cocharConj (ρ : Representation k (WithConv (A →ₐ[k] k)
 
 include hT in
 /-- **`γ ↦ leastWeightSet ρ γ Y` is a state function**, for a rational representation `ρ` and a set `Y` with a nonzero element. -/
-theorem isStateFunction_leastWeightSet [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRationalRep ρ) {Y : Set V}
+theorem isStateFunction_leastWeightSet [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) {Y : Set V}
     (hY : ∃ y ∈ Y, y ≠ 0) : IsStateFunction I fun γ => leastWeightSet ρ γ Y := by
   classical
   have hinv : ∀ (g : WithConv (A →ₐ[k] k)) (y : V), ρ g⁻¹ (ρ g y) = y := fun g y => by
@@ -445,7 +445,7 @@ evaluations satisfy `ρ(g) ev_x = ev_{g x}`. -/
 theorem exists_rationalRep_dual {X : Type*} (act : WithConv (A →ₐ[k] k) →* Equiv.Perm X) (F : Submodule k (X → k)) [FiniteDimensional k F]
     (hF : ∀ g, ∀ f ∈ F, (fun x => f (act g x)) ∈ F) (hreg : ∀ f ∈ F, ∀ x, ∃ a : A, ∀ g : WithConv (A →ₐ[k] k), f (act g x) = g.ofConv a) :
     ∃ (ρ : Representation k (WithConv (A →ₐ[k] k)) (Module.Dual k F)) (ev : X → Module.Dual k F),
-      IsRationalRep ρ ∧ (∀ g x, ρ g (ev x) = ev (act g x)) ∧ (∀ x (f : F), ev x f = f.1 x) ∧
+      IsRational ρ ∧ (∀ g x, ρ g (ev x) = ev (act g x)) ∧ (∀ x (f : F), ev x f = f.1 x) ∧
       ∀ Λ : Module.Dual k (Module.Dual k F), ∃ f : F, ∀ φ : Module.Dual k F, Λ φ = φ f := by
   let τ : WithConv (A →ₐ[k] k) → (F →ₗ[k] F) := fun g =>
     { toFun := fun f => ⟨fun x => f.1 (act g x), hF g f.1 f.2⟩

@@ -25,7 +25,7 @@ On a derivation `D` viewed as the tangent vector `1 + εD ∈ G(k[ε])`, `Ad g` 
 * `PointDerivation.comp`, `PointDerivation.compₗ`: precomposition of a point derivation with a
   counit-preserving algebra homomorphism (`k`-linear in `D`).
 * `leftTransAlgHom_comp_rightTransAlgHom`: left and right translations commute.
-* `conjAlgEquiv_mul_eq_trans`, `conjAlgEquiv_one'`.
+* `conjAlgEquiv_mul_eq_trans`, `conjAlgEquiv_one`.
 * `Ad`: the adjoint representation `G(k) →* (PointDerivation k A ≃ₗ[k] PointDerivation k A)`,
   with `Ad_apply`.
 * `conjAlgEquiv_mem`, `Ad_apply_eq_zero_of_mem`: for a Hopf ideal `I` (a closed subgroup `H`)
@@ -144,7 +144,7 @@ lemma leftTransAlgHom_comp_rightTransAlgHom (g h : WithConv (A →ₐ[k] k)) :
 lemma conjAlgEquiv_apply (g : WithConv (A →ₐ[k] k)) (a : A) :
     conjAlgEquiv g a = leftTransAlgHom g (rightTransAlgHom g⁻¹ a) := rfl
 
-lemma conjAlgEquiv_one' (a : A) : conjAlgEquiv (1 : WithConv (A →ₐ[k] k)) a = a := by
+lemma conjAlgEquiv_one (a : A) : conjAlgEquiv (1 : WithConv (A →ₐ[k] k)) a = a := by
   rw [conjAlgEquiv_apply, inv_one, rightTransAlgHom_one, leftTransAlgHom_one]
   rfl
 
@@ -172,15 +172,15 @@ noncomputable def Ad :
     (by
       ext D a
       change D (conjAlgEquiv g⁻¹ (conjAlgEquiv g a)) = D a
-      rw [← AlgEquiv.trans_apply, ← conjAlgEquiv_mul_eq_trans, mul_inv_cancel, conjAlgEquiv_one'])
+      rw [← AlgEquiv.trans_apply, ← conjAlgEquiv_mul_eq_trans, mul_inv_cancel, conjAlgEquiv_one])
     (by
       ext D a
       change D (conjAlgEquiv g (conjAlgEquiv g⁻¹ a)) = D a
-      rw [← AlgEquiv.trans_apply, ← conjAlgEquiv_mul_eq_trans, inv_mul_cancel, conjAlgEquiv_one'])
+      rw [← AlgEquiv.trans_apply, ← conjAlgEquiv_mul_eq_trans, inv_mul_cancel, conjAlgEquiv_one])
   map_one' := by
     ext D a
     change D (conjAlgEquiv 1 a) = D a
-    rw [conjAlgEquiv_one']
+    rw [conjAlgEquiv_one]
   map_mul' g h := by
     ext D a
     change D (conjAlgEquiv (g * h) a) = D (conjAlgEquiv h (conjAlgEquiv g a))

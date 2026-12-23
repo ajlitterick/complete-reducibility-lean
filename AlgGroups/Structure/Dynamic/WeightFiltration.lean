@@ -425,7 +425,7 @@ theorem wtProj_rightConv (f : A →ₗ[k] k) {i : ℤ} {x : A} (hx : IsWt c i x)
     have h2 : (f ∘ₗ dynCoeffLin c m) ∘ₗ (conjAlgEquiv (cocharEval (k := k) c t)).toAlgHom.toLinearMap = (t : k) ^ m • (f ∘ₗ dynCoeffLin c m) := by
       ext a
       change f (dynCoeff k c m (conjAlgEquiv (cocharEval (k := k) c t) a)) = (t : k) ^ m • f (dynCoeff k c m a)
-      rw [dynCoeff_conjAlgEquiv (cocharEval_mem_leviSubgroup c t), conjAlgEquiv_cocharEval_dynCoeff, map_smul]
+      rw [dynCoeff_conjAlgEquiv (mem_leviSubgroup_cocharEval c t), conjAlgEquiv_cocharEval_dynCoeff, map_smul]
     have h3 : rightTransAlgHom (cocharEval (k := k) c t)⁻¹ x = (t : k) ^ (-i) • x := by
       have h4 : rightTransAlgHom (cocharEval (k := k) c t)⁻¹ (rightTransAlgHom (cocharEval (k := k) c t) x) = x := by
         rw [← AlgHom.comp_apply, ← rightTransAlgHom_mul, inv_mul_cancel, rightTransAlgHom_one]; rfl

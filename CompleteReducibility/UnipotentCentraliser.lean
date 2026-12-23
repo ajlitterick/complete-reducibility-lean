@@ -111,7 +111,7 @@ theorem killsIdeal_centraliserIdentityIdeal_of_isUnipotentPoint
         rw [(hg.zpow_right n).eq, mul_inv_cancel_right]
       rw [he]
       exact hz
-    exact killsIdeal_vanishingIdeal_conj hΓg hy
+    exact CentreQuotient.killsIdeal_vanishingIdeal_conj _ _ hΓg _ hy
   have hHN : ∀ h ∈ H, ∀ y, KillsIdeal k A J y →
       KillsIdeal k A J (h * y * h⁻¹) ∧ KillsIdeal k A J (h⁻¹ * y * h) := by
     intro h hh y hy

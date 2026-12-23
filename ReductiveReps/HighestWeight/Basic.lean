@@ -249,7 +249,7 @@ theorem isHighest_of_cyclic [FiniteDimensional k V] (hρ : IsRational ρ) {mu : 
         · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hz
           exact hfix ⟨αs i, (hαs i).1⟩ ((hy.isPos_iff _).2 (hαs i).2) _
       have huU : ∀ w ∈ U, ρ u w ∈ U := by
-        have hc' := cocharFactorsThrough_neg I hc
+        have hc' := CocharFactorsThrough.neg I hc
         obtain ⟨N, αs, hαs, hinj, hall⟩ := exists_posRootFamily I hT c.neg hc'
         obtain ⟨a, ha, -⟩ := existsUnique_prodPt_eq I hred hT c.neg hc' αs hαs hinj hall u hu
         rw [← ha]

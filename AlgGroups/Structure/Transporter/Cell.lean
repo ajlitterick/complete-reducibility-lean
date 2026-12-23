@@ -112,7 +112,7 @@ instance isHopfIdeal_cellFixed (J : Subgroup (WithConv (A →ₐ[k] k))) :
     (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J).IsHopfIdeal k :=
   isHopfIdeal_of_forall_subgroup k A _ fun T _ _ =>
     ⟨uniSubgroup k T c ⊓ centraliserPtsSubgroup J T, fun u => by
-      rw [killsIdeal_sup_iff, killsIdeal_unipotent_iff, ← mem_centraliserPtsSubgroup_iff]
+      rw [CommutingCocharacters.killsIdeal_sup_iff, killsIdeal_unipotent_iff, ← mem_centraliserPtsSubgroup_iff]
       rfl⟩
 
 variable {c}
@@ -198,7 +198,7 @@ theorem killsIdeal_levelTransporterIdeal_iff {J : Subgroup (WithConv (A →ₐ[k
     (u : WithConv (A →ₐ[k] T)) :
     KillsIdeal k A (levelTransporterIdeal c J) u ↔
       KillsIdeal k A (dynamicUnipotentIdeal k A c ⊔ centraliserPtsIdeal J) u := by
-  rw [levelTransporterIdeal, killsIdeal_transporterIdeal_iff, killsIdeal_sup_iff,
+  rw [levelTransporterIdeal, killsIdeal_transporterIdeal_iff, CommutingCocharacters.killsIdeal_sup_iff,
     killsIdeal_centraliserPtsIdeal_iff, killsIdeal_unipotent_iff]
   refine and_congr_right fun hu => ⟨fun h g hg => ?_, fun h g hg => ?_⟩
   · have hl := (killsIdeal_levi_iff T _).1 (h g hg)
@@ -389,7 +389,7 @@ theorem exists_surjective_cellFixed [Algebra.FiniteType k A] (hJ : J ≤ leviSub
 lemma cellFixed_ne_top : I_Q ⊔ centraliserPtsIdeal J ≠ ⊤ := by
   intro h
   have h1 : KillsIdeal k A (I_Q ⊔ centraliserPtsIdeal J) (1 : WithConv (A →ₐ[k] k)) :=
-    (killsIdeal_sup_iff _ _ _).2 ⟨(killsIdeal_unipotent_iff k _).2 (one_mem _),
+    (CommutingCocharacters.killsIdeal_sup_iff _ _ _).2 ⟨(killsIdeal_unipotent_iff k _).2 (one_mem _),
       (killsIdeal_centraliserPtsIdeal_iff J _).2 fun g _ => by rw [mul_one, mul_inv_cancel]⟩
   have := h1 1 (h ▸ Submodule.mem_top)
   rw [map_one] at this

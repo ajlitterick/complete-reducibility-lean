@@ -124,7 +124,7 @@ theorem rep_mem_low (hP : P ≤ wt I ρ lam) (hX0 : ∀ v ∈ P, ∀ n, 1 ≤ n 
         simp
       exact key _ _ h1 _
   have huU : ∀ w ∈ low Y P, ρ u w ∈ low Y P := by
-    have hc' := cocharFactorsThrough_neg I hc
+    have hc' := CocharFactorsThrough.neg I hc
     obtain ⟨N, αs, hαs, hinj, hall⟩ := exists_posRootFamily I hT c.neg hc'
     obtain ⟨a, ha, -⟩ := existsUnique_prodPt_eq I hred hT c.neg hc' αs hαs hinj hall u hu
     rw [← ha]

@@ -233,7 +233,7 @@ theorem exists_steinM_coroot_S3 {α : CharLattice k I} (hα : α ∈ rootSet I h
     apply Subtype.ext
     change w⁻¹ = w
     rw [inv_eq_iff_mul_eq_one, ← pow_two, hw2]
-  have hlat : cocharLatticeOf I γ.neg (cocharFactorsThrough_neg I hγ) =
+  have hlat : cocharLatticeOf I γ.neg (CocharFactorsThrough.neg I hγ) =
       (QuotientGroup.mk (⟨w, hm⟩ : normaliserPoints k I) : WeylGroup k I) •
         cocharLatticeOf I γ hγ := by
     refine AddMonoidHom.ext fun x => ?_
@@ -242,7 +242,7 @@ theorem exists_steinM_coroot_S3 {α : CharLattice k I} (hα : α ∈ rootSet I h
     ring
   have hwt : w * t * w⁻¹ = t⁻¹ := by
     rw [← cocharEval_neg, cocharEval_eq_conj_of_cocharLatticeOf_eq_smul I hT.isTorus ⟨w, hm⟩ γ
-      γ.neg hγ (cocharFactorsThrough_neg I hγ) hlat ζ]
+      γ.neg hγ (CocharFactorsThrough.neg I hγ) hlat ζ]
   exact ⟨c, hc, hm, hms, γ, hγ, hγα, ht3, ht, hw2, hwt,
     nonempty_closure_pair_mulEquiv_perm_fin_three' ht3 ht hw2 hwt⟩
 

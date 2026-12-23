@@ -288,17 +288,17 @@ theorem mem_leviSubgroup_of_mem_normaliserPoints_of_mem_parSubgroup
     have h1 : l * v * cocharEval (k := k) d s * (l * v)⁻¹ ∈ leviSubgroup k k d := by
       rw [← killsIdeal_levi_iff, ← hL, killsIdeal_dynamicLeviIdeal_cocharConj_iff,
         killsIdeal_levi_iff]
-      convert cocharEval_mem_leviSubgroup d s using 1
+      convert mem_leviSubgroup_cocharEval d s using 1
       group
     have h2 : v * cocharEval (k := k) d s * v⁻¹ * (cocharEval (k := k) d s)⁻¹ ∈
         leviSubgroup k k d := by
       convert mul_mem (mul_mem (mul_mem (inv_mem hl) h1) hl)
-        (inv_mem (cocharEval_mem_leviSubgroup d s)) using 1
+        (inv_mem (mem_leviSubgroup_cocharEval d s)) using 1
       group
     have h3 : v * cocharEval (k := k) d s * v⁻¹ * (cocharEval (k := k) d s)⁻¹ ∈
         uniSubgroup k k d := by
       convert mul_mem hv (conj_mem_uniSubgroup_of_mem_leviSubgroup
-        (cocharEval_mem_leviSubgroup d s) (inv_mem hv)) using 1
+        (mem_leviSubgroup_cocharEval d s) (inv_mem hv)) using 1
       group
     exact mul_inv_eq_one.mp (eq_one_of_mem_leviSubgroup_of_mem_uniSubgroup d h2 h3)
   refine mul_mem hl ((killsIdeal_levi_iff k v).mp

@@ -220,7 +220,7 @@ lemma conjAlgEquiv_inv_conjAlgEquiv (g : WithConv (A →ₐ[k] k)) (a : A) :
     conjAlgEquiv g⁻¹ (conjAlgEquiv g a) = a := by
   have h := conjAlgEquiv_mul_eq_trans g g⁻¹
   rw [mul_inv_cancel] at h
-  rw [← AlgEquiv.trans_apply, ← h, conjAlgEquiv_one']
+  rw [← AlgEquiv.trans_apply, ← h, conjAlgEquiv_one]
 
 lemma conjAlgEquiv_conjAlgEquiv_inv (g : WithConv (A →ₐ[k] k)) (a : A) :
     conjAlgEquiv g (conjAlgEquiv g⁻¹ a) = a := by

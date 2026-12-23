@@ -605,15 +605,7 @@ lemma conj_cocharEvalPoint [IsDomain A] [Algebra.FiniteType k A]
 
 end TorusEvaluation
 
-local instance isHopfIdeal_map_mk_local {k : Type u} [Field k] {A : Type u} [CommRing A]
-    [HopfAlgebra k A] (C I : Ideal A) [C.IsHopfIdeal k] [I.IsHopfIdeal k] :
-    (Ideal.map (Ideal.Quotient.mk C) I).IsHopfIdeal k :=
-  isHopfIdeal_map_mk (k := k) C I
-
-local instance finiteType_quot_local {k : Type u} [Field k] {A : Type u} [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] (C : Ideal A) :
-    Algebra.FiniteType k (A ⧸ C) :=
-  Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k C) Ideal.Quotient.mk_surjective
+attribute [local instance] isHopfIdeal_map_mk
 
 /-! ### Lie algebra, root system, Weyl group, and coroots of `C_G(E)°` -/
 

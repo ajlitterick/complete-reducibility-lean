@@ -5,6 +5,7 @@ Authors: Alastair Litterick
 -/
 import ReductiveReps.ConnectedAction
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import AlgGroups.Structure.Kempf.RationalRep
 
 /-!
 # Rational representations and their weight spaces
@@ -26,10 +27,6 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
   {V W : Type*} [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
-
-/-- The matrix coefficients of `ρ` are regular functions. -/
-def IsRational (ρ : Representation k (WithConv (A →ₐ[k] k)) V) : Prop :=
-  ∀ (f : Module.Dual k V) (v : V), ∃ F : A, ∀ g : WithConv (A →ₐ[k] k), f (ρ g v) = g.ofConv F
 
 section Closure
 

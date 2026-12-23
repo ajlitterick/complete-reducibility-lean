@@ -40,7 +40,7 @@ conjugation action, with regular coordinates, such that `ev 1 = 0`, and a genera
 `x(a) - ε(a) = Λ_a (ev x)` for some linear forms `Λ_a`. -/
 theorem exists_rationalRep_detecting_one :
     ∃ (V : Type u) (_ : AddCommGroup V) (_ : Module k V) (_ : FiniteDimensional k V) (ρ : Representation k (WithConv (A →ₐ[k] k)) V)
-      (ev : (Unit → WithConv (A →ₐ[k] k)) → V) (S : Finset A), IsRationalRep ρ ∧ (∀ g x, ρ g (ev x) = ev (conjTuples Unit g x)) ∧
+      (ev : (Unit → WithConv (A →ₐ[k] k)) → V) (S : Finset A), IsRational ρ ∧ (∀ g x, ρ g (ev x) = ev (conjTuples Unit g x)) ∧
       (∀ Λ : Module.Dual k V, (fun x => Λ (ev x)) ∈ tupleFun k A Unit) ∧ ev (fun _ => 1) = 0 ∧ Algebra.adjoin k (S : Set A) = ⊤ ∧
       ∀ a ∈ S, ∃ Λ : Module.Dual k V, ∀ x, Λ (ev x) = (x ()).ofConv a - Coalgebra.counit (R := k) a := by
   classical

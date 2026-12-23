@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.CentreQuotient.Basic
 import AlgGroups.Structure.MatrixGroup.WeightTorus
 import AlgGroups.Structure.SimpleFactors.Generation
 
@@ -68,14 +69,6 @@ omit [IsAlgClosed k] in
 lemma GLHopf.glPoint_injective :
     Function.Injective (GLHopf.glPoint (k := k) (n := n)) :=
   (GLHopf.pointsEquiv k k n).symm.injective
-
-omit [IsAlgClosed k] in
-lemma ofConv_pow_groupLike {B : Type u} [CommRing B] [HopfAlgebra k B]
-    (t : WithConv (B →ₐ[k] k)) (x : GroupLike k B) (m : ℕ) :
-    (t ^ m).ofConv x.val = t.ofConv x.val ^ m := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero]; exact one_ofConv_groupLike x
-  | succ m ih => rw [pow_succ, pow_succ, mul_ofConv_groupLike, ih]
 
 variable (k) in
 /-- **Core of the maximal torus criterion.** -/
@@ -163,7 +156,7 @@ theorem wtTorusIdeal_le_of_isTorusIdeal {w : n → (Fin r → ℤ)}
         have := ht (a - 1) ha1
         rwa [map_sub, map_one, sub_eq_zero] at this
       have hvf : fq.ofConv ξ.val ^ m = 1 := by
-        rw [← ofConv_pow_groupLike, hfq]; exact one_ofConv_groupLike ξ
+        rw [← CentreQuotient.pow_groupLike, hfq]; exact one_ofConv_groupLike ξ
       rw [map_sub, map_pow, map_one, hvg, hgq, mul_ofConv_groupLike, hvt, one_mul, hvf, sub_self]
     have hxm : ξ ^ m = 1 := by
       apply GroupLike.val_injective

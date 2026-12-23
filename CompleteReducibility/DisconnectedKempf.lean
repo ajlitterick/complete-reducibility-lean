@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Isogeny.Cocharacters
 import CompleteReducibility.KempfConsequences
 
 /-!
@@ -80,14 +81,6 @@ lemma InClosure.symm_of_conj [Γ.Normal] (hΓ : Γ.index ≠ 0) {v : Q → WithC
   exact (inClosure_of_mem (Subgroup.pow_index_mem Γ g) v).trans h2
 
 variable [IsAlgClosed k] [Algebra.FiniteType k A]
-
-omit [Algebra.FiniteType k A] in
-private lemma eq_zero_of_forall_ofConv {E : Type u} [CommRing E] [HopfAlgebra k E] [Algebra.FiniteType k E] [_root_.IsReduced E] {a : E}
-    (h : ∀ g : WithConv (E →ₐ[k] k), g.ofConv a = 0) : a = 0 := by
-  have : _root_.IsReduced (E ⧸ (⊥ : Ideal E)) := isReduced_of_injective (RingEquiv.quotientBot E) (RingEquiv.quotientBot E).injective
-  have h1 : Ideal.span {a} ≤ (⊥ : Ideal E) := le_of_forall_killsIdeal (k := k) _ _ fun g _ => (killsIdeal_span_iff _ _).2 fun x hx => by
-    rw [Set.mem_singleton_iff.1 hx]; exact h g
-  exact (Submodule.mem_bot E).1 (h1 (Ideal.mem_span_singleton_self a))
 
 omit [Algebra.FiniteType k A] in
 /-- **Orbits of connected groups are open in their closure**, for the action of `E(k)`, `E` a domain, through a homomorphism `Spec E → Spec A`. -/
@@ -218,7 +211,7 @@ theorem exists_tupleFun_boundary_disc (v : Q → WithConv (A →ₐ[k] k)) :
 be connected. -/
 theorem exists_rationalRep_boundary_disc (v : Q → WithConv (A →ₐ[k] k)) :
     ∃ (V : Type (max u v)) (_ : AddCommGroup V) (_ : Module k V) (_ : FiniteDimensional k V) (ρ : Representation k (WithConv (A →ₐ[k] k)) V)
-      (ev : (Q → WithConv (A →ₐ[k] k)) → V), IsRationalRep ρ ∧ (∀ g x, ρ g (ev x) = ev (conjTuples Q g x)) ∧
+      (ev : (Q → WithConv (A →ₐ[k] k)) → V), IsRational ρ ∧ (∀ g x, ρ g (ev x) = ev (conjTuples Q g x)) ∧
       (∀ Λ : Module.Dual k V, (fun x => Λ (ev x)) ∈ tupleFun k A Q) ∧ ev v ≠ 0 ∧
       ∀ x, InOrbitClosure v x → (∀ g, x ≠ conjTuples Q g v) → ev x = 0 := by
   obtain ⟨f, hf, hfv, hf0⟩ := exists_tupleFun_boundary_disc v
@@ -276,34 +269,28 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
 local notation "J₀" => identityComponentIdeal k A
 local notation "π₀" => Bialgebra.Quotient.mkBialgHom (R := k) (identityComponentIdeal k A)
 
-private lemma cocharEval_push (τ : Cocharacter k (Spec[k] (A ⧸ J₀))) (t : kˣ) :
+/-- Values of a cocharacter of `G°`, regarded as a cocharacter of `G`. -/
+lemma cocharEval_cocharPush_identityComponent (τ : Cocharacter k (Spec[k] (A ⧸ J₀))) (t : kˣ) :
     cocharEval (k := k) (cocharPush π₀ τ) t = kPointsPullHom (k := k) π₀ (cocharEval (k := k) τ t) := by
   apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
   rw [cocharEval_apply, cocharAlg_cocharPush]; rfl
 
-private lemma push_injective : Function.Injective (cocharPush (k := k) π₀) := fun τ τ' h =>
-  cochar_ext_eval fun t => kPointsPullHom_mk_injective J₀ (by rw [← cocharEval_push, ← cocharEval_push, h])
+/-- A cocharacter of `G°` is determined by its image in `G`. -/
+lemma cocharPush_identityComponent_injective : Function.Injective (cocharPush (k := k) π₀) := fun τ τ' h =>
+  cochar_ext_eval fun t => kPointsPullHom_mk_injective J₀ (by rw [← cocharEval_cocharPush_identityComponent, ← cocharEval_cocharPush_identityComponent, h])
 
-private lemma exists_push_eq (γ : Cocharacter k (Spec[k] A)) : ∃ τ, cocharPush π₀ τ = γ :=
+/-- Every cocharacter of `G` comes from `G°`. -/
+lemma exists_cocharPush_identityComponent_eq (γ : Cocharacter k (Spec[k] A)) : ∃ τ, cocharPush π₀ τ = γ :=
   ⟨cocharRestrict J₀ γ (cocharFactorsThrough_identityComponentIdeal' γ), cochar_ext_eval fun t => by
-    rw [cocharEval_push, kPointsPullHom_cocharEval_cocharRestrict]⟩
+    rw [cocharEval_cocharPush_identityComponent, kPointsPullHom_cocharEval_cocharRestrict]⟩
 
-private lemma push_cocharConj (g : WithConv ((A ⧸ J₀) →ₐ[k] k)) (τ : Cocharacter k (Spec[k] (A ⧸ J₀))) :
-    cocharPush π₀ (cocharConj g τ) = cocharConj (kPointsPullHom (k := k) π₀ g) (cocharPush π₀ τ) :=
-  cochar_ext_eval fun t => by
-    have h1 := cocharEval_push (k := k) (A := A) (cocharConj g τ) t
-    have h2 := cocharEval_cocharConj g τ t
-    have h3 := cocharEval_cocharConj (kPointsPullHom (k := k) π₀ g) (cocharPush π₀ τ) t
-    have h4 := cocharEval_push τ t
-    rw [h2, map_mul, map_mul, map_inv, ← h4] at h1
-    exact h1.trans h3.symm
-
-private lemma push_eq_trivial_iff (τ : Cocharacter k (Spec[k] (A ⧸ J₀))) :
+/-- A cocharacter of `G°` is trivial iff its image in `G` is. -/
+lemma cocharPush_identityComponent_eq_trivial_iff (τ : Cocharacter k (Spec[k] (A ⧸ J₀))) :
     cocharPush π₀ τ = trivialCocharacter k _ ↔ τ = trivialCocharacter k _ := by
   have h0 : cocharPush π₀ (trivialCocharacter k (Spec[k] (A ⧸ J₀))) = trivialCocharacter k _ :=
     cochar_ext_eval fun t => by
-      rw [cocharEval_push, cocharEval_trivialCocharacter, cocharEval_trivialCocharacter, map_one]
-  exact ⟨fun h => push_injective (h.trans h0.symm), fun h => h ▸ h0⟩
+      rw [cocharEval_cocharPush_identityComponent, cocharEval_trivialCocharacter, cocharEval_trivialCocharacter, map_one]
+  exact ⟨fun h => cocharPush_identityComponent_injective (h.trans h0.symm), fun h => h ▸ h0⟩
 
 /-- **Commuting conjugates.** For cocharacters `γ`, `δ` of the reductive group `G`, possibly disconnected, some `P_γ(k)`-conjugate of `γ` commutes with some
 `P_δ(k)`-conjugate of `δ`. -/
@@ -314,8 +301,8 @@ theorem exists_commute_cocharConj (hred : IsReductive k (Spec[k] A)) (γ δ : Co
   have _ := isReduced_of_isReductive hred
   have hdom : IsDomain (A ⧸ J₀) := (Ideal.Quotient.isDomain_iff_prime _).2 (identityComponentIdeal_mem_minimalPrimes k A).1.1
   have hred₀ := isReductive_quotient_identityComponentIdeal hred
-  obtain ⟨γ, rfl⟩ := exists_push_eq γ
-  obtain ⟨δ, rfl⟩ := exists_push_eq δ
+  obtain ⟨γ, rfl⟩ := exists_cocharPush_identityComponent_eq γ
+  obtain ⟨δ, rfl⟩ := exists_cocharPush_identityComponent_eq δ
   obtain ⟨I, hT⟩ := exists_isMaxTorusIdeal (k := k) (A ⧸ J₀)
   have _ := hT.isHopfIdeal
   have _ := hT.isDomain
@@ -328,7 +315,7 @@ theorem exists_commute_cocharConj (hred : IsReductive k (Spec[k] A)) (γ δ : Co
       cocharEval (k := k) (cocharConj q δ) t * cocharEval (k := k) (cocharConj p γ) s := by
     have h2 := congrArg (fun x => g⁻¹ * x * g) h3
     simpa only [mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] using h2
-  rw [← push_cocharConj, ← push_cocharConj, cocharEval_push, cocharEval_push, ← map_mul, h4, map_mul]
+  rw [← map_cocharConj, ← map_cocharConj, cocharEval_cocharPush_identityComponent, cocharEval_cocharPush_identityComponent, ← map_mul, h4, map_mul]
 
 /-! ### Levi subgroups -/
 
@@ -362,7 +349,7 @@ theorem isGCompletelyReducible_of_levi_disc (c : Cocharacter k (Spec[k] A)) (hre
   rw [hc'] at hcomm
   set c' := cocharConj u c with hc'def
   set m := cocharConj q l with hm
-  have hPm : parSubgroup k k m = parSubgroup k k l := parSubgroup_cocharConj_of_mem hq
+  have hPm : parSubgroup k k m = parSubgroup k k l := WeightFiltration.parSubgroup_cocharConj_of_mem hq
   have hc'm : ∀ t, cocharEval (k := k) c' t ∈ leviSubgroup k k m := fun t => (mem_leviSubgroup_iff_commute _ _).2 fun s => (hcomm t s).symm
   have huc' : ∀ {y}, y ∈ uniSubgroup k k c → y ∈ uniSubgroup k k c' := fun {y} hy => by
     rw [hc'def, mem_uniSubgroup_conj_iff]; exact mul_mem (mul_mem (inv_mem hu) hy) hu
@@ -403,7 +390,7 @@ theorem isGCompletelyReducible_of_levi_disc (c : Cocharacter k (Spec[k] A)) (hre
   rw [mem_uniSubgroup_conj_iff, inv_inv] at hvU
   have hw := mem_parSubgroup_of_mem_uniSubgroup hvU
   set w := u * v * u⁻¹ with hwdef
-  have hPn : parSubgroup k k (cocharConj w m) = parSubgroup k k l := (parSubgroup_cocharConj_of_mem hw).trans hPm
+  have hPn : parSubgroup k k (cocharConj w m) = parSubgroup k k l := (WeightFiltration.parSubgroup_cocharConj_of_mem hw).trans hPm
   have hX2 : ∀ x ∈ X.map (pullL c), u * x * u⁻¹ ∈ leviSubgroup k k (cocharConj w m) := fun x hx => by
     have h1 := hv x hx
     rw [mem_leviSubgroup_conj_iff, inv_inv] at h1
@@ -420,7 +407,7 @@ theorem isGCompletelyReducible_of_levi_disc (c : Cocharacter k (Spec[k] A)) (hre
   -- the open cell
   obtain ⟨q', hq', s, hs, hqs⟩ := exists_mul_of_mem_uniSubgroup hc'n (huc' (inv_mem hu))
   have hX3 : ∀ x ∈ X.map (pullL c), q'⁻¹ * x * q' ∈ leviSubgroup k k (cocharConj w m) := fun x hx => by
-    refine mem_leviSubgroup_of_mem_parSubgroup_neg _ (mul_mem (mul_mem (inv_mem hq') (by rw [hPn]; exact hXl hx)) hq') ?_
+    refine mem_leviSubgroup_of_mem_parSubgroup_of_neg _ (mul_mem (mul_mem (inv_mem hq') (by rw [hPn]; exact hXl hx)) hq') ?_
     have h1 : q'⁻¹ * x * q' = s * (u * x * u⁻¹) * s⁻¹ := by
       rw [show u = (q' * s)⁻¹ by rw [← hqs, inv_inv]]; group
     have hs' := mem_parSubgroup_of_mem_uniSubgroup hs
@@ -528,7 +515,7 @@ theorem exists_cochar_of_normalises (hred : IsReductive k (Spec[k] A)) (N H : Su
   have _ := isReduced_of_isReductive hred
   have hdom : IsDomain (A ⧸ J₀) := (Ideal.Quotient.isDomain_iff_prime _).2 (identityComponentIdeal_mem_minimalPrimes k A).1.1
   have hred₀ := isReductive_quotient_identityComponentIdeal hred
-  obtain ⟨c₀, hc₀⟩ := exists_push_eq c
+  obtain ⟨c₀, hc₀⟩ := exists_cocharPush_identityComponent_eq c
   obtain ⟨I₀, hT₀, hcI₀⟩ := exists_isMaxTorusIdeal_cocharFactorsThrough c₀
   have _ := hT₀.isHopfIdeal
   have _ := hT₀.isDomain
@@ -548,12 +535,12 @@ theorem exists_cochar_of_normalises (hred : IsReductive k (Spec[k] A)) (N H : Su
     rw [cocharLatticeOf_map hle hτ] at h1
     exact h1
   have hN₀ : IsConjInvariantLength k (A ⧸ J₀) N₀ := by
-    refine ⟨?_, fun τ hτ => hN.2.1 _ ((push_eq_trivial_iff τ).not.mpr hτ), fun p τ => ?_⟩
+    refine ⟨?_, fun τ hτ => hN.2.1 _ ((cocharPush_identityComponent_eq_trivial_iff τ).not.mpr hτ), fun p τ => ?_⟩
     · change Nl (cocharPush π₀ _) = 0
-      rw [(push_eq_trivial_iff _).mpr rfl, hN.1]
+      rw [(cocharPush_identityComponent_eq_trivial_iff _).mpr rfl, hN.1]
     · obtain ⟨g, rfl⟩ := (Spec.mapMulEquiv (R := k) (S := A ⧸ J₀) (T := k)).surjective p
       change Nl (cocharPush π₀ (cocharConj g τ)) = Nl (cocharPush π₀ τ)
-      rw [push_cocharConj]
+      rw [cocharPush, map_cocharConj]
       exact hN.2.2 _ _
   have hbs : ∀ y z, b₀ y z = b₀ z y := fun y z => by
     have h1 := hB.symm (toQ (r y)) (toQ (r z))
@@ -574,12 +561,12 @@ theorem exists_cochar_of_normalises (hred : IsReductive k (Spec[k] A)) (N H : Su
   have h1 : ev (conjTuples N 1 v) = ev v := by rw [map_one]; rfl
   have hY : ∃ y ∈ Y, y ≠ 0 := ⟨ev v, ⟨1, one_mem H, h1⟩, hev0⟩
   let ρ₀ : Representation k (WithConv ((A ⧸ J₀) →ₐ[k] k)) V := MonoidHom.comp ρ (kPointsPullHom (k := k) π₀)
-  have hρ₀ : IsRationalRep ρ₀ := fun f w => by
+  have hρ₀ : IsRational ρ₀ := fun f w => by
     obtain ⟨a, ha⟩ := hρ f w
     exact ⟨π₀ a, fun g => ha _⟩
   have hW : ∀ τ n y, WeightGE ρ₀ τ n y ↔ WeightGE ρ (cocharPush π₀ τ) n y := fun τ n y => by
     unfold WeightGE
-    simp only [cocharEval_push]
+    simp only [cocharEval_cocharPush_identityComponent]
     rfl
   have hlw : ∀ τ, leastWeightSet ρ₀ τ Y = leastWeightSet ρ (cocharPush π₀ τ) Y := fun τ => by
     unfold leastWeightSet
@@ -636,13 +623,13 @@ theorem exists_cochar_of_normalises (hred : IsReductive k (Spec[k] A)) (N H : Su
   obtain ⟨γ₀, hγ⟩ := hm.exists_isOptimalFor hT₀ hbs hb₀ hN₀ hNb₀ hpos
   refine ⟨cocharPush π₀ γ₀, fun h hh => ?_, fun p hp hle => ?_⟩
   · -- `h γ h⁻¹` is optimal, of the same length as `γ`
-    obtain ⟨τ, hτ⟩ := exists_push_eq (cocharConj h (cocharPush π₀ γ₀))
+    obtain ⟨τ, hτ⟩ := exists_cocharPush_identityComponent_eq (cocharConj h (cocharPush π₀ γ₀))
     have hNτ : N₀ τ = N₀ γ₀ := (congrArg Nl hτ).trans (hN.2.2 _ _)
     have hmτ : leastWeightSet ρ₀ τ Y = leastWeightSet ρ₀ γ₀ Y := by rw [hlw, hlw, hτ, hinv h hh]
     have ho : IsOptimalFor N₀ (fun γ => leastWeightSet ρ₀ γ Y) τ := by
       refine ⟨fun h0 => hγ.1 ?_, fun γ' hγ' => ?_⟩
-      · rw [h0, (push_eq_trivial_iff _).2 rfl] at hτ
-        exact (push_eq_trivial_iff _).1 (eq_trivialCocharacter_of_cocharConj_eq h hτ.symm)
+      · rw [h0, (cocharPush_identityComponent_eq_trivial_iff _).2 rfl] at hτ
+        exact (cocharPush_identityComponent_eq_trivial_iff _).1 (eq_trivialCocharacter_of_cocharConj_eq h hτ.symm)
       · have := hγ.2 γ' hγ'
         change _ ≤ ((leastWeightSet ρ₀ τ Y : ℤ) : ℝ) / N₀ τ
         rw [hmτ, hNτ]
@@ -651,7 +638,7 @@ theorem exists_cochar_of_normalises (hred : IsReductive k (Spec[k] A)) (N H : Su
     set γ := cocharPush π₀ γ₀
     set p := kPointsPullHom (k := k) π₀ p₀
     have hp : p ∈ parSubgroup k k γ := kPointsPullHom_mem_parSubgroup_cocharPush π₀ γ₀ hp₀
-    have hpγ' : cocharConj p γ = cocharConj h γ := by rw [← hτ, ← hpγ, push_cocharConj]
+    have hpγ' : cocharConj p γ = cocharConj h γ := by rw [← hτ, ← hpγ, cocharPush, map_cocharConj]
     have hl : p⁻¹ * h ∈ leviSubgroup k k γ := by
       rw [mem_leviSubgroup_iff_commute]
       intro s
@@ -676,7 +663,7 @@ theorem exists_cochar_of_normalises (hred : IsReductive k (Spec[k] A)) (N H : Su
     have hδ₀0 : δ₀ ≠ trivialCocharacter k _ := hm.ne_trivial hδ₀
     have h2 := ho.2 δ₀ hδ₀0
     have h3 : leastWeightSet ρ₀ (cocharConj p₀ γ₀) Y ≤ 0 := by
-      rw [hlw, push_cocharConj]
+      rw [hlw, cocharPush, map_cocharConj]
       set δ := cocharConj (kPointsPullHom (k := k) π₀ p₀) (cocharPush π₀ γ₀)
       have hs : {n | ∀ y ∈ Y, WeightGE ρ δ n y} ⊆ Set.Iic 0 := by
         intro n hn
@@ -697,15 +684,6 @@ theorem exists_cochar_of_normalises (hred : IsReductive k (Spec[k] A)) (N H : Su
     have h5 : ((leastWeightSet ρ₀ (cocharConj p₀ γ₀) Y : ℤ) : ℝ) / N₀ (cocharConj p₀ γ₀) ≤ 0 :=
       div_nonpos_of_nonpos_of_nonneg (by exact_mod_cast h3) (hN₀.2.1 _ ho.1).le
     exact absurd (h4.trans_le h2) (not_lt.2 h5)
-
-omit [Algebra.FiniteType k A] in
-/-- A `G`-completely reducible subgroup of `P_c(k)` centralises some `U_c`-conjugate of `c`. -/
-private lemma exists_le_leviSubgroup_cocharConj_disc (hred : IsReductive k (Spec[k] A)) {H : Subgroup (WithConv (A →ₐ[k] k))}
-    (hH : IsGCompletelyReducible k A (H.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom))
-    {c : Cocharacter k (Spec[k] A)} (hc : H ≤ parSubgroup k k c) :
-    ∃ u ∈ uniSubgroup k k c, H ≤ leviSubgroup k k (cocharConj u c) := by
-  obtain ⟨u, hu, hH'⟩ := exists_uniSubgroup_conj_le_leviSubgroup_of_isGCompletelyReducible hred c hc hH
-  exact ⟨u, hu, fun h hh => (mem_leviSubgroup_conj_iff u h c).2 (hH' h hh)⟩
 
 /-- **Normal subgroups of `G`-completely reducible subgroups** (Bate–Martin–Röhrle, Invent. Math. 161 (2005), Theorem 3.10 and Section 6). Let `G` be
 reductive, possibly disconnected, `H ≤ G(k)` a `G`-completely reducible subgroup and `N` a normal subgroup of `H`. Then `N` is `G`-completely reducible.
@@ -848,14 +826,14 @@ theorem eq_one_of_mem_uniSubgroup_of_centraliser_le (hred : IsReductive k (Spec[
   have F1 : ∀ y ∈ Z, y ∈ parSubgroup k k σ.neg → y ∈ leviSubgroup k k σ := by
     intro y hy hyP
     have h1 : y ∈ parSubgroup k k σ := hZσ hy
-    exact mem_leviSubgroup_of_mem_parSubgroup_neg σ h1 hyP
+    exact mem_leviSubgroup_of_mem_parSubgroup_of_neg σ h1 hyP
   -- commuting cocharacters `a₁`, `b₁` with parabolic subgroups `P⁻` and `Q`
   obtain ⟨p, hp, q₀, hq₀, hab⟩ := exists_commute_cocharConj hred σ.neg (cocharConj u σ.neg)
   set a₁ := cocharConj p σ.neg with ha₁
   set b₁ := cocharConj q₀ (cocharConj u σ.neg) with hb₁
-  have hPa : parSubgroup k k a₁ = parSubgroup k k σ.neg := parSubgroup_cocharConj_of_mem hp
+  have hPa : parSubgroup k k a₁ = parSubgroup k k σ.neg := WeightFiltration.parSubgroup_cocharConj_of_mem hp
   have hPb : ∀ x, x ∈ parSubgroup k k b₁ ↔ u⁻¹ * x * u ∈ parSubgroup k k σ.neg := fun x => by
-    rw [hb₁, parSubgroup_cocharConj_of_mem hq₀, mem_parSubgroup_conj_iff]
+    rw [hb₁, WeightFiltration.parSubgroup_cocharConj_of_mem hq₀, mem_parSubgroup_conj_iff]
   have haLb : ∀ s, cocharEval (k := k) a₁ s ∈ leviSubgroup k k b₁ := fun s => (mem_leviSubgroup_iff_commute _ _).2 fun t => (hab s t).symm
   have hbLa : ∀ t, cocharEval (k := k) b₁ t ∈ leviSubgroup k k a₁ := fun t => (mem_leviSubgroup_iff_commute _ _).2 fun s => hab s t
   obtain ⟨T, hTc, a', b', -, -, m, hm⟩ := BMR.exists_dynamicParabolic_nsmul_add_eq_of_commute a₁ b₁ hab
@@ -934,7 +912,7 @@ theorem eq_one_of_mem_uniSubgroup_of_centraliser_le (hred : IsReductive k (Spec[
         exact h2.symm
     have hl1 : l = 1 := by
       refine eq_one_of_par_neg (c := cocharConj q b₁) ?_ ((killsIdeal_unipotent_iff k l).1 hlJ)
-      rw [parSubgroup_cocharConj_of_mem hq, hPb]
+      rw [WeightFiltration.parSubgroup_cocharConj_of_mem hq, hPb]
       exact hLn ((mem_leviSubgroup_conj_iff u l σ).1 ((killsIdeal_levi_iff k l).1 hl))
     rw [hl1, inv_one, one_mul, killsIdeal_unipotent_iff, mem_uniSubgroup_conj_iff] at hlu
     have := mul_mem (mul_mem hu hlu) (inv_mem hu)
@@ -950,7 +928,7 @@ theorem eq_one_of_mem_uniSubgroup_of_centraliser_le (hred : IsReductive k (Spec[
       exact mul_mem (inv_mem hv) (conj_mem_uniSubgroup_of_mem_parSubgroup _ (leviSubgroup_le_parSubgroup σ k (hb'σ t)) hv)
     exact mul_inv_eq_one.1 h2
   have hPb' : ∀ x, x ∈ parSubgroup k k (cocharConj w b₁) ↔ (z * u)⁻¹ * x * (z * u) ∈ parSubgroup k k σ.neg := fun x => by
-    rw [← hzq, ← cocharConj_cocharConj, mem_parSubgroup_conj_iff, parSubgroup_cocharConj_of_mem hq, hPb]
+    rw [← hzq, ← cocharConj_cocharConj, mem_parSubgroup_conj_iff, WeightFiltration.parSubgroup_cocharConj_of_mem hq, hPb]
     rw [show u⁻¹ * (z⁻¹ * x * z) * u = (z * u)⁻¹ * x * (z * u) by group]
   have hv1 : z * u = 1 := by
     refine eq_one_of_par_neg (c := σ.neg) ?_ (by rw [show σ.neg.neg = σ from cochar_ext_eval fun t => by
@@ -988,9 +966,9 @@ theorem isGCompletelyReducible_normaliser (hred : IsReductive k (Spec[k] A)) {X 
     IsGCompletelyReducible k A
       ((Subgroup.normalizer (X : Set (WithConv (A →ₐ[k] k)))).map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
   refine isGCompletelyReducible_of_forall_conj_le_leviSubgroup fun c hc => ?_
-  obtain ⟨r, hr, hXr⟩ := exists_le_leviSubgroup_cocharConj_disc hred hX (Subgroup.le_normalizer.trans hc)
+  obtain ⟨r, hr, hXr⟩ := exists_le_leviSubgroup_cocharConj hred hX (Subgroup.le_normalizer.trans hc)
   set σ := cocharConj r c
-  have hPσ : parSubgroup k k σ = parSubgroup k k c := parSubgroup_cocharConj_of_mem (mem_parSubgroup_of_mem_uniSubgroup hr)
+  have hPσ : parSubgroup k k σ = parSubgroup k k c := WeightFiltration.parSubgroup_cocharConj_of_mem (mem_parSubgroup_of_mem_uniSubgroup hr)
   have hZ : Subgroup.centralizer (X : Set (WithConv (A →ₐ[k] k))) ≤ parSubgroup k k σ := by
     rw [hPσ]; exact (Subgroup.centralizer_le_normalizer _).trans hc
   refine ⟨r⁻¹, inv_mem hr, ?_⟩

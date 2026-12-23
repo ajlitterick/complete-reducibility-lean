@@ -14,7 +14,7 @@ connected subgroups of `A(k)`: `SubgroupClass` proves this for the quotient maps
 
 * `vanishingIdeal_map_pullHom`: the vanishing ideal of `pull X` is the preimage of that of `X`.
 * `isConnectedClosedPoints_map_pullHom_of_surjective`: closed connected is preserved.
-* `kPointsPullHom_comp'`: `pull` of a composite.
+* `kPointsPullHom_comp`: `pull` of a composite.
 -/
 
 open CategoryTheory AlgebraicGeometry WithConv
@@ -79,7 +79,7 @@ lemma isConnectedClosedPoints_map_pullHom_of_surjective (f : A →ₐc[k] B)
 
 omit [IsAlgClosed k] in
 /-- `pull` of a composite. -/
-lemma kPointsPullHom_comp' {C : Type u} [CommRing C] [HopfAlgebra k C] (f : A →ₐc[k] B)
+lemma kPointsPullHom_comp {C : Type u} [CommRing C] [HopfAlgebra k C] (f : A →ₐc[k] B)
     (g : B →ₐc[k] C) :
     kPointsPullHom (k := k) (g.comp f) = (kPointsPullHom f).comp (kPointsPullHom g) := rfl
 
@@ -93,7 +93,7 @@ lemma killSubgroup_vanishingIdeal_eq {C : Type u} [CommRing C] [HopfAlgebra k C]
   exact ⟨fun hy => hcl y hy, fun hy a ha => ha y hy⟩
 
 /-- `killSubgroup J` is closed and connected when `C ⧸ J` is a domain. -/
-lemma isConnectedClosedPoints_killSubgroup_of_isDomain {C : Type u} [CommRing C] [HopfAlgebra k C]
+lemma isConnectedClosedPoints_killSubgroup {C : Type u} [CommRing C] [HopfAlgebra k C]
     [Algebra.FiniteType k C] (J : Ideal C) [J.IsHopfIdeal k] [IsDomain (C ⧸ J)] :
     IsConnectedClosedPoints (killSubgroup (k := k) J) := by
   have hv : vanishingIdeal k C (killSubgroup (k := k) J) = J := vanishingIdeal_killSubgroup J

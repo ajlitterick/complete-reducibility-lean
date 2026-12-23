@@ -6,6 +6,7 @@ Authors: Alastair Litterick
 import AlgGroups.Structure.MatrixGroup.DynamicBlocks
 import AlgGroups.Structure.Classical.SymplecticReductive
 import AlgGroups.Structure.Classical.OrthogonalMaxTorus
+import AlgGroups.Foundations.NormalForms
 
 /-!
 # Parabolics and Levis of isotropic flags in `Sp°`, `SO_{2n}`, `SO_{2n+1}`
@@ -309,16 +310,10 @@ lemma mem_levelGE_zero_of {v : Fin n ⊕ Fin n → k}
     · exact h i hi
     · simp [flagWt_of_ge n m i hi] at ha
 
-lemma omega_eq (v w : Fin n ⊕ Fin n → k) :
-    ωStd (Fin n) k v w = ∑ i, (v (Sum.inr i) * w (Sum.inl i) - v (Sum.inl i) * w (Sum.inr i)) := by
-  simp [ωStd_apply, Matrix.J, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
-    Matrix.fromBlocks, Finset.sum_sub_distrib, Matrix.one_apply, mul_comm]
-  ring
-
 /-- `U = ⟨e_i : i < m⟩` is totally isotropic for `ω`. -/
 theorem flag_isotropic_sp {u u' : Fin n ⊕ Fin n → k} (hu : u ∈ levelGE k (flagNuD n m) 1)
     (hu' : u' ∈ levelGE k (flagNuD n m) 1) : ωStd (Fin n) k u u' = 0 := by
-  rw [omega_eq]
+  rw [ClassicalForms.ωStd_apply_sum]
   exact Finset.sum_eq_zero fun i _ => by
     rw [levelGE_one_inr n m hu i, levelGE_one_inr n m hu' i]; ring
 
@@ -328,7 +323,7 @@ theorem mem_levelGE_zero_sp_iff (v : Fin n ⊕ Fin n → k) :
       ∀ u ∈ levelGE k (flagNuD n m) 1, ωStd (Fin n) k u v = 0 := by
   constructor
   · intro hv u hu
-    rw [omega_eq]
+    rw [ClassicalForms.ωStd_apply_sum]
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [levelGE_one_inr n m hu i]
     by_cases hi : (i : ℕ) < m
@@ -337,7 +332,7 @@ theorem mem_levelGE_zero_sp_iff (v : Fin n ⊕ Fin n → k) :
   · intro h
     refine mem_levelGE_zero_of n m fun i hi => ?_
     have := h _ (single_inl_mem_levelGE_one n m i hi)
-    rw [omega_eq] at this
+    rw [ClassicalForms.ωStd_apply_sum] at this
     simpa [Pi.single_apply] using this
 
 /-- `U` is totally singular for `q_D`. -/
@@ -599,7 +594,7 @@ theorem sp_levi_dual
       if i = j then 1 else 0 := by
   have hL := sp_levi_entries hx
   have h := spGroup_apply _ (sp_ptGL_mem x) (Pi.single (Sum.inl i) 1) (Pi.single (Sum.inr j) 1)
-  rw [ptGL_coe, mulVec_single_one, mulVec_single_one, omega_eq, omega_eq] at h
+  rw [ptGL_coe, mulVec_single_one, mulVec_single_one, ClassicalForms.ωStd_apply_sum, ClassicalForms.ωStd_apply_sum] at h
   have h0 : ∀ p, ptMat _ x (Sum.inr p) (Sum.inl i) = 0 := fun p =>
     hL _ _ (flagNuD_inr_ne_inl p i hi)
   simp only [h0, zero_mul, zero_sub, Finset.sum_neg_distrib] at h

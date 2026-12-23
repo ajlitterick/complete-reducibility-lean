@@ -7,6 +7,7 @@ import CompleteReducibility.CitedResults
 import CompleteReducibility.AdjoinCentralisingTorus
 import AlgGroups.Structure.Radical.CentreDerived
 import AlgGroups.Structure.Subgroups.SubgroupClass
+import AlgGroups.Structure.CentreQuotient.Basic
 
 /-!
 # Complete reducibility, Zariski closures and normal subgroups
@@ -58,26 +59,14 @@ theorem isGCompletelyReducible_map_iff_closure (J : Subgroup (WithConv (A →ₐ
     obtain ⟨L, hL, hle⟩ := hcl c hc'
     exact ⟨L, hL, (Subgroup.map_mono (le_killSubgroup_vanishingIdeal J)).trans hle⟩
 
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-/-- If `g` normalises `X ≤ G(k)`, then `g` maps the Zariski closure of `X` into itself. -/
-lemma killsIdeal_vanishingIdeal_conj {X : Subgroup (WithConv (A →ₐ[k] k))}
-    {g : WithConv (A →ₐ[k] k)} (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) {h : WithConv (A →ₐ[k] k)}
-    (hh : KillsIdeal k A (vanishingIdeal k A X) h) :
-    KillsIdeal k A (vanishingIdeal k A X) (g * h * g⁻¹) := by
-  intro a ha
-  rw [← ofConv_conjAlgEquiv_apply]
-  refine hh _ (fun x hx => ?_)
-  rw [ofConv_conjAlgEquiv_apply]
-  exact ha _ (hg x hx)
-
 /-- An element normalising `X ≤ G(k)` normalises its Zariski closure. -/
 lemma mem_normaliserPoints_vanishingIdeal {X : Subgroup (WithConv (A →ₐ[k] k))}
     {g : WithConv (A →ₐ[k] k)} (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X ∧ g⁻¹ * x * g ∈ X) :
     g ∈ normaliserPoints k (vanishingIdeal k A X) := by
   refine (mem_normaliserPoints_iff _ g).mpr fun h hh => ⟨?_, ?_⟩
-  · exact killsIdeal_vanishingIdeal_conj (fun x hx => (hg x hx).1) hh
-  · have := killsIdeal_vanishingIdeal_conj (g := g⁻¹)
-      (fun x hx => by simpa only [inv_inv] using (hg x hx).2) hh
+  · exact CentreQuotient.killsIdeal_vanishingIdeal_conj _ g (fun x hx => (hg x hx).1) h hh
+  · have := CentreQuotient.killsIdeal_vanishingIdeal_conj _ g⁻¹
+      (fun x hx => by simpa only [inv_inv] using (hg x hx).2) h hh
     simpa only [inv_inv] using this
 
 /-- If `Γ ≤ killSubgroup I` then the Zariski closure of `Γ` lies in `killSubgroup I`. -/

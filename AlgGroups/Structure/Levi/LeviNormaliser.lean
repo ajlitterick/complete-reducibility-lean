@@ -379,15 +379,6 @@ end Quotient
 
 section Connected
 
-/-- If `K` is reduced, an element of `A` vanishing at all `k`-points of `Spec (A ⧸ K)` lies
-in `K`. -/
-lemma mem_of_forall_killsIdeal_apply (K : Ideal A) [_root_.IsReduced (A ⧸ K)] (a : A)
-    (h : ∀ x : WithConv (A →ₐ[k] k), KillsIdeal k A K x → x.ofConv a = 0) : a ∈ K := by
-  have := le_of_forall_killsIdeal (k := k) (Ideal.span {a}) K (fun x hx b hb => by
-    obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hb
-    rw [map_mul, h x hx, mul_zero])
-  exact this (Ideal.subset_span rfl)
-
 /-- **A connected subgroup meeting finitely many cosets lies in the subgroup.** Let `H = Spec (A ⧸ K)`
 be a connected closed subgroup of `G` and `L = Spec (A ⧸ J)` a closed subgroup. If all points of
 `H` lie in a subgroup `N` of `G(k)` and `L(k)` has finite index in `N`, then `H ⊆ L`, that is
@@ -410,7 +401,7 @@ theorem le_of_finite_index (J K : Ideal A) [J.IsHopfIdeal k] [K.IsHopfIdeal k]
   have hR2 : ∀ q : T, (QuotientGroup.mk ⟨R q, hK _ (hR q)⟩ : N ⧸ _) = q.1 :=
     fun q => Classical.choose_spec (Classical.choose_spec q.2)
   have hP : ∏ q : T, (leftTransAlgHom (R q)⁻¹) a ∈ K := by
-    apply mem_of_forall_killsIdeal_apply (k := k)
+    apply mem_of_forall_killsIdeal (k := k)
     intro x hx
     rw [map_prod]
     refine Finset.prod_eq_zero (Finset.mem_univ ⟨QuotientGroup.mk ⟨x, hK x hx⟩, x, hx, rfl⟩) ?_
@@ -422,7 +413,7 @@ theorem le_of_finite_index (J K : Ideal A) [J.IsHopfIdeal k] [K.IsHopfIdeal k]
     exact ((mem_killSubgroup_iff _ _).mp (Subgroup.mem_subgroupOf.mp h2)) a ha
   obtain ⟨q, -, hq⟩ := Ideal.IsPrime.prod_mem_iff.mp hP
   apply haK
-  apply mem_of_forall_killsIdeal_apply (k := k)
+  apply mem_of_forall_killsIdeal (k := k)
   intro x hx
   have hy : KillsIdeal k A K (R q * x) :=
     (mem_killSubgroup_iff K _).mp (mul_mem ((mem_killSubgroup_iff K _).mpr (hR q))

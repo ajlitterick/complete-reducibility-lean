@@ -34,12 +34,6 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
-omit [IsAlgClosed k] in
-/-- Pulling back `k`-points along a composite of bialgebra maps. -/
-lemma kPointsPullHom_comp {A C D : Type u} [CommRing A] [HopfAlgebra k A] [CommRing C]
-    [HopfAlgebra k C] [CommRing D] [HopfAlgebra k D] (f : A →ₐc[k] C) (g : C →ₐc[k] D) :
-    kPointsPullHom (k := k) (g.comp f) = (kPointsPullHom f).comp (kPointsPullHom g) := rfl
-
 section Def
 
 variable (k) {A : Type u} [CommRing A] [HopfAlgebra k A]

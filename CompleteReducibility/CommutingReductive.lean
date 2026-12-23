@@ -78,14 +78,6 @@ lemma isZariskiClosedPoints_killSubgroup (K : Ideal A) [K.IsHopfIdeal k] :
   (mem_killSubgroup_iff _ x).mpr fun a ha => hx a ((mem_vanishingIdeal_iff k A _ a).mpr
     fun g hg => (mem_killSubgroup_iff _ g).mp hg a ha)
 
-/-- A prime Hopf ideal gives a closed connected subgroup. -/
-lemma isConnectedClosedPoints_killSubgroup (K : Ideal A) [K.IsHopfIdeal k] [K.IsPrime] :
-    IsConnectedClosedPoints (killSubgroup (k := k) K) := by
-  have : IsDomain (A ⧸ K) := Ideal.Quotient.isDomain K
-  refine ⟨isZariskiClosedPoints_killSubgroup K, ?_⟩
-  rw [vanishingIdeal_killSubgroup]
-  infer_instance
-
 /-! ### Unipotent points -/
 
 /-- A point of a connected unipotent closed subgroup is unipotent. -/

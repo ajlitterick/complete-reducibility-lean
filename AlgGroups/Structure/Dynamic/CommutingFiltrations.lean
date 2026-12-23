@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Dynamic.CocharacterDescent
 import AlgGroups.Structure.Dynamic.WeightFiltration
 import AlgGroups.Structure.Kempf.StateFunction
 
@@ -32,12 +33,6 @@ section Stabiliser
 
 variable [_root_.IsReduced A] [Algebra.FiniteType k A] {c d : Cocharacter k (Spec[k] A)}
 
-omit [IsAlgClosed k] [_root_.IsReduced A] [Algebra.FiniteType k A] in
-private lemma linearMap_ext_wt' {M : Type*} [AddCommGroup M] [Module k M] {f g : A →ₗ[k] M} (h : ∀ i x, IsWt c i x → f x = g x) : f = g := by
-  ext x
-  rw [← sum_wtProj c x subset_rfl, map_sum, map_sum]
-  exact Finset.sum_congr rfl fun n _ => h n _ (isWt_wtProj n x)
-
 /-- `P_c(k)` is the stabiliser of the weight filtration of `c`. -/
 theorem mem_parSubgroup_iff_wtFil (g : WithConv (A →ₐ[k] k)) :
     g ∈ parSubgroup k k c ↔ ∀ i, ∀ x ∈ wtFil c i, rightTransAlgHom g x ∈ wtFil c i := by
@@ -49,7 +44,7 @@ theorem mem_parSubgroup_iff_wtFil (g : WithConv (A →ₐ[k] k)) :
     rw [mem_parSubgroup_iff]
     intro a m hm
     have h1 : g.ofConv.toLinearMap ∘ₗ dynCoeffLin c m = 0 := by
-      refine linearMap_ext_wt' (c := c) fun i x hx => ?_
+      refine linearMap_ext_wt (c := c) fun i x hx => ?_
       have h2 := wtProj_rightConv g.ofConv.toLinearMap hx m
       rw [rightConv_point] at h2
       have h3 : wtProj c (i + m) (rightTransAlgHom g x) = 0 := mem_wtFil.1 (h i x (hx.mem_wtFil le_rfl)) _ (by omega)

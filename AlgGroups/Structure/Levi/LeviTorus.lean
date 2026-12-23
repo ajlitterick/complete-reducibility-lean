@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Foundations.Lie.Adjoint
 import AlgGroups.Structure.GIT.Luna
 import AlgGroups.Structure.Radical.Basic
 
@@ -609,6 +610,16 @@ lemma mem_of_forall_killsIdeal [Algebra.FiniteType k A] (I : Ideal A) [_root_.Is
       exact h s hs
   exact Ideal.Quotient.eq_zero_iff_mem.mp hnil.eq_zero
 
+/-- A regular function on a reduced affine group scheme which vanishes at all `k`-points is zero. -/
+theorem eq_zero_of_forall_ofConv [Algebra.FiniteType k A] [_root_.IsReduced A] {a : A}
+    (h : ∀ g : WithConv (A →ₐ[k] k), g.ofConv a = 0) : a = 0 :=
+  (isNilpotent_of_forall_algHom_eq_zero (k := k) fun φ => h (WithConv.toConv φ)).eq_zero
+
+/-- Regular functions on a reduced affine group scheme are determined by their values at the `k`-points. -/
+theorem eq_of_forall_point [Algebra.FiniteType k A] [_root_.IsReduced A] {F F' : A}
+    (h : ∀ g : WithConv (A →ₐ[k] k), g.ofConv F = g.ofConv F') : F = F' :=
+  sub_eq_zero.1 (eq_zero_of_forall_ofConv (k := k) fun g => by rw [map_sub, h g, sub_self])
+
 variable (k) in
 /-- The group `N_G(H)(k)` of `k`-points of the normaliser of `H = Spec (A ⧸ I)` in `G`. -/
 noncomputable def normaliserPoints (I : Ideal A) : Subgroup (WithConv (A →ₐ[k] k)) :=
@@ -701,11 +712,6 @@ lemma conjAlgEquiv_sub_mem_of_mem_centraliserPoints (I : Ideal A) [_root_.IsRedu
   have h1 := AlgHom.congr_fun (comp_conjAlgEquiv h n) a
   change h.ofConv (conjAlgEquiv n a) = (n * h * n⁻¹).ofConv a at h1
   rw [map_sub, h1, (mem_centraliserPoints_iff I n).mp hn h hh, sub_self]
-
-lemma conjAlgEquiv_one (a : A) : conjAlgEquiv (1 : WithConv (A →ₐ[k] k)) a = a := by
-  have h := conjAlgEquiv_mul (1 : WithConv (A →ₐ[k] k)) 1 a
-  rw [one_mul] at h
-  exact ((conjAlgEquiv (1 : WithConv (A →ₐ[k] k))).injective h).symm
 
 variable (I : Ideal A) [I.IsHopfIdeal k] [_root_.IsReduced (A ⧸ I)]
 

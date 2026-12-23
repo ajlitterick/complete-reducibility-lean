@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.GIT.KostantRosenlicht
+import AlgGroups.Structure.Radical.Basic
 
 /-!
 # Luna's proof of Chevalley's theorem
@@ -30,34 +31,13 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 section LunaChevalley
 
 omit [IsAlgClosed k] in
-/-- A `k`-point lies in `Spec (A ⧸ I)` iff it kills `I`. -/
-private lemma affinePointsEquiv_mem_ofHopfIdeal_iff {A : Type u} [CommRing A] [HopfAlgebra k A]
-    (I : Ideal A) [I.IsHopfIdeal k] (g : WithConv (A →ₐ[k] k)) :
-    affinePointsEquiv g ∈ (ClosedSubgroupScheme.ofHopfIdeal k A I).pointsSubgroup (baseSpec k) ↔
-      KillsIdeal k A I g := by
-  rw [ClosedSubgroupScheme.mem_ofHopfIdeal_pointsSubgroup_baseSpec_iff]
-  refine forall₂_congr fun a _ => ?_
-  change ((Spec.mapMulEquiv.symm (Spec.mapMulEquiv g)).ofConv) a = 0 ↔ _
-  rw [MulEquiv.symm_apply_apply]
-
-omit [IsAlgClosed k] in
-private lemma killsIdeal_mul' {A : Type u} [CommRing A] [HopfAlgebra k A]
-    (I : Ideal A) [I.IsHopfIdeal k] {g h : WithConv (A →ₐ[k] k)}
-    (hg : KillsIdeal k A I g) (hh : KillsIdeal k A I h) : KillsIdeal k A I (g * h) := by
-  have h1 := ((ClosedSubgroupScheme.ofHopfIdeal k A I).pointsSubgroup (baseSpec k)).mul_mem
-    ((affinePointsEquiv_mem_ofHopfIdeal_iff I g).mpr hg)
-    ((affinePointsEquiv_mem_ofHopfIdeal_iff I h).mpr hh)
-  rw [← map_mul] at h1
-  exact (affinePointsEquiv_mem_ofHopfIdeal_iff I _).mp h1
-
-omit [IsAlgClosed k] in
 private lemma killsIdeal_inv' {A : Type u} [CommRing A] [HopfAlgebra k A]
     (I : Ideal A) [I.IsHopfIdeal k] {g : WithConv (A →ₐ[k] k)}
     (hg : KillsIdeal k A I g) : KillsIdeal k A I g⁻¹ := by
   have h1 := ((ClosedSubgroupScheme.ofHopfIdeal k A I).pointsSubgroup (baseSpec k)).inv_mem
-    ((affinePointsEquiv_mem_ofHopfIdeal_iff I g).mpr hg)
+    ((mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal I g).mpr hg)
   rw [← map_inv] at h1
-  exact (affinePointsEquiv_mem_ofHopfIdeal_iff I _).mp h1
+  exact (mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal I _).mp h1
 
 omit [IsAlgClosed k] in
 /-- Any rational representation `σ : Comodule k (DiagHopf k M) (Fin m → k)` of a diagonalisable
@@ -989,7 +969,7 @@ theorem luna_unipotent_le_all_borels {A : Type u} [CommRing A] [IsDomain A] [Hop
         have h2 : (affinePointsEquiv (R := k) (A := A) (T := k)) (pick q) = (Quotient.out q).1 :=
           (affinePointsEquiv (R := k) (A := A) (T := k)).apply_symm_apply _
         rw [← h2] at hmem
-        exact (affinePointsEquiv_mem_ofHopfIdeal_iff (normaliserIdeal k A I_T) (pick q)).mp hmem
+        exact (mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal (normaliserIdeal k A I_T) (pick q)).mp hmem
       have hiff := (killsIdeal_normaliserIdeal_kPoints_iff k A I_T (pick q)).mp hqN
       have hI_dom : IsDomain (A ⧸ Ideal.comap (conjAlgEquiv (pick q)).toRingHom I_T) :=
         (conj_hopfIdeal_properties (pick q) I_T).2.1
@@ -1035,7 +1015,7 @@ theorem luna_unipotent_le_all_borels {A : Type u} [CommRing A] [IsDomain A] [Hop
           rw [hn_T] at h1
           exact h1.mp hy
       let nP : Npts := ⟨affinePointsEquiv (R := k) (A := A) (T := k) n, by
-        exact (affinePointsEquiv_mem_ofHopfIdeal_iff (normaliserIdeal k A I_T) n).mpr hn_N⟩
+        exact (mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal (normaliserIdeal k A I_T) n).mpr hn_N⟩
       let q : Npts ⧸ Csub := QuotientGroup.mk nP
       refine ⟨pick q, Finset.mem_image.mpr ⟨q, Finset.mem_univ q, rfl⟩, ?_⟩
       have hrel : (Quotient.out q)⁻¹ * nP ∈ Csub := by
@@ -1049,7 +1029,7 @@ theorem luna_unipotent_le_all_borels {A : Type u} [CommRing A] [IsDomain A] [Hop
           change ((affinePointsEquiv (R := k) (A := A) (T := k)) (pick q))⁻¹ * nP.1 = _
           rw [(affinePointsEquiv (R := k) (A := A) (T := k)).apply_symm_apply]; rfl
         rw [← h2] at hmem
-        exact (affinePointsEquiv_mem_ofHopfIdeal_iff (centraliserIdeal k A I_T) _).mp hmem
+        exact (mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal (centraliserIdeal k A I_T) _).mp hmem
       have hB₀_kill : KillsIdeal k A I_B₀ ((pick q)⁻¹ * n) :=
         fun a ha => hC_kill a (centraliser_maximalTorus_le_borel I_T hT I_B₀ hB₀ hB₀T ha)
       obtain ⟨c, hc0, hc⟩ := hB₀_stab_vW ((pick q)⁻¹ * n) hB₀_kill
@@ -1873,7 +1853,7 @@ theorem luna_unipotent_le_all_borels {A : Type u} [CommRing A] [IsDomain A] [Hop
         exact AlgHom.congr_fun hcomp f
       have hfu_mem : fu ∈ F_U := fun c hc u hu => by
         rw [hfu_eval, map_smul, ← mul_apply_eq_comp, ← map_mul]
-        have hmul : KillsIdeal k A I_U (u₀ * u) := killsIdeal_mul' I_U hu₀ hu
+        have hmul : KillsIdeal k A I_U (u₀ * u) := killsIdeal_mul_of_isHopfIdeal I_U hu₀ hu
         exact hf c hc (u₀ * u) hmul
       rw [← hfu_eval]; exact hz.2 fu hfu_mem
     -- Apply `borel_fixed_point` to `I_U` acting on `Z_U`.
@@ -1972,7 +1952,7 @@ theorem luna_unipotent_le_all_borels {A : Type u} [CommRing A] [IsDomain A] [Hop
     intro u hu
     apply (ρ.toAutHom u_hit).injective
     have hconj_kill : KillsIdeal k A I_U (u_hit * u * u_hit⁻¹) :=
-      killsIdeal_mul' I_U (killsIdeal_mul' I_U hu_hit_kill hu) (killsIdeal_inv' I_U hu_hit_kill)
+      killsIdeal_mul_of_isHopfIdeal I_U (killsIdeal_mul_of_isHopfIdeal I_U hu_hit_kill hu) (killsIdeal_inv' I_U hu_hit_kill)
     have hL : ρ.toAutHom u_hit (ρ.toAutHom u x₀) =
         ρ.toAutHom (u_hit * u * u_hit⁻¹) (ρ.toAutHom u_hit x₀) := by
       have hgrp : u_hit * u = u_hit * u * u_hit⁻¹ * u_hit := by group
@@ -2002,12 +1982,6 @@ theorem luna_unipotent_le_all_borels {A : Type u} [CommRing A] [IsDomain A] [Hop
   have h1 : conjAlgEquiv g a ∈ I_U' := hB₀_le_IU' ha
   change conjAlgEquiv g⁻¹ (conjAlgEquiv g a) ∈ I_U at h1
   rwa [conjAlgEquiv_inv_apply] at h1
-
-/-- Conjugates of unipotent points are unipotent. -/
-private lemma isUnipotentPoint_conj' {A : Type u} [CommRing A] [HopfAlgebra k A]
-    (g h : WithConv (A →ₐ[k] k)) (hh : IsUnipotentPoint h) : IsUnipotentPoint (g * h * g⁻¹) := by
-  change g * h * g⁻¹ = jordanUnipotent (g * h * g⁻¹)
-  rw [(jordan_conj g h).2, ← hh]
 
 set_option maxHeartbeats 1000000 in
 -- The proof is long and does not elaborate within the default limit.
@@ -2056,7 +2030,7 @@ theorem luna_unipotent_eq_trivial_of_isReductive {A : Type u} [CommRing A] [IsDo
     intro x hx
     refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
     · rintro y ⟨g, hg⟩
-      have hy_Jg : KillsIdeal k A (J g) y := (affinePointsEquiv_mem_ofHopfIdeal_iff (J g) y).mp hg
+      have hy_Jg : KillsIdeal k A (J g) y := (mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal (J g) y).mp hg
       have hy_B₀ : KillsIdeal k A I_B₀ y := fun a ha => hy_Jg a (hB₀_le_J g ha)
       have hy_conjU : KillsIdeal k A I_U (g⁻¹ * y * g) :=
         ((conj_hopfIdeal_properties g I_U).2.2.2.1 y).mp hy_Jg
@@ -2072,14 +2046,14 @@ theorem luna_unipotent_eq_trivial_of_isReductive {A : Type u} [CommRing A] [IsDo
         have h := isUnipotentPoint_kPointsPullHom (Bialgebra.Quotient.mkBialgHom I_U) huU_unip
         exact heq.symm ▸ h
       have hy_unip : IsUnipotentPoint y := by
-        have h1 := isUnipotentPoint_conj' g (g⁻¹ * y * g) hconj_unip
+        have h1 := isUnipotentPoint_conj g hconj_unip
         have hgrp : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
         rwa [hgrp] at h1
       exact ⟨hy_B₀, hy_unip⟩
     · exact ⟨fun a ha => Submodule.IsCoideal.counit_eq_zero (I := I_B₀.restrictScalars k) ha,
         isUnipotentPoint_one⟩
     · rintro y₁ y₂ _ _ ⟨hB₁, hu₁⟩ ⟨hB₂, hu₂⟩
-      have hB12 : KillsIdeal k A I_B₀ (y₁ * y₂) := killsIdeal_mul' I_B₀ hB₁ hB₂
+      have hB12 : KillsIdeal k A I_B₀ (y₁ * y₂) := killsIdeal_mul_of_isHopfIdeal I_B₀ hB₁ hB₂
       -- Lift `y₁, y₂` to `B₀(k)` where unipotent elements are closed under multiplication.
       let mkB₀ : A →ₐc[k] (A ⧸ I_B₀) := Bialgebra.Quotient.mkBialgHom I_B₀
       let b₁ : WithConv ((A ⧸ I_B₀) →ₐ[k] k) := WithConv.toConv (Ideal.Quotient.liftₐ I_B₀ y₁.ofConv hB₁)
@@ -2121,14 +2095,14 @@ theorem luna_unipotent_eq_trivial_of_isReductive {A : Type u} [CommRing A] [IsDo
         rw [h1]; exact Subgroup.inv_mem _ ha) hx
     rintro z ⟨g, hg⟩
     refine Subgroup.subset_closure ⟨y * g, ?_⟩
-    have hz_Jg : KillsIdeal k A (J g) z := (affinePointsEquiv_mem_ofHopfIdeal_iff (J g) z).mp hg
+    have hz_Jg : KillsIdeal k A (J g) z := (mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal (J g) z).mp hg
     have hz_U : KillsIdeal k A I_U (g⁻¹ * z * g) :=
       ((conj_hopfIdeal_properties g I_U).2.2.2.1 z).mp hz_Jg
     have hyz_J : KillsIdeal k A (J (y * g)) (y * z * y⁻¹) :=
       ((conj_hopfIdeal_properties (y * g) I_U).2.2.2.1 (y * z * y⁻¹)).mpr (by
         have hgrp : (y * g)⁻¹ * (y * z * y⁻¹) * (y * g) = g⁻¹ * z * g := by group
         rwa [hgrp])
-    exact (affinePointsEquiv_mem_ofHopfIdeal_iff (J (y * g)) _).mpr hyz_J
+    exact (mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal (J (y * g)) _).mpr hyz_J
   -- `ofHopfIdeal k A I_N` is normal and unipotent.
   have hIN_norm : (ClosedSubgroupScheme.ofHopfIdeal k A I_N).IsNormal := by
     rw [ClosedSubgroupScheme.isNormal_ofHopfIdeal_iff_kPoints (k := k) (A := A) I_N]
@@ -2139,7 +2113,7 @@ theorem luna_unipotent_eq_trivial_of_isReductive {A : Type u} [CommRing A] [IsDo
     have hconj_Γ : gA * hA * gA⁻¹ ∈ Γ := hΓ_normal.conj_mem hA hh_Γ gA
     have hmem : affinePointsEquiv (gA * hA * gA⁻¹) ∈
         (ClosedSubgroupScheme.ofHopfIdeal k A I_N).pointsSubgroup (baseSpec k) :=
-      (affinePointsEquiv_mem_ofHopfIdeal_iff I_N _).mpr (fun a ha => ha _ hconj_Γ)
+      (mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal I_N _).mpr (fun a ha => ha _ hconj_Γ)
     have heq : affinePointsEquiv (gA * hA * gA⁻¹) = g * h * g⁻¹ := by
       simp [gA, hA, map_mul, map_inv]
     rwa [heq] at hmem
@@ -2152,7 +2126,7 @@ theorem luna_unipotent_eq_trivial_of_isReductive {A : Type u} [CommRing A] [IsDo
     let mkN : A →ₐc[k] (A ⧸ I_N) := Bialgebra.Quotient.mkBialgHom I_N
     let gx : WithConv (A →ₐ[k] k) := kPointsPullHom (k := k) mkN x
     have hgx_Γ : gx ∈ Γ := hgen.2.1 gx
-      ((affinePointsEquiv_mem_ofHopfIdeal_iff I_N gx).mpr (fun a ha => by
+      ((mem_pointsSubgroup_ofHopfIdeal_iff_killsIdeal I_N gx).mpr (fun a ha => by
         change x.ofConv (Ideal.Quotient.mk I_N a) = 0
         rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha, map_zero]))
     have hgx_u : IsUnipotentPoint gx := (hΓ_in_B₀_unip gx hgx_Γ).2

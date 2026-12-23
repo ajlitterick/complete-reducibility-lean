@@ -246,12 +246,6 @@ lemma finiteDimensional_span_conj {f : (ι → WithConv (A →ₐ[k] k)) → k} 
 
 variable [IsAlgClosed k] [Algebra.FiniteType k A]
 
-private lemma eq_zero_of_forall_ofConv [_root_.IsReduced A] {a : A} (h : ∀ g : WithConv (A →ₐ[k] k), g.ofConv a = 0) : a = 0 := by
-  have : _root_.IsReduced (A ⧸ (⊥ : Ideal A)) := isReduced_of_injective (RingEquiv.quotientBot A) (RingEquiv.quotientBot A).injective
-  have h1 : Ideal.span {a} ≤ (⊥ : Ideal A) := le_of_forall_killsIdeal (k := k) _ _ fun g _ => (killsIdeal_span_iff _ _).2 fun x hx => by
-    rw [Set.mem_singleton_iff.1 hx]; exact h g
-  exact (Submodule.mem_bot A).1 (h1 (Ideal.mem_span_singleton_self a))
-
 /-- `x` lies in the closure of the orbit of `v`. -/
 def InOrbitClosure (v x : ι → WithConv (A →ₐ[k] k)) : Prop :=
   ∀ f ∈ tupleFun k A ι, (∀ g, f (conjTuples ι g v) = 0) → f x = 0
@@ -341,7 +335,7 @@ lemma InOrbitClosure.conj {v x : ι → WithConv (A →ₐ[k] k)} (h : InOrbitCl
 to it, with regular coordinates, such that `ev v ≠ 0` and `ev x = 0` for all `x` in the closure of the orbit of `v` but not in the orbit. -/
 theorem exists_rationalRep_boundary [IsDomain A] (v : ι → WithConv (A →ₐ[k] k)) :
     ∃ (V : Type (max u v)) (_ : AddCommGroup V) (_ : Module k V) (_ : FiniteDimensional k V) (ρ : Representation k (WithConv (A →ₐ[k] k)) V)
-      (ev : (ι → WithConv (A →ₐ[k] k)) → V), IsRationalRep ρ ∧ (∀ g x, ρ g (ev x) = ev (conjTuples ι g x)) ∧
+      (ev : (ι → WithConv (A →ₐ[k] k)) → V), IsRational ρ ∧ (∀ g x, ρ g (ev x) = ev (conjTuples ι g x)) ∧
       (∀ Λ : Module.Dual k V, (fun x => Λ (ev x)) ∈ tupleFun k A ι) ∧ ev v ≠ 0 ∧
       ∀ x, InOrbitClosure v x → (∀ g, x ≠ conjTuples ι g v) → ev x = 0 := by
   obtain ⟨f, hf, hfv, hf0⟩ := exists_tupleFun_boundary v

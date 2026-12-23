@@ -221,7 +221,7 @@ lemma tupleConj_single (g : WithConv (A →ₐ[k] k)) (i : ι) (a : A) :
 
 lemma tupleConj_one_apply (b : TupleRing k A ι) : tupleConj 1 b = b := by
   have h : (tupleConj (ι := ι) (1 : WithConv (A →ₐ[k] k))).toAlgHom = AlgHom.id k _ :=
-    tupleHom_ext fun i => AlgHom.ext fun a => by simp [conjAlgEquiv_one']
+    tupleHom_ext fun i => AlgHom.ext fun a => by simp [conjAlgEquiv_one]
   exact AlgHom.congr_fun h b
 
 /-- `conj_{g h} = conj_h ∘ conj_g` on `A^{⊗ι}`. -/

@@ -418,7 +418,7 @@ lemma isConnected_closure {X : Subgroup (GPoints k A)} (hX : IsConnectedClosedPo
 lemma IsConnected.isConnectedClosedPoints [IsAlgClosed k] [Algebra.FiniteType k A]
     {H : AffineClosedSubgroup k A} (hH : H.IsConnected) : IsConnectedClosedPoints H.points := by
   have : IsDomain (A ⧸ H.ideal) := hH
-  exact isConnectedClosedPoints_killSubgroup_of_isDomain H.ideal
+  exact isConnectedClosedPoints_killSubgroup H.ideal
 
 end AffineClosedSubgroup
 

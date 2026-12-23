@@ -83,7 +83,8 @@ private lemma IsVec.pairing {P : RootDatum ι X Y} {a b i j : ι} {v w : Vec}
     hj.2.1, hj.2.2, smul_eq_mul, smul_eq_mul]
   rfl
 
-private lemma pairing_reflectionPerm_right {P : RootDatum ι X Y} (a i j : ι) :
+/-- The pairing of `a` with the reflection `s_j(i)`. -/
+lemma pairing_reflectionPerm_right {P : RootDatum ι X Y} (a i j : ι) :
     P.pairing a (P.reflectionPerm j i) = P.pairing a i - P.pairing a j * P.pairing j i := by
   rw [pairing_reflectionPerm, ← root_coroot_eq_pairing, root_reflectionPerm, reflection_apply_root,
     map_sub, map_zsmul, LinearMap.sub_apply, LinearMap.smul_apply, root_coroot_eq_pairing,
@@ -193,7 +194,7 @@ variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
 variable (J : Ideal A) [J.IsHopfIdeal k] [IsDomain (A ⧸ J)]
 
 /-- `dim G ≤ dim T + |Φ(G, T)|` for `G` connected reductive. -/
-private lemma algDim_le_add_ncard_rootSet_aux (hred : IsReductive k (Spec[k] A))
+theorem algDim_le_add_ncard_rootSet (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) :
     algDim A ≤ algDim (A ⧸ I) + (rootSet I hT.isTorus).ncard := by
   classical
@@ -294,7 +295,7 @@ theorem eq_bot_of_rankTwo_of_maxTorus_le {t : SimpleDynkinType} (ht : t = .A 2 �
   have hcard : (rootSet I hT.isTorus).ncard ≤ (rootSet _ hS.isTorus).ncard :=
     Set.ncard_le_ncard_of_injOn eChar.symm (fun α hα => hall ⟨α, hα⟩)
       eChar.symm.injective.injOn hfinK
-  have h1 := algDim_le_add_ncard_rootSet_aux I hred hT
+  have h1 := algDim_le_add_ncard_rootSet I hred hT
   have h2 := algDim_add_ncard_rootSet_le (I.map (Ideal.Quotient.mk J)) hredJ hS
   have h3 : algDim ((A ⧸ J) ⧸ I.map (Ideal.Quotient.mk J)) = algDim (A ⧸ I) := by
     rw [← algDim_quotient_comap_of_surjective (Ideal.Quotient.mk J)
@@ -306,7 +307,7 @@ theorem eq_bot_of_rankTwo_of_maxTorus_le {t : SimpleDynkinType} (ht : t = .A 2 �
   omega
 
 /-- A semisimple group of Dynkin type `t` has rank at most `rank t`. -/
-private lemma algDim_torus_le_rank {t : SimpleDynkinType} (hss : IsSemisimpleGroup I hred hT)
+lemma algDim_torus_le_rank {t : SimpleDynkinType} (hss : IsSemisimpleGroup I hred hT)
     (hty : IsOfDynkinType I hred hT t) : algDim (A ⧸ I) ≤ t.rank := by
   have := finite_rootSet_subtype I hT
   have := isReduced_reductiveRootDatum I hred hT
@@ -343,7 +344,7 @@ private lemma algDim_torus_le_rank {t : SimpleDynkinType} (hss : IsSemisimpleGro
 
 include hred in
 /-- A maximal torus with two non-proportional roots has dimension at least `2`. -/
-private lemma two_le_algDim_torus {γ δ : CharLattice k I} (hγ : γ ∈ rootSet I hT.isTorus)
+lemma two_le_algDim_torus {γ δ : CharLattice k I} (hγ : γ ∈ rootSet I hT.isTorus)
     (hδ : δ ∈ rootSet I hT.isTorus) (hne : γ ≠ δ) (hne' : γ ≠ -δ) : 2 ≤ algDim (A ⧸ I) := by
   have := isReduced_reductiveRootDatum I hred hT
   have : Module.Finite ℤ (CharLattice k I) := moduleFinite_charLattice I hT.isTorus
@@ -376,7 +377,7 @@ theorem eq_bot_of_rankTwo_of_roots {t : SimpleDynkinType} (ht : t = .A 2 ∨ t =
   have := hI₁.isHopfIdeal
   have := hI₁.isDomain
   have hss₁ := isSemisimpleGroup_of_maxTorus hred hT hI₁ hss
-  have hty₁ := isOfDynkinType_of_maxTorus hred hT hI₁ hty
+  have hty₁ := isOfDynkinType_of_isMaxTorus hI₁ hty
   have hr : algDim (A ⧸ I₁) ≤ 2 := by
     refine (algDim_torus_le_rank I₁ hred hI₁ hss₁ hty₁).trans (le_of_eq ?_)
     rcases ht with rfl | rfl <;> rfl

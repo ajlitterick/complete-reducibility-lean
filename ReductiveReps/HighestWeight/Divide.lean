@@ -106,7 +106,7 @@ theorem IsHighest.unipotent_apply {V : Type*} [AddCommGroup V] [Module k V] [Fin
         have h1 := add_mem (hneg α hα hlt a ν hν.le w hw) (show w ∈ L from Submodule.mem_iSup_of_mem ν (Submodule.mem_iSup_of_mem hν hw))
         rwa [sub_add_cancel] at h1
       exact this
-    have hc' := cocharFactorsThrough_neg I hc
+    have hc' := CocharFactorsThrough.neg I hc
     obtain ⟨N, αs, hαs, hinj, hall⟩ := exists_posRootFamily I hT c.neg hc'
     obtain ⟨a, ha, -⟩ := existsUnique_prodPt_eq I hred hT c.neg hc' αs hαs hinj hall u hu
     suffices h1 : ρ u v - v ∈ L ∧ ∀ w ∈ L, ρ u w ∈ L from h1.1

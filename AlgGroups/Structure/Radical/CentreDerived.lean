@@ -291,23 +291,6 @@ noncomputable def kPointsDiagEquiv (M : Type u) [AddCommGroup M] :
     rw [AddMonoidAlgebra.comul_single]
     simp
 
-/-- Every element of `AddMonoidAlgebra R M` is the finite sum of its singletons. -/
-private lemma addMonoidAlgebra_as_sum {R : Type*} {M : Type*} [Semiring R]
-    (p : AddMonoidAlgebra R M) :
-    p = ∑ m ∈ p.coeff.support, AddMonoidAlgebra.single m (p.coeff m) := by
-  classical
-  ext n
-  rw [AddMonoidAlgebra.coeff_sum, _root_.sum_apply]
-  by_cases hn : n ∈ p.coeff.support
-  · rw [Finset.sum_eq_single n]
-    · simp [AddMonoidAlgebra.coeff_single]
-    · intro m _ hmn; simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, ite_eq_right hmn.symm]
-    · intro hnot; exact absurd hn hnot
-  · rw [Finsupp.notMem_support_iff.mp hn]
-    exact (Finset.sum_eq_zero fun m hm => by
-      have hmn : m ≠ n := fun h => hn (h ▸ hm)
-      simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, ite_eq_right hmn.symm]).symm
-
 private lemma mapDomainAlgHom_comp_apply {R : Type*} {M N P : Type*} [CommSemiring R]
     [AddMonoid M] [AddMonoid N] [AddMonoid P]
     (f : M →+ N) (g : N →+ P) (x : AddMonoidAlgebra R M) :
@@ -388,32 +371,6 @@ lemma dynamicLeviIdeal_le_centraliserIdeal
     exact Ideal.subset_span ⟨a, m, hm0, rfl⟩
   · exact Ideal.zero_mem _
 
-/-- Every maximal torus `T = Spec (A ⧸ I)` of a connected reductive group `G = Spec A` contains
-the scheme-theoretic centre `Z(G)` (`I ≤ centreIdeal k A`). -/
-theorem maxTorus_le_centreIdeal
-    (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I) :
-    I ≤ centreIdeal k A := by
-  obtain ⟨y, hy_reg⟩ := exists_isRegularCochar I hT.isTorus
-  obtain ⟨c, hc, hcy⟩ := exists_cocharLatticeOf_eq I hT.isTorus y
-  have hlevi : dynamicLeviIdeal k A c = I :=
-    dynamicLeviIdeal_eq_of_isRegularCochar I hred hT c hc (hcy ▸ hy_reg)
-  have h1 : I ≤ centraliserIdeal k A I :=
-    hlevi ▸ dynamicLeviIdeal_le_centraliserIdeal I hT.isTorus c hc
-  have h2 : centraliserIdeal k A I ≤ centreIdeal k A := by
-    have hkill : KillsIdeal k A (centraliserIdeal k A I)
-        (WithConv.toConv (Ideal.Quotient.mkₐ k (centreIdeal k A))) := by
-      rw [killsIdeal_centraliserIdeal_iff]
-      intro T' _ _ ψ h _
-      have hzkill : KillsIdeal k A (centreIdeal k A)
-          (WithConv.toConv (Ideal.Quotient.mkₐ k (centreIdeal k A))) := fun a ha => by
-        change Ideal.Quotient.mk (centreIdeal k A) a = 0
-        exact Ideal.Quotient.eq_zero_iff_mem.mpr ha
-      exact (killsIdeal_centraliserIdeal_iff k A ⊥ _).mp hzkill T' ψ h (fun a ha => by
-        rw [Ideal.mem_bot.mp ha, map_zero])
-    intro a ha
-    exact Ideal.Quotient.eq_zero_iff_mem.mp (hkill a ha)
-  exact h1.trans h2
-
 omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
 /-- Surjectivity of `kerCharHom I hT π` when `π : X(T) →+ M` is surjective. -/
 lemma kerCharHom_surjective {M : Type u} [AddCommGroup M]
@@ -452,7 +409,7 @@ theorem ker_kerCharHom_rootSpan_eq_centreIdeal
   · -- `K ≤ centreIdeal k A`: universal point of `Z(G)` kills `single α 1 - 1` for every root `α`.
     let Z := centreIdeal k A
     let R := A ⧸ Z
-    have hIZ : I ≤ Z := maxTorus_le_centreIdeal I hred hT
+    have hIZ : I ≤ Z := maximalTorus_le_centreIdeal hred I hT
     -- Factor `mk Z : A →ₐ[k] R` through `torusChar I hT : A →ₐ[k] k[X(T)]`
     let zbar : AddMonoidAlgebra k (CharLattice k I) →ₐ[k] R :=
       (Ideal.Quotient.factorₐ k hIZ).comp (torusCharEquiv I hT.isTorus).symm.toAlgEquiv.toAlgHom

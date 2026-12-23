@@ -61,12 +61,6 @@ namespace GroupScheme
 
 section SmoothnessFoundations
 
-private lemma ideal_pow_mono {R : Type u} [CommRing R] {I J : Ideal R} (h : I ≤ J) (n : ℕ) :
-    I ^ n ≤ J ^ n := by
-  induction n with
-  | zero => exact le_refl _
-  | succ n ih => rw [pow_succ, pow_succ]; exact Ideal.mul_mono ih h
-
 /-- If `A` is a reduced ring and `p` is a minimal prime of `A`, then `Localization.AtPrime p` is
 a field. -/
 private lemma isField_localisation_atPrime_of_mem_minimalPrimes {A : Type u} [CommRing A]
@@ -502,7 +496,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
     intro n p hp
     have hle : (mvPolyAugIdeal k d) ^ n ≤ (m ^ n).comap φ.toRingHom := by
       calc (mvPolyAugIdeal k d) ^ n ≤ (m.comap φ.toRingHom) ^ n :=
-            ideal_pow_mono (fun q hq => hφ_aug q hq) n
+            Ideal.pow_right_mono (fun q hq => hφ_aug q hq) n
         _ ≤ (m ^ n).comap φ.toRingHom := Ideal.le_comap_pow _ _
     exact hle hp
   -- Induced maps `φ_n : (P ⧸ aug^n) →ₐ[k] (B ⧸ m^n)`.
@@ -752,7 +746,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
             have hp1 : p ∈ mvPolyAugIdeal k d := Ideal.pow_le_self (by omega : 2 ≠ 0) hp2
             exact Ideal.mem_map_of_mem _ hp1
           have hz' : z ∈ (Ideal.map (Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n))
-              (mvPolyAugIdeal k d)) ^ n := ideal_pow_mono hker_le n hz
+              (mvPolyAugIdeal k d)) ^ n := Ideal.pow_right_mono hker_le n hz
           rw [← Ideal.map_pow] at hz'
           have hbot : Ideal.map (Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n))
               ((mvPolyAugIdeal k d) ^ n) = ⊥ := by
@@ -803,7 +797,7 @@ theorem exists_mvPoly_quotient_equiv_of_formallySmooth {k B : Type u} [Field k] 
               (mvPolyAugIdeal k d) ^ n).comap ψ_n.toRingHom := by
             calc m ^ n ≤ (Ideal.map (Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n))
                   (mvPolyAugIdeal k d)).comap ψ_n.toRingHom ^ n :=
-                ideal_pow_mono (fun b hb => hψ_m b hb) n
+                Ideal.pow_right_mono (fun b hb => hψ_m b hb) n
               _ ≤ _ := Ideal.le_comap_pow _ _
           have ha' : ψ_n a ∈ Ideal.map (Ideal.Quotient.mk ((mvPolyAugIdeal k d) ^ n))
               ((mvPolyAugIdeal k d) ^ n) := by
@@ -1547,11 +1541,6 @@ lemma toConv_injective (hJ : J ^ 2 = ⊥) : Function.Injective (toConv (k := k) 
 
 end AugDeriv
 
-private lemma bialgHom_counit_apply {k A B : Type u} [CommRing k] [CommRing A] [CommRing B]
-    [Bialgebra k A] [Bialgebra k B] (f : A →ₐc[k] B) (a : A) :
-    Coalgebra.counit (R := k) (f a) = Coalgebra.counit (R := k) a :=
-  LinearMap.congr_fun f.counit_comp a
-
 private lemma bialgHom_map_comul {k A B : Type u} [CommRing k] [CommRing A] [CommRing B]
     [Bialgebra k A] [Bialgebra k B] (f : A →ₐc[k] B) (a : A) :
     Coalgebra.comul (R := k) (f a) =
@@ -1589,21 +1578,13 @@ private lemma addMonoidAlgebra_single_sum {R : Type*} {M : Type*} [Semiring R] {
   | insert a t ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, AddMonoidAlgebra.single_add, ih]
 
-private lemma addMonoidAlgebra_as_sum {R : Type u} {M : Type v} [Semiring R]
-    (p : AddMonoidAlgebra R M) :
+/-- An element of a monoid algebra is the sum of its terms. -/
+lemma addMonoidAlgebra_as_sum {R M : Type*} [Semiring R] (p : AddMonoidAlgebra R M) :
     p = ∑ m ∈ p.coeff.support, AddMonoidAlgebra.single m (p.coeff m) := by
-  classical
-  apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro n
-  rw [addMonoidAlgebra_coeff_sum]
-  by_cases hn : n ∈ p.coeff.support
-  · rw [Finset.sum_eq_single n]
-    · simp [AddMonoidAlgebra.coeff_single]
-    · intro m _ hm; rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne hm.symm]
-    · intro hnot; exact absurd hn hnot
-  · rw [Finsupp.notMem_support_iff.mp hn]
-    exact (Finset.sum_eq_zero fun m hm => by
-      have hne : m ≠ n := fun h => hn (h ▸ hm)
-      rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne hne.symm]).symm
+  apply AddMonoidAlgebra.coeff_injective
+  rw [AddMonoidAlgebra.coeff_sum]
+  simp only [AddMonoidAlgebra.coeff_single]
+  exact (Finsupp.sum_single p.coeff).symm
 
 /-! #### 2a. Smoothness of fixed-point subgroup `G^Γ` for any finite `p'`-group of Hopf automorphisms -/
 
@@ -1640,7 +1621,7 @@ lemma isHopfIdeal_fixedIdeal {k A : Type u} [Field k] [CommRing A] [HopfAlgebra 
       ext a
       change algebraMap k T (Coalgebra.counit (R := k) (ρ γ a)) =
         algebraMap k T (Coalgebra.counit (R := k) a)
-      rw [bialgHom_counit_apply]
+      rw [CoalgHomClass.counit_comp_apply]
     mul_mem' := fun {g₁ g₂} h₁ h₂ γ => by
       have hmul : WithConv.toConv ((g₁ * g₂).ofConv.comp (ρ γ).toAlgHom) =
           WithConv.toConv (g₁.ofConv.comp (ρ γ).toAlgHom) *
@@ -1734,7 +1715,7 @@ theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
         { toLinearMap := D.toLinearMap ∘ₗ (ρ γ).toAlgHom.toLinearMap
           leibniz := fun a b => by
             change D (ρ γ (a * b)) = _
-            rw [map_mul, D.map_mul_leibniz, bialgHom_counit_apply, bialgHom_counit_apply]
+            rw [map_mul, D.map_mul_leibniz, CoalgHomClass.counit_comp_apply, CoalgHomClass.counit_comp_apply]
             rfl }
       map_add' := fun _ _ => by ext a; rfl
       map_smul' := fun _ _ => by ext a; rfl }
@@ -1743,7 +1724,7 @@ theorem formallySmooth_of_fixed_finite_p'_action {k A : Type u} [Field k]
     apply WithConv.ext; ext a
     change algebraMap k R (Coalgebra.counit (R := k) (ρ γ a)) + (D (ρ γ a)).1 =
       algebraMap k R (Coalgebra.counit (R := k) a) + (D (ρ γ a)).1
-    rw [bialgHom_counit_apply]
+    rw [CoalgHomClass.counit_comp_apply]
   -- Define `u γ : AugDeriv k A J` corresponding to `act γ g₀ * g₀⁻¹ ∈ ker(G(R) → G(R/J))`.
   have hu_ker : ∀ γ : Γ, convPost k A (Ideal.Quotient.mkₐ k J) (act γ g₀ * g₀⁻¹) = 1 := fun γ => by
     rw [map_mul, map_inv]
@@ -1908,7 +1889,7 @@ lemma killsIdeal_diagCentraliserIdeal_iff (T : Type u) [CommRing T] [Algebra k T
         rw [← AlgHom.comp_apply, hcomp, AlgHom.comp_apply]
         change algebraMap k T (Coalgebra.counit (R := k) (φ x)) =
           algebraMap k T (Coalgebra.counit (R := k) x)
-        rw [bialgHom_counit_apply]
+        rw [CoalgHomClass.counit_comp_apply]
       have hev1_const : ∀ u : T, ev1 (AddMonoidAlgebra.single 0 u) = u := fun u => by
         simp [ev1]
       have hev1_orb : convPost k A ev1 (diagOrbitHom T φ g) = g := by
