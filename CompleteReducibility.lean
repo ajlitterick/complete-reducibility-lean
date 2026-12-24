@@ -119,6 +119,9 @@ import CompleteReducibility.SerreRankBound.Char.States
 import CompleteReducibility.SerreRankBound.Char.Strings
 import CompleteReducibility.SerreRankBound.Char.Tables
 import CompleteReducibility.SerreRankBound.Char.Total
+import CompleteReducibility.SerreRankBound.Classical.Isogeny
+import CompleteReducibility.SerreRankBound.Classical.Main
+import CompleteReducibility.SerreRankBound.Classical.SmallModules
 import CompleteReducibility.SerreRankBound.E6Eleven
 import CompleteReducibility.SerreRankBound.E6Seven
 import CompleteReducibility.SerreRankBound.E7Large
@@ -170,6 +173,7 @@ stabilisers (Kempf, Bate–Martin–Röhrle), adjoining a centralising torus, re
 `UnipotentFixedDimEqLieFixed`), tuples with closed orbits, `G`-hereditary subgroups, double
 centralisers and commuting products of `G`-cr subgroups, complete reducibility and the simple
 factors (BMR 2008, Lemma 4.2, as a hypothesis; `(∗)` for `G` iff for every simple factor), comparisons with Mathlib.
-`CompleteReducibility.SerreRankBound` proves that images of `SL₂` in exceptional groups are completely reducible if the characteristic is larger than the rank.
+`CompleteReducibility.SerreRankBound` proves that images of `SL₂` in exceptional groups are completely reducible if the characteristic is larger than the rank,
+and the same for all connected reductive subgroups of classical groups (`SerreRankBound.Classical`).
 See `README.md` for the layout, and `docs/` for a description of every module and the main results.
 -/

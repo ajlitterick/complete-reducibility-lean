@@ -150,6 +150,14 @@ Here `G` is connected reductive over an algebraically closed field `k`, `T` is a
 - **Steinberg's tensor product theorem** (`steinberg_tensor_product`, `exists_steinberg`): if
   `char k = p`, `λ₀` is restricted, `λ₁` is dominant and `r ≥ 1`, then
   `L(λ₀ + p^r λ₁) ≅ L(λ₀) ⊗ L(λ₁)^[r]`.
+- **Modules of small dimension are semisimple** (`allSS_two_mul`, in `ReductiveReps/SmallModules`): let `G` be a simply connected group of simple type and rank at least two over an
+  algebraically closed field of characteristic `p ≠ 2`. Then every rational module of dimension less than `2p` is semisimple.
+  - This is weaker than a theorem of McNinch, *Dimensional criteria for semisimplicity of representations* (Proc. London Math. Soc. (3) 76, 1998), Corollary 1.1.1: modules of
+    dimension at most `rp` are semisimple, where `r` is the rank. For modules of dimension at most `p`, and all connected reductive groups, see Jantzen, *Low dimensional
+    representations of reductive groups are semisimple* (in: Algebraic Groups and Lie Groups, Cambridge University Press, 1997), Proposition 3.2.
+  - The proof uses the Casimir operator, linkage for the classical types and `G₂`, and lower bounds for the number of weights of a module.
+- **Small modules for `SL₂` with a form** (`SL2Form.isSemisimple_of_form`): a rational `SL₂`-module of dimension less than `2p` with a nondegenerate reflexive invariant form is
+  semisimple.
 
 ## Complete reducibility and dynamic subgroups
 
@@ -222,6 +230,18 @@ Here `k` is algebraically closed. Unless stated, `G` is reductive and may be dis
 - **The Borel–Tits theorem** (`malleTestermanBorelTits`), for `G` connected.
 - **Parabolic subgroups over a subfield** come from cocharacters over it (`parabolicOverSubfieldIsDynamic`), for `G` connected.
 
+### Connected reductive subgroups of classical groups
+
+The modules are in `CompleteReducibility/SerreRankBound/Classical`.
+
+- **Characteristic larger than the rank** (`SerreRankBound.isGCompletelyReducible_of_isClassical_of_rank_lt`): let `G` be a connected reductive group of type `A_r`, `B_r`, `C_r` or
+  `D_r` over an algebraically closed field of characteristic `p > r`. Then every connected reductive subgroup of `G` is `G`-completely reducible.
+  - This is the case of connected subgroups of classical groups in Serre, *Complète réductibilité* (Astérisque 299, 2005), Théorème 4.4.
+  - `G` need not be simply connected. `SerreRankBound.reductiveSubgroupsGCR_of_simpleFactorType` is the version for several simple factors.
+  - The proof uses that modules of dimension less than `2p` with a nondegenerate symmetric or alternating form are semisimple for connected reductive groups
+    (`Comodule.isSemisimpleRepresentation_of_form`), and that the assertion is invariant under isogenies (`ReductiveSubgroupsGCR.of_isogeny`).
+- **Modules of dimension at most `p`** of connected reductive groups are semisimple (`Comodule.isSemisimpleRepresentation_of_finrank_le`; Jantzen 1997, Proposition 3.2).
+
 ### Images of `SL₂` in exceptional groups
 
 The modules are in `CompleteReducibility/SerreRankBound`.
@@ -230,7 +250,7 @@ The modules are in `CompleteReducibility/SerreRankBound`.
   algebraically closed field of characteristic `p`, where `p` is larger than the rank of `G`. Then the image of every homomorphism from `SL₂` to `G` is `G`-completely reducible.
   - This is the case of images of `SL₂` in Serre, *Complète réductibilité* (Astérisque 299, 2005), Théorème 4.4, which for exceptional groups is due to Liebeck and Seitz
     (Mem. Amer. Math. Soc. 580, 1996, Theorem 1).
-  - The proof is different and uses no classification of subgroups. Other connected reductive subgroups, and type `G₂`, are not treated.
+  - The proof is different and uses no classification of subgroups. Other connected reductive subgroups of exceptional groups, and type `G₂`, are not treated.
 - **A bound in terms of heights of roots** (`SerreRankBound.SerreA1.gcr_of_heights`): the criterion which is used for all but finitely many `p`.
 - **First cohomology of `SL₂`** in odd characteristic (`SL2Ext.exists_fixed_or_section`): if an extension of the trivial module by `W` does not split, then `W` has a composition factor
   `(L(p - 2) ⊗ L(1)^[1])^[i]`.

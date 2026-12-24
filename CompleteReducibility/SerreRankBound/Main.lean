@@ -19,7 +19,8 @@ import CompleteReducibility.SerreRankBound.FromE8
 This is the case of images of `SL₂` in J.-P. Serre, *Complète réductibilité*, Séminaire Bourbaki, Exposé 932, Astérisque 299 (2005), Théorème 4.4: if `p` is larger than the ranks
 of the simple factors of `G`, then all connected reductive subgroups of `G` are `G`-completely reducible. For exceptional `G` this is due to M. W. Liebeck and G. M. Seitz, *Reductive
 subgroups of exceptional algebraic groups*, Mem. Amer. Math. Soc. 580 (1996), Theorem 1. The proof here is different and uses no classification of subgroups. Other
-connected reductive subgroups, and type `G₂`, are not treated here.
+connected reductive subgroups of exceptional groups, and type `G₂`, are not treated here. For all connected reductive subgroups of the groups of type `A`, `B`, `C` and `D` see
+`CompleteReducibility.SerreRankBound.Classical.Main`.
 
 ## The proof
 

@@ -5,6 +5,7 @@ Authors: Alastair Litterick
 -/
 import ReductiveReps.HighestWeight.PAdic
 import ReductiveReps.Weights.SmallModules
+import ReductiveReps.SmallModules.LabelledBase
 import CompleteReducibility.SerreRankBound.Support.RootData
 
 /-!
@@ -12,7 +13,8 @@ import CompleteReducibility.SerreRankBound.Support.RootData
 
 Let `G = Spec A` be connected reductive over an algebraically closed field `k`, with maximal torus `T = Spec (A ⧸ I)`.
 
-* `IsLabelled b a D`: the simple roots of the base `b` are `a 0, …, a (r - 1)`, and their Cartan matrix is the matrix of `D`. `IsLabelled.lab`: the labels of a character of `T`.
+The labels of a character of `T`, and `IsLabelled b a D`, are defined in `ReductiveReps.SmallModules.LabelledBase`.
+
 * `isLabelled_of_cartanMatrix`: the labelling of a base with a given Cartan matrix.
 * `SerreBound.root_induction`: induction over the roots by reflections in simple roots.
 * `SerreBound.mem_rootList`: the labels of the roots are the elements of the list of a `RootList`.
@@ -27,41 +29,6 @@ set_option linter.unusedSectionVars false
 
 namespace AlgebraicGeometry
 namespace GroupScheme
-
-open IntVector
-
-variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
-  {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
-  {hred : IsReductive k (Spec[k] A)} {hT : IsMaxTorusIdeal k A I}
-  {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
-
-/-! ### Labels -/
-
-/-- The simple roots are `a 0, …, a (r - 1)`, and their Cartan matrix is the matrix of `D`. -/
-structure IsLabelled {r : ℕ} (b : (reductiveRootDatum I hred hT).Base) (a : Fin r → rootSet I hT.isTorus) (D : Dat) : Prop where
-  supp : ∀ i, i ∈ b.support ↔ ∃ t, a t = i
-  inj : Function.Injective a
-  cartan : ∀ s t, cor hred hT (a t).1 (a s).1 = D.cart r s t
-
-namespace IsLabelled
-
-variable {r : ℕ} {b : (reductiveRootDatum I hred hT).Base} {a : Fin r → rootSet I hT.isTorus} {D : Dat}
-
-variable (hred hT a) in
-/-- The labels of a weight. -/
-noncomputable def lab : CharLattice k I →+ (Fin r → ℤ) := AddMonoidHom.mk' (fun x t => cor hred hT (a t).1 x) fun x y => funext fun _ => map_add _ x y
-
-variable (h : IsLabelled b a D)
-include h
-
-theorem lab_simple (t : Fin r) : lab hred hT a (a t).1 = D.cart r t := funext fun s => h.cartan t s
-
-theorem lab_injective (hss : IsSemisimpleGroup I hred hT) : Function.Injective (lab hred hT a) := (injective_iff_map_eq_zero _).2 fun x hx =>
-  eq_zero_of_labels_of_isSemisimple (b := b) hss fun i hi => by
-    obtain ⟨t, rfl⟩ := (h.supp i).1 hi
-    exact congrFun hx t
-
-end IsLabelled
 
 namespace SerreRankBound
 

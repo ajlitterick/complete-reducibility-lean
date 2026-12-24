@@ -561,10 +561,34 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Restricted`](../ReductiveReps/SL2/Restricted.lean) | Restricted modules for `sl₂` |
 | [`SLComodule`](../ReductiveReps/SL2/SLComodule.lean) | Comodules for `SL_n`, and homomorphisms from `SL₂` |
 | [`SkewForms`](../ReductiveReps/SL2/SkewForms.lean) | Skew matrices for a symmetric or alternating form |
+| [`SmallForm`](../ReductiveReps/SL2/SmallForm.lean) | Small modules for `SL₂` with an invariant form |
 | [`Tensor`](../ReductiveReps/SL2/Tensor.lean) | Semisimple tensor products for `SL₂`: the operators |
 | [`TensorFactor`](../ReductiveReps/SL2/TensorFactor.lean) | Semisimple tensor products for `SL₂` and its Frobenius kernels |
 | [`TensorSemisimple`](../ReductiveReps/SL2/TensorSemisimple.lean) | Semisimple tensor products for `SL₂`: the theorem for operators |
 | [`Weights`](../ReductiveReps/SL2/Weights.lean) | Weights, and the relations at all levels |
+
+## `ReductiveReps.SmallModules`
+
+| Module | Contents |
+|---|---|
+| [`CountBCD`](../ReductiveReps/SmallModules/CountBCD.lean) | Linked weights of type `B`, `C`, `D`: counting |
+| [`Extensions`](../ReductiveReps/SmallModules/Extensions.lean) | Extensions of simple modules |
+| [`LabelData`](../ReductiveReps/SmallModules/LabelData.lean) | Saturated sets of weights in terms of labels |
+| [`LabelledBase`](../ReductiveReps/SmallModules/LabelledBase.lean) | Labels of weights for a numbered base |
+| [`Labels`](../ReductiveReps/SmallModules/Labels.lean) | Linked weights in terms of labels |
+| [`LargeWeights`](../ReductiveReps/SmallModules/LargeWeights.lean) | Modules with a large restricted highest weight |
+| [`Linkage`](../ReductiveReps/SmallModules/Linkage.lean) | Linked weights and the lowest alcove |
+| [`Main`](../ReductiveReps/SmallModules/Main.lean) | Modules of dimension less than `2 p` are semisimple |
+| [`Preliminaries`](../ReductiveReps/SmallModules/Preliminaries.lean) | Auxiliary results on roots and weights |
+| [`Reduction`](../ReductiveReps/SmallModules/Reduction.lean) | Modules of dimension less than `2 p`: reduction to restricted highest weights |
+| [`RootData`](../ReductiveReps/SmallModules/RootData.lean) | Data for the exceptional root systems |
+| [`SaturatedWeights`](../ReductiveReps/SmallModules/SaturatedWeights.lean) | Saturated sets of weights |
+| [`TypeA`](../ReductiveReps/SmallModules/TypeA.lean) | Linked weights in type `A` |
+| [`TypeB2`](../ReductiveReps/SmallModules/TypeB2.lean) | Linked weights in type `B₂` |
+| [`TypeBCD`](../ReductiveReps/SmallModules/TypeBCD.lean) | Linked weights in types `B`, `C` and `D` |
+| [`TypeE`](../ReductiveReps/SmallModules/TypeE.lean) | Linked weights in types `E_6`, `E_7` and `E_8` |
+| [`TypeF4`](../ReductiveReps/SmallModules/TypeF4.lean) | Linked weights in type `F_4` |
+| [`TypeG2`](../ReductiveReps/SmallModules/TypeG2.lean) | Linked weights in type `G₂` |
 
 ## `ReductiveReps.Weights`
 
@@ -730,6 +754,14 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Strings`](../CompleteReducibility/SerreRankBound/Char/Strings.lean) | Representations of `SL₂` with a basis of weight vectors: strings |
 | [`Tables`](../CompleteReducibility/SerreRankBound/Char/Tables.lean) | Tables of chains |
 | [`Total`](../CompleteReducibility/SerreRankBound/Char/Total.lean) | Homomorphisms from `SL₂` to a Levi subgroup: relations between the values of roots |
+
+## `CompleteReducibility.SerreRankBound.Classical`
+
+| Module | Contents |
+|---|---|
+| [`Isogeny`](../CompleteReducibility/SerreRankBound/Classical/Isogeny.lean) | Groups in which all connected reductive subgroups are completely reducible |
+| [`Main`](../CompleteReducibility/SerreRankBound/Classical/Main.lean) | Connected reductive subgroups of classical groups, in characteristic larger than the rank |
+| [`SmallModules`](../CompleteReducibility/SerreRankBound/Classical/SmallModules.lean) | Modules of small dimension for connected reductive groups |
 
 ## `CompleteReducibility.SerreRankBound.E8Eleven`
 
