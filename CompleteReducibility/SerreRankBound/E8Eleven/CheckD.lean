@@ -202,10 +202,25 @@ theorem stay_mem {C : List (List ℤ)} {m : List ℤ} (h : stay C m = true) (h' 
   · rw [List.contains_iff_mem.2 h'] at h1; cases h1.1
   · rw [h', beq_self_eq_true] at h1; cases h1.2
 
+/-- The closed set `y.2.2` contains the vectors which differ from its elements by a root in the list `R` of value `2`. -/
+abbrev Comp (R : List (List ℤ)) (y : ℕ × List ℤ × List (List ℤ)) : Prop :=
+  ∀ r ∈ R, r.getD y.1 0 = 0 → dotL r y.2.1 = 2 → ∀ l ∈ y.2.2, stay y.2.2 (List.zipWith (· + ·) l r) = true ∧ stay y.2.2 (List.zipWith (· - ·) l r) = true
+
+theorem comp4_check_0 : ∀ y ∈ comp4.take 3, Comp Z8 y := by decide +kernel
+
+theorem comp4_check_1 : ∀ y ∈ comp4.drop 3, Comp (Z8.take 120) y := by decide +kernel
+
+theorem comp4_check_2 : ∀ y ∈ comp4.drop 3, Comp (Z8.drop 120) y := by decide +kernel
+
+theorem comp4_sum : ∀ y ∈ comp4, ¬ (11 : ℤ) ∣ ((Z8.filter fun l => l ∈ y.2.2).map fun l => dotL l y.2.1).sum := by decide +kernel
+
 /-- The points and the closed sets. -/
 theorem comp4_check : ∀ y ∈ comp4, (∀ l ∈ y.2.2, ∀ r ∈ Z8, r.getD y.1 0 = 0 → dotL r y.2.1 = 2 →
       stay y.2.2 (List.zipWith (· + ·) l r) = true ∧ stay y.2.2 (List.zipWith (· - ·) l r) = true) ∧
-    ¬ (11 : ℤ) ∣ ((Z8.filter fun l => l ∈ y.2.2).map fun l => dotL l y.2.1).sum := by decide +kernel
+    ¬ (11 : ℤ) ∣ ((Z8.filter fun l => l ∈ y.2.2).map fun l => dotL l y.2.1).sum := by
+  have h : ∀ y ∈ comp4.take 3 ++ comp4.drop 3, Comp Z8 y := List.forall_mem_append.2 ⟨comp4_check_0, fun y hy r hr =>
+    (List.mem_append.1 (List.take_append_drop 120 Z8 ▸ hr)).elim (comp4_check_1 y hy r) (comp4_check_2 y hy r)⟩
+  exact fun y hy => ⟨fun l hl r hr h1 h2 => h y hy r hr h1 h2 l hl, comp4_sum y hy⟩
 
 theorem twice4_check : ∀ y ∈ twice4, (∃ l ∈ Z8, l.getD 0 0 = 2 ∧ dotL l y.1 = 2 * 11) ∧ (∀ l ∈ Z8, l.getD 0 0 = 2 → dotL l y.1 ≤ 2 * 11 ∧ dotL l y.1 ≠ 2 * 11 - 2 ∧ dotL l y.1 ≠ -(2 + 2 * (y.2 : ℤ))) ∧
     (Z8.filter fun l => l.getD 0 0 = 2 ∧ dotL l y.1 = 0).length ≤ (Z8.filter fun l => l.getD 0 0 = 2 ∧ dotL l y.1 = -2).length ∧ y.2 + 2 ≤ 11 := by decide +kernel

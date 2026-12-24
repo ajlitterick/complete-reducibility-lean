@@ -16,7 +16,8 @@ import CompleteReducibility.SerreRankBound.Classical.SmallModules
 * `isGCompletelyReducible_imagePoints_of_isClassical_of_rank_lt`: the same for a subgroup which is given by a closed immersion.
 * `reductiveSubgroupsGCR_of_simpleFactorType`: the same for connected reductive groups `G` with several simple factors, if all are of classical type and of rank less than `p`.
 
-This is the case of connected subgroups of classical groups in J.-P. Serre, *Complète réductibilité*, Séminaire Bourbaki, Exposé 932, Astérisque 299 (2005), Théorème 4.4. For the
+This is the case of connected subgroups of classical groups in J.-P. Serre, *Complète réductibilité*, Séminaire Bourbaki, Exposé 932, Astérisque 299 (2005), Théorème 4.4. Serre
+attributes it to J. C. Jantzen for type `A` and to G. J. McNinch for the types `B`, `C` and `D`, where it is a statement on self-dual modules of dimension less than `2 p`. For the
 images of `SL₂` in groups of exceptional type see `CompleteReducibility.SerreRankBound.Main`.
 
 ## The proof

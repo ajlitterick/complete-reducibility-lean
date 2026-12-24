@@ -54,7 +54,16 @@ def posE8 : List (List ℕ) :=
    [2, 3, 4, 5, 4, 3, 2, 1], [2, 3, 4, 6, 4, 3, 2, 1], [2, 3, 4, 6, 5, 3, 2, 1], [2, 3, 4, 6, 5, 4, 2, 1], [2, 3, 4, 6, 5, 4, 3, 1], [2, 3, 4, 6, 5, 4, 3, 2]]
 
 /-- The differences of heights. -/
-theorem heights_E8 : Heights datE8 8 orbitE8 posE8 27 16 := ⟨by decide +kernel, by decide +kernel⟩
+theorem heights_E8 : Heights datE8 8 orbitE8 posE8 27 16 where
+  mem := by decide +kernel
+  chk l hl l' hl' hle j hj h0 := by
+    have h : (posE8.all fun l => posE8.all fun l' => Nat.ble l'.sum (l.sum + 16) || decide ((∀ j : Fin 8, l.getD j 0 ≤ l'.getD j 0) → ∀ j : Fin 8, l.getD j 0 = l'.getD j 0 →
+        0 < l.getD j 0 → l'.sum ≤ l.sum + 27 ∧ ((∃ j' : Fin 8, j' ≠ j ∧ l.getD j' 0 = l'.getD j' 0) → l'.sum ≤ l.sum + 16))) = true := by decide +kernel
+    have h1 := List.all_eq_true.1 (List.all_eq_true.1 h l hl) l' hl'
+    rw [Bool.or_eq_true, Nat.ble_eq, decide_eq_true_eq] at h1
+    rcases h1 with h1 | h1
+    · exact ⟨by omega, fun _ => h1⟩
+    · exact h1 hle j hj h0
 
 /-- **Type `E₈`, characteristic at least `19`**: the image of every homomorphism from `SL₂` to a simply connected group of type `E₈` is completely reducible. -/
 theorem gcr_E8_of_ge {k : Type u} [Field k] [IsAlgClosed k] {p : ℕ} [Fact p.Prime] [CharP k p] (hp : 19 ≤ p) {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]

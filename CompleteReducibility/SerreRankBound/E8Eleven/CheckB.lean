@@ -49,7 +49,11 @@ theorem check2_14 : ((tab2.drop 28).take 2).all (fun E => full E.S [E.k₀, E.k�
 
 theorem check2_15 : ((tab2.drop 30).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
 
-theorem check2_16 : ((tab2.drop 32).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
+theorem check2_16a : ((tab2.drop 32).take 1).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
+
+theorem check2_16b : ((tab2.drop 33).take 1).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
+
+theorem check2_16 : ((tab2.drop 32).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := all_split 1 check2_16a check2_16b
 
 /-- The second list is complete. -/
 theorem check2 : tab2.all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by

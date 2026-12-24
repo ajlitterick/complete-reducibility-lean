@@ -236,7 +236,8 @@ The modules are in `CompleteReducibility/SerreRankBound/Classical`.
 
 - **Characteristic larger than the rank** (`SerreRankBound.isGCompletelyReducible_of_isClassical_of_rank_lt`): let `G` be a connected reductive group of type `A_r`, `B_r`, `C_r` or
   `D_r` over an algebraically closed field of characteristic `p > r`. Then every connected reductive subgroup of `G` is `G`-completely reducible.
-  - This is the case of connected subgroups of classical groups in Serre, *Complète réductibilité* (Astérisque 299, 2005), Théorème 4.4.
+  - This is the case of connected subgroups of classical groups in Serre, *Complète réductibilité* (Astérisque 299, 2005), Théorème 4.4. Serre attributes it to Jantzen for type `A`, and to
+    McNinch for the types `B`, `C` and `D`, where it is a statement on self-dual modules of dimension less than `2p`.
   - `G` need not be simply connected. `SerreRankBound.reductiveSubgroupsGCR_of_simpleFactorType` is the version for several simple factors.
   - The proof uses that modules of dimension less than `2p` with a nondegenerate symmetric or alternating form are semisimple for connected reductive groups
     (`Comodule.isSemisimpleRepresentation_of_form`), and that the assertion is invariant under isogenies (`ReductiveSubgroupsGCR.of_isogeny`).

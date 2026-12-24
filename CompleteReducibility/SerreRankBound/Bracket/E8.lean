@@ -42,7 +42,105 @@ set_option maxRecDepth 100000
 /-- The labels of the roots of type `E₈`, in the order of `signed posE8`. -/
 def rootsE8 : List (List ℤ) := (signed posE8).map fun l => List.ofFn fun t : Fin 8 => ∑ s : Fin 8, l.getD s 0 * datE8.cart 8 s t
 
-theorem perm_E8 : rootsE8.Perm orbitE8 := by decide +kernel
+/-- The labels of a vector of coefficients. -/
+def labE8 : List ℤ → List ℤ
+  | [a, b, c, d, e, f, g, h] => [2 * a - c, 2 * b - d, 2 * c - a - d, 2 * d - b - c - e, 2 * e - d - f, 2 * f - e - g, 2 * g - f - h, 2 * h - g]
+  | _ => []
+
+theorem signed_eq (P : List (List ℕ)) : signed P = P.map (List.map fun n : ℕ => (n : ℤ)) ++ P.map (List.map fun n : ℕ => -(n : ℤ)) := by
+  simp [signed, Function.comp_def, ← List.map_eq_flatMap]
+
+theorem length_of_mem_posE8 : ∀ l ∈ posE8, l.length = 8 := by decide +kernel
+
+theorem length_signed {P : List (List ℕ)} {r : ℕ} (h : ∀ l ∈ P, l.length = r) : ∀ l ∈ signed P, l.length = r := fun l hl => by
+  rw [signed_eq, List.mem_append, List.mem_map, List.mem_map] at hl
+  rcases hl with ⟨m, hm, rfl⟩ | ⟨m, hm, rfl⟩ <;> rw [List.length_map, h m hm]
+
+theorem lab_eq {l : List ℤ} (hl : l.length = 8) : (List.ofFn fun t : Fin 8 => ∑ s : Fin 8, l.getD s 0 * datE8.cart 8 s t) = labE8 l := by
+  match l, hl with
+  | [a, b, c, d, e, f, g, h], _ =>
+    simp [labE8, Fin.sum_univ_succ, Dat.cart, datE8, List.ofFn_succ]
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ring
+
+theorem rootsE8_eq : rootsE8 = (signed posE8).map labE8 := List.map_congr_left fun l hl => lab_eq (length_signed length_of_mem_posE8 l hl)
+
+theorem coe_lab {l : List ℤ} (hl : l.length = 8) : coe datE8 8 (labE8 l) = l := by
+  match l, hl with
+  | [a, b, c, d, e, f, g, h], _ =>
+    simp [labE8, Fin.sum_univ_succ, coe, SerreBound.cf, vec, Dat.G, datE8, List.ofFn_succ]
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ring
+
+theorem map_coe_E8 : rootsE8.map (coe datE8 8) = signed posE8 := by
+  rw [rootsE8_eq, List.map_map]
+  exact (List.map_congr_left fun l hl => coe_lab (length_signed length_of_mem_posE8 l hl)).trans (List.map_id _)
+
+theorem signed_nodup {P : List (List ℕ)} (hP : P.Nodup) (h0 : ∀ l ∈ P, l.sum ≠ 0) : (signed P).Nodup := by
+  rw [signed_eq]
+  refine List.nodup_append.2 ⟨hP.map (List.map_injective_iff.2 Nat.cast_injective), hP.map (List.map_injective_iff.2 fun a b h => Nat.cast_injective (neg_injective h)), ?_⟩
+  rintro _ h1 _ h2 rfl
+  obtain ⟨l, hl, rfl⟩ := List.mem_map.1 h1
+  obtain ⟨m, hm, h3⟩ := List.mem_map.1 h2
+  have h4 : ∀ m : List ℕ, (m.map fun n : ℕ => (n : ℤ)).sum = m.sum ∧ (m.map fun n : ℕ => -(n : ℤ)).sum = -m.sum := fun m => by
+    induction m with
+    | nil => simp
+    | cons a m ih => simp only [List.map_cons, List.sum_cons, ih]; push_cast; constructor <;> ring
+  have h5 := congrArg List.sum h3
+  rw [(h4 m).2, (h4 l).1] at h5
+  have := h0 l hl
+  omega
+
+/-- A codeE8 which grows with the sum of the entries. -/
+def keyE8 (l : List ℕ) : ℕ := l.foldl (fun a b => 16 * a + b) l.sum
+
+theorem nodup_posE8 : posE8.Nodup := by
+  have h : (posE8.map keyE8).IsChain (· < ·) := by decide +kernel
+  exact List.Nodup.of_map keyE8 ((List.isChain_iff_pairwise.1 h).imp Nat.ne_of_lt)
+
+/-- The codeE8 of a vector of labels. -/
+def codeE8 (l : List ℤ) : ℕ := l.foldl (fun a b => 16 * a + (b + 8).toNat) 0
+
+/-- The vector with a given codeE8. -/
+def decodeE8 (n : ℕ) : List ℤ := [7, 6, 5, 4, 3, 2, 1, 0].map fun i => ((n / 16 ^ i % 16 : ℕ) : ℤ) - 8
+
+/-- The image of a vector of labels under a simple reflection. -/
+def reflE8 (i : ℕ) (l : List ℤ) : List ℤ := List.zipWith (fun x y => x - l.getD i 0 * y) l (datE8.ML.getD i [])
+
+theorem ofFn_refl {l : List ℤ} (hl : l.length = 8) (i : Fin 8) : List.ofFn (vec 8 l - vec 8 l i • datE8.cart 8 i) = reflE8 i l := by
+  match l, hl with
+  | [a, b, c, d, e, f, g, h], _ => fin_cases i <;> simp [reflE8, datE8, Dat.cart, vec, List.ofFn_succ]
+
+/-- The condition of `genFrom` for the codes of the earlier vectors. -/
+def genChk : List ℕ → List (List ℤ) → Bool
+  | _, [] => true
+  | seen, l :: L => (datE8.ML.any (fun m => decide (l = m)) || [0, 1, 2, 3, 4, 5, 6, 7].any fun i => !decide (l.getD i 0 = 0) && seen.any (Nat.beq (codeE8 (reflE8 i l))) &&
+      decide (reflE8 i (decodeE8 (codeE8 (reflE8 i l))) = l)) &&
+      genChk (codeE8 l :: seen) L
+
+theorem genFrom_of_genChk : ∀ {L S : List (List ℤ)}, (∀ l ∈ S, l.length = 8 ∧ decodeE8 (codeE8 l) = l) → (∀ l ∈ L, l.length = 8 ∧ decodeE8 (codeE8 l) = l) →
+    genChk (S.map codeE8) L = true → genFrom datE8 8 S L = true
+  | [], _, _, _, _ => rfl
+  | l :: L, S, hS, hL, h => by
+    rw [genChk, Bool.and_eq_true, Bool.or_eq_true] at h
+    rw [genFrom, Bool.and_eq_true, Bool.or_eq_true]
+    refine ⟨h.1.imp (fun h1 => ?_) fun h1 => ?_, genFrom_of_genChk (S := l :: S) (List.forall_mem_cons.2 ⟨hL l List.mem_cons_self, hS⟩) (fun m hm => hL m (List.mem_cons_of_mem _ hm)) h.2⟩
+    · obtain ⟨m, hm, h2⟩ := List.any_eq_true.1 h1
+      have h3 : ∀ m ∈ datE8.ML, ∃ i : Fin 8, m = List.ofFn (datE8.cart 8 i) := by decide +kernel
+      rw [of_decide_eq_true h2]
+      exact decide_eq_true (h3 m hm)
+    · obtain ⟨i, hi, h2⟩ := List.any_eq_true.1 h1
+      rw [Bool.and_eq_true, Bool.and_eq_true] at h2
+      obtain ⟨n, hn, h3⟩ := List.any_eq_true.1 h2.1.2
+      obtain ⟨l', hl', rfl⟩ := List.mem_map.1 hn
+      have h4 := of_decide_eq_true h2.2
+      rw [Nat.eq_of_beq_eq_true h3, (hS l' hl').2] at h4
+      have hi : i < 8 := by simp at hi; omega
+      exact List.any_eq_true.2 ⟨l', hl', decide_eq_true ⟨⟨i, hi⟩, h4.symm.trans (ofFn_refl (hS l' hl').1 ⟨i, hi⟩).symm⟩⟩
+
+theorem length_code_E8 : ∀ l ∈ (signed posE8).map labE8, l.length = 8 ∧ decodeE8 (codeE8 l) = l := by decide +kernel
+
+theorem perm_E8 : rootsE8.Perm orbitE8 := by
+  rw [rootsE8_eq]
+  decide +kernel
 
 theorem rootList_E8' : RootList datE8 8 rootsE8 64 where
   simple i := perm_E8.mem_iff.2 (rootList_E8.simple i)
@@ -53,13 +151,55 @@ theorem rootList_E8' : RootList datE8 8 rootsE8 64 where
 
 theorem heights_E8' : Heights datE8 8 rootsE8 posE8 27 16 := ⟨fun l hl => heights_E8.mem l (perm_E8.mem_iff.1 hl), heights_E8.chk⟩
 
-theorem rootGen_E8 : RootGen datE8 8 rootsE8 := ⟨by decide +kernel, by decide +kernel⟩
+theorem rootGen_E8 : RootGen datE8 8 rootsE8 where
+  nodup := List.Nodup.of_map (coe datE8 8) (map_coe_E8 ▸ signed_nodup nodup_posE8 (by decide +kernel))
+  gen := rootsE8_eq ▸ genFrom_of_genChk (S := []) (by simp) length_code_E8 (by decide +kernel)
 
-theorem full_E8 : Full datE8 8 rootsE8 posE8 := ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
+theorem full_E8 : Full datE8 8 rootsE8 posE8 where
+  mem _ hl := map_coe_E8 ▸ List.mem_map_of_mem hl
+  sur _ hz := map_coe_E8.symm ▸ hz
+  nodup := signed_nodup nodup_posE8 (by decide +kernel)
+
+/-- Equality of vectors, computed in the kernel. -/
+def eqV : List ℕ → List ℕ → Bool
+  | [], [] => true
+  | a :: l, b :: m => Nat.beq a b && eqV l m
+  | _, _ => false
+
+/-- The lists are equal, or the first different entries are `a`, `b` with `b ≤ a + 1`, or there is another different entry. -/
+def nearV : List ℕ → List ℕ → Bool
+  | a :: l, b :: m => bif Nat.beq a b then nearV l m else Nat.ble b (a + 1) || !eqV l m
+  | _, _ => true
+
+theorem eqV_eq : ∀ {l m : List ℕ}, l.length = m.length → (∀ j, l.getD j 0 = m.getD j 0) → eqV l m = true
+  | [], [], _, _ => rfl
+  | a :: l, b :: m, h, h1 => by
+    rw [eqV, Bool.and_eq_true]
+    exact ⟨Nat.beq_eq ▸ h1 0, eqV_eq (Nat.succ.inj h) fun j => h1 (j + 1)⟩
+
+theorem nearV_le : ∀ {l m : List ℕ}, l.length = m.length → nearV l m = true → ∀ s, (∀ j, j ≠ s → l.getD j 0 = m.getD j 0) → m.getD s 0 ≤ l.getD s 0 + 1
+  | [], [], _, _, _, _ => by simp
+  | a :: l, b :: m, h, h1, 0, h2 => by
+    rw [nearV, eqV_eq (Nat.succ.inj h) fun j => h2 (j + 1) (by omega), Bool.not_true, Bool.or_false] at h1
+    change b ≤ a + 1
+    by_cases h3 : a = b
+    · omega
+    · rw [show Nat.beq a b = false from by rwa [← Bool.not_eq_true, Nat.beq_eq]] at h1
+      exact Nat.le_of_ble_eq_true h1
+  | a :: l, b :: m, h, h1, s + 1, h2 => by
+    rw [nearV, show Nat.beq a b = true from Nat.beq_eq ▸ h2 0 (by omega)] at h1
+    exact nearV_le (Nat.succ.inj h) h1 s fun j hj => h2 (j + 1) (by omega)
 
 /-- No two roots differ by a multiple `e α_s`, `e ≥ 2`. -/
-theorem single_E8 : ∀ l₀ ∈ posE8, ∀ l₁ ∈ posE8, ∀ s : Fin 8, (∀ j : Fin 8, j ≠ s → l₀.getD j 0 = l₁.getD j 0) → l₁.getD s 0 ≤ l₀.getD s 0 + 1 := by decide +kernel
-
+theorem single_E8 : ∀ l₀ ∈ posE8, ∀ l₁ ∈ posE8, ∀ s : Fin 8, (∀ j : Fin 8, j ≠ s → l₀.getD j 0 = l₁.getD j 0) → l₁.getD s 0 ≤ l₀.getD s 0 + 1 := by
+  have h : (posE8.all fun l₀ => posE8.all fun l₁ => nearV l₀ l₁) = true := by decide +kernel
+  intro l₀ h₀ l₁ h₁ s hs
+  have h2 := length_of_mem_posE8 _ h₀
+  have h3 := length_of_mem_posE8 _ h₁
+  refine nearV_le (h2.trans h3.symm) (List.all_eq_true.1 (List.all_eq_true.1 h _ h₀) _ h₁) s fun j hj => ?_
+  by_cases h4 : j < 8
+  · exact hs ⟨j, h4⟩ fun h => hj (congrArg Fin.val h)
+  · rw [List.getD_eq_default _ _ (by omega), List.getD_eq_default _ _ (by omega)]
 theorem valN_E8 (x : Fin 8 → ℤ) (a b c d e f g h : ℕ) : valN x [a, b, c, d, e, f, g, h] = a * x 0 + b * x 1 + c * x 2 + d * x 3 + e * x 4 + f * x 5 + g * x 6 + h * x 7 := by
   rw [valN]; simp [Fin.sum_univ_succ]; ring
 

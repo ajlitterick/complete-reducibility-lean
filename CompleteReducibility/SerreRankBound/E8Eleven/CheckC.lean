@@ -27,7 +27,16 @@ theorem cert_check2_3 : ((tab2.drop 6).take 2).all (fun E => E.L₀.all (okC E.c
 
 theorem cert_check2_4 : ((tab2.drop 8).take 2).all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := by decide +kernel
 
-theorem cert_check2_5 : ((tab2.drop 10).take 2).all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := by decide +kernel
+theorem cert_check2_5a : ((tab2.drop 10).take 2).all (fun E => E.L₁.all (okC E.c₁) && (E.L₀.take 55).all (okC E.c₀)) = true := by decide +kernel
+
+theorem cert_check2_5b : ((tab2.drop 10).take 2).all (fun E => ((E.L₀.drop 55).take 55).all (okC E.c₀)) = true := by decide +kernel
+
+theorem cert_check2_5c : ((tab2.drop 10).take 2).all (fun E => (E.L₀.drop 110).all (okC E.c₀)) = true := by decide +kernel
+
+theorem cert_check2_5 : ((tab2.drop 10).take 2).all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := List.all_eq_true.2 fun E hE => by
+  have h := Bool.and_eq_true_iff.1 (List.all_eq_true.1 cert_check2_5a E hE)
+  have h' := all_split 55 h.2 (all_split 55 (List.all_eq_true.1 cert_check2_5b E hE) (by rw [List.drop_drop]; exact List.all_eq_true.1 cert_check2_5c E hE))
+  exact Bool.and_eq_true_iff.2 ⟨h', h.1⟩
 
 theorem cert_check2_6 : ((tab2.drop 12).take 2).all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := by decide +kernel
 
@@ -49,7 +58,16 @@ theorem cert_check2_14 : ((tab2.drop 28).take 2).all (fun E => E.L₀.all (okC E
 
 theorem cert_check2_15 : ((tab2.drop 30).take 2).all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := by decide +kernel
 
-theorem cert_check2_16 : ((tab2.drop 32).take 2).all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := by decide +kernel
+theorem cert_check2_16a : ((tab2.drop 32).take 2).all (fun E => E.L₀.all (okC E.c₀) && (E.L₁.take 80).all (okC E.c₁)) = true := by decide +kernel
+
+theorem cert_check2_16b : ((tab2.drop 32).take 2).all (fun E => ((E.L₁.drop 80).take 80).all (okC E.c₁)) = true := by decide +kernel
+
+theorem cert_check2_16c : ((tab2.drop 32).take 2).all (fun E => (E.L₁.drop 160).all (okC E.c₁)) = true := by decide +kernel
+
+theorem cert_check2_16 : ((tab2.drop 32).take 2).all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := List.all_eq_true.2 fun E hE => by
+  have h := Bool.and_eq_true_iff.1 (List.all_eq_true.1 cert_check2_16a E hE)
+  have h' := all_split 80 h.2 (all_split 80 (List.all_eq_true.1 cert_check2_16b E hE) (by rw [List.drop_drop]; exact List.all_eq_true.1 cert_check2_16c E hE))
+  exact Bool.and_eq_true_iff.2 ⟨h.1, h'⟩
 
 /-- The certificates of the second list are correct. -/
 theorem cert_check2 : tab2.all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := by

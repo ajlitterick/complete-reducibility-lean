@@ -144,9 +144,86 @@ def cfgsE6 : List (Cfg 6) :=
 def cfgsE6' : List (Cfg 6) :=
   []
 
-set_option maxHeartbeats 2000000 in
-/-- There are no other chains. -/
-theorem table_E6 : Table 6 7 posE6 cfgsE6 cfgsE6' := ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
+/-- The entries of `l` are at most the entries of `m`. -/
+def leV : List ℕ → List ℕ → Bool
+  | a :: l, b :: m => Nat.ble a b && leV l m
+  | _, _ => true
+
+theorem leV_of_le : ∀ {l m : List ℕ}, l.length = m.length → (∀ s < l.length, l.getD s 0 ≤ m.getD s 0) → leV l m = true
+  | [], _, _, _ => by rw [leV]; simp
+  | a :: l, b :: m, h, h1 => by
+    rw [leV, Bool.and_eq_true]
+    exact ⟨Nat.ble_eq ▸ h1 0 (Nat.succ_pos _), leV_of_le (Nat.succ.inj h) fun s hs => h1 (s + 1) (Nat.succ_lt_succ hs)⟩
+
+/-- The function `steps` for vectors in a list `Q`. -/
+def stepsV (Q : List (List ℕ)) (f : List ℕ → List (List ℕ) → Bool) : ℕ → List ℕ → List (List ℕ) → Bool
+  | 0, l, ds => f l ds
+  | s + 1, l, ds => Q.all fun m => !leV l m || decide (m = l) || stepsV Q f s m (List.zipWith (fun a b => b - a) l m :: ds)
+
+theorem dif_eq {r : ℕ} {l m : List ℕ} (hl : l.length = r) (hm : m.length = r) : dif r l m = List.zipWith (fun a b => b - a) l m := by
+  subst hl
+  refine List.ext_getElem (by simp [dif, hm]) fun i h1 h2 => ?_
+  have h3 : i < l.length := by simpa [dif] using h1
+  simp [dif, List.getD_eq_getElem, h3, hm]
+
+theorem steps_of_stepsV {r : ℕ} {P Q : List (List ℕ)} (hP : ∀ m ∈ P, m.length = r) {j g : Fin r} {u v : ℕ} (hQ : ∀ m ∈ P, m.getD j 0 = u → m.getD g 0 = v → m ∈ Q)
+    {f f' : List ℕ → List (List ℕ) → Bool} (hf : ∀ l ds, l.length = r → l.getD j 0 = u → l.getD g 0 = v → f' l ds = true → f l ds = true) :
+    ∀ (s : ℕ) (l : List ℕ) (ds : List (List ℕ)), l.length = r → l.getD j 0 = u → l.getD g 0 = v → stepsV Q f' s l ds = true → steps r P j g f s l ds = true
+  | 0, l, ds, h0, h1, h2, h => hf l ds h0 h1 h2 h
+  | s + 1, l, ds, h0, h1, h2, h => by
+    rw [steps]
+    refine List.all_eq_true.2 fun m hm => ?_
+    by_cases h3 : isStep r j g l m = true
+    · rw [h3, Bool.not_true, Bool.false_or]
+      simp only [isStep, Bool.and_eq_true, decide_eq_true_eq] at h3
+      obtain ⟨⟨h4, h5⟩, h6, h7⟩ := h3
+      have h8 := List.all_eq_true.1 h m (hQ m hm (h4.trans h1) (h5.trans h2))
+      rw [leV_of_le (h0.trans (hP m hm).symm) fun s hs => h6 ⟨s, h0 ▸ hs⟩, decide_eq_false h7, Bool.not_true, Bool.false_or, Bool.false_or] at h8
+      rw [dif_eq h0 (hP m hm)]
+      exact steps_of_stepsV hP hQ hf s m _ (hP m hm) (h4.trans h1) (h5.trans h2) h8
+    · rw [Bool.not_eq_true] at h3
+      rw [h3, Bool.not_false, Bool.true_or]
+
+/-- The condition `Table.all`, with lists which contain only the vectors and the cases for `j`, `g` and `l₀`. -/
+theorem all_of_stepsV {r n : ℕ} {P : List (List ℕ)} (hP : ∀ m ∈ P, m.length = r) {cfgs : List (Cfg r)} {j g : Fin r} {l₀ : List ℕ} (h₀ : l₀ ∈ P)
+    (h : stepsV (P.filter fun m => Nat.beq (m.getD j 0) (l₀.getD j 0) && Nat.beq (m.getD g 0) (l₀.getD g 0))
+      (fun l₁ ds => (P.filter fun m => Nat.beq (m.getD j 0) (l₀.getD j 0) && Nat.ble (l₀.getD g 0 + 1) (m.getD g 0)).all fun l₂ => !leV l₁ l₂ ||
+        (cfgs.filter fun c => decide (c.j = j) && decide (c.g = g) && decide (c.l₀ = l₀)).any fun c => decide (c.l₁ = l₁) && decide (c.l₂ = l₂) && c.us.all fun u => decide (u ∈ ds))
+      n l₀ [] = true) :
+    steps r P j g (fun l₁ ds => P.all fun l₂ =>
+      !(decide (l₂.getD j 0 = l₁.getD j 0) && decide (l₁.getD g 0 < l₂.getD g 0) && decide (∀ s : Fin r, l₁.getD s 0 ≤ l₂.getD s 0)) ||
+        cfgs.any fun c => decide (c.j = j) && decide (c.g = g) && decide (c.l₀ = l₀) && decide (c.l₁ = l₁) && decide (c.l₂ = l₂) && c.us.all fun u => decide (u ∈ ds)) n l₀ [] = true := by
+  refine steps_of_stepsV hP (fun m hm h1 h2 => List.mem_filter.2 ⟨hm, ?_⟩) (fun l _ h0 h1 h2 h3 => List.all_eq_true.2 fun l₂ hl₂ => ?_) n l₀ [] (hP _ h₀) rfl rfl h
+  · rw [Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq]
+    exact ⟨h1, h2⟩
+  by_cases h4 : l₂.getD j 0 = l.getD j 0 ∧ l.getD g 0 < l₂.getD g 0 ∧ ∀ s : Fin r, l.getD s 0 ≤ l₂.getD s 0
+  · obtain ⟨h5, h6, h7⟩ := h4
+    have h8 := List.all_eq_true.1 h3 l₂ (List.mem_filter.2 ⟨hl₂, by rw [Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq]; exact ⟨h5.trans h1, h2 ▸ h6⟩⟩)
+    rw [leV_of_le (h0.trans (hP _ hl₂).symm) fun s hs => h7 ⟨s, h0 ▸ hs⟩, Bool.not_true, Bool.false_or] at h8
+    obtain ⟨c, hc, h9⟩ := List.any_eq_true.1 h8
+    obtain ⟨h10, h11⟩ := List.mem_filter.1 hc
+    refine Bool.or_eq_true_iff.2 (.inr (List.any_eq_true.2 ⟨c, h10, ?_⟩))
+    simp only [Bool.and_eq_true] at h9 h11 ⊢
+    exact ⟨⟨⟨h11, h9.1.1⟩, h9.1.2⟩, h9.2⟩
+  · refine Bool.or_eq_true_iff.2 (.inl ?_)
+    simp only [Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not]
+    tauto
+
+theorem steps_of_forall {r : ℕ} {P : List (List ℕ)} {j g : Fin r} {f : List ℕ → List (List ℕ) → Bool} (hf : ∀ l ds, f l ds = true) : ∀ s l ds, steps r P j g f s l ds = true
+  | 0, l, ds => hf l ds
+  | s + 1, _, _ => List.all_eq_true.2 fun m _ => Bool.or_eq_true_iff.2 (.inr (steps_of_forall hf s m _))
+
+/-- There are no other chains. The steps of a chain without a large value are too long for `E₆`, because the highest root has height `11`. -/
+theorem table_E6 : Table 6 7 posE6 cfgsE6 cfgsE6' where
+  all j g hj l₀ h₀ h := by
+    refine all_of_stepsV (by decide +kernel) h₀ ?_
+    revert j g l₀
+    decide +kernel
+  mov := by decide +kernel
+  all' j l₀ h₀ _ := by
+    have h : ∀ l ∈ posE6, ∀ m ∈ posE6, ¬ 2 * (7 - 1) + l.sum ≤ m.sum := by decide +kernel
+    exact steps_of_forall (fun l₁ ds => List.all_eq_true.2 fun l₂ hl₂ => by simp [h l₀ h₀ l₂ hl₂]) _ _ _
+  mov' := by decide +kernel
 
 /-- The case `c` does not occur. -/
 def BadE6 (c : Cfg 6) : Prop :=

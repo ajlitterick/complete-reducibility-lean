@@ -45,6 +45,16 @@ theorem bad13_3_37 : Bad13 0 7 [1, 0, 1, 0, 0, 0, 0, 0] 292733978195066795 := by
   have r1 := hr [0, 0, 0, 0, 1, 0, 1, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0 r1
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 1 * w + 0 * q := ⟨(x 7 - 0 * q) / 1, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = 0 * w + -26 * q := by linear_combination f0 + (-1) * k2
+  have e1 : x 1 = 0 * w + 2 * q := by linear_combination k1
+  have e2 : x 2 = 0 * w + 2 * q := by linear_combination k2
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 1 * w + -20 * q := mul_left_cancel₀ (show (32 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 64 * f0 + 80 * k1 + 48 * k2 + 160 * k3 + 96 * r0 + 64 * r1 + 32 * hw)
+  have e5 : x 5 = -1 * w + 22 * q := mul_left_cancel₀ (show (32 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-64) * f0 + (-80) * k1 + (-48) * k2 + (-160) * k3 + (-64) * r0 + (-64) * r1 + (-32) * hw)
+  have e6 : x 6 = -1 * w + 22 * q := mul_left_cancel₀ (show (32 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-64) * f0 + (-80) * k1 + (-48) * k2 + (-160) * k3 + (-96) * r0 + (-32) * r1 + (-32) * hw)
+  have e7 : x 7 = 1 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k1 k2 k3 r0 r1 hw
   have hw2 : w = 20 * q ∨ (20 * q < w ∧ w < 21 * q) ∨ w = 21 * q ∨ (21 * q < w ∧ w < 22 * q) ∨ w = 22 * q := by omega
   rcases hw2 with hw2 | hw2 | hw2 | hw2 | hw2
   · have hx := eq_affine (z := 0) (![-26, 2, 2, 2, 0, 2, 2, 20] : Fin 8 → ℤ) (![0, 0, 0, 0, 0, 0, 0, 0] : Fin 8 → ℤ) (show x 0 = -26 * q + 0 * 0 by omega) (show x 1 = 2 * q + 0 * 0 by omega) (show x 2 = 2 * q + 0 * 0 by omega) (show x 3 = 2 * q + 0 * 0 by omega) (show x 4 = 0 * q + 0 * 0 by omega) (show x 5 = 2 * q + 0 * 0 by omega) (show x 6 = 2 * q + 0 * 0 by omega) (show x 7 = 20 * q + 0 * 0 by omega)
@@ -91,6 +101,16 @@ theorem bad13_3_38 : Bad13 0 7 [1, 0, 1, 0, 0, 0, 0, 0] 2148060847 := by
   have r0 := hr [0, 1, 0, 0, 0, 1, 0, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 1 * w + 0 * q := ⟨(x 7 - 0 * q) / 1, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = 0 * w + -26 * q := by linear_combination f0 + (-1) * k2
+  have e1 : x 1 = 2 * w + -42 * q := mul_left_cancel₀ (show (16 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 64 * f0 + 48 * k2 + 160 * k3 + 128 * k4 + 64 * k6 + 96 * r0 + 32 * hw)
+  have e2 : x 2 = 0 * w + 2 * q := by linear_combination k2
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 0 * w + 2 * q := by linear_combination k4
+  have e5 : x 5 = -2 * w + 44 * q := mul_left_cancel₀ (show (16 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-64) * f0 + (-48) * k2 + (-160) * k3 + (-128) * k4 + (-64) * k6 + (-80) * r0 + (-32) * hw)
+  have e6 : x 6 = 0 * w + 0 * q := by linear_combination k6
+  have e7 : x 7 = 1 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k2 k3 k4 k6 r0 hw
   have hw2 : w = 21 * q ∨ (21 * q < w ∧ w < 22 * q) ∨ w = 22 * q := by omega
   rcases hw2 with hw2 | hw2 | hw2
   · have hx := eq_affine (z := 0) (![-26, 0, 2, 2, 2, 2, 0, 21] : Fin 8 → ℤ) (![0, 0, 0, 0, 0, 0, 0, 0] : Fin 8 → ℤ) (show x 0 = -26 * q + 0 * 0 by omega) (show x 1 = 0 * q + 0 * 0 by omega) (show x 2 = 2 * q + 0 * 0 by omega) (show x 3 = 2 * q + 0 * 0 by omega) (show x 4 = 2 * q + 0 * 0 by omega) (show x 5 = 2 * q + 0 * 0 by omega) (show x 6 = 0 * q + 0 * 0 by omega) (show x 7 = 21 * q + 0 * 0 by omega)
@@ -127,6 +147,16 @@ theorem bad13_3_39 : Bad13 0 7 [1, 0, 1, 0, 0, 0, 0, 0] 324267971411771055 := by
   have r1 := hr [0, 1, 0, 0, 0, 1, 1, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0 r1
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 1 * w + 0 * q := ⟨(x 7 - 0 * q) / 1, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = 0 * w + -26 * q := by linear_combination f0 + (-1) * k2
+  have e1 : x 1 = 2 * w + -42 * q := mul_left_cancel₀ (show (16 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 64 * f0 + 48 * k2 + 160 * k3 + 128 * k4 + 32 * r0 + 64 * r1 + 32 * hw)
+  have e2 : x 2 = 0 * w + 2 * q := by linear_combination k2
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 0 * w + 2 * q := by linear_combination k4
+  have e5 : x 5 = -2 * w + 44 * q := mul_left_cancel₀ (show (16 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-64) * f0 + (-48) * k2 + (-160) * k3 + (-128) * k4 + (-16) * r0 + (-64) * r1 + (-32) * hw)
+  have e6 : x 6 = 0 * w + 0 * q := by linear_combination (-1) * r0 + r1
+  have e7 : x 7 = 1 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k2 k3 k4 r0 r1 hw
   have hw2 : w = 21 * q ∨ (21 * q < w ∧ w < 22 * q) ∨ w = 22 * q := by omega
   rcases hw2 with hw2 | hw2 | hw2
   · have hx := eq_affine (z := 0) (![-26, 0, 2, 2, 2, 2, 0, 21] : Fin 8 → ℤ) (![0, 0, 0, 0, 0, 0, 0, 0] : Fin 8 → ℤ) (show x 0 = -26 * q + 0 * 0 by omega) (show x 1 = 0 * q + 0 * 0 by omega) (show x 2 = 2 * q + 0 * 0 by omega) (show x 3 = 2 * q + 0 * 0 by omega) (show x 4 = 2 * q + 0 * 0 by omega) (show x 5 = 2 * q + 0 * 0 by omega) (show x 6 = 0 * q + 0 * 0 by omega) (show x 7 = 21 * q + 0 * 0 by omega)
@@ -234,6 +264,16 @@ theorem bad13_3_43 : Bad13 0 7 [1, 0, 1, 1, 0, 0, 0, 0] 17184127675 := by
   have r0 := hr [0, 0, 1, 0, 0, 0, 1, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 1 * w + 0 * q := ⟨(x 7 - 0 * q) / 1, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = -2 * w + 12 * q := mul_left_cancel₀ (show (16 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-48) * f0 + (-80) * k1 + (-112) * k3 + (-128) * k4 + (-96) * k5 + (-64) * r0 + (-32) * hw)
+  have e1 : x 1 = 0 * w + 2 * q := by linear_combination k1
+  have e2 : x 2 = 2 * w + -38 * q := mul_left_cancel₀ (show (16 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 64 * f0 + 80 * k1 + 96 * k3 + 128 * k4 + 96 * k5 + 64 * r0 + 32 * hw)
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 0 * w + 2 * q := by linear_combination k4
+  have e5 : x 5 = 0 * w + 2 * q := by linear_combination k5
+  have e6 : x 6 = -2 * w + 40 * q := mul_left_cancel₀ (show (16 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-64) * f0 + (-80) * k1 + (-96) * k3 + (-128) * k4 + (-96) * k5 + (-48) * r0 + (-32) * hw)
+  have e7 : x 7 = 1 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k1 k3 k4 k5 r0 hw
   have hw2 : w = 19 * q ∨ (19 * q < w ∧ w < 20 * q) ∨ w = 20 * q := by omega
   rcases hw2 with hw2 | hw2 | hw2
   · have hx := eq_affine (z := 0) (![-26, 2, 0, 2, 2, 2, 2, 19] : Fin 8 → ℤ) (![0, 0, 0, 0, 0, 0, 0, 0] : Fin 8 → ℤ) (show x 0 = -26 * q + 0 * 0 by omega) (show x 1 = 2 * q + 0 * 0 by omega) (show x 2 = 0 * q + 0 * 0 by omega) (show x 3 = 2 * q + 0 * 0 by omega) (show x 4 = 2 * q + 0 * 0 by omega) (show x 5 = 2 * q + 0 * 0 by omega) (show x 6 = 2 * q + 0 * 0 by omega) (show x 7 = 19 * q + 0 * 0 by omega)
@@ -318,6 +358,16 @@ theorem bad13_3_46 : Bad13 0 7 [1, 0, 1, 1, 0, 0, 0, 0] 2148069039 := by
   have r0 := hr [0, 1, 0, 0, 0, 1, 0, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 1 * w + 0 * q := ⟨(x 7 - 0 * q) / 1, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = 0 * w + -28 * q := by linear_combination f0 + (-1) * k2 + (-1) * k3
+  have e1 : x 1 = 2 * w + -42 * q := mul_left_cancel₀ (show (16 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 64 * f0 + 48 * k2 + 96 * k3 + 128 * k4 + 64 * k6 + 96 * r0 + 32 * hw)
+  have e2 : x 2 = 0 * w + 2 * q := by linear_combination k2
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 0 * w + 2 * q := by linear_combination k4
+  have e5 : x 5 = -2 * w + 44 * q := mul_left_cancel₀ (show (16 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-64) * f0 + (-48) * k2 + (-96) * k3 + (-128) * k4 + (-64) * k6 + (-80) * r0 + (-32) * hw)
+  have e6 : x 6 = 0 * w + 2 * q := by linear_combination k6
+  have e7 : x 7 = 1 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k2 k3 k4 k6 r0 hw
   have hw2 : w = 21 * q ∨ (21 * q < w ∧ w < 22 * q) ∨ w = 22 * q := by omega
   rcases hw2 with hw2 | hw2 | hw2
   · have hx := eq_affine (z := 0) (![-28, 0, 2, 2, 2, 2, 2, 21] : Fin 8 → ℤ) (![0, 0, 0, 0, 0, 0, 0, 0] : Fin 8 → ℤ) (show x 0 = -28 * q + 0 * 0 by omega) (show x 1 = 0 * q + 0 * 0 by omega) (show x 2 = 2 * q + 0 * 0 by omega) (show x 3 = 2 * q + 0 * 0 by omega) (show x 4 = 2 * q + 0 * 0 by omega) (show x 5 = 2 * q + 0 * 0 by omega) (show x 6 = 2 * q + 0 * 0 by omega) (show x 7 = 21 * q + 0 * 0 by omega)
@@ -474,6 +524,16 @@ theorem bad13_3_52 : Bad13 0 7 [1, 1, 1, 1, 0, 0, 0, 0] 17180457647 := by
   have r0 := hr [0, 1, 0, 0, 0, 0, 1, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 3 * w + 0 * q := ⟨(x 7 - 0 * q) / 3, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = -2 * w + -14 * q := mul_left_cancel₀ (show (48 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-16) * f0 + (-96) * k2 + (-144) * k3 + (-128) * k4 + (-96) * k5 + (-64) * r0 + (-32) * hw)
+  have e1 : x 1 = 2 * w + -14 * q := mul_left_cancel₀ (show (48 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 64 * f0 + 48 * k2 + 96 * k3 + 128 * k4 + 96 * k5 + 64 * r0 + 32 * hw)
+  have e2 : x 2 = 0 * w + 2 * q := by linear_combination k2
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 0 * w + 2 * q := by linear_combination k4
+  have e5 : x 5 = 0 * w + 2 * q := by linear_combination k5
+  have e6 : x 6 = -2 * w + 16 * q := mul_left_cancel₀ (show (48 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-64) * f0 + (-48) * k2 + (-96) * k3 + (-128) * k4 + (-96) * k5 + (-16) * r0 + (-32) * hw)
+  have e7 : x 7 = 3 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k2 k3 k4 k5 r0 hw
   have hw2 : w = 7 * q ∨ (7 * q < w ∧ w < 8 * q) ∨ w = 8 * q := by omega
   rcases hw2 with hw2 | hw2 | hw2
   · have hx := eq_affine (z := 0) (![-28, 0, 2, 2, 2, 2, 2, 21] : Fin 8 → ℤ) (![0, 0, 0, 0, 0, 0, 0, 0] : Fin 8 → ℤ) (show x 0 = -28 * q + 0 * 0 by omega) (show x 1 = 0 * q + 0 * 0 by omega) (show x 2 = 2 * q + 0 * 0 by omega) (show x 3 = 2 * q + 0 * 0 by omega) (show x 4 = 2 * q + 0 * 0 by omega) (show x 5 = 2 * q + 0 * 0 by omega) (show x 6 = 2 * q + 0 * 0 by omega) (show x 7 = 21 * q + 0 * 0 by omega)
@@ -628,6 +688,16 @@ theorem bad13_4_3 : Bad13 1 7 [0, 1, 0, 0, 0, 0, 0, 0] 17179998895 := by
   have r0 := hr [1, 0, 0, 0, 0, 0, 1, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 1 * w + 0 * q := ⟨(x 7 - 0 * q) / 1, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = 3 * w + -88 * q := mul_left_cancel₀ (show (7 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 56 * f0 + 70 * k2 + 105 * k3 + 84 * k4 + 63 * k5 + 42 * r0 + 21 * hw)
+  have e1 : x 1 = 0 * w + -24 * q := by linear_combination f0
+  have e2 : x 2 = 0 * w + 2 * q := by linear_combination k2
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 0 * w + 2 * q := by linear_combination k4
+  have e5 : x 5 = 0 * w + 2 * q := by linear_combination k5
+  have e6 : x 6 = -3 * w + 90 * q := mul_left_cancel₀ (show (7 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-56) * f0 + (-70) * k2 + (-105) * k3 + (-84) * k4 + (-63) * k5 + (-35) * r0 + (-21) * hw)
+  have e7 : x 7 = 1 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k2 k3 k4 k5 r0 hw
   have hw2 : (29 * q < w ∧ w < 30 * q) ∨ w = 30 * q := by omega
   rcases hw2 with hw2 | hw2
   · obtain ⟨z, hz⟩ : ∃ z, z = w - 29 * q := ⟨_, rfl⟩
@@ -823,6 +893,16 @@ theorem bad13_8_3 : Bad13 6 7 [0, 0, 0, 0, 0, 0, 1, 0] 653999 := by
   have r0 := hr [1, 1, 0, 0, 0, 0, 0, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 2 * w + 0 * q := ⟨(x 7 - 0 * q) / 2, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = 3 * w + -28 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 54 * f0 + 72 * k2 + 108 * k3 + 90 * k4 + 72 * k5 + 54 * r0 + 27 * hw)
+  have e1 : x 1 = -3 * w + 30 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-54) * f0 + (-72) * k2 + (-108) * k3 + (-90) * k4 + (-72) * k5 + (-36) * r0 + (-27) * hw)
+  have e2 : x 2 = 0 * w + 2 * q := by linear_combination k2
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 0 * w + 2 * q := by linear_combination k4
+  have e5 : x 5 = 0 * w + 2 * q := by linear_combination k5
+  have e6 : x 6 = 0 * w + -24 * q := by linear_combination f0
+  have e7 : x 7 = 2 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k2 k3 k4 k5 r0 hw
   have hw2 : (9 * q < w ∧ w < 10 * q) ∨ w = 10 * q := by omega
   rcases hw2 with hw2 | hw2
   · obtain ⟨z, hz⟩ : ∃ z, z = w - 9 * q := ⟨_, rfl⟩
@@ -968,6 +1048,16 @@ theorem bad13_8_9 : Bad13 6 7 [0, 0, 0, 0, 0, 0, 1, 0] 40532396914900907 := by
   have r1 := hr [0, 0, 0, 0, 1, 1, 0, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0 r1
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 2 * w + 0 * q := ⟨(x 7 - 0 * q) / 2, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = -3 * w + 36 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-54) * f0 + (-54) * k1 + (-72) * k2 + (-108) * k3 + (-18) * r0 + (-72) * r1 + (-27) * hw)
+  have e1 : x 1 = 0 * w + 2 * q := by linear_combination k1
+  have e2 : x 2 = 0 * w + 2 * q := by linear_combination k2
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 3 * w + -34 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 54 * f0 + 54 * k1 + 72 * k2 + 108 * k3 + 36 * r0 + 72 * r1 + 27 * hw)
+  have e5 : x 5 = -3 * w + 36 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-54) * f0 + (-54) * k1 + (-72) * k2 + (-108) * k3 + (-36) * r0 + (-54) * r1 + (-27) * hw)
+  have e6 : x 6 = 0 * w + -24 * q := by linear_combination f0
+  have e7 : x 7 = 2 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k1 k2 k3 r0 r1 hw
   have hw2 : (11 * q < w ∧ w < 12 * q) ∨ w = 12 * q := by omega
   rcases hw2 with hw2 | hw2
   · obtain ⟨z, hz⟩ : ∃ z, z = w - 11 * q := ⟨_, rfl⟩
@@ -1049,6 +1139,16 @@ theorem bad13_8_12 : Bad13 6 7 [0, 0, 0, 0, 0, 0, 1, 0] 633318731283195 := by
   have r1 := hr [0, 0, 1, 1, 0, 0, 0, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0 r1
   obtain ⟨w, hw⟩ : ∃ w, x 3 = 1 * w + 0 * q := ⟨(x 3 - 0 * q) / 1, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = -1 * w + 2 * q := by linear_combination r0 + (-1) * hw
+  have e1 : x 1 = 0 * w + 2 * q := by linear_combination k1
+  have e2 : x 2 = -1 * w + 2 * q := by linear_combination r1 + (-1) * hw
+  have e3 : x 3 = 1 * w + 0 * q := by linear_combination hw
+  have e4 : x 4 = 0 * w + 2 * q := by linear_combination k4
+  have e5 : x 5 = 0 * w + 2 * q := by linear_combination k5
+  have e6 : x 6 = 0 * w + -24 * q := by linear_combination f0
+  have e7 : x 7 = 0 * w + 24 * q := mul_left_cancel₀ (show (27 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-54) * f0 + (-54) * k1 + (-90) * k4 + (-72) * k5 + (-36) * r0 + (-72) * r1)
+  clear s0 f0 k1 k4 k5 r0 r1 hw
   have hw2 : w = 0 * q ∨ (0 * q < w ∧ w < 1 * q) ∨ w = 1 * q ∨ (1 * q < w ∧ w < 2 * q) ∨ w = 2 * q := by omega
   rcases hw2 with hw2 | hw2 | hw2 | hw2 | hw2
   · have hx := eq_affine (z := 0) (![2, 2, 2, 0, 2, 2, -24, 24] : Fin 8 → ℤ) (![0, 0, 0, 0, 0, 0, 0, 0] : Fin 8 → ℤ) (show x 0 = 2 * q + 0 * 0 by omega) (show x 1 = 2 * q + 0 * 0 by omega) (show x 2 = 2 * q + 0 * 0 by omega) (show x 3 = 0 * q + 0 * 0 by omega) (show x 4 = 2 * q + 0 * 0 by omega) (show x 5 = 2 * q + 0 * 0 by omega) (show x 6 = -24 * q + 0 * 0 by omega) (show x 7 = 24 * q + 0 * 0 by omega)
@@ -1139,6 +1239,16 @@ theorem bad13_8_15 : Bad13 6 7 [0, 0, 0, 0, 0, 0, 1, 0] 5066549614476267 := by
   have r1 := hr [0, 0, 0, 1, 1, 0, 0, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0 r1
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 2 * w + 0 * q := ⟨(x 7 - 0 * q) / 2, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = -3 * w + 38 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-54) * f0 + (-54) * k1 + (-72) * k2 + (-72) * k5 + (-18) * r0 + (-90) * r1 + (-27) * hw)
+  have e1 : x 1 = 0 * w + 2 * q := by linear_combination k1
+  have e2 : x 2 = 0 * w + 2 * q := by linear_combination k2
+  have e3 : x 3 = 3 * w + -36 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 54 * f0 + 54 * k1 + 72 * k2 + 72 * k5 + 36 * r0 + 90 * r1 + 27 * hw)
+  have e4 : x 4 = -3 * w + 38 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-54) * f0 + (-54) * k1 + (-72) * k2 + (-72) * k5 + (-36) * r0 + (-72) * r1 + (-27) * hw)
+  have e5 : x 5 = 0 * w + 2 * q := by linear_combination k5
+  have e6 : x 6 = 0 * w + -24 * q := by linear_combination f0
+  have e7 : x 7 = 2 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k1 k2 k5 r0 r1 hw
   have hw2 : w = 12 * q ∨ (12 * q < w ∧ w < 13 * q) := by omega
   rcases hw2 with hw2 | hw2
   · have hx := eq_affine (z := 0) (![2, 2, 2, 0, 2, 2, -24, 24] : Fin 8 → ℤ) (![0, 0, 0, 0, 0, 0, 0, 0] : Fin 8 → ℤ) (show x 0 = 2 * q + 0 * 0 by omega) (show x 1 = 2 * q + 0 * 0 by omega) (show x 2 = 2 * q + 0 * 0 by omega) (show x 3 = 0 * q + 0 * 0 by omega) (show x 4 = 2 * q + 0 * 0 by omega) (show x 5 = 2 * q + 0 * 0 by omega) (show x 6 = -24 * q + 0 * 0 by omega) (show x 7 = 24 * q + 0 * 0 by omega)
@@ -1261,6 +1371,16 @@ theorem bad13_8_20 : Bad13 6 7 [0, 0, 0, 0, 0, 0, 1, 0] 680020778107197286645691
   have r2 := hr [0, 0, 0, 0, 1, 1, 0, 0] (by decide) rfl
   simp only [valN_eight, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul, zero_add, add_zero] at f0 r0 r1 r2
   obtain ⟨w, hw⟩ : ∃ w, x 7 = 2 * w + 0 * q := ⟨(x 7 - 0 * q) / 2, by omega⟩
+  rw [show ((13 - 1 : ℕ) : ℤ) = 12 from rfl] at f0
+  have e0 : x 0 = 3 * w + -38 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 54 * f0 + 54 * k1 + 108 * k3 + 54 * r0 + 18 * r1 + 72 * r2 + 27 * hw)
+  have e1 : x 1 = 0 * w + 2 * q := by linear_combination k1
+  have e2 : x 2 = -3 * w + 40 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-54) * f0 + (-54) * k1 + (-108) * k3 + (-36) * r0 + (-18) * r1 + (-72) * r2 + (-27) * hw)
+  have e3 : x 3 = 0 * w + 2 * q := by linear_combination k3
+  have e4 : x 4 = 3 * w + -38 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination (-1) * s0 + 54 * f0 + 54 * k1 + 108 * k3 + 36 * r0 + 36 * r1 + 72 * r2 + 27 * hw)
+  have e5 : x 5 = -3 * w + 40 * q := mul_left_cancel₀ (show (18 : ℤ) ≠ 0 by decide) (by linear_combination s0 + (-54) * f0 + (-54) * k1 + (-108) * k3 + (-36) * r0 + (-36) * r1 + (-54) * r2 + (-27) * hw)
+  have e6 : x 6 = 0 * w + -24 * q := by linear_combination f0
+  have e7 : x 7 = 2 * w + 0 * q := by linear_combination hw
+  clear s0 f0 k1 k3 r0 r1 r2 hw
   have hw2 : (12 * q < w ∧ w < 13 * q) ∨ w = 13 * q ∨ (13 * q < w ∧ w < 14 * q) := by omega
   rcases hw2 with hw2 | hw2 | hw2
   · obtain ⟨z, hz⟩ : ∃ z, z = w - 12 * q := ⟨_, rfl⟩

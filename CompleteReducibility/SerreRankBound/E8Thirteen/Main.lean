@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import CompleteReducibility.SerreRankBound.Bracket.E8
 import CompleteReducibility.SerreRankBound.E8Thirteen.Cases1
 import CompleteReducibility.SerreRankBound.E8Thirteen.Cases2
 import CompleteReducibility.SerreRankBound.E8Thirteen.Cases3
@@ -43,7 +44,7 @@ attribute [local instance] fact_thirteen
 
 theorem forall_cons {α : Type*} {Q : α → Prop} {b : α} {l : List α} (h : Q b) (h' : ∀ a ∈ l, Q a) : ∀ a ∈ b :: l, Q a := List.forall_mem_cons.2 ⟨h, h'⟩
 
-theorem length_posE8 : ∀ l ∈ posE8, l.length = 8 := by decide +kernel
+theorem length_posE8 : ∀ l ∈ posE8, l.length = 8 := length_of_mem_posE8
 
 theorem pow_mod13 (i : ℕ) : ((13 ^ i : ℕ) : ℤ) % 12 = 1 := by
   have h : 13 ^ i % 12 = 1 := by rw [Nat.pow_mod]; simp
@@ -177,7 +178,16 @@ theorem final13_12 : ∀ a ∈ fin13_12, Bad13' 7 a.1 a.2 :=
 def fibres13 : List (Fin 8 × Fin 8 × ℕ × ℕ) := [(0, 1, 1, 1), (0, 2, 1, 2), (0, 6, 1, 1), (0, 7, 1, 0), (1, 7, 1, 0), (5, 7, 1, 0), (6, 0, 1, 1), (6, 5, 1, 1), (6, 7, 1, 0), (7, 0, 1, 1), (7, 6, 1, 1), (7, 6, 1, 2)]
 
 theorem mem_fibres13 : ∀ l ∈ posE8, ∀ l' ∈ posE8, l.sum + 11 ≤ l'.sum → ∀ j g : Fin 8, g ≠ j → 0 < l.getD j 0 → l'.getD j 0 = l.getD j 0 → l'.getD g 0 = l.getD g 0 →
-    (∃ l₂ ∈ posE8, l₂.getD j 0 = l.getD j 0 ∧ l'.getD g 0 < l₂.getD g 0) → (j, g, l.getD j 0, l.getD g 0) ∈ fibres13 := by decide +kernel
+    (∃ l₂ ∈ posE8, l₂.getD j 0 = l.getD j 0 ∧ l'.getD g 0 < l₂.getD g 0) → (j, g, l.getD j 0, l.getD g 0) ∈ fibres13 := by
+  have h : (posE8.all fun l => posE8.all fun l' => !Nat.ble (l.sum + 11) l'.sum || Nat.ble (eqs l l') 1 || decide (∀ j : Fin 8, 0 < l.getD j 0 → l'.getD j 0 = l.getD j 0 →
+      ∀ g : Fin 8, l'.getD g 0 = l.getD g 0 → g ≠ j → (j, g, l.getD j 0, l.getD g 0) ∈ fibres13 ∨ ∀ l₂ ∈ posE8, l₂.getD j 0 = l.getD j 0 → l₂.getD g 0 ≤ l'.getD g 0)) = true := by
+    decide +kernel
+  intro l hl l' hl' hs j g hjg h0 hj hg ⟨l₂, h₂, h3, h4⟩
+  have h1 := List.all_eq_true.1 (List.all_eq_true.1 h l hl) l' hl'
+  have h2 := two_le_eqs (length_posE8 l hl) (length_posE8 l' hl') hjg hg.symm hj.symm
+  rw [show Nat.ble (l.sum + 11) l'.sum = true from Nat.ble_eq ▸ hs, show Nat.ble (eqs l l') 1 = false from by rw [← Bool.not_eq_true, Nat.ble_eq]; omega, Bool.not_true, Bool.false_or,
+    Bool.false_or, decide_eq_true_eq] at h1
+  exact (h1 j h0 hj g hg hjg).resolve_right fun h5 => absurd (h5 l₂ h₂ h3) (not_le.2 h4)
 
 /-- A level with a difference of heights of at least `24`. -/
 theorem heights13 : ∀ l ∈ posE8, ∀ l₂ ∈ posE8, l.sum + 24 ≤ l₂.sum → ∀ j : Fin 8, 0 < l.getD j 0 → l₂.getD j 0 = l.getD j 0 →
@@ -219,36 +229,35 @@ theorem no_chain13 {i : ℕ} {x : Fin 8 → ℤ} {j : Fin 8} {c : ℕ → List �
 
 /-- The Levi subgroup has only one simple root outside: three fixed coefficients are not possible. -/
 theorem fixed_two_E8 : ∀ l ∈ posE8, ∀ l' ∈ posE8, l.sum + 24 ≤ l'.sum → (∀ s : Fin 8, l.getD s 0 ≤ l'.getD s 0) → ∀ j s : Fin 8, s ≠ j → l.getD j 0 = l'.getD j 0 → l.getD s 0 ≠ l'.getD s 0 := by
-  decide +kernel
+  have h : (posE8.all fun l => posE8.all fun l' => !Nat.ble (l.sum + 24) l'.sum || Nat.ble (eqs l l') 1 || !decide (∀ s : Fin 8, l.getD s 0 ≤ l'.getD s 0)) = true := by decide +kernel
+  intro l hl l' hl' hs hle j s hsj hj hs'
+  have h1 := List.all_eq_true.1 (List.all_eq_true.1 h l hl) l' hl'
+  have h2 := two_le_eqs (length_posE8 l hl) (length_posE8 l' hl') hsj hs' hj
+  simp only [Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, Nat.ble_eq, decide_eq_true_eq] at h1
+  rcases h1 with (h1 | h1) | h1
+  · exact h1 hs
+  · omega
+  · exact h1 hle
 
 theorem fixed_three_E8 : ∀ l ∈ posE8, ∀ l' ∈ posE8, l.sum + 11 ≤ l'.sum → (∀ s : Fin 8, l.getD s 0 ≤ l'.getD s 0) → ∀ j s : Fin 8, s ≠ j → l.getD j 0 = l'.getD j 0 → l.getD s 0 = l'.getD s 0 →
     ∀ g : Fin 8, g ≠ j → g ≠ s → l.getD g 0 ≠ l'.getD g 0 := by
-  decide +kernel
-
-/-- The roots, in the order of the heights. -/
-def rootList13 : List (List ℤ) := (signed posE8).map fun l => List.ofFn fun t : Fin 8 => ∑ s : Fin 8, l.getD s 0 * datE8.cart 8 s t
-
-theorem perm13 : rootList13.Perm orbitE8 := by decide +kernel
-
-theorem isRootList13 : RootList datE8 8 rootList13 64 where
-  simple i := perm13.mem_iff.2 (rootList_E8.simple i)
-  refl l hl i := perm13.mem_iff.2 (rootList_E8.refl l (perm13.mem_iff.1 hl) i)
-  sign l hl := rootList_E8.sign l (perm13.mem_iff.1 hl)
-  bound l hl := rootList_E8.bound l (perm13.mem_iff.1 hl)
-  count j m hm := (perm13.filter _).length_eq.trans_le (rootList_E8.count j m hm)
-
-theorem heights_roots13 : Heights datE8 8 rootList13 posE8 27 16 := ⟨fun l hl => heights_E8.mem l (perm13.mem_iff.1 hl), heights_E8.chk⟩
-
-theorem rootGen13 : RootGen datE8 8 rootList13 := ⟨by decide +kernel, by decide +kernel⟩
-
-theorem full13 : Full datE8 8 rootList13 posE8 := ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
+  have h : (posE8.all fun l => posE8.all fun l' => !Nat.ble (l.sum + 11) l'.sum || Nat.ble (eqs l l') 2 || !decide (∀ s : Fin 8, l.getD s 0 ≤ l'.getD s 0)) = true := by decide +kernel
+  intro l hl l' hl' hs hle j s hsj hj hs' g hgj hgs hg
+  have h1 := List.all_eq_true.1 (List.all_eq_true.1 h l hl) l' hl'
+  have h2 := (Finset.two_lt_card.2 ⟨j, Finset.mem_filter.2 ⟨Finset.mem_univ _, hj⟩, s, Finset.mem_filter.2 ⟨Finset.mem_univ _, hs'⟩, g, Finset.mem_filter.2 ⟨Finset.mem_univ _, hg⟩,
+    hsj.symm, hgj.symm, hgs.symm⟩).trans_le (card_le_eqs (length_posE8 l hl) (length_posE8 l' hl'))
+  simp only [Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, Nat.ble_eq, decide_eq_true_eq] at h1
+  rcases h1 with (h1 | h1) | h1
+  · exact h1 hs
+  · omega
+  · exact h1 hle
 
 /-- **Type `E₈`, characteristic `13`**: the image of every homomorphism from `SL₂` to a simply connected group of type `E₈` is completely reducible. -/
 theorem gcr_E8_thirteen {k : Type u} [Field k] [IsAlgClosed k] [CharP k 13] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
     [IsDomain A] (hred : IsReductive k (Spec[k] A)) (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] (hT : IsMaxTorusIdeal k A I) (hsc : IsSimplyConnected I hred hT)
     (hty : IsOfDynkinType I hred hT .E8) (φ : A →ₐc[k] SLHopf k (Fin 2)) : GCR (kPointsPullHom (k := k) φ).range := by
   by_contra hn
-  obtain ⟨i, x, j, c, l₂, S, T, h⟩ := exists_situation (p := 13) (t := .E8) cartE8 validE8 isRootList13 rootGen13 heights_roots13 full13 (by decide +kernel) fixed_two_E8 fixed_three_E8 hsc.isSemisimpleGroup hty
+  obtain ⟨i, x, j, c, l₂, S, T, h⟩ := exists_situation (p := 13) (t := .E8) cartE8 validE8 rootList_E8' rootGen_E8 heights_E8' full_E8 (by decide +kernel) fixed_two_E8 fixed_three_E8 hsc.isSemisimpleGroup hty
     (by decide) φ hn
   exact no_chain13 S T h
 
