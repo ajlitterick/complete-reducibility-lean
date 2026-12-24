@@ -63,6 +63,10 @@ import ReductiveReps.Isomorphism.KummerExtension
 import ReductiveReps.Isomorphism.Pinning
 import ReductiveReps.Isomorphism.SemisimpleGeneration
 import ReductiveReps.SL2.SkewForms
+import ReductiveReps.SL2.Restricted
+import ReductiveReps.SL2.SLComodule
+import ReductiveReps.SL2.PolynomialReps
+import ReductiveReps.SL2.ExtSimple
 import ReductiveReps.Weights.MajorCount
 import ReductiveReps.Weights.RankOneDigits
 import ReductiveReps.Weights.RankOneSmall
@@ -77,6 +81,7 @@ import ReductiveReps.GIT.CellPlace
 import ReductiveReps.GIT.HilbertMumford
 import ReductiveReps.GIT.OrbitLimit
 import ReductiveReps.HighestWeight.DominantCoroot
+import ReductiveReps.HighestWeight.AdjointRep
 import ReductiveReps.Isomorphism.CentralStep
 import ReductiveReps.Isomorphism.CoverGroup
 import ReductiveReps.Isomorphism.DisconnectedLeviCovers

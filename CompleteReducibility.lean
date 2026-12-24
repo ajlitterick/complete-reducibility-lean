@@ -91,6 +91,72 @@ import CompleteReducibility.IsogenyCommutingCR
 import CompleteReducibility.ProductCR
 import CompleteReducibility.ProjectionCocharacter
 import CompleteReducibility.SimplyConnectedTypes
+import CompleteReducibility.SerreRankBound.Support.Grading
+import CompleteReducibility.SerreRankBound.Support.Labels
+import CompleteReducibility.SerreRankBound.Support.Levels
+import CompleteReducibility.SerreRankBound.Support.LieConjugacy
+import CompleteReducibility.SerreRankBound.Support.Parabolic
+import CompleteReducibility.SerreRankBound.Support.RootData
+import CompleteReducibility.SerreRankBound.Support.Statement
+import CompleteReducibility.SerreRankBound.Bracket.Chain
+import CompleteReducibility.SerreRankBound.Bracket.Conj
+import CompleteReducibility.SerreRankBound.Bracket.E8
+import CompleteReducibility.SerreRankBound.Bracket.Eleven
+import CompleteReducibility.SerreRankBound.Bracket.Ext
+import CompleteReducibility.SerreRankBound.Bracket.Ops
+import CompleteReducibility.SerreRankBound.Bracket.Seventeen
+import CompleteReducibility.SerreRankBound.Bracket.String
+import CompleteReducibility.SerreRankBound.Bracket.Table
+import CompleteReducibility.SerreRankBound.Bracket.Top
+import CompleteReducibility.SerreRankBound.Bracket.Two
+import CompleteReducibility.SerreRankBound.Char.Cases
+import CompleteReducibility.SerreRankBound.Char.Chain
+import CompleteReducibility.SerreRankBound.Char.Exclude
+import CompleteReducibility.SerreRankBound.Char.Height
+import CompleteReducibility.SerreRankBound.Char.Lists
+import CompleteReducibility.SerreRankBound.Char.Operators
+import CompleteReducibility.SerreRankBound.Char.States
+import CompleteReducibility.SerreRankBound.Char.Strings
+import CompleteReducibility.SerreRankBound.Char.Tables
+import CompleteReducibility.SerreRankBound.Char.Total
+import CompleteReducibility.SerreRankBound.E6Eleven
+import CompleteReducibility.SerreRankBound.E6Seven
+import CompleteReducibility.SerreRankBound.E7Large
+import CompleteReducibility.SerreRankBound.E8Eleven.Case
+import CompleteReducibility.SerreRankBound.E8Eleven.CaseI
+import CompleteReducibility.SerreRankBound.E8Eleven.CaseII
+import CompleteReducibility.SerreRankBound.E8Eleven.Check
+import CompleteReducibility.SerreRankBound.E8Eleven.CheckA
+import CompleteReducibility.SerreRankBound.E8Eleven.CheckB
+import CompleteReducibility.SerreRankBound.E8Eleven.CheckC
+import CompleteReducibility.SerreRankBound.E8Eleven.CheckD
+import CompleteReducibility.SerreRankBound.E8Eleven.CheckE
+import CompleteReducibility.SerreRankBound.E8Eleven.Facts
+import CompleteReducibility.SerreRankBound.E8Eleven.Lie
+import CompleteReducibility.SerreRankBound.E8Eleven.Main
+import CompleteReducibility.SerreRankBound.E8Eleven.Model
+import CompleteReducibility.SerreRankBound.E8Eleven.Reduce
+import CompleteReducibility.SerreRankBound.E8Eleven.Sound
+import CompleteReducibility.SerreRankBound.E8Eleven.Support
+import CompleteReducibility.SerreRankBound.E8Large
+import CompleteReducibility.SerreRankBound.E8Thirteen.Base
+import CompleteReducibility.SerreRankBound.E8Thirteen.Cases1
+import CompleteReducibility.SerreRankBound.E8Thirteen.Cases2
+import CompleteReducibility.SerreRankBound.E8Thirteen.Cases3
+import CompleteReducibility.SerreRankBound.E8Thirteen.Cases4
+import CompleteReducibility.SerreRankBound.E8Thirteen.Cases5
+import CompleteReducibility.SerreRankBound.E8Thirteen.Cases6
+import CompleteReducibility.SerreRankBound.E8Thirteen.Cases7
+import CompleteReducibility.SerreRankBound.E8Thirteen.Cases8
+import CompleteReducibility.SerreRankBound.E8Thirteen.Cases9
+import CompleteReducibility.SerreRankBound.E8Thirteen.Main
+import CompleteReducibility.SerreRankBound.E8Thirteen.Tables
+import CompleteReducibility.SerreRankBound.F4Five
+import CompleteReducibility.SerreRankBound.F4Seven
+import CompleteReducibility.SerreRankBound.Factor
+import CompleteReducibility.SerreRankBound.FromE8
+import CompleteReducibility.SerreRankBound.Labels
+import CompleteReducibility.SerreRankBound.Main
 
 /-!
 # `CompleteReducibility`
@@ -104,5 +170,6 @@ stabilisers (Kempf, Bate–Martin–Röhrle), adjoining a centralising torus, re
 `UnipotentFixedDimEqLieFixed`), tuples with closed orbits, `G`-hereditary subgroups, double
 centralisers and commuting products of `G`-cr subgroups, complete reducibility and the simple
 factors (BMR 2008, Lemma 4.2, as a hypothesis; `(∗)` for `G` iff for every simple factor), comparisons with Mathlib.
+`CompleteReducibility.SerreRankBound` proves that images of `SL₂` in exceptional groups are completely reducible if the characteristic is larger than the rank.
 See `README.md` for the layout, and `docs/` for a description of every module and the main results.
 -/

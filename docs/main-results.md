@@ -221,3 +221,18 @@ Here `k` is algebraically closed. Unless stated, `G` is reductive and may be dis
 - **Characteristic zero** (`serreCharZeroCR`): a connected closed subgroup of a connected reductive `G` is `G`-completely reducible if and only if it is reductive.
 - **The Borel–Tits theorem** (`malleTestermanBorelTits`), for `G` connected.
 - **Parabolic subgroups over a subfield** come from cocharacters over it (`parabolicOverSubfieldIsDynamic`), for `G` connected.
+
+### Images of `SL₂` in exceptional groups
+
+The modules are in `CompleteReducibility/SerreRankBound`.
+
+- **Characteristic larger than the rank** (`SerreRankBound.isGCompletelyReducible_range_of_rank_lt`): let `G` be a simply connected group of type `F₄`, `E₆`, `E₇` or `E₈` over an
+  algebraically closed field of characteristic `p`, where `p` is larger than the rank of `G`. Then the image of every homomorphism from `SL₂` to `G` is `G`-completely reducible.
+  - This is the case of images of `SL₂` in Serre, *Complète réductibilité* (Astérisque 299, 2005), Théorème 4.4, which for exceptional groups is due to Liebeck and Seitz
+    (Mem. Amer. Math. Soc. 580, 1996, Theorem 1).
+  - The proof is different and uses no classification of subgroups. Other connected reductive subgroups, and type `G₂`, are not treated.
+- **A bound in terms of heights of roots** (`SerreRankBound.SerreA1.gcr_of_heights`): the criterion which is used for all but finitely many `p`.
+- **First cohomology of `SL₂`** in odd characteristic (`SL2Ext.exists_fixed_or_section`): if an extension of the trivial module by `W` does not split, then `W` has a composition factor
+  `(L(p - 2) ⊗ L(1)^[1])^[i]`.
+- **Complete reducibility from cohomology** (`SerreRankBound.LevelCohomology.gcr_of_levelSplits`): a homomorphism to a minimal parabolic subgroup has completely reducible image if the first
+  cohomology of all levels of the unipotent radical vanishes.

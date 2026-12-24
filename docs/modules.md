@@ -506,6 +506,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 
 | Module | Contents |
 |---|---|
+| [`AdjointRep`](../ReductiveReps/HighestWeight/AdjointRep.lean) | The adjoint representation |
 | [`Basic`](../ReductiveReps/HighestWeight/Basic.lean) | Highest weights relative to a base of the root system |
 | [`Casimir`](../ReductiveReps/HighestWeight/Casimir.lean) | The Casimir operator of an invariant form, and linked weights |
 | [`Divide`](../ReductiveReps/HighestWeight/Divide.lean) | Roots of highest weights |
@@ -549,12 +550,16 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 
 | Module | Contents |
 |---|---|
+| [`ExtSimple`](../ReductiveReps/SL2/ExtSimple.lean) | Extensions of the trivial module by a simple module for `SL₂` |
 | [`Family`](../ReductiveReps/SL2/Family.lean) | Divided power operators for `SL₂` |
 | [`FrobeniusModule`](../ReductiveReps/SL2/FrobeniusModule.lean) | Modules for the Frobenius kernels of `SL₂` in terms of operators |
 | [`Functionals`](../ReductiveReps/SL2/Functionals.lean) | The action of linear functionals on a comodule |
 | [`Main`](../ReductiveReps/SL2/Main.lean) | Semisimple tensor products for `SL₂`: the induction |
 | [`Operators`](../ReductiveReps/SL2/Operators.lean) | The operators of a module for a Frobenius kernel of `SL₂` |
 | [`Points`](../ReductiveReps/SL2/Points.lean) | Points of a Frobenius kernel of `SL₂` |
+| [`PolynomialReps`](../ReductiveReps/SL2/PolynomialReps.lean) | Representations of `SL₂(k)` which are polynomial on the root subgroups |
+| [`Restricted`](../ReductiveReps/SL2/Restricted.lean) | Restricted modules for `sl₂` |
+| [`SLComodule`](../ReductiveReps/SL2/SLComodule.lean) | Comodules for `SL_n`, and homomorphisms from `SL₂` |
 | [`SkewForms`](../ReductiveReps/SL2/SkewForms.lean) | Skew matrices for a symmetric or alternating form |
 | [`Tensor`](../ReductiveReps/SL2/Tensor.lean) | Semisimple tensor products for `SL₂`: the operators |
 | [`TensorFactor`](../ReductiveReps/SL2/TensorFactor.lean) | Semisimple tensor products for `SL₂` and its Frobenius kernels |
@@ -679,3 +684,99 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`UnipotentCentraliser`](../CompleteReducibility/UnipotentCentraliser.lean) | Unipotent elements of the centraliser of a `G`-completely reducible subgroup |
 | [`UnipotentConjugacy`](../CompleteReducibility/UnipotentConjugacy.lean) | Complete reducibility from unipotent conjugacy into the limit image |
 | [`UnipotentRadicalCR`](../CompleteReducibility/UnipotentRadicalCR.lean) | Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle with `R_u(P_c(K))` |
+
+## `CompleteReducibility.SerreRankBound`
+
+| Module | Contents |
+|---|---|
+| [`E6Eleven`](../CompleteReducibility/SerreRankBound/E6Eleven.lean) | Serre's theorem for subgroups of type `A₁`: type `E₆` in characteristic `11` |
+| [`E6Seven`](../CompleteReducibility/SerreRankBound/E6Seven.lean) | Serre's theorem for subgroups of type `A₁`: type `E₆` in characteristic `7` |
+| [`E7Large`](../CompleteReducibility/SerreRankBound/E7Large.lean) | Serre's theorem for subgroups of type `A₁`: type `E₇` in characteristic at least `13` |
+| [`E8Large`](../CompleteReducibility/SerreRankBound/E8Large.lean) | Serre's theorem for subgroups of type `A₁`: type `E₈` in characteristic at least `19` |
+| [`F4Five`](../CompleteReducibility/SerreRankBound/F4Five.lean) | Serre's theorem for subgroups of type `A₁`: type `F₄` in characteristic `5` |
+| [`F4Seven`](../CompleteReducibility/SerreRankBound/F4Seven.lean) | Serre's theorem for subgroups of type `A₁`: type `F₄` in characteristic `7` |
+| [`Factor`](../CompleteReducibility/SerreRankBound/Factor.lean) | Homomorphisms from `SL₂` which are not completely reducible: the weights of a level |
+| [`FromE8`](../CompleteReducibility/SerreRankBound/FromE8.lean) | From type `E₈` to the types of its Levi subgroups |
+| [`Labels`](../CompleteReducibility/SerreRankBound/Labels.lean) | Homomorphisms from `SL₂` which are not completely reducible: a finite condition on the root system |
+| [`Main`](../CompleteReducibility/SerreRankBound/Main.lean) | Images of `SL₂` in exceptional groups, in characteristic larger than the rank |
+
+## `CompleteReducibility.SerreRankBound.Bracket`
+
+| Module | Contents |
+|---|---|
+| [`Chain`](../CompleteReducibility/SerreRankBound/Bracket/Chain.lean) | Chains of roots, together with the homomorphism |
+| [`Conj`](../CompleteReducibility/SerreRankBound/Bracket/Conj.lean) | Homomorphisms from `SL₂` to a parabolic subgroup and the element `dω(1)` |
+| [`E8`](../CompleteReducibility/SerreRankBound/Bracket/E8.lean) | Serre's theorem for subgroups of type `A₁`: type `E₈` in characteristic `17` |
+| [`Eleven`](../CompleteReducibility/SerreRankBound/Bracket/Eleven.lean) | The bracket argument for type `E₈` in characteristic `11` |
+| [`Ext`](../CompleteReducibility/SerreRankBound/Bracket/Ext.lean) | Extensions of the trivial module for `SL₂` which do not split: the action of `x(t)` on a vector of weight zero |
+| [`Ops`](../CompleteReducibility/SerreRankBound/Bracket/Ops.lean) | Divided power operators without coordinates |
+| [`Seventeen`](../CompleteReducibility/SerreRankBound/Bracket/Seventeen.lean) | Serre's theorem for subgroups of type `A₁`: type `E₈` in characteristic `17` |
+| [`String`](../CompleteReducibility/SerreRankBound/Bracket/String.lean) | Strings of root vectors |
+| [`Table`](../CompleteReducibility/SerreRankBound/Bracket/Table.lean) | Pairs of roots of `E₈` for the characteristic `17` |
+| [`Top`](../CompleteReducibility/SerreRankBound/Bracket/Top.lean) | The bracket argument |
+| [`Two`](../CompleteReducibility/SerreRankBound/Bracket/Two.lean) | The bracket argument for weights of multiplicity two |
+
+## `CompleteReducibility.SerreRankBound.Char`
+
+| Module | Contents |
+|---|---|
+| [`Cases`](../CompleteReducibility/SerreRankBound/Char/Cases.lean) | Homomorphisms from `SL₂` which are not completely reducible: reduction to a finite list of cases |
+| [`Chain`](../CompleteReducibility/SerreRankBound/Char/Chain.lean) | Chains of weights in a module for `SL₂` with the composition factor `(L(p - 2) ⊗ L(1)^[1])^[i]` |
+| [`Exclude`](../CompleteReducibility/SerreRankBound/Char/Exclude.lean) | Exclusion of values of the simple roots by finite computations |
+| [`Height`](../CompleteReducibility/SerreRankBound/Char/Height.lean) | Homomorphisms from `SL₂` which are not completely reducible: chains of roots and heights |
+| [`Lists`](../CompleteReducibility/SerreRankBound/Char/Lists.lean) | Strings of roots, in terms of vectors of coefficients |
+| [`Operators`](../CompleteReducibility/SerreRankBound/Char/Operators.lean) | Representations of `SL₂` with a basis of weight vectors: the commutator of raising and lowering operators |
+| [`States`](../CompleteReducibility/SerreRankBound/Char/States.lean) | A chain of roots with all relations |
+| [`Strings`](../CompleteReducibility/SerreRankBound/Char/Strings.lean) | Representations of `SL₂` with a basis of weight vectors: strings |
+| [`Tables`](../CompleteReducibility/SerreRankBound/Char/Tables.lean) | Tables of chains |
+| [`Total`](../CompleteReducibility/SerreRankBound/Char/Total.lean) | Homomorphisms from `SL₂` to a Levi subgroup: relations between the values of roots |
+
+## `CompleteReducibility.SerreRankBound.E8Eleven`
+
+| Module | Contents |
+|---|---|
+| [`Case`](../CompleteReducibility/SerreRankBound/E8Eleven/Case.lean) | From groups of type `E₈` in characteristic `11` to the two cases |
+| [`CaseI`](../CompleteReducibility/SerreRankBound/E8Eleven/CaseI.lean) | Images of `SL₂` in `E₈`, characteristic `11`: the first case |
+| [`CaseII`](../CompleteReducibility/SerreRankBound/E8Eleven/CaseII.lean) | Images of `SL₂` in `E₈`, characteristic `11`: the second case |
+| [`Check`](../CompleteReducibility/SerreRankBound/E8Eleven/Check.lean) | The finite computation for `E₈` in characteristic `11` |
+| [`CheckA`](../CompleteReducibility/SerreRankBound/E8Eleven/CheckA.lean) | The finite computation for `E₈` in characteristic `11`: one simple root |
+| [`CheckB`](../CompleteReducibility/SerreRankBound/E8Eleven/CheckB.lean) | The finite computation for `E₈` in characteristic `11`: two simple roots |
+| [`CheckC`](../CompleteReducibility/SerreRankBound/E8Eleven/CheckC.lean) | The finite computation for `E₈` in characteristic `11`: the certificates |
+| [`CheckD`](../CompleteReducibility/SerreRankBound/E8Eleven/CheckD.lean) | The finite computation for `E₈` in characteristic `11`: three simple roots |
+| [`CheckE`](../CompleteReducibility/SerreRankBound/E8Eleven/CheckE.lean) | The finite computation for `E₈` in characteristic `11`: values which are not divisible by `q` |
+| [`Facts`](../CompleteReducibility/SerreRankBound/E8Eleven/Facts.lean) | The two cases for `E₈` in characteristic `11` |
+| [`Lie`](../CompleteReducibility/SerreRankBound/E8Eleven/Lie.lean) | The Lie algebra of a group of type `E₈` as a module for `SL₂`, in characteristic `11` |
+| [`Main`](../CompleteReducibility/SerreRankBound/E8Eleven/Main.lean) | Images of `SL₂` in `E₈`, characteristic `11` |
+| [`Model`](../CompleteReducibility/SerreRankBound/E8Eleven/Model.lean) | Representations of `SL₂` with a basis of vectors of coefficients |
+| [`Reduce`](../CompleteReducibility/SerreRankBound/E8Eleven/Reduce.lean) | From groups of type `E₈` in characteristic `11` to the two cases: the facts |
+| [`Sound`](../CompleteReducibility/SerreRankBound/E8Eleven/Sound.lean) | The finite computation for `E₈` in characteristic `11`: the meaning of the tests |
+| [`Support`](../CompleteReducibility/SerreRankBound/E8Eleven/Support.lean) | The support of the divided powers on the Lie algebra |
+
+## `CompleteReducibility.SerreRankBound.E8Thirteen`
+
+| Module | Contents |
+|---|---|
+| [`Base`](../CompleteReducibility/SerreRankBound/E8Thirteen/Base.lean) | Tools for type `E₈` in characteristic `13` |
+| [`Cases1`](../CompleteReducibility/SerreRankBound/E8Thirteen/Cases1.lean) | Type `E₈` in characteristic `13`: the states at the end of the chains, part 1 |
+| [`Cases2`](../CompleteReducibility/SerreRankBound/E8Thirteen/Cases2.lean) | Type `E₈` in characteristic `13`: the states at the end of the chains, part 2 |
+| [`Cases3`](../CompleteReducibility/SerreRankBound/E8Thirteen/Cases3.lean) | Type `E₈` in characteristic `13`: the states at the end of the chains, part 3 |
+| [`Cases4`](../CompleteReducibility/SerreRankBound/E8Thirteen/Cases4.lean) | Type `E₈` in characteristic `13`: the states at the end of the chains, part 4 |
+| [`Cases5`](../CompleteReducibility/SerreRankBound/E8Thirteen/Cases5.lean) | Type `E₈` in characteristic `13`: the states at the end of the chains, part 5 |
+| [`Cases6`](../CompleteReducibility/SerreRankBound/E8Thirteen/Cases6.lean) | Type `E₈` in characteristic `13`: the states at the end of the chains, part 6 |
+| [`Cases7`](../CompleteReducibility/SerreRankBound/E8Thirteen/Cases7.lean) | Type `E₈` in characteristic `13`: the states at the end of the chains, part 7 |
+| [`Cases8`](../CompleteReducibility/SerreRankBound/E8Thirteen/Cases8.lean) | Type `E₈` in characteristic `13`: the states at the end of the chains, part 8 |
+| [`Cases9`](../CompleteReducibility/SerreRankBound/E8Thirteen/Cases9.lean) | Type `E₈` in characteristic `13`: the states at the end of the chains, part 9 |
+| [`Main`](../CompleteReducibility/SerreRankBound/E8Thirteen/Main.lean) | Serre's theorem for subgroups of type `A₁`: type `E₈` in characteristic `13` |
+| [`Tables`](../CompleteReducibility/SerreRankBound/E8Thirteen/Tables.lean) | Tables of chains for type `E₈` in characteristic `13` |
+
+## `CompleteReducibility.SerreRankBound.Support`
+
+| Module | Contents |
+|---|---|
+| [`Grading`](../CompleteReducibility/SerreRankBound/Support/Grading.lean) | The unipotent radical of a parabolic subgroup and its filtration |
+| [`Labels`](../CompleteReducibility/SerreRankBound/Support/Labels.lean) | Labels of the roots of a reductive group |
+| [`Levels`](../CompleteReducibility/SerreRankBound/Support/Levels.lean) | Complete reducibility from the first cohomology of the levels |
+| [`LieConjugacy`](../CompleteReducibility/SerreRankBound/Support/LieConjugacy.lean) | Elements `t₀ + x` with `x` of positive degree in the Lie algebra |
+| [`Parabolic`](../CompleteReducibility/SerreRankBound/Support/Parabolic.lean) | Parabolic subgroups which contain the image of a homomorphism |
+| [`RootData`](../CompleteReducibility/SerreRankBound/Support/RootData.lean) | The exceptional root systems as lists of integers |
+| [`Statement`](../CompleteReducibility/SerreRankBound/Support/Statement.lean) | Images of `SL₂` in simply connected groups: the statement |
