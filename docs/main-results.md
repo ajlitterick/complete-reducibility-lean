@@ -137,6 +137,43 @@ subgroups are given by Hopf ideals of `A`.
   Lie algebra (`exists_group_E8`), `E₇` and `E₆` as Levi subgroups, `F₄` and `G₂` by folding (`exists_folding`), the others from the classical groups.
 - **The Hilbert–Mumford theorem** (`exists_cochar_of_place`, `exists_cochar_of_algHom`), for `G` connected reductive.
 
+## Affine actions, centralisers and flags
+
+- [`AffineDynamics.AlgebraAction.equiv`](../AlgGroups/Foundations/AffineActions/AlgebraAction.lean)
+  identifies actions of an affine group scheme on an affine scheme with natural actions on
+  algebra-valued points over a commutative ring.
+- [`centraliserIdeal_closure`](../AlgGroups/Structure/Centralizers/CentralizerClosure.lean)
+  identifies the scheme centraliser of a subgroup of rational points with that of its
+  Zariski closure over any field.
+- [`Submodule.exists_pair_adapted_basis`](../AlgGroups/LinearAlgebra/Flags/PairedBases.lean)
+  gives a single basis adapted to two finite flags over a division ring.
+- For a finite chain of submodules preserved by a family of endomorphisms, fix one
+  invariant splitting. [`Submodule.splittingCoordinates`](../AlgGroups/LinearAlgebra/Splittings/ChainCoordinates.lean)
+  parametrises all invariant splittings by strictly lowering maps commuting with the family.
+  In finite dimension over a field of order `q`, their number is `q^d` for the dimension
+  `d` of this space of maps
+  ([`Submodule.card_invariantSplittings`](../AlgGroups/LinearAlgebra/Splittings/ChainLoweringSpace.lean)).
+
+## The integral model of split G2
+
+Import `AlgGroups.Structure.G2.Integral` and use the namespace `SplitG2`.
+The model is the simultaneous stabiliser of a [quadratic form and an alternating
+trilinear form](../AlgGroups/Structure/G2/Forms/Basic.lean) in dimension seven.
+
+- [`integralGroup`](../AlgGroups/Structure/G2/Integral/Equations.lean) gives the closed subgroup
+  of GL₇ defined by 63 equations. Its coordinate algebra commutes with arbitrary base change
+  ([`integralEquiv`](../AlgGroups/Structure/G2/Integral/BaseChange.lean)).
+- Over a local ring the elementary root transformations generate the whole group of simultaneous
+  isometries ([`local_generation`](../AlgGroups/Structure/G2/Integral/LocalGeneration.lean)).
+  Lifting these transformations gives [smoothness](../AlgGroups/Structure/G2/Integral/Smooth.lean)
+  over any commutative base ring (`integral_smooth_scheme`).
+- [`exists_bigCellIso`](../AlgGroups/Structure/G2/Integral/BigCellIso.lean) describes the
+  principal open where the first two leading principal minors are units. Its coordinates
+  are twelve affine and two invertible parameters.
+- For a finite local ring with maximal ideal `𝔪` and residue field of order `q`, the
+  number of points is `|𝔪|^14 q^6 (q^6 − 1)(q^2 − 1)`
+  ([`card_schemePoints`](../AlgGroups/Structure/G2/Integral/Points.lean)).
+
 ## Simple modules of reductive groups
 
 Here `G` is connected reductive over an algebraically closed field `k`, `T` is a maximal torus and
@@ -207,6 +244,13 @@ Here `G` is connected reductive over an algebraically closed field `k`, `T` is a
 - **`GL_n`-complete reducibility is semisimplicity** of the natural representation
   (`GL.isGCompletelyReducible_iff_isSemisimpleRepresentation`), over any field, with cocharacters
   defined over that field.
+
+### Relative complete reducibility in split G₂
+
+In Theorem A.1 of *On relative complete reducibility*, for two singular lines or two
+singular planes `U, W`, the condition `U ∩ W⊥ = 0` already implies the corresponding
+direct sums. For lines this includes the direct sums involving their associated
+three-spaces. See [`SplitG2.sums_line` and `SplitG2.sums_plane`](../CompleteReducibility/Relative/G2Sums.lean).
 
 ### Theorems of Bate, Martin, Röhrle, Serre and Borel–Tits
 

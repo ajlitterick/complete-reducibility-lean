@@ -160,6 +160,7 @@ import CompleteReducibility.SerreRankBound.Factor
 import CompleteReducibility.SerreRankBound.FromE8
 import CompleteReducibility.SerreRankBound.Labels
 import CompleteReducibility.SerreRankBound.Main
+import CompleteReducibility.Relative.G2Sums
 
 /-!
 # `CompleteReducibility`

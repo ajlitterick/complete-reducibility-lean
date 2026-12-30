@@ -18,7 +18,7 @@ Attenborough–Bate–Gruchot–Litterick–Röhrle, *On relative complete reduc
   [docs/main-results.md](docs/main-results.md) depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 - **Not done:** see "Limitations".
 
-The code was written by AI agents (Claude and Gemini) under the direction of Alastair Litterick. Every
+The code was written by AI agents (Claude, Gemini and Codex) under the direction of Alastair Litterick. Every
 statement is checked by Lean; the proofs have not all been read by a human.
 
 ## Building
@@ -95,6 +95,9 @@ In outline, over an algebraically closed field unless stated:
 - **Structure theory:** conjugacy of Borel subgroups and of maximal tori, roots and root subgroups, the
   homomorphisms `SL₂ → G`, Levi subgroups and the Weyl group, and a Mathlib `RootDatum` for every connected
   reductive group.
+- **Split G₂:** `import AlgGroups.Structure.G2.Integral` for the seven-dimensional form
+  model over commutative rings, its smoothness, big cell and orders over finite local rings.
+  See the [theorem guide](docs/main-results.md#the-integral-model-of-split-g2).
 - **Root systems and primes:** the classification of finite Cartan matrices, Herpel's lemma, and Steinberg's
   theorem on torsion primes.
 - **Dynamic subgroups:** `P_λ`, `L_λ`, `U_λ` as subgroup schemes over any commutative ring, conjugacy of

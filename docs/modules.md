@@ -31,6 +31,47 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Subgroup`](../AlgGroups/Foundations/Subgroup.lean) | Closed subgroup schemes, kernels, intersections, and centralisers |
 | [`SubgroupOrder`](../AlgGroups/Foundations/SubgroupOrder.lean) | The containment order on closed subgroup schemes |
 
+## `AlgGroups.Foundations.AffineActions`
+
+| Module | Contents |
+|---|---|
+| [`ActAlg`](../AlgGroups/Foundations/AffineActions/ActAlg.lean) | Regular actions on affine points over a base ring |
+| [`ActionPointwise`](../AlgGroups/Foundations/AffineActions/ActionPointwise.lean) | Constructing scheme actions by their pointwise laws |
+| [`AlgebraAction`](../AlgGroups/Foundations/AffineActions/AlgebraAction.lean) | Constructing regular affine actions from natural actions on algebra points |
+| [`Character`](../AlgGroups/Foundations/AffineActions/Character.lean) | A group-like element acts on the affine line over any base |
+| [`ComoduleEvaluation`](../AlgGroups/Foundations/AffineActions/ComoduleEvaluation.lean) | Action on geometric linear functionals of a comodule |
+| [`ComoduleFaithfulPiece`](../AlgGroups/Foundations/AffineActions/ComoduleFaithfulPiece.lean) | Faithful finite-dimensional pieces of comodules |
+| [`ComodulePair`](../AlgGroups/Foundations/AffineActions/ComodulePair.lean) | Direct sums of comodules |
+| [`ComoduleProjections`](../AlgGroups/Foundations/AffineActions/ComoduleProjections.lean) | Projections and finite subcomodules |
+| [`Diagonal`](../AlgGroups/Foundations/AffineActions/Diagonal.lean) | Diagonal actions on arbitrary families of affine schemes |
+| [`Family`](../AlgGroups/Foundations/AffineActions/Family.lean) | Arbitrary small products of affine schemes over an affine base |
+| [`FiniteTests`](../AlgGroups/Foundations/AffineActions/FiniteTests.lean) | Finite detection of simultaneous equations |
+| [`GammaGroup`](../AlgGroups/Foundations/AffineActions/GammaGroup.lean) | The group law under the Γ–Spec adjunction |
+| [`PolynomialTrajectory`](../AlgGroups/Foundations/AffineActions/PolynomialTrajectory.lean) | Polynomial trajectories on the multiplicative group |
+| [`Sections`](../AlgGroups/Foundations/AffineActions/Sections.lean) | Points of an affine scheme on arbitrary test schemes |
+
+## `AlgGroups.Foundations.Algebra`
+
+| Module | Contents |
+|---|---|
+| [`AlgebraDescent`](../AlgGroups/Foundations/Algebra/AlgebraDescent.lean) | Descent of homomorphisms of associative algebras along a surjection |
+| [`FibreCharacters`](../AlgGroups/Foundations/Algebra/FibreCharacters.lean) | Characters of finite-dimensional representations and nilpotence |
+| [`FibreLifting`](../AlgGroups/Foundations/Algebra/FibreLifting.lean) | Extending points with a prescribed nonvanishing condition |
+| [`GenericFibreMatrices`](../AlgGroups/Foundations/Algebra/GenericFibreMatrices.lean) | Finite matrix models over a principal open |
+| [`GenericOpenPoint`](../AlgGroups/Foundations/Algebra/GenericOpenPoint.lean) | An open neighbourhood lifting property on rational points |
+| [`LocalLiftingSmooth`](../AlgGroups/Foundations/Algebra/LocalLiftingSmooth.lean) | Smoothness from lifting local-algebra points |
+| [`PolynomialCorner`](../AlgGroups/Foundations/Algebra/PolynomialCorner.lean) | Separate extension for functions of finite tensor rank |
+| [`PrincipalOpenFractions`](../AlgGroups/Foundations/Algebra/PrincipalOpenFractions.lean) | Fraction rings and transcendence degree of principal charts |
+| [`PrincipalOpenPoints`](../AlgGroups/Foundations/Algebra/PrincipalOpenPoints.lean) | Recognising a principal open set by points over algebras |
+
+## `AlgGroups.Foundations.Centralizers`
+
+| Module | Contents |
+|---|---|
+| [`MatrixTensorCommute`](../AlgGroups/Foundations/Centralizers/MatrixTensorCommute.lean) | Matrix commutation after independent changes of coefficients |
+| [`TensorProductTests`](../AlgGroups/Foundations/Centralizers/TensorProductTests.lean) | Testing tensors with a pair of arbitrary linear forms |
+| [`TensorSpecialization`](../AlgGroups/Foundations/Centralizers/TensorSpecialization.lean) | A separating family stays separating after extension by any algebra |
+
 ## `AlgGroups.Foundations.GLReductive`
 
 | Module | Contents |
@@ -57,13 +98,100 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | Module | Contents |
 |---|---|
 | [`Curves`](../AlgGroups/Foundations/MatrixGroup/Curves.lean) | Polynomial curves in a matrix group: tangent vectors, the Lie upper bound, identity component |
+| [`GLScalarEquiv`](../AlgGroups/Foundations/MatrixGroup/GLScalarEquiv.lean) | Scalar extension of the general linear group over commutative rings |
+| [`MatrixEquations`](../AlgGroups/Foundations/MatrixGroup/MatrixEquations.lean) | Evaluation and change of coefficients for equations on GL |
+| [`MatrixRegular`](../AlgGroups/Foundations/MatrixGroup/MatrixRegular.lean) | Vector-valued regular functions with arbitrary coefficients |
+
+## `AlgGroups.Foundations.Morphisms`
+
+| Module | Contents |
+|---|---|
+| [`ClosureAdjunction`](../AlgGroups/Foundations/Morphisms/ClosureAdjunction.lean) | The adjunction between closure and rational points |
+| [`QuotientPointIso`](../AlgGroups/Foundations/Morphisms/QuotientPointIso.lean) | Points of a Hopf quotient over an arbitrary base ring |
+
+## `AlgGroups.Foundations.Specialisation`
+
+| Module | Contents |
+|---|---|
+| [`IntegralSpecialisation`](../AlgGroups/Foundations/Specialisation/IntegralSpecialisation.lean) | Extending a specialisation to an integral algebra |
+| [`NilSpecialisation`](../AlgGroups/Foundations/Specialisation/NilSpecialisation.lean) | Lifting separable points through nil ideals |
+| [`RationalSpecialisation`](../AlgGroups/Foundations/Specialisation/RationalSpecialisation.lean) | Specialising finitely many rational functions |
+| [`SeparableFamily`](../AlgGroups/Foundations/Specialisation/SeparableFamily.lean) | A simultaneous separable specialisation |
+| [`SpreadSeparable`](../AlgGroups/Foundations/Specialisation/SpreadSeparable.lean) | Spreading out a separable equation |
 
 ## `AlgGroups.LinearAlgebra`
 
 | Module | Contents |
 |---|---|
+| [`Coefficients`](../AlgGroups/LinearAlgebra/Coefficients.lean) | Testing subspace extension by F-linear functionals on coefficients |
+| [`CoordinatePrefix`](../AlgGroups/LinearAlgebra/CoordinatePrefix.lean) | Initial coordinate segments in a finite free space |
 | [`FieldOfDefinition`](../AlgGroups/LinearAlgebra/FieldOfDefinition.lean) | Fields of definition of subspaces |
+| [`FiniteAdjoin`](../AlgGroups/LinearAlgebra/FiniteAdjoin.lean) | Efficient finite generating subfamilies in associative algebras |
+| [`FiniteMeetRank`](../AlgGroups/LinearAlgebra/FiniteMeetRank.lean) | Finite intersection witnesses in lattices with a numerical rank |
+| [`HyperbolicPair`](../AlgGroups/LinearAlgebra/HyperbolicPair.lean) | Point counts after adjoining a hyperbolic plane |
+| [`InvariantCodimension`](../AlgGroups/LinearAlgebra/InvariantCodimension.lean) | The codimension of the condition of preserving a subspace |
+| [`ScalarSpaces`](../AlgGroups/LinearAlgebra/ScalarSpaces.lean) | Scalar extension of ordinary coordinate spaces and subspaces |
+| [`SquareZeroGenerators`](../AlgGroups/LinearAlgebra/SquareZeroGenerators.lean) | Sharpness of the dimension bound for a square-zero space |
+| [`TensorCoefficients`](../AlgGroups/LinearAlgebra/TensorCoefficients.lean) | Equations in scalar extensions by coefficient extraction |
 | [`TransvectionSubspace`](../AlgGroups/LinearAlgebra/TransvectionSubspace.lean) | Subspaces and transvections |
+
+## `AlgGroups.LinearAlgebra.Classical`
+
+| Module | Contents |
+|---|---|
+| [`ClassicalForm`](../AlgGroups/LinearAlgebra/Classical/ClassicalForm.lean) | Alternating and quadratic spaces with no singular radical vector |
+| [`ClassicalPartners`](../AlgGroups/LinearAlgebra/Classical/ClassicalPartners.lean) | Null partners without restrictions on the characteristic |
+| [`ClassicalScaling`](../AlgGroups/LinearAlgebra/Classical/ClassicalScaling.lean) | The isometry scaling two opposite null spaces |
+
+## `AlgGroups.LinearAlgebra.Flags`
+
+| Module | Contents |
+|---|---|
+| [`AdaptedFlag`](../AlgGroups/LinearAlgebra/Flags/AdaptedFlag.lean) | A basis adapted to a chain of subspaces |
+| [`ChainComplements`](../AlgGroups/LinearAlgebra/Flags/ChainComplements.lean) | Choosing compatible complements along a finite chain |
+| [`ChainExtension`](../AlgGroups/LinearAlgebra/Flags/ChainExtension.lean) | Splitting two finite chains simultaneously |
+| [`PairedBases`](../AlgGroups/LinearAlgebra/Flags/PairedBases.lean) | One basis adapted to a pair of finite flags |
+| [`PrescribedComplements`](../AlgGroups/LinearAlgebra/Flags/PrescribedComplements.lean) | Extending a partial choice of complements |
+
+## `AlgGroups.LinearAlgebra.Projections`
+
+| Module | Contents |
+|---|---|
+| [`InvariantSemisimple`](../AlgGroups/LinearAlgebra/Projections/InvariantSemisimple.lean) | Invariant subspaces and semisimplicity of an algebra of operators |
+| [`PairExtension`](../AlgGroups/LinearAlgebra/Projections/PairExtension.lean) | Extending a partial choice subject to restrictions on each pair |
+| [`PreservingAlgebra`](../AlgGroups/LinearAlgebra/Projections/PreservingAlgebra.lean) | Endomorphisms preserving an arbitrary family of submodules |
+| [`ProjectionFit`](../AlgGroups/LinearAlgebra/Projections/ProjectionFit.lean) | Products of projections for nested summands |
+| [`ProjectionPairs`](../AlgGroups/LinearAlgebra/Projections/ProjectionPairs.lean) | Compatible projections from any class closed under complementary products |
+| [`SplittingFamily`](../AlgGroups/LinearAlgebra/Projections/SplittingFamily.lean) | Simultaneously splitting subspaces along a prescribed summand |
+
+## `AlgGroups.LinearAlgebra.Splittings`
+
+| Module | Contents |
+|---|---|
+| [`ChainCoordinates`](../AlgGroups/LinearAlgebra/Splittings/ChainCoordinates.lean) | A bijection with all invariant splittings of a finite chain |
+| [`ChainEquivariant`](../AlgGroups/LinearAlgebra/Splittings/ChainEquivariant.lean) | Equivariant changes of splitting and strictly lowering maps |
+| [`ChainExtensionMap`](../AlgGroups/LinearAlgebra/Splittings/ChainExtensionMap.lean) | Existence of the change of splitting over an arbitrary ring |
+| [`ChainGraded`](../AlgGroups/LinearAlgebra/Splittings/ChainGraded.lean) | Comparing the actions on the graded pieces |
+| [`ChainLoweringSpace`](../AlgGroups/LinearAlgebra/Splittings/ChainLoweringSpace.lean) | Linear coordinates and the number of invariant splittings |
+| [`ChainNilpotence`](../AlgGroups/LinearAlgebra/Splittings/ChainNilpotence.lean) | A common nilpotence bound for all strictly lowering endomorphisms |
+| [`ChainOpposite`](../AlgGroups/LinearAlgebra/Splittings/ChainOpposite.lean) | Opposite chains as splittings over any ring |
+| [`ChainProjectionTransport`](../AlgGroups/LinearAlgebra/Splittings/ChainProjectionTransport.lean) | Changing a splitting inside any subring containing both sets of projections |
+| [`ChainSections`](../AlgGroups/LinearAlgebra/Splittings/ChainSections.lean) | The pointwise test and the actual step quotients |
+| [`ChainSplittingEquiv`](../AlgGroups/LinearAlgebra/Splittings/ChainSplittingEquiv.lean) | Canonical transport and its composition laws |
+| [`ChainTransport`](../AlgGroups/LinearAlgebra/Splittings/ChainTransport.lean) | Changing the splitting of a chain |
+| [`ChainUnitriangular`](../AlgGroups/LinearAlgebra/Splittings/ChainUnitriangular.lean) | Maps inducing the identity on each step quotient of a filtration |
+| [`RestrictedSplitting`](../AlgGroups/LinearAlgebra/Splittings/RestrictedSplitting.lean) | Linear parameters for changes of splitting constrained to a subring |
+
+## `AlgGroups.LinearAlgebra.Weights`
+
+| Module | Contents |
+|---|---|
+| [`FiniteWeightGenerators`](../AlgGroups/LinearAlgebra/Weights/FiniteWeightGenerators.lean) | Existence of finite detecting lists and finite systems of equations |
+| [`TwoWeightCuts`](../AlgGroups/LinearAlgebra/Weights/TwoWeightCuts.lean) | Separating strict comparisons by maximal nonconstant coarsenings |
+| [`WeightGenerators`](../AlgGroups/LinearAlgebra/Weights/WeightGenerators.lean) | Detecting families and common kernels for integral weights |
+| [`WeightLattice`](../AlgGroups/LinearAlgebra/Weights/WeightLattice.lean) | When are two-valued coarsenings always available? |
+| [`WeightRelations`](../AlgGroups/LinearAlgebra/Weights/WeightRelations.lean) | Integral weights defined by rows of linear relations |
+| [`WeightSaturation`](../AlgGroups/LinearAlgebra/Weights/WeightSaturation.lean) | Integral saturation by dual separation |
 
 ## `AlgGroups.RootData`
 
@@ -104,8 +232,23 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`ReflectionParabolic`](../AlgGroups/RootData/ReflectionParabolic.lean) | Parabolic subgroups of a lattice reflection group are the stabilisers of covectors |
 | [`RescaledRoots`](../AlgGroups/RootData/RescaledRoots.lean) | Root systems with the same root lines |
 | [`RootCoordinates`](../AlgGroups/RootData/RootCoordinates.lean) | Roots as vectors of coefficients |
+| [`RootFaces`](../AlgGroups/RootData/RootFaces.lean) | Separating a maximal parabolic in a fixed chamber |
 | [`RootLength`](../AlgGroups/RootData/RootLength.lean) | Root lengths and Weyl-group transitivity on roots of a given length |
 | [`WeylDatum`](../AlgGroups/RootData/WeylDatum.lean) | A finite group acting on a root datum |
+
+## `AlgGroups.Structure.AffineActions`
+
+| Module | Contents |
+|---|---|
+| [`Coaction`](../AlgGroups/Structure/AffineActions/Coaction.lean) | The universal affine right action |
+| [`CoordinateMaps`](../AlgGroups/Structure/AffineActions/CoordinateMaps.lean) | The coordinate comodule of an action on an affine scheme |
+| [`Triple`](../AlgGroups/Structure/AffineActions/Triple.lean) | Evaluating the tensor identities at triples of points |
+
+## `AlgGroups.Structure.Algebra`
+
+| Module | Contents |
+|---|---|
+| [`LocalIdealTest`](../AlgGroups/Structure/Algebra/LocalIdealTest.lean) | Testing a closed immersion on local algebras |
 
 ## `AlgGroups.Structure.Borel`
 
@@ -113,7 +256,9 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 |---|---|
 | [`BorelCover`](../AlgGroups/Structure/Borel/BorelCover.lean) | Every element of a connected group lies in a Borel subgroup |
 | [`BorelFixedPoint`](../AlgGroups/Structure/Borel/BorelFixedPoint.lean) | The Borel fixed point theorem and the Lie–Kolchin theorem |
+| [`BorelMinimal`](../AlgGroups/Structure/Borel/BorelMinimal.lean) | Borels as the minimal parabolics on geometric points |
 | [`BorelSubgroups`](../AlgGroups/Structure/Borel/BorelSubgroups.lean) | Borel subgroups and conjugacy of maximal tori |
+| [`BorelUnipotent`](../AlgGroups/Structure/Borel/BorelUnipotent.lean) | A Borel inside a parabolic contains its dynamic unipotent subgroup |
 | [`ChevalleyQuotient`](../AlgGroups/Structure/Borel/ChevalleyQuotient.lean) | Chevalley's Semi-Invariant Lemma, Affine Quotients, and Projective Varieties |
 | [`CompleteFlags`](../AlgGroups/Structure/Borel/CompleteFlags.lean) | The variety of complete flags |
 | [`ConjugateUnion`](../AlgGroups/Structure/Borel/ConjugateUnion.lean) | The union of the conjugates of a Borel subgroup is closed |
@@ -125,6 +270,13 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`ProjectiveQuotient`](../AlgGroups/Structure/Borel/ProjectiveQuotient.lean) | Closed orbits in projective space for Borel subgroups |
 | [`Regular`](../AlgGroups/Structure/Borel/Regular.lean) | Regular cocharacters and Borel subgroups containing a maximal torus |
 | [`ValuationsAtInfinity`](../AlgGroups/Structure/Borel/ValuationsAtInfinity.lean) | Valuation rings at infinity of an affine curve |
+
+## `AlgGroups.Structure.Centralizers`
+
+| Module | Contents |
+|---|---|
+| [`CentralizerClosure`](../AlgGroups/Structure/Centralizers/CentralizerClosure.lean) | The scheme centralizer is unchanged by taking the closure of a point subgroup |
+| [`CentralizerUniversal`](../AlgGroups/Structure/Centralizers/CentralizerUniversal.lean) | A universal pair of points for the scheme centralizer |
 
 ## `AlgGroups.Structure.CentreQuotient`
 
@@ -187,16 +339,22 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 
 | Module | Contents |
 |---|---|
+| [`CellDetection`](../AlgGroups/Structure/Dynamic/CellDetection.lean) | Detecting points of an integral cell by nonvanishing |
+| [`CellFactorOpen`](../AlgGroups/Structure/Dynamic/CellFactorOpen.lean) | Open conditions on the contracting factor of a parabolic cell |
 | [`CocharacterDescent`](../AlgGroups/Structure/Dynamic/CocharacterDescent.lean) | Descent of a cocharacter whose weight filtration is defined over a subfield |
 | [`CocharacterGalois`](../AlgGroups/Structure/Dynamic/CocharacterGalois.lean) | Conjugates of cocharacters under field automorphisms |
 | [`CommutingCocharacters`](../AlgGroups/Structure/Dynamic/CommutingCocharacters.lean) | Commuting cocharacters (Bate–Martin–Röhrle, Lemma 6.2) |
 | [`CommutingFiltrations`](../AlgGroups/Structure/Dynamic/CommutingFiltrations.lean) | Weight filtrations of commuting cocharacters |
+| [`DoubleCell`](../AlgGroups/Structure/Dynamic/DoubleCell.lean) | Two translates of a nonempty open set |
 | [`Dynamic`](../AlgGroups/Structure/Dynamic/Dynamic.lean) | The dynamic definition of `P_G(c)`, `L_G(c)`, `U_G(c)` |
 | [`DynamicCell`](../AlgGroups/Structure/Dynamic/DynamicCell.lean) | Smooth Dimension, Connectedness, Open Cell, and Torus Centralisers |
 | [`DynamicScheme`](../AlgGroups/Structure/Dynamic/DynamicScheme.lean) | The dynamic subgroups `P_G(c)`, `L_G(c)`, `U_G(c)` as closed subgroup schemes |
 | [`DynamicSmooth`](../AlgGroups/Structure/Dynamic/DynamicSmooth.lean) | Smoothness, Tangent Spaces, Dynamic Subgroups, and the Open Cell Theorem |
 | [`FiltrationRationality`](../AlgGroups/Structure/Dynamic/FiltrationRationality.lean) | Rational cocharacters for parabolic subgroups defined over a subfield |
+| [`LaurentInversion`](../AlgGroups/Structure/Dynamic/LaurentInversion.lean) | Inverting the orbit parameter over a commutative ring |
+| [`LeviTensor`](../AlgGroups/Structure/Dynamic/LeviTensor.lean) | Centralizing a cocharacter on all coefficient extensions |
 | [`OpenCell`](../AlgGroups/Structure/Dynamic/OpenCell.lean) | The open cell `U_{-λ} × P_λ ⟶ G` |
+| [`OpenCellFactorization`](../AlgGroups/Structure/Dynamic/OpenCellFactorization.lean) | Contracting a point into an open cell |
 | [`ParabolicIntersection`](../AlgGroups/Structure/Dynamic/ParabolicIntersection.lean) | Lemma 6.2 of Bate–Martin–Röhrle, parts (i) and (iii), and half of (ii) |
 | [`ParabolicLeviStatements`](../AlgGroups/Structure/Dynamic/ParabolicLeviStatements.lean) | Lemma 6.2 of Bate–Martin–Röhrle |
 | [`ParabolicsInParabolic`](../AlgGroups/Structure/Dynamic/ParabolicsInParabolic.lean) | Lemma 6.2(ii) of Bate–Martin–Röhrle: the direction "R-parabolic in `P_c` implies `P_d(L_c) R_u(P_c)`" |
@@ -204,6 +362,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`RParabolic`](../AlgGroups/Structure/Dynamic/RParabolic.lean) | R-parabolic and R-Levi subgroups; cocharacters of closed subgroup schemes |
 | [`ScalarExtension`](../AlgGroups/Structure/Dynamic/ScalarExtension.lean) | The dynamic subgroups under extension of the base field |
 | [`SchemeContainment`](../AlgGroups/Structure/Dynamic/SchemeContainment.lean) | Containment of closed subgroup schemes in `P_λ`, `L_λ`, `U_λ` |
+| [`UnipotentTranslations`](../AlgGroups/Structure/Dynamic/UnipotentTranslations.lean) | Invariant regular functions for unipotent translations |
 | [`WeightFiltration`](../AlgGroups/Structure/Dynamic/WeightFiltration.lean) | The weight filtration of the coordinate ring attached to a cocharacter |
 
 ## `AlgGroups.Structure.FixedPoints`
@@ -230,6 +389,73 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Exists`](../AlgGroups/Structure/FlagVariety/Exists.lean) | Existence of `G/P_λ` as a scheme |
 | [`Local`](../AlgGroups/Structure/FlagVariety/Local.lean) | Tangent space and local dimension of `(G/P_λ)^J` at a closed point |
 | [`LocalRing`](../AlgGroups/Structure/FlagVariety/LocalRing.lean) | The local ring of an affine group scheme at the identity |
+
+## `AlgGroups.Structure.G2`
+
+| Module | Contents |
+|---|---|
+| [`Integral`](../AlgGroups/Structure/G2/Integral.lean) | The integral seven-dimensional form model of split G₂ |
+
+## `AlgGroups.Structure.G2.Forms`
+
+| Module | Contents |
+|---|---|
+| [`Basic`](../AlgGroups/Structure/G2/Forms/Basic.lean) | The split seven-dimensional forms |
+| [`Extension`](../AlgGroups/Structure/G2/Forms/Extension.lean) | Extension and reflection of singular spaces and simultaneous isometries |
+| [`FrontPlane`](../AlgGroups/Structure/G2/Forms/FrontPlane.lean) | Normalising a singular plane through the first coordinate line |
+| [`Long`](../AlgGroups/Structure/G2/Forms/Long.lean) | Basic transformations preserving the two split forms |
+| [`OpenCell`](../AlgGroups/Structure/G2/Forms/OpenCell.lean) | The open cell of the split singular quadric |
+| [`PairedAxes`](../AlgGroups/Structure/G2/Forms/PairedAxes.lean) | Coordinate flags at both ends of the basis |
+| [`Planes`](../AlgGroups/Structure/G2/Forms/Planes.lean) | Ordered pairs of opposite singular planes in the split module |
+| [`ScalarForms`](../AlgGroups/Structure/G2/Forms/ScalarForms.lean) | Scalar extension of the two annihilators for the split forms |
+| [`Short`](../AlgGroups/Structure/G2/Forms/Short.lean) | Basic transformations preserving the two split forms |
+| [`SingularLines`](../AlgGroups/Structure/G2/Forms/SingularLines.lean) | Normalising split singular lines over any field |
+| [`SingularSpan`](../AlgGroups/Structure/G2/Forms/SingularSpan.lean) | The invariant subspaces of the seven-dimensional form module |
+| [`Standard`](../AlgGroups/Structure/G2/Forms/Standard.lean) | The standard split flags |
+| [`Subspaces`](../AlgGroups/Structure/G2/Forms/Subspaces.lean) | Transporting split singular subspaces |
+| [`Symmetries`](../AlgGroups/Structure/G2/Forms/Symmetries.lean) | Basic transformations preserving the two split forms |
+
+## `AlgGroups.Structure.G2.Integral`
+
+| Module | Contents |
+|---|---|
+| [`BaseChange`](../AlgGroups/Structure/G2/Integral/BaseChange.lean) | The integral model commutes with all base changes |
+| [`BigCell`](../AlgGroups/Structure/G2/Integral/BigCell.lean) | The integral big cell of the split group |
+| [`BigCellIso`](../AlgGroups/Structure/G2/Integral/BigCellIso.lean) | The principal open big cell as an isomorphism of coordinate rings |
+| [`BlockChart`](../AlgGroups/Structure/G2/Integral/BlockChart.lean) | The leading-entry chart for SL₂ over arbitrary commutative rings |
+| [`CellKernel`](../AlgGroups/Structure/G2/Integral/CellKernel.lean) | Coordinates of the identity fibre for maps reflecting units |
+| [`CellNaturality`](../AlgGroups/Structure/G2/Integral/CellNaturality.lean) | The integral big cell is natural in its coefficient ring |
+| [`CellRing`](../AlgGroups/Structure/G2/Integral/CellRing.lean) | A coordinate ring for twelve affine and two invertible parameters |
+| [`ColumnTest`](../AlgGroups/Structure/G2/Integral/ColumnTest.lean) | A finite test for preservation of the two forms over any ring |
+| [`Congruence`](../AlgGroups/Structure/G2/Integral/Congruence.lean) | The kernel of reduction for the split group |
+| [`Equations`](../AlgGroups/Structure/G2/Integral/Equations.lean) | A closed subgroup of GL₇ defined over the integers by 63 equations |
+| [`FiniteOrder`](../AlgGroups/Structure/G2/Integral/FiniteOrder.lean) | The order of the simultaneous isometry group over a finite field |
+| [`FormTable`](../AlgGroups/Structure/G2/Integral/FormTable.lean) | Sixty-three integral coefficient equations for the split form group |
+| [`LocalFrame`](../AlgGroups/Structure/G2/Integral/LocalFrame.lean) | Rigidity of a four-vector frame |
+| [`LocalGeneration`](../AlgGroups/Structure/G2/Integral/LocalGeneration.lean) | Generation of the form group over a local ring |
+| [`LocalLifts`](../AlgGroups/Structure/G2/Integral/LocalLifts.lean) | Lifting the form group through surjections onto local algebras |
+| [`LocalOrder`](../AlgGroups/Structure/G2/Integral/LocalOrder.lean) | Congruence fibres and the order over a finite local ring |
+| [`LocalPivot`](../AlgGroups/Structure/G2/Integral/LocalPivot.lean) | Reduction of a hyperbolic pair over a local ring |
+| [`MapForms`](../AlgGroups/Structure/G2/Integral/MapForms.lean) | Base change on points of the integral isometry group |
+| [`NullFibres`](../AlgGroups/Structure/G2/Integral/NullFibres.lean) | Fibres of the first column of a simultaneous isometry |
+| [`Opening`](../AlgGroups/Structure/G2/Integral/Opening.lean) | Factoring the open subset where the leading entry is invertible |
+| [`PairBlock`](../AlgGroups/Structure/G2/Integral/PairBlock.lean) | The determinant-one subgroup fixing the two end vectors |
+| [`PairIsomorphism`](../AlgGroups/Structure/G2/Integral/PairIsomorphism.lean) | The stabiliser of two paired null vectors is SL₂ |
+| [`Points`](../AlgGroups/Structure/G2/Integral/Points.lean) | The simultaneous isometries as the group of scheme points |
+| [`QuadricCount`](../AlgGroups/Structure/G2/Integral/QuadricCount.lean) | Counts on the split quadric, including characteristic two |
+| [`RingDiagonal`](../AlgGroups/Structure/G2/Integral/RingDiagonal.lean) | The diagonal torus on points over a commutative ring |
+| [`Smooth`](../AlgGroups/Structure/G2/Integral/Smooth.lean) | Smoothness of the 63-equation group over every base ring |
+
+## `AlgGroups.Structure.G2.Roots`
+
+| Module | Contents |
+|---|---|
+| [`EndElimination`](../AlgGroups/Structure/G2/Roots/EndElimination.lean) | Elimination in the Levi of the two end lines |
+| [`EndPair`](../AlgGroups/Structure/G2/Roots/EndPair.lean) | The ordered pair stabiliser acts on the middle two-spaces |
+| [`QuadricChart`](../AlgGroups/Structure/G2/Roots/QuadricChart.lean) | A polynomial parametrisation of the affine chart on the split quadric |
+| [`RootNaturality`](../AlgGroups/Structure/G2/Roots/RootNaturality.lean) | Naturality of the elementary operations |
+| [`RootOperations`](../AlgGroups/Structure/G2/Roots/RootOperations.lean) | The twelve elementary root operations of the seven-dimensional model |
+| [`RootPairs`](../AlgGroups/Structure/G2/Roots/RootPairs.lean) | Root operations on paired singular lines |
 
 ## `AlgGroups.Structure.GIT`
 
@@ -312,14 +538,32 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | Module | Contents |
 |---|---|
 | [`AdMatrix`](../AlgGroups/Structure/MatrixGroup/AdMatrix.lean) | `Ad` of a matrix group is conjugation of matrices |
+| [`BlockShift`](../AlgGroups/Structure/MatrixGroup/BlockShift.lean) | A group of invertible block matrices |
 | [`ChangeOfBasis`](../AlgGroups/Structure/MatrixGroup/ChangeOfBasis.lean) | Change of basis for closed subgroups of `GL_n` |
 | [`DynamicBlocks`](../AlgGroups/Structure/MatrixGroup/DynamicBlocks.lean) | Dynamic parabolics, Levis and unipotent radicals of matrix groups: block form |
+| [`GLCurveGenerators`](../AlgGroups/Structure/MatrixGroup/GLCurveGenerators.lean) | Connectedness by polynomial generation, without nilpotence constraints |
+| [`GLWeightTorus`](../AlgGroups/Structure/MatrixGroup/GLWeightTorus.lean) | Maximal weight tori in a multiplicity-free representation |
+| [`MatrixGroundEquations`](../AlgGroups/Structure/MatrixGroup/MatrixGroundEquations.lean) | All ground-field equations of a geometric matrix group |
 | [`MaxTorus`](../AlgGroups/Structure/MatrixGroup/MaxTorus.lean) | A criterion for the diagonal torus of a matrix group to be maximal |
 | [`Reductive`](../AlgGroups/Structure/MatrixGroup/Reductive.lean) | Reductivity from a semisimple faithful module |
 | [`RootDatumOfModel`](../AlgGroups/Structure/MatrixGroup/RootDatumOfModel.lean) | The root datum of a group whose roots match a lattice model |
 | [`RootSpaces`](../AlgGroups/Structure/MatrixGroup/RootSpaces.lean) | Root spaces of a matrix group containing a diagonal torus |
 | [`TypeA`](../AlgGroups/Structure/MatrixGroup/TypeA.lean) | Recognising type `A_n`, and independence of the maximal torus |
 | [`WeightTorus`](../AlgGroups/Structure/MatrixGroup/WeightTorus.lean) | Diagonal tori of matrix groups from a weight map |
+
+## `AlgGroups.Structure.Morphisms`
+
+| Module | Contents |
+|---|---|
+| [`HopfQuotientBaseChange`](../AlgGroups/Structure/Morphisms/HopfQuotientBaseChange.lean) | A change of presentation for a Hopf quotient over any base ring |
+| [`SurjectiveHopfImage`](../AlgGroups/Structure/Morphisms/SurjectiveHopfImage.lean) | Hopf ideals under surjective bialgebra homomorphisms |
+
+## `AlgGroups.Structure.Products`
+
+| Module | Contents |
+|---|---|
+| [`AffineProduct`](../AlgGroups/Structure/Products/AffineProduct.lean) | Projection maps and points of an affine product over a ring |
+| [`AffineProductPoints`](../AlgGroups/Structure/Products/AffineProductPoints.lean) | Geometric points and reductivity of a product of affine groups |
 
 ## `AlgGroups.Structure.Radical`
 
@@ -331,6 +575,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`DerivedGroupType`](../AlgGroups/Structure/Radical/DerivedGroupType.lean) | The derived group of a group of Dynkin type `t` is semisimple of type `t` |
 | [`DerivedSemisimple`](../AlgGroups/Structure/Radical/DerivedSemisimple.lean) | The derived group of a connected reductive group is semisimple |
 | [`ImageReductive`](../AlgGroups/Structure/Radical/ImageReductive.lean) | Homomorphic images of connected reductive groups are reductive |
+| [`RadicalImage`](../AlgGroups/Structure/Radical/RadicalImage.lean) | The image of the unipotent radical |
 | [`ReductiveDecomposition`](../AlgGroups/Structure/Radical/ReductiveDecomposition.lean) | The structure of a connected reductive group on `k`-points |
 | [`UnipotentRadicalParabolic`](../AlgGroups/Structure/Radical/UnipotentRadicalParabolic.lean) | Unipotent radicals of subgroups of `G(k)`, and `R_u(P_c(G)) = U_c(G)` |
 | [`UnipotentRadicalRelative`](../AlgGroups/Structure/Radical/UnipotentRadicalRelative.lean) | Unipotent radicals relative to a subgroup, and the relative form of Lemma 2.6(ii) |
@@ -421,6 +666,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | Module | Contents |
 |---|---|
 | [`CocharImage`](../AlgGroups/Structure/Tori/CocharImage.lean) | The image of a cocharacter, and moving a cocharacter into a maximal torus |
+| [`DiagonalCharacterKernel`](../AlgGroups/Structure/Tori/DiagonalCharacterKernel.lean) | Maps out of diagonal group algebras and character kernels |
 | [`MaximalTorus`](../AlgGroups/Structure/Tori/MaximalTorus.lean) | Maximal tori and root subgroups, and the case of `GL_m` |
 | [`SolvableCentralisers`](../AlgGroups/Structure/Tori/SolvableCentralisers.lean) | Centralisers of diagonalisable subgroups of solvable groups |
 | [`SolvableConjugacy`](../AlgGroups/Structure/Tori/SolvableConjugacy.lean) | Structure and Maximal Tori of Connected Solvable Algebraic Groups |
@@ -430,6 +676,7 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`SubtorusForm`](../AlgGroups/Structure/Tori/SubtorusForm.lean) | The Weyl-invariant form on the cocharacters of a subtorus |
 | [`ToriRigidity`](../AlgGroups/Structure/Tori/ToriRigidity.lean) | Diagonalisable Groups, Tori, Commutative Decomposition, Centralisers, and Rigidity of Tori |
 | [`TorusCent`](../AlgGroups/Structure/Tori/TorusCent.lean) | Centralisers of tori and Borel subgroups |
+| [`TorusGeneration`](../AlgGroups/Structure/Tori/TorusGeneration.lean) | Generating torus points by cocharacter values |
 | [`TorusIdeal`](../AlgGroups/Structure/Tori/TorusIdeal.lean) | Torus ideals and maximal torus ideals |
 | [`TorusIndependence`](../AlgGroups/Structure/Tori/TorusIndependence.lean) | Independence of the maximal torus: transport of the root set along conjugation |
 | [`TorusIndependenceSemisimple`](../AlgGroups/Structure/Tori/TorusIndependenceSemisimple.lean) | Independence of the maximal torus for semisimple groups |
@@ -708,6 +955,12 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`UnipotentCentraliser`](../CompleteReducibility/UnipotentCentraliser.lean) | Unipotent elements of the centraliser of a `G`-completely reducible subgroup |
 | [`UnipotentConjugacy`](../CompleteReducibility/UnipotentConjugacy.lean) | Complete reducibility from unipotent conjugacy into the limit image |
 | [`UnipotentRadicalCR`](../CompleteReducibility/UnipotentRadicalCR.lean) | Lemma 2.6(ii) of Attenborough–Bate–Gruchot–Litterick–Röhrle with `R_u(P_c(K))` |
+
+## `CompleteReducibility.Relative`
+
+| Module | Contents |
+|---|---|
+| [`G2Sums`](../CompleteReducibility/Relative/G2Sums.lean) | Redundancy of the extra direct sums in Theorem A.1 |
 
 ## `CompleteReducibility.SerreRankBound`
 
