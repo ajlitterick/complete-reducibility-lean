@@ -2,7 +2,7 @@ name = "completeReducibility"
 license = "Apache-2.0"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["AlgGroups", "ReductiveReps", "CompleteReducibility"]
+defaultTargets = ["AlgGroups", "ReductiveReps", "CompleteReducibility", "Papers"]
 # The modules here do not use the Lean module system, so do not warn when they import Mathlib: Lake
 # replays such warnings along every import path, which can make build logs very large.
 allowNonModules = true
@@ -29,3 +29,7 @@ name = "ReductiveReps"
 # G-complete reducibility, built on AlgGroups.
 [[lean_lib]]
 name = "CompleteReducibility"
+
+# Paper-specific developments can import the three general libraries.
+[[lean_lib]]
+name = "Papers"

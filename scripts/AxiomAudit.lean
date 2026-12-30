@@ -1,7 +1,8 @@
 import AlgGroups
 import ReductiveReps
 import CompleteReducibility
-/-! Axiom audit: every constant declared in the three libraries, private ones included, may use only `propext`,
+import Papers
+/-! Axiom audit: every constant declared in the four libraries, private ones included, may use only `propext`,
 `Classical.choice` and `Quot.sound`. Fails if one does not. Run with `lake env lean scripts/AxiomAudit.lean`. -/
 open Lean Elab Command
 run_cmd do
@@ -10,10 +11,11 @@ run_cmd do
   let mut n : Nat := 0
   for i in [0:env.header.moduleNames.size] do
     let m := env.header.moduleNames[i]!
-    if [`AlgGroups, `ReductiveReps, `CompleteReducibility].any (·.isPrefixOf m) then
+    let paper := (`Papers).isPrefixOf m
+    if paper || [`AlgGroups, `ReductiveReps, `CompleteReducibility].any (·.isPrefixOf m) then
       for c in env.header.moduleData[i]!.constNames do
-        -- Private declarations are checked too: `isInternal` holds for their mangled names.
-        if (privateToUserName c).isInternal then continue
+        -- Check every declaration in Papers, including generated auxiliaries.
+        if !paper && (privateToUserName c).isInternal then continue
         n := n + 1
         let ax ← liftCoreM (collectAxioms c)
         let b := ax.filter (fun a => !([``propext, ``Classical.choice, ``Quot.sound].contains a))

@@ -10,10 +10,10 @@ Attenborough–Bate–Gruchot–Litterick–Röhrle, *On relative complete reduc
   Mathlib `v4.37.1` lists the nodes of `CartanMatrix.D n` in the reverse of Bourbaki's order. This library keeps
   Bourbaki's order, which its tables follow, as `CartanMatrix.DBourbaki`, with `CartanMatrix.D_eq_submatrix_rev`
   relating the two.
-- **Three libraries in one package:** `AlgGroups` (general theory of affine group schemes and algebraic groups),
+- **Four libraries in one package:** `AlgGroups` (general theory of affine group schemes and algebraic groups),
   `ReductiveReps` (representation theory of reductive groups) and `CompleteReducibility` (general complete
-  reducibility, built on `AlgGroups`), each with a barrel file of the same name; `import CompleteReducibility` also
-  imports all of `AlgGroups`, so import single modules if you need only a part.
+  reducibility) form the base for `Papers`. The original three imports remain independent of `Papers`.
+  Importing `CompleteReducibility` also imports all of `AlgGroups`.
 - **Status:** the library builds with no errors and no `sorry`. The theorems in
   [docs/main-results.md](docs/main-results.md) depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 - **Not done:** see "Limitations".
@@ -21,11 +21,23 @@ Attenborough–Bate–Gruchot–Litterick–Röhrle, *On relative complete reduc
 The code was written by AI agents (Claude, Gemini and Codex) under the direction of Alastair Litterick. Every
 statement is checked by Lean; the proofs have not all been read by a human.
 
+## Paper formalisations
+
+- [*On relative complete reducibility*](docs/on-relative-complete-reducibility.md)
+  (Attenborough, Bate, Gruchot, Litterick and Röhrle, 2020).
+  The guide links the numbered results, examples and qualifications to Lean.
+
+```lean
+import Papers.OnRelativeCompleteReducibility
+```
+
+For this paper alone and its prerequisites, run `lake build Papers.OnRelativeCompleteReducibility`.
+
 ## Building
 
 ```bash
 lake exe cache get   # fetch Mathlib's compiled files
-lake build           # all three libraries
+lake build           # all four libraries
 ```
 
 To use the library in another project, add it to that project's `lakefile.toml`, fixed at a tag or commit, and
@@ -49,7 +61,7 @@ open scoped MonoidalCategory MonObj   -- needed for the group structure on point
 
 ## Layout and rules
 
-The library is organised in layers (`AlgGroups`, then `ReductiveReps`, then `CompleteReducibility`). A module may import only from its own layer or lower ones
+The library is organised in layers (`AlgGroups`, then `ReductiveReps`, then `CompleteReducibility` and finally `Papers`). A module may import only from its own layer or lower ones
 (`python3 scripts/check_layers.py` checks this):
 
 | Layer | Contents |
@@ -60,6 +72,7 @@ The library is organised in layers (`AlgGroups`, then `ReductiveReps`, then `Com
 | `AlgGroups.Structure` | everything else of the general theory; `Structure.Dynamic` holds the dynamic subgroups `P_λ`, `L_λ`, `U_λ`, R-parabolic and R-Levi subgroups |
 | `ReductiveReps` | representation theory of reductive groups (mostly in the namespaces `Representation`, `ReductiveReps` and `AlgebraicGeometry.GroupScheme`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, commuting sets of operators, semisimple modules of connected reductive groups and their simple factors, semisimple tensor products for `SL₂` and its Frobenius kernels, weights of modules with invariant forms, highest weights and Steinberg's tensor product theorem, semisimplicity of modules of dimension less than `2p` in rank at least two (`SmallModules`) |
 | `CompleteReducibility` | general complete reducibility: `G`-complete reducibility, relative and scheme-theoretic versions, comparisons with Mathlib, optimal cocharacters, reductivity of centralisers, reductive pairs, closed orbits of tuples; connected reductive subgroups of classical groups, and images of `SL₂` in exceptional groups, in characteristic larger than the rank (`SerreRankBound`) |
+| `Papers` | Paper-specific proofs, examples and checks, grouped by title. Each paper has its own import and theorem index. |
 
 Further rules:
 - Declarations of `AlgGroups` and `CompleteReducibility` about group schemes live in the namespace `AlgebraicGeometry.GroupScheme` whatever
@@ -74,8 +87,7 @@ Further rules:
   `check_layers.py` (layers, and that every module is built), `module_list.py --check` (that `docs/modules.md` is up
   to date; run it without `--check` after adding a module) and `AxiomAudit.lean` (axioms).
 
-The library is developed in this repository. The shared Lean project on the author's machine
-`require`s it by path, so there is no copy of the sources elsewhere.
+The shared Lean project on the author's machine uses this library as a path dependency.
 
 ## Conventions
 

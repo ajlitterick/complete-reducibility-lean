@@ -6,7 +6,7 @@ With --check, change nothing and fail if docs/modules.md is out of date or a mod
 """
 import os, re, sys
 
-TOPS = ("AlgGroups", "ReductiveReps", "CompleteReducibility")
+TOPS = ("AlgGroups", "ReductiveReps", "CompleteReducibility", "Papers")
 OUT = "docs/modules.md"
 
 groups, untitled = {}, []

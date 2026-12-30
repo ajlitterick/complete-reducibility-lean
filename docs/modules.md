@@ -1065,3 +1065,475 @@ For longer descriptions of many of these modules see [module-notes.md](module-no
 | [`Parabolic`](../CompleteReducibility/SerreRankBound/Support/Parabolic.lean) | Parabolic subgroups which contain the image of a homomorphism |
 | [`RootData`](../CompleteReducibility/SerreRankBound/Support/RootData.lean) | The exceptional root systems as lists of integers |
 | [`Statement`](../CompleteReducibility/SerreRankBound/Support/Statement.lean) | Images of `SL₂` in simply connected groups: the statement |
+
+## `Papers`
+
+| Module | Contents |
+|---|---|
+| [`OnRelativeCompleteReducibility`](../Papers/OnRelativeCompleteReducibility.lean) | On relative complete reducibility |
+
+## `Papers.OnRelativeCompleteReducibility`
+
+| Module | Contents |
+|---|---|
+| [`Examples`](../Papers/OnRelativeCompleteReducibility/Examples.lean) | Examples from Section 4 and Appendix A |
+| [`Qualifications`](../Papers/OnRelativeCompleteReducibility/Qualifications.lean) | Qualifications and checks on the arguments in Sections 2, 3, 5 and Appendix A |
+| [`Results`](../Papers/OnRelativeCompleteReducibility/Results.lean) | On relative complete reducibility — results and supporting lemmas |
+
+## `Papers.OnRelativeCompleteReducibility.Classical`
+
+| Module | Contents |
+|---|---|
+| [`Corollary`](../Papers/OnRelativeCompleteReducibility/Classical/Corollary.lean) | Corollary 1.7 for Sp, SO and O |
+| [`FlagTest`](../Papers/OnRelativeCompleteReducibility/Classical/FlagTest.lean) | The two annihilator conditions of Corollary 1.7 |
+| [`Flags`](../Papers/OnRelativeCompleteReducibility/Classical/Flags.lean) | All allowed flags and minimal flags for classical groups |
+| [`FormIdeals`](../Papers/OnRelativeCompleteReducibility/Classical/FormIdeals.lean) | Equations for the classical matrix groups in arbitrary coordinates |
+| [`Groups`](../Papers/OnRelativeCompleteReducibility/Classical/Groups.lean) | The classical acting groups as closed subgroup schemes |
+| [`IsometricCuts`](../Papers/OnRelativeCompleteReducibility/Classical/IsometricCuts.lean) | Orthogonality of weight cuts for isometric cocharacters |
+| [`PairedScale`](../Papers/OnRelativeCompleteReducibility/Classical/PairedScale.lean) | Hyperbolic cocharacters and their complementary thresholds |
+| [`SubflagStabilizer`](../Papers/OnRelativeCompleteReducibility/Classical/SubflagStabilizer.lean) | A parabolic on one summand and the full linear group on the other |
+
+## `Papers.OnRelativeCompleteReducibility.ClosedOrbits`
+
+| Module | Contents |
+|---|---|
+| [`ClosedOrbit`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/ClosedOrbit.lean) | Relative complete reducibility and closed orbits |
+| [`GenericOrbits`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/GenericOrbits.lean) | Theorem 1.1 in tensor-product coordinates |
+| [`HilbertMumford`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/HilbertMumford.lean) | The relative orbit criterion for tuples of arbitrary cardinality |
+| [`OrbitBoundary`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/OrbitBoundary.lean) | A rational representation for the boundary of a relative orbit |
+| [`OrbitComponents`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/OrbitComponents.lean) | Finite component extensions of orbit closures |
+| [`OrbitDescent`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/OrbitDescent.lean) | Relative Hilbert–Mumford for an arbitrary reductive source |
+| [`OrbitLimit`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/OrbitLimit.lean) | Limits and relative conjugation |
+| [`OrbitMatrixWords`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/OrbitMatrixWords.lean) | Matrix polynomials on tuples and preservation of relations |
+| [`OrbitPresentation`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/OrbitPresentation.lean) | Presenting a closed acting subgroup by an affine quotient |
+| [`OrbitProjection`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/OrbitProjection.lean) | Finite projections separating a simultaneous orbit closure |
+| [`OrbitSpecialisation`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/OrbitSpecialisation.lean) | The quotient of generated algebras attached to an orbit specialisation |
+| [`OrbitTensorPoints`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/OrbitTensorPoints.lean) | Product coordinates and the Zariski topology for subgroup orbits |
+| [`TupleZariski`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/TupleZariski.lean) | Zariski orbit closures on scheme points |
+
+## `Papers.OnRelativeCompleteReducibility.ClosedOrbits.Tuples`
+
+| Module | Contents |
+|---|---|
+| [`GenericTuple`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/Tuples/GenericTuple.lean) | Existence and size of generic tuples |
+| [`GeometricLeviImage`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/Tuples/GeometricLeviImage.lean) | The image in a minimal relative parabolic |
+| [`GeometricTupleTest`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/Tuples/GeometricTupleTest.lean) | Relative complete reducibility from a single tuple limit |
+| [`MatrixTuple`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/Tuples/MatrixTuple.lean) | Generic tuples and the algebra of a linear representation |
+| [`RationalCriterion`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/Tuples/RationalCriterion.lean) | Theorem 5.4. Rational cocharacter-closed orbits of generic tuples |
+| [`TupleCurves`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/Tuples/TupleCurves.lean) | Limits of simultaneous conjugation via affine-line extensions |
+| [`TupleLimits`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/Tuples/TupleLimits.lean) | Simultaneous conjugation and tuple limits |
+| [`TupleOrbitOver`](../Papers/OnRelativeCompleteReducibility/ClosedOrbits/Tuples/TupleOrbitOver.lean) | Cocharacter-closed orbits for tuples over a ground field |
+
+## `Papers.OnRelativeCompleteReducibility.Diagonal`
+
+| Module | Contents |
+|---|---|
+| [`DiagonalFlags`](../Papers/OnRelativeCompleteReducibility/Diagonal/DiagonalFlags.lean) | Complement tests for diagonal subgroup schemes over arbitrary fields |
+| [`DiagonalSharp`](../Papers/OnRelativeCompleteReducibility/Diagonal/DiagonalSharp.lean) | Which diagonal subgroups admit the uniform complement criterion? |
+| [`DiagonalSubgroup`](../Papers/OnRelativeCompleteReducibility/Diagonal/DiagonalSubgroup.lean) | Relative complete reducibility for closed diagonal subgroups |
+| [`TwoWeightTest`](../Papers/OnRelativeCompleteReducibility/Diagonal/TwoWeightTest.lean) | Selecting a sufficient family of diagonal weights |
+
+## `Papers.OnRelativeCompleteReducibility.Examples.Components`
+
+| Module | Contents |
+|---|---|
+| [`CyclicCounterexample`](../Papers/OnRelativeCompleteReducibility/Examples/Components/CyclicCounterexample.lean) | Example 2.3 and the ambient-Levi reading of Lemma 2.7 |
+| [`CyclicMonomial`](../Papers/OnRelativeCompleteReducibility/Examples/Components/CyclicMonomial.lean) | The cyclic monomial group in Example 2.3 |
+| [`CyclicOpposition`](../Papers/OnRelativeCompleteReducibility/Examples/Components/CyclicOpposition.lean) | Opposite signs and Levi intersections in the cyclic example |
+| [`TwoBlockOvergroups`](../Papers/OnRelativeCompleteReducibility/Examples/Components/TwoBlockOvergroups.lean) | All geometric parabolics above the block triangular subgroup |
+| [`TwoBlockWeights`](../Papers/OnRelativeCompleteReducibility/Examples/Components/TwoBlockWeights.lean) | Testing arbitrary cocharacters of the two-block group in GL |
+| [`TwoBlocks`](../Papers/OnRelativeCompleteReducibility/Examples/Components/TwoBlocks.lean) | Why maximal proper members do not suffice for disconnected G |
+
+## `Papers.OnRelativeCompleteReducibility.Examples.Diagonal`
+
+| Module | Contents |
+|---|---|
+| [`FourRows`](../Papers/OnRelativeCompleteReducibility/Examples/Diagonal/FourRows.lean) | Paired diagonal weights in dimension four |
+| [`ProjectionFailure`](../Papers/OnRelativeCompleteReducibility/Examples/Diagonal/ProjectionFailure.lean) | The projected tori in Example 4.9 |
+
+## `Papers.OnRelativeCompleteReducibility.Examples.RealForms`
+
+| Module | Contents |
+|---|---|
+| [`HalfTurn`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/HalfTurn.lean) | The half-turn on the cyclic group of order eight |
+| [`HalfTurnGeometry`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/HalfTurnGeometry.lean) | Geometric parabolics in the half-turn model |
+| [`HalfTurnObstruction`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/HalfTurnObstruction.lean) | The rational parabolic family need not inherit reconstruction |
+| [`MatrixBlocks`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/MatrixBlocks.lean) | Block diagonal presentations of affine products |
+| [`MatrixGenerators`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/MatrixGenerators.lean) | Matrix generators for a presentation |
+| [`RealBasis`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealBasis.lean) | Making an exchanged pair real by a change of basis |
+| [`RealCyclicDual`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealCyclicDual.lean) | Cyclic monomial groups with a dual real structure |
+| [`RealCyclicWeights`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealCyclicWeights.lean) | The exact real weights for the dual twist |
+| [`RealDual`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealDual.lean) | Twists by inverse transpose and relabelling |
+| [`RealDualWeights`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealDualWeights.lean) | Diagonal cocharacters for real forms given by a dual representation |
+| [`RealEvaluation`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealEvaluation.lean) | Real cocharacters from a single complex point |
+| [`RealExchange`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealExchange.lean) | Exchange of two summands by complex conjugation |
+| [`RealGLConjugation`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealGLConjugation.lean) | Complex conjugation on the parabolics of GLₙ |
+| [`RealGLGeometry`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealGLGeometry.lean) | Geometric parabolics in the real model of the exchanged product |
+| [`RealGLMaximal`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealGLMaximal.lean) | Maximality need not be preserved by extension of scalars |
+| [`RealGLObstruction`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealGLObstruction.lean) | A maximal parabolic over ℝ which is not geometrically maximal |
+| [`RealGLPair`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealGLPair.lean) | A real form of GLₙ × GLₙ with exchanged factors |
+| [`RealGLRational`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealGLRational.lean) | The real parabolic family of the exchanged product |
+| [`RealIdeals`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealIdeals.lean) | Real structures on complex affine groups |
+| [`RealMatrices`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealMatrices.lean) | A real model from a complex matrix representation |
+| [`RealModel`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealModel.lean) | Constructing a real form from generating coordinates |
+| [`RealMonomial`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealMonomial.lean) | The normaliser of two complex conjugate lines |
+| [`RealMonomialWeights`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealMonomialWeights.lean) | The parabolics of the normaliser of two conjugate lines |
+| [`RealObstruction`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealObstruction.lean) | Disconnected irreducibility over the reals |
+| [`RealStability`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealStability.lean) | Real subgroups in a complex presentation |
+| [`RealSubgroups`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealSubgroups.lean) | Transport the geometric parabolic and Levi predicates to a real model |
+| [`RealTransport`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/RealTransport.lean) | Testing cocharacters in a real form |
+| [`UnitaryBlocks`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/UnitaryBlocks.lean) | Two blocks with a unitary real structure |
+| [`UnitaryOvergroups`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/UnitaryOvergroups.lean) | Real overgroups in the two-block example |
+| [`UnitaryTests`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/UnitaryTests.lean) | The two tests in Remark 5.8 need not agree on a subgroup |
+| [`UnitaryWeights`](../Papers/OnRelativeCompleteReducibility/Examples/RealForms/UnitaryWeights.lean) | A real representative of H and the obstruction at Q |
+
+## `Papers.OnRelativeCompleteReducibility.Examples.Triangular`
+
+| Module | Contents |
+|---|---|
+| [`PlaneLine`](../Papers/OnRelativeCompleteReducibility/Examples/Triangular/PlaneLine.lean) | The common torus step in the proof of Theorem 1.4 |
+
+## `Papers.OnRelativeCompleteReducibility.G2.Flags`
+
+| Module | Contents |
+|---|---|
+| [`Borels`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Borels.lean) | The Borel assertions of Appendix A and their scope |
+| [`Chamber`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Chamber.lean) | Moving split weights into the dominant chamber |
+| [`ChamberFixed`](../Papers/OnRelativeCompleteReducibility/G2/Flags/ChamberFixed.lean) | The singular subspaces fixed by a chamber |
+| [`Criterion`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Criterion.lean) | Theorem A.1 for the concrete split stabiliser, in all characteristics |
+| [`Diagonal`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Diagonal.lean) | The diagonal points of the split form stabiliser |
+| [`Dimensions`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Dimensions.lean) | Wall types and the dimension argument for opposition |
+| [`Dominant`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Dominant.lean) | Dominant representatives of the cocharacters of the split stabiliser |
+| [`FieldFlags`](../Papers/OnRelativeCompleteReducibility/G2/Flags/FieldFlags.lean) | The two parabolic orders for the seven-dimensional embedding |
+| [`FlagExtrema`](../Papers/OnRelativeCompleteReducibility/G2/Flags/FlagExtrema.lean) | Maximal and minimal split flags |
+| [`FlagRecovery`](../Papers/OnRelativeCompleteReducibility/G2/Flags/FlagRecovery.lean) | Recovering a split flag from its stabiliser among form isometries |
+| [`FlagTypes`](../Papers/OnRelativeCompleteReducibility/G2/Flags/FlagTypes.lean) | All split flags, including chambers and the empty flag |
+| [`Incidence`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Incidence.lean) | Incidence and invariance inside the form group |
+| [`Intrinsic`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Intrinsic.lean) | The parabolic order inside the split group over any field |
+| [`Invariant`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Invariant.lean) | The exceptional invariant line in characteristic two |
+| [`LeviExample`](../Papers/OnRelativeCompleteReducibility/G2/Flags/LeviExample.lean) | The Levi example after Theorem A.1 |
+| [`Minimal`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Minimal.lean) | The minimal nonempty flags in the split example |
+| [`Parabolics`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Parabolics.lean) | The two kinds of maximal parabolic and the minimal parabolics |
+| [`Reductive`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Reductive.lean) | Reductivity of the split form stabiliser in every characteristic |
+| [`Signed`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Signed.lean) | Opposite pairs of the two standard types come from a single cocharacter |
+| [`Stabilizer`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Stabilizer.lean) | The split stabiliser as a closed subgroup of GL₇ |
+| [`WallFlags`](../Papers/OnRelativeCompleteReducibility/G2/Flags/WallFlags.lean) | The wall and chamber flags of the split stabiliser |
+| [`Weights`](../Papers/OnRelativeCompleteReducibility/G2/Flags/Weights.lean) | The seven integer weights and diagonalisation in the stabiliser |
+
+## `Papers.OnRelativeCompleteReducibility.G2.GroundField`
+
+| Module | Contents |
+|---|---|
+| [`ComplementaryWalls`](../Papers/OnRelativeCompleteReducibility/G2/GroundField/ComplementaryWalls.lean) | Complementary wall flags over a field, with arbitrary tests of stability |
+| [`GroundIdeal`](../Papers/OnRelativeCompleteReducibility/G2/GroundField/GroundIdeal.lean) | The curve ideal of the split form group commutes with scalar extension |
+| [`GroundModel`](../Papers/OnRelativeCompleteReducibility/G2/GroundField/GroundModel.lean) | Points, cocharacters and the geometric fibre of the ground model |
+| [`RationalCriterion`](../Papers/OnRelativeCompleteReducibility/G2/GroundField/RationalCriterion.lean) | Remark A.2 over an arbitrary field |
+| [`RationalFlags`](../Papers/OnRelativeCompleteReducibility/G2/GroundField/RationalFlags.lean) | The rational flags of the split form stabiliser |
+| [`Representatives`](../Papers/OnRelativeCompleteReducibility/G2/GroundField/Representatives.lean) | Rational representatives in the split form stabiliser |
+| [`RootPoints`](../Papers/OnRelativeCompleteReducibility/G2/GroundField/RootPoints.lean) | Universal matrix points for the G₂ root groups |
+
+## `Papers.OnRelativeCompleteReducibility.G2.Roots`
+
+| Module | Contents |
+|---|---|
+| [`Connected`](../Papers/OnRelativeCompleteReducibility/G2/Roots/Connected.lean) | Polynomial root curves and connectedness of the reduced group |
+| [`Dynkin`](../Papers/OnRelativeCompleteReducibility/G2/Roots/Dynkin.lean) | The stabiliser is simply connected of type G₂, in every characteristic |
+| [`Generation`](../Papers/OnRelativeCompleteReducibility/G2/Roots/Generation.lean) | Generation of the split form stabiliser over an arbitrary field |
+| [`Lattice`](../Papers/OnRelativeCompleteReducibility/G2/Roots/Lattice.lean) | Integral root and coroot coordinates for the seven-dimensional model |
+| [`LieColumns`](../Papers/OnRelativeCompleteReducibility/G2/Roots/LieColumns.lean) | Tangent equations for the null columns |
+| [`MaxTorus`](../Papers/OnRelativeCompleteReducibility/G2/Roots/MaxTorus.lean) | The maximal torus of the split stabiliser |
+| [`RootEntries`](../Papers/OnRelativeCompleteReducibility/G2/Roots/RootEntries.lean) | Reading off the twelve weights from the tangent vectors |
+| [`RootSet`](../Papers/OnRelativeCompleteReducibility/G2/Roots/RootSet.lean) | The exact root set, in every characteristic |
+| [`TorusWords`](../Papers/OnRelativeCompleteReducibility/G2/Roots/TorusWords.lean) | The diagonal torus is generated by long root groups |
+
+## `Papers.OnRelativeCompleteReducibility.GL.Flags`
+
+| Module | Contents |
+|---|---|
+| [`Adapted`](../Papers/OnRelativeCompleteReducibility/GL/Flags/Adapted.lean) | Partial flags, including the empty flag, in arbitrary coordinates |
+| [`AllDimensions`](../Papers/OnRelativeCompleteReducibility/GL/Flags/AllDimensions.lean) | Complete flags over an arbitrary field |
+| [`Basic`](../Papers/OnRelativeCompleteReducibility/GL/Flags/Basic.lean) | The flag of a point subgroup and its stabiliser |
+| [`BorelFlag`](../Papers/OnRelativeCompleteReducibility/GL/Flags/BorelFlag.lean) | Borel ideals of GL and complete flags |
+| [`Complements`](../Papers/OnRelativeCompleteReducibility/GL/Flags/Complements.lean) | Complementary cuts of two flags |
+| [`Decomposition`](../Papers/OnRelativeCompleteReducibility/GL/Flags/Decomposition.lean) | Flags from direct sum decompositions and simultaneous eigenspaces |
+| [`EigenFlag`](../Papers/OnRelativeCompleteReducibility/GL/Flags/EigenFlag.lean) | Recovering simultaneous eigenspaces from an ambient Levi |
+| [`Family`](../Papers/OnRelativeCompleteReducibility/GL/Flags/Family.lean) | Order duality for allowed flags |
+| [`FlagTest`](../Papers/OnRelativeCompleteReducibility/GL/Flags/FlagTest.lean) | Corollary 1.5, the minimal flag test |
+| [`Glue`](../Papers/OnRelativeCompleteReducibility/GL/Flags/Glue.lean) | Gluing compatible allowed flags |
+| [`IntersectionCuts`](../Papers/OnRelativeCompleteReducibility/GL/Flags/IntersectionCuts.lean) | Detecting complementary cuts inside an intersection |
+| [`Invariant`](../Papers/OnRelativeCompleteReducibility/GL/Flags/Invariant.lean) | Recovering the weight flag from elementary transvections |
+| [`Opposition`](../Papers/OnRelativeCompleteReducibility/GL/Flags/Opposition.lean) | Flag opposition and the common-Levi criterion |
+| [`PairedCoordinates`](../Papers/OnRelativeCompleteReducibility/GL/Flags/PairedCoordinates.lean) | Rational coordinates for a pair of parabolics, including opposition |
+| [`Profiles`](../Papers/OnRelativeCompleteReducibility/GL/Flags/Profiles.lean) | Recovering the simultaneous eigenvalues from a block centraliser |
+| [`SingleSteps`](../Papers/OnRelativeCompleteReducibility/GL/Flags/SingleSteps.lean) | Single steps, Corollaries 4.1 and 4.2 |
+| [`SubspaceTest`](../Papers/OnRelativeCompleteReducibility/GL/Flags/SubspaceTest.lean) | The complement test, its scope and its obstruction |
+| [`TorusFlag`](../Papers/OnRelativeCompleteReducibility/GL/Flags/TorusFlag.lean) | Corollary 1.5, including the simultaneous eigenspace criterion |
+
+## `Papers.OnRelativeCompleteReducibility.GL.GroundField`
+
+| Module | Contents |
+|---|---|
+| [`DefinedFlags`](../Papers/OnRelativeCompleteReducibility/GL/GroundField/DefinedFlags.lean) | Rationality of a GL parabolic is rationality of its flag |
+| [`GroundFamily`](../Papers/OnRelativeCompleteReducibility/GL/GroundField/GroundFamily.lean) | Relative parabolics in the split model |
+| [`GroundFlags`](../Papers/OnRelativeCompleteReducibility/GL/GroundField/GroundFlags.lean) | Flag stabilisers, base extension and arbitrary ground fields |
+| [`GroundMinimal`](../Papers/OnRelativeCompleteReducibility/GL/GroundField/GroundMinimal.lean) | The minimal nonempty ground-field flags |
+| [`GroundRealization`](../Papers/OnRelativeCompleteReducibility/GL/GroundField/GroundRealization.lean) | Realising a flag over F inside the acting subgroup |
+| [`GroundTest`](../Papers/OnRelativeCompleteReducibility/GL/GroundField/GroundTest.lean) | The flag criterion over F with a geometric acting subgroup |
+| [`RationalModel`](../Papers/OnRelativeCompleteReducibility/GL/GroundField/RationalModel.lean) | The split F-model of GL, in geometric coordinates |
+| [`ScalarFlags`](../Papers/OnRelativeCompleteReducibility/GL/GroundField/ScalarFlags.lean) | Scalar extension of GL cocharacters and weight flags |
+| [`ScalarPoints`](../Papers/OnRelativeCompleteReducibility/GL/GroundField/ScalarPoints.lean) | Extension of invertible matrices and the action on subspaces |
+
+## `Papers.OnRelativeCompleteReducibility.GL.Levis`
+
+| Module | Contents |
+|---|---|
+| [`BlockEquiv`](../Papers/OnRelativeCompleteReducibility/GL/Levis/BlockEquiv.lean) | The full block subgroup as a product of general linear groups |
+| [`BlockInvariant`](../Papers/OnRelativeCompleteReducibility/GL/Levis/BlockInvariant.lean) | Exact invariant-subspace test for the full block subgroup |
+| [`BlockOrbit`](../Papers/OnRelativeCompleteReducibility/GL/Levis/BlockOrbit.lean) | The nonzero orbit in a single summand of a block subgroup |
+| [`ExceptionalShear`](../Papers/OnRelativeCompleteReducibility/GL/Levis/ExceptionalShear.lean) | Two isolated weights over a field with one unit |
+| [`FlagRadical`](../Papers/OnRelativeCompleteReducibility/GL/Levis/FlagRadical.lean) | Reading the dynamic unipotent subgroup from the point flag |
+| [`IsolatedWeights`](../Papers/OnRelativeCompleteReducibility/GL/Levis/IsolatedWeights.lean) | The obstruction to uniqueness of invariant complements in a Levi |
+| [`LeviCriterion`](../Papers/OnRelativeCompleteReducibility/GL/Levis/LeviCriterion.lean) | Opposites of two-step flags and the criterion for a Levi |
+| [`LeviTransport`](../Papers/OnRelativeCompleteReducibility/GL/Levis/LeviTransport.lean) | Transport the uniqueness test back from weight coordinates |
+| [`QuotientReductive`](../Papers/OnRelativeCompleteReducibility/GL/Levis/QuotientReductive.lean) | Reductivity from an irreducible quotient faithful on geometric points |
+| [`StableCuts`](../Papers/OnRelativeCompleteReducibility/GL/Levis/StableCuts.lean) | Invariant complements and complete reducibility in GL over any field |
+| [`StableOpposite`](../Papers/OnRelativeCompleteReducibility/GL/Levis/StableOpposite.lean) | The unique complementary flag stabilised by an ambient Levi |
+| [`TwoStepPair`](../Papers/OnRelativeCompleteReducibility/GL/Levis/TwoStepPair.lean) | The three blocks of two complementary two-step flags |
+| [`TwoStepProduct`](../Papers/OnRelativeCompleteReducibility/GL/Levis/TwoStepProduct.lean) | The group of a splitting of a two-step flag |
+| [`UniqueLevi`](../Papers/OnRelativeCompleteReducibility/GL/Levis/UniqueLevi.lean) | Sharp uniqueness criterion for Levi-stable opposite flags |
+| [`UniqueOpposite`](../Papers/OnRelativeCompleteReducibility/GL/Levis/UniqueOpposite.lean) | Uniqueness of an invariant opposite is a separate condition at each cut |
+
+## `Papers.OnRelativeCompleteReducibility.GL.Summands`
+
+| Module | Contents |
+|---|---|
+| [`BlockAction`](../Papers/OnRelativeCompleteReducibility/GL/Summands/BlockAction.lean) | Cocharacters supported on one summand |
+| [`BlockAssembly`](../Papers/OnRelativeCompleteReducibility/GL/Summands/BlockAssembly.lean) | Assembling point actions and parabolic membership on direct sums |
+| [`BlockProduct`](../Papers/OnRelativeCompleteReducibility/GL/Summands/BlockProduct.lean) | Corollary 4.8, including zero blocks and arbitrary index sets |
+| [`BlockProjection`](../Papers/OnRelativeCompleteReducibility/GL/Summands/BlockProjection.lean) | Restricting a cocharacter to one invariant summand |
+| [`CentralFactor`](../Papers/OnRelativeCompleteReducibility/GL/Summands/CentralFactor.lean) | Descent to a commuting factor of the acting group |
+| [`IndependentBlocks`](../Papers/OnRelativeCompleteReducibility/GL/Summands/IndependentBlocks.lean) | Independent acting factors on a direct sum |
+| [`PowerBasis`](../Papers/OnRelativeCompleteReducibility/GL/Summands/PowerBasis.lean) | Realising cocharacters from point actions on a spanning set |
+| [`Scaling`](../Papers/OnRelativeCompleteReducibility/GL/Summands/Scaling.lean) | Scaling either side of a prescribed splitting |
+| [`Summand`](../Papers/OnRelativeCompleteReducibility/GL/Summands/Summand.lean) | The flags of GL(U) embedded via a fixed complement, Lemma 4.5 |
+| [`WeightFiltration`](../Papers/OnRelativeCompleteReducibility/GL/Summands/WeightFiltration.lean) | The intrinsic filtration on the natural representation |
+
+## `Papers.OnRelativeCompleteReducibility.GL.Weights`
+
+| Module | Contents |
+|---|---|
+| [`CharacterRows`](../Papers/OnRelativeCompleteReducibility/GL/Weights/CharacterRows.lean) | Reading relations on diagonal cocharacters from character rows |
+| [`Diagonal`](../Papers/OnRelativeCompleteReducibility/GL/Weights/Diagonal.lean) | Diagonal cocharacters and monomial matrices |
+| [`DiagonalLevi`](../Papers/OnRelativeCompleteReducibility/GL/Weights/DiagonalLevi.lean) | A diagonal torus inside a Levi fixes the representative itself |
+| [`FlagTransport`](../Papers/OnRelativeCompleteReducibility/GL/Weights/FlagTransport.lean) | Moving allowed and paired flags by the acting subgroup |
+| [`LeviTest`](../Papers/OnRelativeCompleteReducibility/GL/Weights/LeviTest.lean) | Testing irreducibility in a block Levi of GL |
+| [`RegularDiagonal`](../Papers/OnRelativeCompleteReducibility/GL/Weights/RegularDiagonal.lean) | Diagonalising a subgroup containing a regular diagonal cocharacter |
+| [`Support`](../Papers/OnRelativeCompleteReducibility/GL/Weights/Support.lean) | The support graph and the diagonal torus |
+| [`Unitriangular`](../Papers/OnRelativeCompleteReducibility/GL/Weights/Unitriangular.lean) | Transvections and unitriangular subgroups |
+| [`WeightCuts`](../Papers/OnRelativeCompleteReducibility/GL/Weights/WeightCuts.lean) | The strict adjacent drops of a diagonal cocharacter recover its flag |
+| [`WeightOrder`](../Papers/OnRelativeCompleteReducibility/GL/Weights/WeightOrder.lean) | Comparing GL parabolics given by weights |
+
+## `Papers.OnRelativeCompleteReducibility.Opposition`
+
+| Module | Contents |
+|---|---|
+| [`Basic`](../Papers/OnRelativeCompleteReducibility/Opposition/Basic.lean) | Relative parabolics and cocharacter partners |
+| [`CommonLevi`](../Papers/OnRelativeCompleteReducibility/Opposition/CommonLevi.lean) | Opposition with a prescribed common Levi |
+| [`Intersection`](../Papers/OnRelativeCompleteReducibility/Opposition/Intersection.lean) | The relative test by ambient Levi intersections |
+| [`LeastOpposite`](../Papers/OnRelativeCompleteReducibility/Opposition/LeastOpposite.lean) | The least parabolic giving a prescribed Levi intersection |
+| [`LeviMeets`](../Papers/OnRelativeCompleteReducibility/Opposition/LeviMeets.lean) | Combining Levi witnesses and Theorem 1.4 |
+| [`Meets`](../Papers/OnRelativeCompleteReducibility/Opposition/Meets.lean) | Intersections of relative overgroups |
+| [`MinimalOpposition`](../Papers/OnRelativeCompleteReducibility/Opposition/MinimalOpposition.lean) | A single minimal opposition test |
+| [`OppositionByRadicals`](../Papers/OnRelativeCompleteReducibility/Opposition/OppositionByRadicals.lean) | Testing an ambient R-Levi intersection by unipotent radicals |
+| [`Overgroups`](../Papers/OnRelativeCompleteReducibility/Opposition/Overgroups.lean) | Relative overgroups and maximality under opposition |
+| [`ReductiveIntersection`](../Papers/OnRelativeCompleteReducibility/Opposition/ReductiveIntersection.lean) | Fitting a reductive intersection into a Levi |
+
+## `Papers.OnRelativeCompleteReducibility.Opposition.Incidence`
+
+| Module | Contents |
+|---|---|
+| [`CommutingOpposite`](../Papers/OnRelativeCompleteReducibility/Opposition/Incidence/CommutingOpposite.lean) | Commuting representatives across an opposite |
+| [`FamilyConjugator`](../Papers/OnRelativeCompleteReducibility/Opposition/Incidence/FamilyConjugator.lean) | A single conjugator for all containing Levis |
+| [`SimultaneousLevis`](../Papers/OnRelativeCompleteReducibility/Opposition/Incidence/SimultaneousLevis.lean) | Simultaneous Levi witnesses for a commuting family |
+| [`TorusIncidence`](../Papers/OnRelativeCompleteReducibility/Opposition/Incidence/TorusIncidence.lean) | Maximal tori in intersections over a relatively CR subgroup |
+| [`TorusRadical`](../Papers/OnRelativeCompleteReducibility/Opposition/Incidence/TorusRadical.lean) | Parabolics and the unipotent radical |
+| [`UniversalTorus`](../Papers/OnRelativeCompleteReducibility/Opposition/Incidence/UniversalTorus.lean) | Which allowed parabolics share a maximal torus with every other one? |
+
+## `Papers.OnRelativeCompleteReducibility.Parabolics`
+
+| Module | Contents |
+|---|---|
+| [`Centralizer`](../Papers/OnRelativeCompleteReducibility/Parabolics/Centralizer.lean) | Relative irreducibility and centralizers |
+| [`Chains`](../Papers/OnRelativeCompleteReducibility/Parabolics/Chains.lean) | The ascending chain condition for R-parabolics |
+| [`Compatibility`](../Papers/OnRelativeCompleteReducibility/Parabolics/Compatibility.lean) | Intersections with arbitrary closed acting subgroup |
+| [`ComponentExtension`](../Papers/OnRelativeCompleteReducibility/Parabolics/ComponentExtension.lean) | Enlargements which agree on the identity component |
+| [`Image`](../Papers/OnRelativeCompleteReducibility/Parabolics/Image.lean) | Parabolics and images |
+| [`InsideSubgroup`](../Papers/OnRelativeCompleteReducibility/Parabolics/InsideSubgroup.lean) | Relative irreducibility inside a closed subgroup |
+| [`IntrinsicParabolics`](../Papers/OnRelativeCompleteReducibility/Parabolics/IntrinsicParabolics.lean) | Intrinsic parabolics from ambient relative parabolics |
+| [`JointWeights`](../Papers/OnRelativeCompleteReducibility/Parabolics/JointWeights.lean) | Simultaneous weights for conjugation on the coordinate algebra |
+| [`LeviInterval`](../Papers/OnRelativeCompleteReducibility/Parabolics/LeviInterval.lean) | Relative parabolics below P(c) |
+| [`LeviTransfer`](../Papers/OnRelativeCompleteReducibility/Parabolics/LeviTransfer.lean) | Relative Levi conjugacy for arbitrary closed acting subgroups |
+| [`MinimalParabolic`](../Papers/OnRelativeCompleteReducibility/Parabolics/MinimalParabolic.lean) | Minimal allowed parabolics over H |
+| [`Reconstruction`](../Papers/OnRelativeCompleteReducibility/Parabolics/Reconstruction.lean) | Reconstruction in connected and disconnected reductive groups |
+| [`Restriction`](../Papers/OnRelativeCompleteReducibility/Parabolics/Restriction.lean) | Restriction of parabolics, Levis and their unipotent subgroups |
+| [`Splitting`](../Papers/OnRelativeCompleteReducibility/Parabolics/Splitting.lean) | Splitting an allowed parabolic using two weights |
+| [`Sums`](../Papers/OnRelativeCompleteReducibility/Parabolics/Sums.lean) | Positive combinations of commuting cocharacters |
+| [`UnipotentOrder`](../Papers/OnRelativeCompleteReducibility/Parabolics/UnipotentOrder.lean) | Reversing inclusions of R-parabolics |
+| [`WholeGroup`](../Papers/OnRelativeCompleteReducibility/Parabolics/WholeGroup.lean) | Detecting the whole parabolic on points |
+
+## `Papers.OnRelativeCompleteReducibility.Parabolics.Cells`
+
+| Module | Contents |
+|---|---|
+| [`CellQuotient`](../Papers/OnRelativeCompleteReducibility/Parabolics/Cells/CellQuotient.lean) | The open cell under a quotient with connected unipotent kernel |
+| [`CompatibleCells`](../Papers/OnRelativeCompleteReducibility/Parabolics/Cells/CompatibleCells.lean) | Keeping a conjugator in another parabolic |
+
+## `Papers.OnRelativeCompleteReducibility.Parabolics.Levis`
+
+| Module | Contents |
+|---|---|
+| [`ConjugateLimits`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/ConjugateLimits.lean) | Simultaneous conjugacy of two limit homomorphisms |
+| [`ImageCriterion`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/ImageCriterion.lean) | A single minimal limit detects relative complete reducibility |
+| [`LeviImage`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/LeviImage.lean) | The image of a subgroup under Levi projection |
+| [`LeviImageInterval`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/LeviImageInterval.lean) | The interval of subgroups between U(c) and P(c) |
+| [`LeviIntersections`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/LeviIntersections.lean) | Relative complete reducibility of intersections |
+| [`LeviReduction`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/LeviReduction.lean) | Relative irreducibility in a Levi and Theorem 1.2 |
+| [`LeviRetractions`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/LeviRetractions.lean) | Comparing retractions attached to commuting cocharacters |
+| [`LeviWitness`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/LeviWitness.lean) | A local test for an allowed Levi witness |
+| [`LimitOn`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/LimitOn.lean) | Restricting the limit map to H and its kernel |
+| [`MinimalLevi`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/MinimalLevi.lean) | Reduction to a minimal allowed Levi |
+| [`MinimalLimits`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/MinimalLimits.lean) | Uniqueness of the relative projection from minimal parabolics |
+| [`MinimalPairs`](../Papers/OnRelativeCompleteReducibility/Parabolics/Levis/MinimalPairs.lean) | Opposite minimal pairs and the maximal criterion |
+
+## `Papers.OnRelativeCompleteReducibility.Parabolics.Maximal`
+
+| Module | Contents |
+|---|---|
+| [`MaximalObstruction`](../Papers/OnRelativeCompleteReducibility/Parabolics/Maximal/MaximalObstruction.lean) | When does the ordinary maximal test work? |
+| [`ParabolicFaces`](../Papers/OnRelativeCompleteReducibility/Parabolics/Maximal/ParabolicFaces.lean) | A point separating a maximal parabolic from an upper interval |
+
+## `Papers.OnRelativeCompleteReducibility.Parabolics.Products`
+
+| Module | Contents |
+|---|---|
+| [`AffineProductDynamics`](../Papers/OnRelativeCompleteReducibility/Parabolics/Products/AffineProductDynamics.lean) | Cocharacters, parabolics and Levi subgroups of an affine product |
+| [`DirectProduct`](../Papers/OnRelativeCompleteReducibility/Parabolics/Products/DirectProduct.lean) | Corollary 4.7 over a commutative ring |
+| [`ProductFactors`](../Papers/OnRelativeCompleteReducibility/Parabolics/Products/ProductFactors.lean) | Compatible direct factors of the acting subgroup |
+| [`ProductParabolics`](../Papers/OnRelativeCompleteReducibility/Parabolics/Products/ProductParabolics.lean) | Parabolics and Levi subgroups of an internal direct product |
+| [`ProductProjections`](../Papers/OnRelativeCompleteReducibility/Parabolics/Products/ProductProjections.lean) | Internal products of group schemes and their cocharacters |
+
+## `Papers.OnRelativeCompleteReducibility.Parabolics.Tori`
+
+| Module | Contents |
+|---|---|
+| [`CentralizerIn`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/CentralizerIn.lean) | The centraliser of H in K |
+| [`ConjugateLevi`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/ConjugateLevi.lean) | Conjugating allowed representatives while fixing H |
+| [`FixedTorus`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/FixedTorus.lean) | Finite reconstruction in a specified torus |
+| [`MinimalTori`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/MinimalTori.lean) | A single minimal opposition test for arbitrary acting groups |
+| [`Reductive`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/Reductive.lean) | Reductivity of a torus subgroup |
+| [`Torus`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/Torus.lean) | Which Levis can be realised by cocharacters of K? |
+| [`TorusIntersections`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/TorusIntersections.lean) | Common tori and intersections of allowed parabolics |
+| [`TorusLevi`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/TorusLevi.lean) | Centralisers of maximal tori and minimal allowed Levis |
+| [`TorusRepresentatives`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/TorusRepresentatives.lean) | Choosing representatives in a specified maximal torus |
+
+## `Papers.OnRelativeCompleteReducibility.Parabolics.Units`
+
+| Module | Contents |
+|---|---|
+| [`UnitEvaluation`](../Papers/OnRelativeCompleteReducibility/Parabolics/Units/UnitEvaluation.lean) | Detecting centralizers by evaluating at units |
+| [`UnitLifting`](../Papers/OnRelativeCompleteReducibility/Parabolics/Units/UnitLifting.lean) | Lifting cocharacters by closed immersion |
+| [`UnitSeparation`](../Papers/OnRelativeCompleteReducibility/Parabolics/Units/UnitSeparation.lean) | Exactly when do unit values determine Laurent polynomials? |
+
+## `Papers.OnRelativeCompleteReducibility.Rationality`
+
+| Module | Contents |
+|---|---|
+| [`Arithmetic`](../Papers/OnRelativeCompleteReducibility/Rationality/Arithmetic.lean) | Arithmetic of rational cocharacters |
+| [`Below`](../Papers/OnRelativeCompleteReducibility/Rationality/Below.lean) | Rational parabolics inside a rational Levi |
+| [`Cell`](../Papers/OnRelativeCompleteReducibility/Rationality/Cell.lean) | Descent in the open cell |
+| [`Combinations`](../Papers/OnRelativeCompleteReducibility/Rationality/Combinations.lean) | Sum and supporting combinations in the rational family |
+| [`Conjugator`](../Papers/OnRelativeCompleteReducibility/Rationality/Conjugator.lean) | Rationality of unipotent conjugators |
+| [`Difference`](../Papers/OnRelativeCompleteReducibility/Rationality/Difference.lean) | The difference of two extensions of a conjugator |
+| [`Family`](../Papers/OnRelativeCompleteReducibility/Rationality/Family.lean) | Rational relative complete reducibility |
+| [`Intervals`](../Papers/OnRelativeCompleteReducibility/Rationality/Intervals.lean) | Rational overgroups of opposite parabolics |
+| [`Levi`](../Papers/OnRelativeCompleteReducibility/Rationality/Levi.lean) | Rational Levi witnesses and nested parabolics |
+| [`Maximal`](../Papers/OnRelativeCompleteReducibility/Rationality/Maximal.lean) | Theorem 5.7 for rational cocharacters |
+| [`Meets`](../Papers/OnRelativeCompleteReducibility/Rationality/Meets.lean) | Simultaneous rational witnesses |
+| [`Minima`](../Papers/OnRelativeCompleteReducibility/Rationality/Minima.lean) | Minimal rational parabolics and Levis |
+| [`MinimalParabolic`](../Papers/OnRelativeCompleteReducibility/Rationality/MinimalParabolic.lean) | Irreducibility and minimal parabolics over F |
+| [`Opposition`](../Papers/OnRelativeCompleteReducibility/Rationality/Opposition.lean) | Rational opposition |
+| [`Points`](../Papers/OnRelativeCompleteReducibility/Rationality/Points.lean) | Descent and projection of rational points |
+| [`Reconstruction`](../Papers/OnRelativeCompleteReducibility/Rationality/Reconstruction.lean) | Reconstructing rational parabolics and testing complete reducibility |
+| [`Reduction`](../Papers/OnRelativeCompleteReducibility/Rationality/Reduction.lean) | Projecting rational complete reducibility to a Levi |
+| [`Theorems`](../Papers/OnRelativeCompleteReducibility/Rationality/Theorems.lean) | Proposition 5.5 and Theorem 5.6 |
+| [`Transfer`](../Papers/OnRelativeCompleteReducibility/Rationality/Transfer.lean) | Transferring one minimal rational witness |
+| [`Transport`](../Papers/OnRelativeCompleteReducibility/Rationality/Transport.lean) | Transport of a conjugation identity |
+
+## `Papers.OnRelativeCompleteReducibility.Rationality.Defined`
+
+| Module | Contents |
+|---|---|
+| [`Family`](../Papers/OnRelativeCompleteReducibility/Rationality/Defined/Family.lean) | The alternative family in Remark 5.8 |
+| [`Gluing`](../Papers/OnRelativeCompleteReducibility/Rationality/Defined/Gluing.lean) | Least rational enlargements and defined Levi witnesses |
+| [`Image`](../Papers/OnRelativeCompleteReducibility/Rationality/Defined/Image.lean) | Descent of a closed image |
+| [`Intervals`](../Papers/OnRelativeCompleteReducibility/Rationality/Defined/Intervals.lean) | Opposition on the family of defined overgroups |
+| [`Meets`](../Papers/OnRelativeCompleteReducibility/Rationality/Defined/Meets.lean) | Gluing rational witnesses above a defined parabolic |
+| [`Opposite`](../Papers/OnRelativeCompleteReducibility/Rationality/Defined/Opposite.lean) | A defined Levi determines a defined opposite |
+| [`Product`](../Papers/OnRelativeCompleteReducibility/Rationality/Defined/Product.lean) | A closed product of two defined subgroups is defined |
+| [`Theorems`](../Papers/OnRelativeCompleteReducibility/Rationality/Defined/Theorems.lean) | Remark 5.8 with two genuinely different families |
+
+## `Papers.OnRelativeCompleteReducibility.Rationality.Descent`
+
+| Module | Contents |
+|---|---|
+| [`Ascent`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/Ascent.lean) | Ascent over a ground field |
+| [`Compatibility`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/Compatibility.lean) | Commuting rational representatives |
+| [`Criterion`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/Criterion.lean) | Definition 5.1 and the rational cocharacter criterion |
+| [`CurveDescent`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/CurveDescent.lean) | Descent for subgroups generated by polynomial curves |
+| [`CurveModel`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/CurveModel.lean) | The canonical ground model of a group generated by polynomial curves |
+| [`Enlargement`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/Enlargement.lean) | Rational enlargement with the same unipotent radical |
+| [`EqualRadicals`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/EqualRadicals.lean) | Nested parabolics with the same unipotent radical |
+| [`Evaluation`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/Evaluation.lean) | Detecting a rational cocharacter from its values |
+| [`ExtendedIdeal`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/ExtendedIdeal.lean) | Base change of an affine subgroup in a different presentation |
+| [`ExtendedKernels`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/ExtendedKernels.lean) | Scalar extension of kernels and products of geometrically reduced algebras |
+| [`Filtration`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/Filtration.lean) | Filtrations over the ground field |
+| [`FiltrationAlignment`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/FiltrationAlignment.lean) | A common Levi for an orbit of filtrations |
+| [`FiltrationOrbit`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/FiltrationOrbit.lean) | The finite orbit of a relative cocharacter filtration |
+| [`FiltrationRestriction`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/FiltrationRestriction.lean) | Restriction of the regular weight filtration |
+| [`FiltrationSplitting`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/FiltrationSplitting.lean) | Splittings of one weight filtration |
+| [`GroundSubgroup`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/GroundSubgroup.lean) | Hopf ideals over the ground field |
+| [`Intersection`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/Intersection.lean) | Intersecting a rational subgroup with a parabolic or Levi |
+| [`LaurentDescent`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/LaurentDescent.lean) | Detecting rationality by evaluation of Laurent polynomials |
+| [`PolynomialFamilies`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/PolynomialFamilies.lean) | Defining ideals from polynomial parametrisations over a subfield |
+| [`PolynomialIndependence`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/PolynomialIndependence.lean) | Descent of equations in polynomial families |
+| [`RelativeFiltrationDescent`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/RelativeFiltrationDescent.lean) | Descent inside a prescribed subgroup |
+| [`Representatives`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/Representatives.lean) | Choosing a rational representative inside a subgroup |
+| [`ScalarQuotient`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/ScalarQuotient.lean) | Closed subgroups and scalar extension |
+| [`ScalarRestriction`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/ScalarRestriction.lean) | Rational cocharacters of an intersection in quotient coordinates |
+| [`StableConvolution`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/StableConvolution.lean) | Stability of the convolution under field automorphisms |
+| [`StableDescent`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/StableDescent.lean) | Automorphism-stable splittings in a rational subgroup |
+| [`StableRepresentative`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/StableRepresentative.lean) | Averaging a relative cocharacter |
+| [`SumDynamics`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/SumDynamics.lean) | Positive sums in possibly disconnected groups |
+| [`SumFiltrations`](../Papers/OnRelativeCompleteReducibility/Rationality/Descent/SumFiltrations.lean) | The filtration of a finite sum |
+
+## `Papers.OnRelativeCompleteReducibility.Rationality.Levis`
+
+| Module | Contents |
+|---|---|
+| [`Conjugacy`](../Papers/OnRelativeCompleteReducibility/Rationality/Levis/Conjugacy.lean) | Conjugation by a rational point of the acting subgroup |
+| [`FullLevi`](../Papers/OnRelativeCompleteReducibility/Rationality/Levis/FullLevi.lean) | A full Levi over the ground field |
+| [`Immersion`](../Papers/OnRelativeCompleteReducibility/Rationality/Levis/Immersion.lean) | Rational subgroups in scalar-extended quotients |
+| [`LeviFamily`](../Papers/OnRelativeCompleteReducibility/Rationality/Levis/LeviFamily.lean) | Relative complete reducibility and irreducibility in a rational Levi |
+| [`LeviImage`](../Papers/OnRelativeCompleteReducibility/Rationality/Levis/LeviImage.lean) | The semisimplification supplied by a minimal rational parabolic |
+| [`LeviModel`](../Papers/OnRelativeCompleteReducibility/Rationality/Levis/LeviModel.lean) | The Levi over the ground field |
+| [`LeviTests`](../Papers/OnRelativeCompleteReducibility/Rationality/Levis/LeviTests.lean) | From ambient tests to the actual rational Levi |
+| [`RepresentationTest`](../Papers/OnRelativeCompleteReducibility/Rationality/Levis/RepresentationTest.lean) | Rational representatives suffice for the minimal flag argument |
+| [`SubgroupTests`](../Papers/OnRelativeCompleteReducibility/Rationality/Levis/SubgroupTests.lean) | Subgroup tests in ambient coordinates over the ground field |
+
+## `Papers.OnRelativeCompleteReducibility.Schemes.Morphisms`
+
+| Module | Contents |
+|---|---|
+| [`AffineChange`](../Papers/OnRelativeCompleteReducibility/Schemes/Morphisms/AffineChange.lean) | Change of affine presentation on points, cocharacters and parabolics |
+| [`AffinePoints`](../Papers/OnRelativeCompleteReducibility/Schemes/Morphisms/AffinePoints.lean) | Point subgroups under a closed immersion of affine groups |
+| [`AffinePreimage`](../Papers/OnRelativeCompleteReducibility/Schemes/Morphisms/AffinePreimage.lean) | Scheme preimages along morphisms of affine groups |

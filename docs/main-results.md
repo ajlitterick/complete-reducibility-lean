@@ -245,6 +245,12 @@ Here `G` is connected reductive over an algebraically closed field `k`, `T` is a
   (`GL.isGCompletelyReducible_iff_isSemisimpleRepresentation`), over any field, with cocharacters
   defined over that field.
 
+### On relative complete reducibility
+
+The [paper index](on-relative-complete-reducibility.md) links the numbered statements
+to their Lean proofs, including the closed-orbit, maximal parabolic, flag and
+ground-field criteria. Use `import Papers.OnRelativeCompleteReducibility`.
+
 ### Relative complete reducibility in split G₂
 
 In Theorem A.1 of *On relative complete reducibility*, for two singular lines or two
