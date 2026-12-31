@@ -31,17 +31,30 @@ def E₀ : Ent1 := tab1[0]'(by decide)
 /-- The second entry. -/
 def E₁ : Ent1 := tab1[1]'(by decide)
 
-theorem check1_00 : run 6 (stp 0 (st0 (rowsOf E₀.S [E₀.k]))) (fun ts m => tst E₀.S [E₀.k] (leaf1 E₀) (0 :: ts) m) = true := by decide +kernel
+-- Give the kernel one branch of the second coefficient at a time.
+theorem check1_00 : run 6 (stp 0 (st0 (rowsOf E₀.S [E₀.k]))) (fun ts m => tst E₀.S [E₀.k] (leaf1 E₀) (0 :: ts) m) = true := by
+  rw [run, Bool.and_eq_true, Bool.and_eq_true]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-theorem check1_01 : run 6 (stp 1 (st0 (rowsOf E₀.S [E₀.k]))) (fun ts m => tst E₀.S [E₀.k] (leaf1 E₀) (1 :: ts) m) = true := by decide +kernel
+theorem check1_01 : run 6 (stp 1 (st0 (rowsOf E₀.S [E₀.k]))) (fun ts m => tst E₀.S [E₀.k] (leaf1 E₀) (1 :: ts) m) = true := by
+  rw [run, Bool.and_eq_true, Bool.and_eq_true]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-theorem check1_02 : run 6 (stp 2 (st0 (rowsOf E₀.S [E₀.k]))) (fun ts m => tst E₀.S [E₀.k] (leaf1 E₀) (2 :: ts) m) = true := by decide +kernel
+theorem check1_02 : run 6 (stp 2 (st0 (rowsOf E₀.S [E₀.k]))) (fun ts m => tst E₀.S [E₀.k] (leaf1 E₀) (2 :: ts) m) = true := by
+  rw [run, Bool.and_eq_true, Bool.and_eq_true]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-theorem check1_10 : run 6 (stp 0 (st0 (rowsOf E₁.S [E₁.k]))) (fun ts m => tst E₁.S [E₁.k] (leaf1 E₁) (0 :: ts) m) = true := by decide +kernel
+theorem check1_10 : run 6 (stp 0 (st0 (rowsOf E₁.S [E₁.k]))) (fun ts m => tst E₁.S [E₁.k] (leaf1 E₁) (0 :: ts) m) = true := by
+  rw [run, Bool.and_eq_true, Bool.and_eq_true]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-theorem check1_11 : run 6 (stp 1 (st0 (rowsOf E₁.S [E₁.k]))) (fun ts m => tst E₁.S [E₁.k] (leaf1 E₁) (1 :: ts) m) = true := by decide +kernel
+theorem check1_11 : run 6 (stp 1 (st0 (rowsOf E₁.S [E₁.k]))) (fun ts m => tst E₁.S [E₁.k] (leaf1 E₁) (1 :: ts) m) = true := by
+  rw [run, Bool.and_eq_true, Bool.and_eq_true]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-theorem check1_12 : run 6 (stp 2 (st0 (rowsOf E₁.S [E₁.k]))) (fun ts m => tst E₁.S [E₁.k] (leaf1 E₁) (2 :: ts) m) = true := by decide +kernel
+theorem check1_12 : run 6 (stp 2 (st0 (rowsOf E₁.S [E₁.k]))) (fun ts m => tst E₁.S [E₁.k] (leaf1 E₁) (2 :: ts) m) = true := by
+  rw [run, Bool.and_eq_true, Bool.and_eq_true]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- The first list is complete. -/
 theorem check1 : tab1.all (fun E => full' E.S [E.k] (leaf1 E)) = true := by

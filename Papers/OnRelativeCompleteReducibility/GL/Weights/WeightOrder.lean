@@ -1,3 +1,4 @@
+import AlgGroups.Structure.Classical.TransvectionFlags
 import Papers.OnRelativeCompleteReducibility.Parabolics.Tori.TorusRepresentatives
 import Papers.OnRelativeCompleteReducibility.GL.Weights.Diagonal
 import Mathlib.LinearAlgebra.Matrix.ElementaryRowOperations
@@ -96,23 +97,6 @@ theorem GL.dynamicParabolicIdeal_le_wtTorusIdeal {n : Type} [Fintype n] [Decidab
 
 end Representatives
 
-/-- At any algebra-valued point of the multiplicative group, a weight
-cocharacter is diagonal, including over finite base fields. -/
-theorem GL.matrix_cocharOfWeights {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
-    {n : Type} [Fintype n] [DecidableEq n] (f : GmHopf R →ₐ[R] S) (w : n → ℤ) :
-    (GLHopf.pointsEquiv R S n (WithConv.toConv (f.comp (cocharAlg R (GL.cocharOfWeights R w))))).val =
-      Matrix.diagonal fun i => f (LaurentPolynomial.T (w i)) := by
-  have he : cocharAlg R (GL.cocharOfWeights R w) = (GLHopf.cocharBialgHom R w).toAlgHom := by
-    apply WithConv.toConv_injective
-    apply (Spec.mapMulEquiv (R := R) (S := GLHopf R n) (T := GmHopf R)).injective
-    rw [mapMulEquiv_cocharAlg]
-    rfl
-  rw [he]
-  ext i j
-  change f (GLHopf.cocharBialgHom R w (glX R n i j)) = _
-  rw [GLHopf.cocharBialgHom_glX]
-  by_cases h : i = j <;> simp [h]
-
 /-- Two diagonal cocharacters commute over the universal pair of
 points. This needs no assumption on the units of the base ring. -/
 theorem GL.cocharOfWeights_killsLevi {R : Type u} [CommRing R]
@@ -143,24 +127,6 @@ namespace «GL»
 section Order
 
 variable {R : Type u} [CommRing R] {n : Type} [Fintype n] [DecidableEq n]
-
-/-- An elementary matrix detects the order of its two weights. -/
-theorem transvection_mem_parabolic_iff (w : n → ℤ) {i j : n} (hij : i ≠ j) {a : R} (ha : a ≠ 0) :
-    ofMatrix R (Matrix.GeneralLinearGroup.transvection i j hij a) ∈
-      dynamicParabolic R (GLHopf R n) (cocharOfWeights R w) ↔ w j ≤ w i := by
-  rw [mem_dynamicParabolic_cocharOfWeights_iff]
-  constructor
-  · intro h
-    by_contra! hl
-    have hz : Matrix.transvection i j a i j = 0 := h i j hl
-    simp [Matrix.transvection, Matrix.one_apply_ne hij, ha] at hz
-  · intro h x y hxy
-    change Matrix.transvection i j a x y = 0
-    rw [Matrix.transvection, Matrix.add_apply, Matrix.one_apply_ne (ne_of_apply_ne _ hxy.ne),
-      zero_add, Matrix.single_apply]
-    split
-    · grind
-    · rfl
 
 /-- The analogous Levi test detects equality of the two weights. -/
 theorem transvection_mem_levi_iff (w : n → ℤ) {i j : n} (hij : i ≠ j) {a : R} (ha : a ≠ 0) :

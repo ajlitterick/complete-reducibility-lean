@@ -263,22 +263,6 @@ section D
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
-lemma orthWeightsD_injective (n : ℕ) : Function.Injective (orthWeightsD n) := by
-  intro a b h
-  rcases a with i | i <;> rcases b with j | j
-  · have := congrFun h i
-    simp [ClassicalRoots.eps, Pi.single_apply] at this
-    simp [this]
-  · have := congrFun h i
-    simp [ClassicalRoots.eps, Pi.single_apply] at this
-    split_ifs at this; simp_all
-  · have := congrFun h i
-    simp [ClassicalRoots.eps, Pi.single_apply] at this
-    split_ifs at this
-  · have := congrFun h i
-    simp [ClassicalRoots.eps, Pi.single_apply] at this
-    simp [this]
-
 variable {n : ℕ} {W : Submodule k ((Fin n ⊕ Fin n) → k)}
 
 lemma stepD (hW : SOStable (qD (Fin n) k) W) {a b : Fin n ⊕ Fin n} (hab : a ≠ b)

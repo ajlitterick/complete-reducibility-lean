@@ -3,6 +3,9 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import Mathlib.LinearAlgebra.Matrix.Integer
+import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+import Mathlib.RingTheory.TotallySplit
 import ReductiveReps.Existence.ChevalleyAlgebra
 import ReductiveReps.Existence.DiagonalTorus
 import AlgGroups.Structure.MatrixGroup.RootDatumOfModel

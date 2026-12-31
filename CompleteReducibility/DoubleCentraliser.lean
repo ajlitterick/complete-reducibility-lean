@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Subgroups.ClosedPoints
 import AlgGroups.Structure.Isogeny.Cocharacters
 import CompleteReducibility.CitedResults
 import CompleteReducibility.ReductivePair
@@ -43,28 +44,6 @@ variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
 /-! ### Centralisers are closed, and their identity components have finite index -/
 
 section Closed
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-/-- The `k`-points of the closed subgroup `C_G(S)` are the centraliser of `S` in `G(k)`. -/
-theorem killSubgroup_centraliserSetIdeal (S : Set (WithConv (A →ₐ[k] k))) :
-    killSubgroup (k := k) (centraliserSetIdeal k A S) = Subgroup.centralizer S := by
-  ext g
-  rw [mem_killSubgroup_iff]
-  exact killsIdeal_centraliserSetIdeal_kPoints_iff k A S g
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-/-- A point of `B = A ⧸ I` kills `J ≤ B` iff its image in `G(k)` kills the preimage of `J`. -/
-lemma killsIdeal_comap_mk_iff_pull (I : Ideal A) [I.IsHopfIdeal k] (J : Ideal (A ⧸ I))
-    (x : WithConv ((A ⧸ I) →ₐ[k] k)) :
-    KillsIdeal k A (J.comap (Ideal.Quotient.mk I))
-        (kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) I) x) ↔
-      KillsIdeal k (A ⧸ I) J x := by
-  constructor
-  · intro h b hb
-    obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective b
-    exact h a hb
-  · intro h a ha
-    exact h _ ha
 
 /-- `[C_G(S) : C_G(S)°]` (on `k`-points) is the index of `B°(k)` in `B(k)` for the coordinate ring
 `B = A ⧸ I(C_G(S))` of `C_G(S)`. -/
@@ -168,16 +147,6 @@ end DoubleCentraliser
 /-! ### The identity component -/
 
 section IdentityComponent
-
-/-- `G°(k)` has finite index in `G(k)`. -/
-theorem index_killSubgroup_identityComponentIdeal_ne_zero :
-    (killSubgroup (k := k) (identityComponentIdeal k A)).index ≠ 0 := by
-  have hfin := finite_quotient_identityComponent k A
-  have he : killSubgroup (k := k) (identityComponentIdeal k A) =
-      ((identityComponent k A).pointsSubgroup (baseSpec k)).comap
-        (affinePointsEquiv (R := k) (A := A) (T := k)).toMonoidHom := rfl
-  rw [he, Subgroup.index_comap_of_surjective _ (affinePointsEquiv (R := k) (A := A) (T := k)).surjective]
-  exact Subgroup.index_ne_zero_of_finite
 
 end IdentityComponent
 

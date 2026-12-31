@@ -833,7 +833,9 @@ def leaf2 (E : Ent2) (ts vs : List ℕ) : Bool :=
 /-- The test for three simple roots. -/
 def leaf3 (S : List Bool) (k : List ℕ) (ts vs : List ℕ) : Bool := (progB vs).all fun b => list3.any fun y => y.1 == S && (y.2.1 == k && (y.2.2.1 == ts && y.2.2.2 == b))
 
-theorem check3 : tab3.all (fun E => full E.1 E.2 (leaf3 E.1 E.2)) = true := by decide +kernel
+theorem check3 : tab3.all (fun E => full E.1 E.2 (leaf3 E.1 E.2)) = true := by
+  rw [← List.take_append_drop 6 tab3, List.all_append, Bool.and_eq_true]
+  constructor <;> as_aux_lemma => decide +kernel
 
 /-! ### The certificates -/
 
@@ -885,13 +887,27 @@ def tab0 : List (List Bool × List ℕ) := [([true, false, false, false, false, 
 /-- All pairs. -/
 def tabs : List (List Bool × List ℕ) := tab0 ++ (tab1.map (fun E => (E.S, [E.k])) ++ (tab2.map (fun E => (E.S, [E.k₀, E.k₁])) ++ tab3))
 
-theorem cand_check : ∀ l ∈ posE8, ∀ m ∈ posE8, leL l m = true → l.sum + 9 ≤ m.sum → ∀ S ∈ subs l m, (key S l).sum ≠ 0 → (S, key S l) ∈ tabs := by decide +kernel
+-- Use separate proof terms for disjoint blocks of roots and level data.
+private theorem forall_mem_blocks {α : Type} {L : List α} {P : α → Prop} (n : ℕ)
+    (h : ∀ x ∈ L.take n, P x) (h' : ∀ x ∈ L.drop n, P x) : ∀ x ∈ L, P x := by
+  rw [← List.take_append_drop n L, List.forall_mem_append]
+  exact ⟨h, h'⟩
+
+theorem cand_check : ∀ l ∈ posE8, ∀ m ∈ posE8, leL l m = true → l.sum + 9 ≤ m.sum → ∀ S ∈ subs l m, (key S l).sum ≠ 0 → (S, key S l) ∈ tabs := by
+  refine forall_mem_blocks 60 ?_ ?_ <;> refine forall_mem_blocks 30 ?_ ?_ <;>
+    as_aux_lemma => decide +kernel
 
 /-- One simple root, and a large difference of heights. -/
-theorem tab0_check : ∀ E ∈ tab0, ∀ l ∈ posE8, key E.1 l = E.2 → ∀ m ∈ posE8, key E.1 m = E.2 → leL l m = true → m.sum < l.sum + 20 := by decide +kernel
+theorem tab0_check : ∀ E ∈ tab0, ∀ l ∈ posE8, key E.1 l = E.2 → ∀ m ∈ posE8, key E.1 m = E.2 → leL l m = true → m.sum < l.sum + 20 := by
+  -- Check each choice of a simple root and coefficient separately.
+  simp only [tab0, List.forall_mem_cons]
+  repeat' apply And.intro
+  all_goals as_aux_lemma => decide +kernel
 
 theorem level_check : ∀ E ∈ tab2, (E.k₀ ≠ 0 → ∀ s : Fin 8, E.s₀.getD s 0 = ((Z8.filter fun l : List ℤ => l.getD E.c₀ 0 = (E.k₀ : ℤ)).map (·.getD s 0)).sum) ∧
-    (E.k₁ ≠ 0 → ∀ s : Fin 8, E.s₁.getD s 0 = ((Z8.filter fun l : List ℤ => l.getD E.c₁ 0 = (E.k₁ : ℤ)).map (·.getD s 0)).sum) := by decide +kernel
+    (E.k₁ ≠ 0 → ∀ s : Fin 8, E.s₁.getD s 0 = ((Z8.filter fun l : List ℤ => l.getD E.c₁ 0 = (E.k₁ : ℤ)).map (·.getD s 0)).sum) := by
+  refine forall_mem_blocks 18 ?_ ?_ <;> refine forall_mem_blocks 9 ?_ ?_ <;>
+    as_aux_lemma => decide +kernel
 
 end Eleven
 end SerreA1

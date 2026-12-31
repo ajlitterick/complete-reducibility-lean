@@ -164,6 +164,23 @@ lemma ne_zero_of_mem_PhiD {v : Fin n → ℤ} (h : v ∈ PhiD n) : v ≠ 0 := by
   have := congrFun h0 i
   rcases hs with rfl | rfl <;> simp [eps, hij.symm] at this
 
+/-- The weights of the natural even-dimensional orthogonal representation are distinct. -/
+lemma orthWeightsD_injective (n : ℕ) : Function.Injective (orthWeightsD n) := by
+  intro a b h
+  rcases a with i | i <;> rcases b with j | j
+  · have := congrFun h i
+    simp [ClassicalRoots.eps, Pi.single_apply] at this
+    simp [this]
+  · have := congrFun h i
+    simp [ClassicalRoots.eps, Pi.single_apply] at this
+    split_ifs at this; simp_all
+  · have := congrFun h i
+    simp [ClassicalRoots.eps, Pi.single_apply] at this
+    split_ifs at this
+  · have := congrFun h i
+    simp [ClassicalRoots.eps, Pi.single_apply] at this
+    simp [this]
+
 /-- Differences of weights `w_a - w_b` with `a ≠ b`, `a ≠ b'` are long roots. -/
 lemma orthWeightsD_sub_mem_PhiD {a b : Fin n ⊕ Fin n}
     (hne : orthWeightsD n a ≠ orthWeightsD n b) (hs : a ≠ b.swap) :

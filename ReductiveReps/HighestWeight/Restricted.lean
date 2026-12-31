@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Kempf.RationalOperations
 import ReductiveReps.HighestWeight.Basic
 
 /-!
@@ -169,13 +170,6 @@ theorem infAlg_cyclic [FiniteDimensional k V] (hρ : IsRational ρ) (hs : NoSub 
         rw [h1]; exact zero_mem _
   have h1 : U = ⊤ := (hs U hst).resolve_left fun h0 => hv0 (by rwa [h0, Submodule.mem_bot] at hvU)
   exact (hU w).1 (h1 ▸ trivial)
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
-/-- The space of linear maps is a rational module. -/
-theorem IsRational.linHom {W : Type*} [AddCommGroup W] [Module k W] [FiniteDimensional k V] [FiniteDimensional k W]
-    {σ : Representation k (WithConv (A →ₐ[k] k)) W} (hρ : IsRational ρ) (hσ : IsRational σ) : IsRational (ρ.linHom σ) :=
-  (hρ.dual.tprod hσ).of_surjective (dualTensorHom k V W) (dualTensorHomEquiv k V W).surjective
-    fun g v => LinearMap.congr_fun (Representation.dualTensorHom_comm ρ σ g) v
 
 /-- **An endomorphism which commutes with `infAlg` is a scalar**, for a simple module with restricted highest weight. -/
 theorem eq_smul_of_commute [FiniteDimensional k V] (hρ : IsRational ρ) (hs : NoSub ρ) {lam : CharLattice k I} (h : IsHighest b ρ lam)

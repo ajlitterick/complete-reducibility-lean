@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Dynamic.LimitPoints
 import AlgGroups.Structure.Transporter.Main
 import CompleteReducibility.GCR
 
@@ -35,75 +36,6 @@ namespace AlgebraicGeometry
 
 namespace GroupScheme
 
-
-/-! ### The limit map on `k`-points of `P_λ` -/
-
-section LimitConv
-
-variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
-  (c : Cocharacter k (Spec[k] A))
-
-/-- `P_λ(k)` in the `WithConv` model, mapped into the points model. -/
-noncomputable def parToDynamicParabolic : parSubgroup k k c →* dynamicParabolic k A c :=
-  ((Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom.comp
-    (parSubgroup k k c).subtype).codRestrict _
-    (fun g => (mem_dynamicParabolic_mapMulEquiv_iff k A c g.1).2 g.2)
-
-/-- The limit map `c_λ : P_λ(k) → L_λ(k)`, `x ↦ lim_{t→0} λ(t) x λ(t)⁻¹`, on `WithConv` points. -/
-noncomputable def limitMapPoints : parSubgroup k k c →* WithConv (A →ₐ[k] k) :=
-  (Spec.mapMulEquiv (R := k) (S := A) (T := k)).symm.toMonoidHom.comp
-    ((limitMap k A c).comp (parToDynamicParabolic c))
-
-lemma mapMulEquiv_limitMapPoints (g : parSubgroup k k c) :
-    Spec.mapMulEquiv (limitMapPoints c g) =
-      limitMap k A c ⟨Spec.mapMulEquiv g.1,
-        (mem_dynamicParabolic_mapMulEquiv_iff k A c g.1).2 g.2⟩ := by
-  simp only [limitMapPoints, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulEquiv.apply_symm_apply]
-  rfl
-
-/-- `c_λ(x)(a) = x(γ₀ a)`, with `γ₀` the weight-zero component for `λ`. -/
-lemma limitMapPoints_ofConv_apply (g : parSubgroup k k c) (a : A) :
-    (limitMapPoints c g).ofConv a = g.1.ofConv (dynCoeff k c 0 a) := by
-  obtain ⟨ℓ, hℓ, hlim⟩ := CommutingCocharacters.limitMap_mapMulEquiv k A c g.1 g.2
-  have h : limitMapPoints c g = ℓ := by
-    apply (Spec.mapMulEquiv (R := k) (S := A) (T := k)).injective
-    rw [mapMulEquiv_limitMapPoints, hlim]
-  rw [h, hℓ]
-
-lemma limitMapPoints_mem_leviSubgroup (g : parSubgroup k k c) :
-    limitMapPoints c g ∈ leviSubgroup k k c := by
-  rw [← mem_dynamicLevi_mapMulEquiv_iff, mapMulEquiv_limitMapPoints]
-  exact limitMap_mem_dynamicLevi k A c _
-
-/-- If `λ ∈ Y(H)` then `c_λ` maps `P_λ(k) ∩ H(k)` into `H(k)`. -/
-lemma killsIdeal_limitMapPoints (I_H : Ideal A) [I_H.IsHopfIdeal k] (hc : CocharFactorsThrough I_H c)
-    (g : parSubgroup k k c) (hg : KillsIdeal k A I_H g.1) :
-    KillsIdeal k A I_H (limitMapPoints c g) := fun a ha => by
-  change (limitMapPoints c g).ofConv a = 0
-  rw [limitMapPoints_ofConv_apply]
-  exact hg _ (dynStable_of_cocharFactorsThrough I_H hc 0 a ha)
-
-/-- `c_λ(X)`: the image of `X ∩ P_λ(k)` under the limit map. -/
-noncomputable def limitImage (X : Subgroup (WithConv (A →ₐ[k] k))) :
-    Subgroup (WithConv (A →ₐ[k] k)) :=
-  (X.subgroupOf (parSubgroup k k c)).map (limitMapPoints c)
-
-lemma mem_limitImage_iff {X : Subgroup (WithConv (A →ₐ[k] k))} (hX : X ≤ parSubgroup k k c)
-    (j : WithConv (A →ₐ[k] k)) :
-    j ∈ limitImage c X ↔ ∃ (x : WithConv (A →ₐ[k] k)) (hx : x ∈ X), limitMapPoints c ⟨x, hX hx⟩ = j := by
-  constructor
-  · rintro ⟨⟨x, hxP⟩, hx, rfl⟩
-    exact ⟨x, hx, rfl⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨x, hX hx⟩, hx, rfl⟩
-
-lemma limitImage_le_leviSubgroup (X : Subgroup (WithConv (A →ₐ[k] k))) :
-    limitImage c X ≤ leviSubgroup k k c := by
-  rintro _ ⟨g, -, rfl⟩
-  exact limitMapPoints_mem_leviSubgroup c g
-
-end LimitConv
 
 /-! ### Complete reducibility from unipotent conjugacy -/
 

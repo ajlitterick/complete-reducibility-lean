@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Subgroups.ClosedPoints
 import CompleteReducibility.NormalCentraliserCR
 import CompleteReducibility.SemidirectHopf
 
@@ -35,45 +36,6 @@ section Embedding
 
 variable {A D : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [CommRing D] [HopfAlgebra k D] [Algebra.FiniteType k D]
   (φ : D →ₐc[k] A) (hφ : Function.Surjective φ)
-
-include hφ in
-/-- The identity component of the closure is compatible with closed embeddings. -/
-theorem closureIdentityIdeal_map_kPointsPullHom (Γ : Subgroup (WithConv (A →ₐ[k] k))) (a : D) :
-    a ∈ closureIdentityIdeal (Γ.map (kPointsPullHom (k := k) φ)) ↔ φ a ∈ closureIdentityIdeal Γ := by
-  set J := closureIdentityIdeal (Γ.map (kPointsPullHom (k := k) φ))
-  have hker : RingHom.ker φ.toAlgHom.toRingHom ≤ J := fun b hb => vanishingIdeal_le_closureIdentityIdeal _ ((mem_vanishingIdeal_iff k D _ b).2 (by
-    rintro _ ⟨x, -, rfl⟩
-    change x.ofConv (φ b) = 0
-    rw [show φ b = 0 from hb, map_zero]))
-  constructor
-  · intro ha
-    have hle : J ≤ (closureIdentityIdeal Γ).comap φ.toAlgHom.toRingHom := by
-      refine closureIdentityIdeal_le _ _ (fun b hb => ?_) (fun b hb => ?_)
-      · refine vanishingIdeal_le_closureIdentityIdeal Γ ((mem_vanishingIdeal_iff k A _ _).2 fun x hx => ?_)
-        exact (mem_vanishingIdeal_iff k D _ b).1 hb _ ⟨x, hx, rfl⟩
-      · have h1 := killsIdeal_one (k := k) (closureIdentityIdeal Γ) (φ b) hb
-        rw [← map_one (kPointsPullHom (k := k) φ)]
-        exact h1
-    exact hle ha
-  · intro ha
-    have hs : Function.Surjective φ.toAlgHom.toRingHom := hφ
-    have hP : (J.map φ.toAlgHom.toRingHom).IsPrime := Ideal.map_isPrime_of_surjective hs hker
-    have hle : closureIdentityIdeal Γ ≤ J.map φ.toAlgHom.toRingHom := by
-      refine closureIdentityIdeal_le _ _ (fun b hb => ?_) (fun b hb => ?_)
-      · obtain ⟨c, rfl⟩ := hφ b
-        refine Ideal.mem_map_of_mem φ.toAlgHom.toRingHom (vanishingIdeal_le_closureIdentityIdeal _ ((mem_vanishingIdeal_iff k D _ c).2 ?_))
-        rintro _ ⟨x, hx, rfl⟩
-        exact (mem_vanishingIdeal_iff k A _ _).1 hb x hx
-      · obtain ⟨c, hc, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ hs).1 hb
-        have h1 := killsIdeal_one (k := k) J c hc
-        rw [← map_one (kPointsPullHom (k := k) φ)] at h1
-        exact h1
-    obtain ⟨c, hc, hca⟩ := (Ideal.mem_map_iff_of_surjective _ hs).1 (hle ha)
-    have h2 : a - c ∈ J := hker (by
-      rw [RingHom.mem_ker, map_sub, hca]
-      exact sub_self _)
-    have h3 := J.add_mem h2 hc
-    rwa [sub_add_cancel] at h3
 
 include hφ in
 omit [Algebra.FiniteType k A] in

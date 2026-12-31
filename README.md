@@ -1,10 +1,11 @@
 # complete-reducibility-lean
 
-A Lean 4 / Mathlib library on affine group schemes, the structure theory of reductive groups, and
-complete reducibility. It is written towards formalising results on `G`-complete reducibility
-(Serre; Bate–Martin–Röhrle) and relative `G`-complete reducibility (Bate–Martin–Röhrle–Tange;
-Attenborough–Bate–Gruchot–Litterick–Röhrle, *On relative complete reducibility*, Q. J. Math. 71
-(2020)).
+A Lean 4 / Mathlib library on affine group schemes, reductive groups
+and complete reducibility. It treats `G`-complete reducibility in the work
+of Serre and of Bate, Martin and Röhrle, and the relative version of
+Bate, Martin, Röhrle and Tange.
+The [paper guides](#paper-formalisations) cover *On relative complete
+reducibility* and *Relative complete reducibility and normalized subgroups*.
 
 - **Lean / Mathlib:** `v4.37.1` (see `lean-toolchain`, `lake-manifest.json`; ported from `v4.37.0-rc1` in December 2026).
   Mathlib `v4.37.1` lists the nodes of `CartanMatrix.D n` in the reverse of Bourbaki's order. This library keeps
@@ -24,7 +25,7 @@ statement is checked by Lean; the proofs have not all been read by a human.
 ## Paper formalisations
 
 - [*On relative complete reducibility*](docs/on-relative-complete-reducibility.md)
-  (Attenborough, Bate, Gruchot, Litterick and Röhrle, 2020).
+  (Attenborough, Bate, Gruchot, Litterick and Röhrle, *Q. J. Math.* **71**, 2020).
   The guide links the numbered results, examples and qualifications to Lean.
 
 ```lean
@@ -32,6 +33,19 @@ import Papers.OnRelativeCompleteReducibility
 ```
 
 For this paper alone and its prerequisites, run `lake build Papers.OnRelativeCompleteReducibility`.
+
+- [*Relative complete reducibility and normalized subgroups*](docs/relative-complete-reducibility-and-normalised-subgroups.md)
+  (Gruchot, Litterick and Röhrle, *Forum of Mathematics, Sigma* **8**, 2020).
+  The guide explains the normaliser quotient, [corrections and scope](docs/normalised/discrepancies.md)
+  and the [exceptional-factor inputs](docs/relative-complete-reducibility-and-normalised-subgroups.md#exceptional-factor-inputs)
+  to four results.
+
+```lean
+import Papers.RelativeCompleteReducibilityAndNormalisedSubgroups
+```
+
+For this paper and its prerequisites, run
+`lake build Papers.RelativeCompleteReducibilityAndNormalisedSubgroups`.
 
 ## Building
 
@@ -127,13 +141,18 @@ In outline, over an algebraically closed field unless stated:
   unipotent closed subgroup scheme of `G` over the algebraic closure is trivial. `G` is not
   required to be connected, as in Bate–Martin–Röhrle.
 - `IsUnipotent K G`: `G` embeds as a closed subgroup scheme in the upper unitriangular matrices.
-- Relative `G`-irreducibility: Definition 2.1 of the relative complete reducibility paper says
+- Relative `G`-irreducibility: Definition 2.1 of *On relative complete reducibility* says
   "`H` is not contained in any subgroup `P_λ` with `λ ∈ Y(K)`". Read literally this never holds,
   since `λ = 0` gives `P_λ = G` (`not_forall_notLE_dynamicParabolic_cocharacter`). The library
   formalises the intended condition, `H ≤ P_λ` implies `P_λ = G`.
 
 ## Limitations
 
+- **Normalised subgroups.** The general positive characteristic statements
+  in 4.2(2), 4.3(1), 4.4 and 4.11 have explicit
+  [exceptional-factor hypotheses](docs/relative-complete-reducibility-and-normalised-subgroups.md#exceptional-factor-inputs).
+  The [statement checks](docs/normalised/discrepancies.md) explain
+  separately which printed claims require corrections.
 - **Structure theory is partial.** It is restricted to algebraically closed fields, and most of it
   to connected groups. The Bruhat decomposition is proved on `k`-points as `G(k) = B N_G(T) B` (`exists_bruhat`), without uniqueness
   of the double coset. There are no exact structure constants in the commutator formula. The existence theorem and the

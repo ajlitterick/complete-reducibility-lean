@@ -1,3 +1,4 @@
+import AlgGroups.Structure.Dynamic.MinimalRelative
 import Papers.OnRelativeCompleteReducibility.Opposition.MinimalOpposition
 import Papers.OnRelativeCompleteReducibility.Parabolics.Levis.LeviImageInterval
 import Papers.OnRelativeCompleteReducibility.Parabolics.Levis.ImageCriterion
@@ -53,16 +54,6 @@ theorem IsMinimalRelativeOvergroup.image_CR
   have hl := leviImage_le (K.cocharacter k c) H
   rw [← dynamicParabolic_inter_neg] at hl
   exact hl.trans inf_le_right
-
-omit [IsAlgClosed k] in
-theorem exists_minimal_relative_cocharacter [IsNoetherianRing A]
-    (K : ClosedSubgroupScheme (Spec[k] A)) (H : Subgroup (Points (Spec[k] A) (baseSpec k))) :
-    ∃ c : Cocharacter k K.carrier,
-      IsMinimalRelativeOvergroup k A K H (dynamicParabolic k A (K.cocharacter k c)) := by
-  obtain ⟨P,hP,_⟩ := (top_isRelativeRParabolic (R := k) (A := A) (K := K)).exists_minimal_overgroup
-    (show H ≤ ⊤ from le_top)
-  obtain ⟨c,rfl⟩ := hP.prop.1
-  exact ⟨c,hP⟩
 
 /-- A single comparison of unlabelled subgroups suffices. -/
 theorem relativeCR_iff_conjugate_minimal_image

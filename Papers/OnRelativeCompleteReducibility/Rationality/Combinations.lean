@@ -1,3 +1,4 @@
+import CompleteReducibility.Relative.Rationality.Combinations
 import Papers.OnRelativeCompleteReducibility.Rationality.Levi
 
 /-! # Sum and supporting combinations in the rational family -/
@@ -16,24 +17,6 @@ variable {K : ClosedSubgroupScheme (Spec[k] (k ⊗[F] A₀))} {c d e : Cocharact
   {P Q H : Subgroup (Points (Spec[k] (k ⊗[F] A₀)) (baseSpec k))}
 
 variable [IsAlgClosed k]
-
-/-- In the ambient group a large multiple of c plus d is rational
-in K. We only need rationality of the two inputs and commutation. -/
-theorem RationalIn.exists_nsmul_add [Algebra.FiniteType k (k ⊗[F] A₀)]
-    (hc : RationalIn F K c) (hd : RationalIn F K d)
-    (hcd : CocharFactorsThrough (dynamicLeviIdeal k (k ⊗[F] A₀) c) d) :
-    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∃ e : Cocharacter k (Spec[k] (k ⊗[F] A₀)), RationalIn F K e ∧
-      (∀ t : kˣ, cocharEval (k := k) e t =
-        cocharEval (k := k) c t ^ m * cocharEval (k := k) d t) ∧
-      dynamicParabolic k (k ⊗[F] A₀) e = (dynamicParabolic k (k ⊗[F] A₀) d ⊓ dynamicLevi k (k ⊗[F] A₀) c) ⊔
-        dynamicUnipotent k (k ⊗[F] A₀) c ∧ dynamicLevi k (k ⊗[F] A₀) e = dynamicLevi k (k ⊗[F] A₀) c ⊓ dynamicLevi k (k ⊗[F] A₀) d := by
-  obtain ⟨a, rfl⟩ := hc.lift
-  obtain ⟨b, rfl⟩ := hd.lift
-  obtain ⟨m₀, hm⟩ := exists_relative_cocharacter_nsmul_add a b hcd
-  refine ⟨m₀, fun m h => ?_⟩
-  obtain ⟨e, he, hp, hl⟩ := hm m h
-  exact ⟨_, hc.combine hd (m := (m : ℤ)) (n := 1) (fun t => by
-    rw [zpow_natCast, zpow_one, he]), he, hp, hl⟩
 
 /-- If the larger parabolic is not a Levi, a supporting integral
 combination of the defining cocharacters stays in the rational family

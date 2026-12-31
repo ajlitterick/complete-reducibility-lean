@@ -1,3 +1,4 @@
+import AlgGroups.Structure.GIT.TupleOrbits.Definitions
 import Papers.OnRelativeCompleteReducibility.ClosedOrbits.Tuples.GeometricLeviImage
 import Papers.OnRelativeCompleteReducibility.ClosedOrbits.Tuples.TupleCurves
 
@@ -15,13 +16,6 @@ variable {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
   {H P : Subgroup (Points (Spec[k] A) (baseSpec k))}
   {c : Cocharacter k K.carrier} {I : Type*}
   {v w : I → Points (Spec[k] A) (baseSpec k)}
-
-/-- The orbit condition at the given tuple, expressed by genuine
-extensions to the affine line. -/
-def TupleLimitsInOrbit (K : ClosedSubgroupScheme (Spec[k] A))
-    (v : I → Points (Spec[k] A) (baseSpec k)) : Prop :=
-  ∀ c : Cocharacter k K.carrier, ∀ w, HasTupleLimit (K.cocharacter k c) v w →
-    w ∈ tupleOrbit (K.pointsSubgroup (baseSpec k)) v
 
 variable [IsAlgClosed k]
 

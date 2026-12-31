@@ -110,7 +110,7 @@ variable {c : Cocharacter k (Spec[k] A)} (hc : CocharFactorsThrough I c) (hy : P
 include hy in
 /-- `P_c(k) = T(k) U_c(k)`. -/
 theorem exists_torus_unipotent {p : WithConv (A →ₐ[k] k)} (hp : KillsIdeal k A (dynamicParabolicIdeal k A c) p) :
-    ∃ t, (∀ a ∈ I, t.ofConv a = 0) ∧ KillsIdeal k A (dynamicUnipotentIdeal k A c) (t⁻¹ * p) := by
+    ∃ t : WithConv (A →ₐ[k] k), (∀ a ∈ I, t.ofConv a = 0) ∧ KillsIdeal k A (dynamicUnipotentIdeal k A c) (t⁻¹ * p) := by
   obtain ⟨l, -, h2, h3⟩ := BMR.exists_limit c hp
   rw [dynamicLeviIdeal_eq_of_isRegularCochar I hred hT c hc hy.isRegularCochar] at h2
   exact ⟨l, h2, h3⟩

@@ -1,3 +1,4 @@
+import AlgGroups.Structure.Rationality.TupleSets
 import Papers.OnRelativeCompleteReducibility.ClosedOrbits.Tuples.TupleCurves
 import Papers.OnRelativeCompleteReducibility.Parabolics.Levis.ImageCriterion
 
@@ -20,12 +21,6 @@ variable {F k : Type u} [Field F] [Field k] [Algebra F k]
 variable {K : ClosedSubgroupScheme (Spec[k] (k ⊗[F] A₀))} {c d e : Cocharacter k (Spec[k] (k ⊗[F] A₀))}
   {P Q H : Subgroup (Points (Spec[k] (k ⊗[F] A₀)) (baseSpec k))}
 variable {I : Type*} {v w : I → (Points (Spec[k] (k ⊗[F] A₀)) (baseSpec k))}
-
-variable (F) in
-/-- Definition 5.3(i) for simultaneous conjugation. Test every
-point of the set, with no choice of orbit representative. -/
-def IsCocharacterClosedOver (K : ClosedSubgroupScheme (Spec[k] (k ⊗[F] A₀))) (S : Set (I → (Points (Spec[k] (k ⊗[F] A₀)) (baseSpec k)))) : Prop :=
-  ∀ v ∈ S, ∀ c : Cocharacter k (Spec[k] (k ⊗[F] A₀)), RationalIn F K c → ∀ w, HasTupleLimit c v w → w ∈ S
 
 variable [IsAlgClosed k] [Algebra.FiniteType F A₀]
 

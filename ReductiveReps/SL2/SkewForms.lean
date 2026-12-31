@@ -3,7 +3,12 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
-import Mathlib
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.BilinearMap
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NoncommRing
+import Mathlib.Tactic.Ring
 
 /-!
 # Skew matrices for a symmetric or alternating form

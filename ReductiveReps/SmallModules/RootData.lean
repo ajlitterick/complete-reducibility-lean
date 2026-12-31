@@ -221,6 +221,22 @@ def orbitE8 : List (List ℤ) :=
     [-1, 1, 1, -1, 0, 0, 0, 0], [1, -1, 0, 0, 0, 0, 0, 0], [-1, -1, 1, 0, 0, 0, 0, 0], [0, 1, -1, 0, 0, 0, 0, 0], [0, -1, -1, 1, 0, 0, 0, 0], [0, 0, 0, -1,
     1, 0, 0, 0], [0, 0, 0, 0, -1, 1, 0, 0], [0, 0, 0, 0, 0, -1, 1, 0], [0, 0, 0, 0, 0, 0, -1, 1], [0, 0, 0, 0, 0, 0, 0, -1]]
 
+/-- Split the checks on the root list into four blocks to bound kernel memory. -/
+theorem orbitE8_forall {P : List ℤ → Prop}
+    (a : ∀ x ∈ orbitE8.take 60, P x) (b : ∀ x ∈ (orbitE8.drop 60).take 60, P x)
+    (c : ∀ x ∈ (orbitE8.drop 120).take 60, P x) (d : ∀ x ∈ orbitE8.drop 180, P x) :
+    ∀ x ∈ orbitE8, P x := by
+  have h (n : ℕ) (L : List (List ℤ)) (ha : ∀ x ∈ L.take n, P x)
+      (hb : ∀ x ∈ L.drop n, P x) : ∀ x ∈ L, P x := by
+    intro x hx
+    rw [← List.take_append_drop n L, List.mem_append] at hx
+    exact hx.elim (ha x) (hb x)
+  refine h 60 _ a (h 60 _ b ?_)
+  rw [List.drop_drop]
+  refine h 60 _ c ?_
+  rw [List.drop_drop]
+  exact d
+
 end OrbitE8
 
 end GroupScheme

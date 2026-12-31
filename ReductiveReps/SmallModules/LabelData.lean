@@ -3,6 +3,13 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import Mathlib.GroupTheory.Perm.Sign
+import Mathlib.Data.List.GetD
+import Mathlib.Algebra.Module.Pi
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.LinearCombination
 import ReductiveReps.SmallModules.RootData
 import ReductiveReps.Weights.MajorCount
 

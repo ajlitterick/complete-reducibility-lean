@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Dynamic.Pushforward
 import CompleteReducibility.CitedSubgroupStructure
 import AlgGroups.Structure.RootDatum.BialgEquivTransport
 
@@ -40,45 +41,6 @@ section Transport
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
 variable {A B : Type u} [CommRing A] [HopfAlgebra k A] [CommRing B] [HopfAlgebra k B]
-
-omit [IsAlgClosed k] in
-/-- The orbit map commutes with pulling back points along a bialgebra map `f : B → A`, for
-cocharacters `c` of `Spec A` and `c'` of `Spec B` with `c' = π_f ∘ c`. -/
-lemma orbitHom_pointsPullHom_of_bialgHom (f : B →ₐc[k] A)
-    (c : Cocharacter k (Spec[k] A))
-    (c' : Cocharacter k (Spec[k] B))
-    (hcc : ∀ b, cocharAlg k c' b = cocharAlg k c (f b))
-    (T : Type u) [CommRing T] [Algebra k T] (g : WithConv (A →ₐ[k] T)) :
-    orbitHom k T c' (pointsPullHom f T g) = pointsPullHom f (GmHopf T) (orbitHom k T c g) := by
-  have h1 : pointsPullHom f (GmHopf T) (cocharT k T c) = cocharT k T c' := by
-    apply WithConv.ofConv_injective; apply AlgHom.ext; intro b
-    change (laurentMap k (Algebra.ofId k T)) (cocharAlg k c (f b)) =
-      (laurentMap k (Algebra.ofId k T)) (cocharAlg k c' b)
-    rw [hcc]
-  dsimp only [orbitHom, MonoidHom.coe_mk, OneHom.coe_mk]
-  rw [map_mul, map_mul, map_inv, h1, convPost_pointsPullHom]
-
-omit [IsAlgClosed k] in
-lemma pointsPullHom_mem_parSubgroup_of_bialgHom (f : B →ₐc[k] A)
-    (c : Cocharacter k (Spec[k] A))
-    (c' : Cocharacter k (Spec[k] B))
-    (hcc : ∀ b, cocharAlg k c' b = cocharAlg k c (f b))
-    {g : WithConv (A →ₐ[k] k)} (hg : g ∈ parSubgroup k k c) :
-    pointsPullHom f k g ∈ parSubgroup k k c' := by
-  obtain ⟨ψ, hψ⟩ := hg
-  refine ⟨pointsPullHom f _ ψ, ?_⟩
-  rw [orbitHom_pointsPullHom_of_bialgHom f c c' hcc, ← hψ, convPost_pointsPullHom]
-
-omit [IsAlgClosed k] in
-lemma pointsPullHom_mem_leviSubgroup_of_bialgHom (f : B →ₐc[k] A)
-    (c : Cocharacter k (Spec[k] A))
-    (c' : Cocharacter k (Spec[k] B))
-    (hcc : ∀ b, cocharAlg k c' b = cocharAlg k c (f b))
-    {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) :
-    pointsPullHom f k g ∈ leviSubgroup k k c' := by
-  change orbitHom k k c' (pointsPullHom f k g) = convPost k B (laurentConst k k) (pointsPullHom f k g)
-  rw [orbitHom_pointsPullHom_of_bialgHom f c c' hcc,
-    show orbitHom k k c g = convPost k A (laurentConst k k) g from hg, convPost_pointsPullHom]
 
 omit [IsAlgClosed k] in
 lemma pointsPullHom_symm_pointsPullHom (e : B ≃ₐc[k] A) (g : WithConv (A →ₐ[k] k)) :

@@ -1,3 +1,4 @@
+import AlgGroups.Structure.Classical.LinearFlags
 import Papers.OnRelativeCompleteReducibility.Classical.Corollary
 import Papers.OnRelativeCompleteReducibility.GL.Flags.SubspaceTest
 
@@ -24,12 +25,6 @@ variable {J : ClassicalForm k (Fin d → k)} {m l : ℤ}
 open Submodule
 
 variable {A X : Submodule k (Fin d → k)}
-
-omit [IsAlgClosed k] in
-lemma move_eq_of_mem (h : ∀ v ∈ U, act x v ∈ U) : move x U = U := by
-  apply Submodule.eq_of_le_of_finrank_le
-  · rw [move, orderIsoMapComap_apply, map_le_iff_le_comap]; exact fun _ => h _
-  · rw [move, orderIsoMapComap_apply, LinearEquiv.finrank_map_eq]
 
 omit [IsAlgClosed k] in
 lemma exists_restriction_point (hc : IsCompl U W) (f : Module.End k (Fin d → k))

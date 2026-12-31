@@ -32,7 +32,8 @@ theorem compute_simple : ∀ i : Fin 8, List.ofFn (datE8.cart 8 i) ∈ orbitE8 :
 
 theorem compute_refl : ∀ l ∈ orbitE8, ∀ i : Fin 8, List.ofFn (vec 8 l - vec 8 l i • datE8.cart 8 i) ∈ orbitE8 := by
   have h8 : ∀ l ∈ orbitE8, List.ofFn (vec 8 l) = l := by decide +kernel
-  have h : ∀ l ∈ orbitE8, ∀ i : Fin 8, vec 8 l i = 0 ∨ List.ofFn (vec 8 l - vec 8 l i • datE8.cart 8 i) ∈ orbitE8 := by decide +kernel
+  have h : ∀ l ∈ orbitE8, ∀ i : Fin 8, vec 8 l i = 0 ∨ List.ofFn (vec 8 l - vec 8 l i • datE8.cart 8 i) ∈ orbitE8 := by
+    apply orbitE8_forall <;> as_aux_lemma => decide +kernel
   intro l hl i
   rcases h l hl i with h1 | h1
   · rwa [h1, zero_zsmul, sub_zero, h8 l hl]

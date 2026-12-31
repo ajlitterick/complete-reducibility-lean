@@ -58,11 +58,25 @@ theorem cert_check2_14 : ((tab2.drop 28).take 2).all (fun E => E.L₀.all (okC E
 
 theorem cert_check2_15 : ((tab2.drop 30).take 2).all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := by decide +kernel
 
-theorem cert_check2_16a : ((tab2.drop 32).take 2).all (fun E => E.L₀.all (okC E.c₀) && (E.L₁.take 80).all (okC E.c₁)) = true := by decide +kernel
+-- The first entry of the last pair has 235 certificates. Check at most 40 at once.
+theorem cert_check2_16a : ((tab2.drop 32).take 2).all (fun E => E.L₀.all (okC E.c₀) && (E.L₁.take 80).all (okC E.c₁)) = true := by
+  rw [show ((tab2.drop 32).take 2) = [tab2[32]'(by decide), tab2[33]'(by decide)] from rfl,
+    List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  refine ⟨?_, by decide +kernel⟩
+  rw [Bool.and_eq_true]
+  exact ⟨by decide +kernel, all_split 40 (by decide +kernel) (by decide +kernel)⟩
 
-theorem cert_check2_16b : ((tab2.drop 32).take 2).all (fun E => ((E.L₁.drop 80).take 80).all (okC E.c₁)) = true := by decide +kernel
+theorem cert_check2_16b : ((tab2.drop 32).take 2).all (fun E => ((E.L₁.drop 80).take 80).all (okC E.c₁)) = true := by
+  rw [show ((tab2.drop 32).take 2) = [tab2[32]'(by decide), tab2[33]'(by decide)] from rfl,
+    List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  refine ⟨?_, by decide +kernel⟩
+  exact all_split 40 (by decide +kernel) (by decide +kernel)
 
-theorem cert_check2_16c : ((tab2.drop 32).take 2).all (fun E => (E.L₁.drop 160).all (okC E.c₁)) = true := by decide +kernel
+theorem cert_check2_16c : ((tab2.drop 32).take 2).all (fun E => (E.L₁.drop 160).all (okC E.c₁)) = true := by
+  rw [show ((tab2.drop 32).take 2) = [tab2[32]'(by decide), tab2[33]'(by decide)] from rfl,
+    List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  refine ⟨?_, by decide +kernel⟩
+  exact all_split 40 (by decide +kernel) (by decide +kernel)
 
 theorem cert_check2_16 : ((tab2.drop 32).take 2).all (fun E => E.L₀.all (okC E.c₀) && E.L₁.all (okC E.c₁)) = true := List.all_eq_true.2 fun E hE => by
   have h := Bool.and_eq_true_iff.1 (List.all_eq_true.1 cert_check2_16a E hE)

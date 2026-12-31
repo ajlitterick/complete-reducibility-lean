@@ -217,8 +217,9 @@ theorem steps_of_forall {r : ℕ} {P : List (List ℕ)} {j g : Fin r} {f : List 
 theorem table_E6 : Table 6 7 posE6 cfgsE6 cfgsE6' where
   all j g hj l₀ h₀ h := by
     refine all_of_stepsV (by decide +kernel) h₀ ?_
-    revert j g l₀
-    decide +kernel
+    -- Check the chains for each simple root in a separate kernel computation.
+    revert g l₀
+    fin_cases j <;> as_aux_lemma => decide +kernel
   mov := by decide +kernel
   all' j l₀ h₀ _ := by
     have h : ∀ l ∈ posE6, ∀ m ∈ posE6, ¬ 2 * (7 - 1) + l.sum ≤ m.sum := by decide +kernel

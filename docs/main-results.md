@@ -251,6 +251,16 @@ The [paper index](on-relative-complete-reducibility.md) links the numbered state
 to their Lean proofs, including the closed-orbit, maximal parabolic, flag and
 ground-field criteria. Use `import Papers.OnRelativeCompleteReducibility`.
 
+### Relative complete reducibility and normalised subgroups
+
+For H in the normaliser of K°, `NormalisedSubgroups.theorem_1` identifies
+relative complete reducibility with complete reducibility in the quotient
+by the centraliser of K°. The [paper index](relative-complete-reducibility-and-normalised-subgroups.md)
+also covers the orbit comparisons, separability, Lie algebras, rationality,
+the [qualifications](normalised/discrepancies.md) and the
+[exceptional-factor hypotheses](relative-complete-reducibility-and-normalised-subgroups.md#exceptional-factor-inputs).
+Use `import Papers.RelativeCompleteReducibilityAndNormalisedSubgroups`.
+
 ### Relative complete reducibility in split G₂
 
 In Theorem A.1 of *On relative complete reducibility*, for two singular lines or two

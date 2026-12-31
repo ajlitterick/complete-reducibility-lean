@@ -98,8 +98,10 @@ lemma diagChar_single (u : Fin r → kˣ) (x : DiagM.{u} r) :
   simp [diagChar]
   rfl
 
+-- Keep the field assumptions and binder order of the published statement.
 /-- A point of the diagonal torus with prescribed character. -/
-lemma exists_torusPoint (w : ι → (Fin r → ℤ)) (u : Fin r → kˣ) :
+lemma exists_torusPoint (k : Type u) [Field k] [IsAlgClosed k] {ι : Type}
+    [Fintype ι] [DecidableEq ι] {r : ℕ} (w : ι → (Fin r → ℤ)) (u : Fin r → kˣ) :
     ∃ t : Matrix.GeneralLinearGroup ι k,
       KillsIdeal k (GLHopf k ι) (wtTorusIdeal.{u} k w) (GLHopf.glPoint t) ∧
       ∀ a b, (t : Matrix ι ι k) a b =
@@ -202,29 +204,6 @@ end Generic
 section Specific
 
 variable (k : Type u) [Field k] [IsAlgClosed k]
-
-lemma orthWeightsD_injective (n : ℕ) : Function.Injective (orthWeightsD n) := by
-  intro a b h
-  rcases a with i | i <;> rcases b with j | j <;>
-    simp only [orthWeightsD_inl, orthWeightsD_inr] at h
-  · by_contra hij
-    have hij' : i ≠ j := fun e => hij (by rw [e])
-    have := congrFun h i
-    simp [ClassicalRoots.eps, hij'] at this
-  · have := congrFun h i
-    by_cases hij : i = j
-    · subst hij
-      simp [ClassicalRoots.eps] at this
-    · simp [ClassicalRoots.eps, hij] at this
-  · have := congrFun h i
-    by_cases hij : i = j
-    · subst hij
-      simp [ClassicalRoots.eps] at this
-    · simp [ClassicalRoots.eps, hij] at this
-  · by_contra hij
-    have hij' : i ≠ j := fun e => hij (by rw [e])
-    have := congrFun h i
-    simp [ClassicalRoots.eps, hij'] at this
 
 lemma orthWeightsB_ne (n : ℕ) (a b : Option (Fin n ⊕ Fin n)) (hab : a ≠ b) :
     orthWeightsB n a ≠ orthWeightsB n b := by

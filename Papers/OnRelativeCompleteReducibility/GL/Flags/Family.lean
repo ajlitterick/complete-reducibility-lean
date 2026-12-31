@@ -57,17 +57,6 @@ noncomputable def flagOrderIso (K : ClosedSubgroupScheme (Spec[k] (GLHopf k (Fin
     rw [← steps_subset_iff F.property.stab.isRParabolic,
       F.property.flag.stabilizer.2, D.property.flag.stabilizer.2]
 
-lemma flagStab_empty : flagStab (∅ : Set (Submodule k (Fin d → k))) = ⊤ :=
-  top_unique fun _ _ _ hw => hw.elim
-
-lemma steps_top : steps (⊤ : Subgroup (Pt k (Fin d))) = ∅ := by
-  have h : IsStepFlag (∅ : Set (Submodule k (Fin d → k))) := ⟨by simp, by simp⟩
-  simpa only [flagStab_empty] using h.stabilizer.2
-
-lemma steps_nonempty (hp : IsRParabolic k _ P) : (steps P).Nonempty ↔ P ≠ ⊤ := by
-  rw [← Set.ne_empty_iff_nonempty, ← steps_top, ne_eq, ne_eq,
-    steps_eq_iff hp (isRelativeRParabolic_top_iff.mp top_isRelativeRParabolic)]
-
 lemma minimalFlag_steps (hp : IsRelativeRParabolic k _ K P) :
     MinimalFlag K (steps P) ↔ IsMaximalRelativeRParabolic k _ K P := by
   constructor

@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Dynamic.LimitPoints
 import CompleteReducibility.KempfConsequences
 
 /-!
@@ -491,18 +492,6 @@ theorem exists_forall_mem_of_directed {Idx : Type*} [Nonempty Idx] (F : Idx → 
 variable (c : Cocharacter k (Spec[k] A))
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-lemma mem_levi_conj (h x : WithConv (A →ₐ[k] k)) : x ∈ leviSubgroup k k (cocharConj h c) ↔ h⁻¹ * x * h ∈ leviSubgroup k k c := by
-  rw [← killsIdeal_levi_iff, killsIdeal_dynamicLeviIdeal_cocharConj_iff, killsIdeal_levi_iff]
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-lemma mem_par_conj (h x : WithConv (A →ₐ[k] k)) : x ∈ parSubgroup k k (cocharConj h c) ↔ h⁻¹ * x * h ∈ parSubgroup k k c := by
-  rw [← killsIdeal_parabolic_iff, killsIdeal_dynamicParabolicIdeal_cocharConj_iff, killsIdeal_parabolic_iff]
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-lemma mem_uni_conj (h x : WithConv (A →ₐ[k] k)) : x ∈ uniSubgroup k k (cocharConj h c) ↔ h⁻¹ * x * h ∈ uniSubgroup k k c := by
-  rw [← killsIdeal_unipotent_iff, dynamicUnipotentIdeal_cocharConj, killsIdeal_comap_conjAlgEquiv_iff, killsIdeal_unipotent_iff]
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- Conjugation into the Levi subgroup may be tested after replacing `c` by a `U_c(k)`-conjugate. -/
 lemma exists_conj_of_conj {g : WithConv (A →ₐ[k] k)} (hg : g ∈ uniSubgroup k k c) {X : Subgroup (WithConv (A →ₐ[k] k))}
     (h : ∃ w ∈ uniSubgroup k k (cocharConj g⁻¹ c), ∀ x ∈ X, w * x * w⁻¹ ∈ leviSubgroup k k (cocharConj g⁻¹ c)) :
@@ -519,12 +508,6 @@ lemma par_conj_of_uni {g : WithConv (A →ₐ[k] k)} (hg : g ∈ uniSubgroup k k
     x ∈ parSubgroup k k (cocharConj g⁻¹ c) := by
   rw [mem_par_conj, inv_inv]
   exact mul_mem (mul_mem (mem_parSubgroup_of_mem_uniSubgroup hg) hx) (inv_mem (mem_parSubgroup_of_mem_uniSubgroup hg))
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-lemma limitMapPoints_uni {v : WithConv (A →ₐ[k] k)} (hv : v ∈ uniSubgroup k k c) : limitMapPoints c ⟨v, mem_parSubgroup_of_mem_uniSubgroup hv⟩ = 1 := by
-  have h1 := mul_mem (limitMapPoints_inv_mul_mem_uniSubgroup c (mem_parSubgroup_of_mem_uniSubgroup hv)) (inv_mem hv)
-  rw [mul_inv_cancel_right] at h1
-  exact inv_eq_one.1 (eq_one_of_mem_leviSubgroup_of_mem_uniSubgroup c (inv_mem (limitMapPoints_mem_leviSubgroup c _)) h1)
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- For `v ∈ U_c` and `x ∈ P_c` the condition `v x v⁻¹ ∈ L_c` is `v x = l v` with `l` the limit of `x`, which is linear in `v`. -/

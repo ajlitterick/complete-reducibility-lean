@@ -1,3 +1,4 @@
+import AlgGroups.Structure.Rationality.TupleSets
 import Papers.OnRelativeCompleteReducibility.Parabolics.Levis.ConjugateLimits
 import Papers.OnRelativeCompleteReducibility.Rationality.Levis.LeviImage
 
@@ -21,11 +22,6 @@ variable {K : ClosedSubgroupScheme (Spec[k] (k ⊗[F] A₀))} {c d e : Cocharact
   {P Q H : Subgroup (Points (Spec[k] (k ⊗[F] A₀)) (baseSpec k))}
 
 variable [IsAlgClosed k] [Algebra.FiniteType F A₀]
-
-variable (F) in
-/-- The geometric realisation of K(F) inside G(k). -/
-noncomputable def rationalPointsIn (K : ClosedSubgroupScheme (Spec[k] (k ⊗[F] A₀))) : Subgroup (Points (Spec[k] (k ⊗[F] A₀)) (baseSpec k)) :=
-  rationalPoints F k A₀ ⊓ K.pointsSubgroup (baseSpec k)
 
 /-- For two rational representatives of the same parabolic, the
 retractions differ on the entire parabolic by unipotent conjugacy. -/

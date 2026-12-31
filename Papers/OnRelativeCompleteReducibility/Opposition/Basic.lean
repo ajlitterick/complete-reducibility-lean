@@ -1,3 +1,5 @@
+import AlgGroups.Structure.Dynamic.OppositeLimits
+import CompleteReducibility.Relative.Parabolics.Family
 import CompleteReducibility.RelativeCR
 
 /-!
@@ -24,12 +26,6 @@ variable {R : Type u} [CommRing R] {A : Type u} [CommRing A] [HopfAlgebra R A]
   {K : ClosedSubgroupScheme (Spec[R] A)}
   {H P Q : Subgroup (Points (Spec[R] A) (baseSpec R))}
 
-/-- Containment in a dynamic Levi is equivalent to the two parabolic tests. -/
-theorem le_dynamicLevi_iff (c : Cocharacter R (Spec[R] A)) :
-    H ≤ dynamicLevi R A c ↔
-      H ≤ dynamicParabolic R A c ∧ H ≤ dynamicParabolic R A c.neg := by
-  rw [← dynamicParabolic_inter_neg, le_inf_iff]
-
 /-- In Definition 2.1 one can replace the Levi test for the new representative
 by the parabolic test for its negative. The positive test follows from the
 equality of the parabolics. -/
@@ -48,100 +44,6 @@ theorem isRelativelyGCompletelyReducible_iff_exists_neg :
     exact ⟨ν, he, (le_dynamicLevi_iff _).mpr ⟨hc.trans he.le, hn⟩⟩
 
 /-! ## Cocharacters and the family of relative R-parabolics -/
-
-/-- Negation is precomposition on the source, so it commutes with any pushforward. -/
-theorem Cocharacter.map_neg (R : Type u) [CommRing R]
-    {G G' : Over (Spec ↧R)} [GrpObj G] [GrpObj G']
-    (φ : G ⟶ G') [IsMonHom φ] (c : Cocharacter R G) :
-    Cocharacter.map R φ c.neg = (Cocharacter.map R φ c).neg := rfl
-
-@[simp]
-theorem ClosedSubgroupScheme.cocharacter_neg (R : Type u) [CommRing R]
-    {G : Over (Spec ↧R)} [GrpObj G] (K : ClosedSubgroupScheme G) (c : Cocharacter R K.carrier) :
-    K.cocharacter R c.neg = (K.cocharacter R c).neg :=
-  Cocharacter.map_neg R K.incl c
-
-/-- Inversion on the multiplicative group is involutive over any commutative ring. -/
-theorem gmInv_comp_gmInv (R : Type u) [CommRing R] :
-    gmInv R ≫ gmInv R = 𝟙 (Gm R) := by
-  have he : (GmHopf.powAlgHom R (-1)).comp (GmHopf.powAlgHom R (-1)) =
-      AlgHom.id R (GmHopf R) := by
-    apply GmHopf.algHom_ext R
-    rw [AlgHom.comp_apply, GmHopf.powAlgHom_T_one]
-    exact powAlgHom_neg_one_single R (-1) 1
-  ext1
-  change Spec.map (CommRingCat.ofHom (GmHopf.powAlgHom R (-1)).toRingHom) ≫
-    Spec.map (CommRingCat.ofHom (GmHopf.powAlgHom R (-1)).toRingHom) = 𝟙 _
-  rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
-  exact (congrArg (fun f : GmHopf R →ₐ[R] GmHopf R =>
-    Spec.map (CommRingCat.ofHom f.toRingHom)) he).trans (Spec.map_id _)
-
-/-- The double negative identity for cocharacters of any group scheme over R. -/
-theorem Cocharacter.neg_involutive (R : Type u) [CommRing R]
-    {G : Over (Spec ↧R)} [GrpObj G] : Function.Involutive (Cocharacter.neg R (G := G)) := by
-  intro c
-  apply Cocharacter.ext
-  change gmInv R ≫ gmInv R ≫ c.hom = c.hom
-  rw [← Category.assoc, gmInv_comp_gmInv, Category.id_comp]
-
-section Families
-
-variable (R A K)
-
-/-- Membership in the paper's family P_K, including the whole group. -/
-def IsRelativeRParabolic (P : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
-  ∃ c : Cocharacter R K.carrier, P = dynamicParabolic R A (K.cocharacter R c)
-
-/-- The pair is represented by the two signs of a single cocharacter of K.
-In particular we may choose a new representative of P when looking for Q. -/
-def IsRelativeParabolicPartner (P Q : Subgroup (Points (Spec[R] A) (baseSpec R))) : Prop :=
-  ∃ c : Cocharacter R K.carrier,
-    P = dynamicParabolic R A (K.cocharacter R c) ∧
-    Q = dynamicParabolic R A (K.cocharacter R c).neg
-
-end Families
-
-theorem IsRelativeRParabolic.isRParabolic (h : IsRelativeRParabolic R A K P) :
-    IsRParabolic R A P := by
-  obtain ⟨c, hc⟩ := h
-  exact ⟨_, hc⟩
-
-theorem top_isRelativeRParabolic : IsRelativeRParabolic R A K ⊤ := by
-  refine ⟨trivialCocharacter R K.carrier, ?_⟩
-  rw [K.cocharacter_trivial, dynamicParabolic_trivial]
-
-namespace IsRelativeParabolicPartner
-
-theorem left (h : IsRelativeParabolicPartner R A K P Q) : IsRelativeRParabolic R A K P := by
-  obtain ⟨c, hP, -⟩ := h
-  exact ⟨c, hP⟩
-
-theorem symm (h : IsRelativeParabolicPartner R A K P Q) :
-    IsRelativeParabolicPartner R A K Q P := by
-  obtain ⟨c, hP, hQ⟩ := h
-  refine ⟨c.neg, ?_, ?_⟩
-  · rwa [K.cocharacter_neg]
-  · rw [K.cocharacter_neg, Cocharacter.neg_involutive R _, hP]
-
-theorem right (h : IsRelativeParabolicPartner R A K P Q) : IsRelativeRParabolic R A K Q :=
-  h.symm.left
-
-/-- The intersection is an R-Levi of P, with an explicit cocharacter witness. -/
-theorem isRLeviOf_left (h : IsRelativeParabolicPartner R A K P Q) :
-    IsRLeviOf R A (P ⊓ Q) P := by
-  obtain ⟨c, rfl, rfl⟩ := h
-  exact ⟨_, rfl, dynamicParabolic_inter_neg R A _⟩
-
-theorem isRLeviOf_right (h : IsRelativeParabolicPartner R A K P Q) :
-    IsRLeviOf R A (P ⊓ Q) Q := by
-  rw [inf_comm]
-  exact h.symm.isRLeviOf_left
-
-theorem isRLevi (h : IsRelativeParabolicPartner R A K P Q) : IsRLevi R A (P ⊓ Q) := by
-  obtain ⟨c, -, he⟩ := h.isRLeviOf_left
-  exact ⟨c, he⟩
-
-end IsRelativeParabolicPartner
 
 /-- The family criterion. Membership of Q in P_K is automatic by
 `IsRelativeParabolicPartner.right`. -/
@@ -186,56 +88,6 @@ theorem IsRelativelyGCompletelyReducible.exists_common_levi
       IsRLeviOf R A (P ⊓ Q) P ∧ IsRLeviOf R A (P ⊓ Q) Q := by
   obtain ⟨Q, hQ, hq⟩ := isRelativelyGCompletelyReducible_iff_exists_partner.mp h P hP hp
   exact ⟨Q, hQ.right, hq, hQ.isRLeviOf_left, hQ.isRLeviOf_right⟩
-
-/-- On the Levi the limit is the original point. -/
-theorem limitMap_eq_self_of_mem_dynamicLevi (c : Cocharacter R (Spec[R] A))
-    (x : dynamicParabolic R A c) (hl : x.val ∈ dynamicLevi R A c) :
-    limitMap R A c x = x.val :=
-  congrArg Subtype.val (limitRetract_of_mem_levi R A c ⟨x.val, hl⟩)
-
-/-- The unipotent factor of x obtained from the limit retraction. -/
-theorem inv_limitMap_mul_mem_dynamicUnipotent (c : Cocharacter R (Spec[R] A))
-    (x : dynamicParabolic R A c) :
-    (limitMap R A c x)⁻¹ * x.val ∈ dynamicUnipotent R A c := by
-  have hl := limitMap_mem_dynamicLevi R A c x
-  let y : dynamicParabolic R A c :=
-    ⟨limitMap R A c x, dynamicLevi_le_dynamicParabolic R A c hl⟩
-  refine (mem_dynamicUnipotent_iff R A c _).mpr ⟨(y⁻¹ * x).property, ?_⟩
-  change limitMap R A c (y⁻¹ * x) = 1
-  rw [map_mul, map_inv, limitMap_eq_self_of_mem_dynamicLevi c y hl]
-  exact inv_mul_cancel _
-
-/-- A criterion for fitting an intersection into a particular Levi. For arbitrary
-Q it is enough that the limit stays in Q and the kernel meets Q trivially.
-This splits the geometric step into two separate obligations. -/
-theorem dynamicParabolic_inf_le_dynamicLevi_iff (c : Cocharacter R (Spec[R] A)) :
-    dynamicParabolic R A c ⊓ Q ≤ dynamicLevi R A c ↔
-      dynamicUnipotent R A c ⊓ Q = ⊥ ∧
-      ∀ x : dynamicParabolic R A c, x.val ∈ Q → limitMap R A c x ∈ Q := by
-  constructor
-  · intro h
-    constructor
-    · apply bot_unique
-      rintro g ⟨hu, hq⟩
-      have hl := h (show g ∈ dynamicParabolic R A c ⊓ Q from
-        ⟨dynamicUnipotent_le_dynamicParabolic R A c hu, hq⟩)
-      rw [← dynamicLevi_inf_dynamicUnipotent R A c]
-      exact ⟨hl, hu⟩
-    · intro x hq
-      have hl : x.val ∈ dynamicLevi R A c := h ⟨x.property, hq⟩
-      rwa [limitMap_eq_self_of_mem_dynamicLevi c x hl]
-  · rintro ⟨hu, hs⟩ g ⟨hp, hq⟩
-    let x : dynamicParabolic R A c := ⟨g, hp⟩
-    have h1 : (limitMap R A c x)⁻¹ * g ∈ dynamicUnipotent R A c ⊓ Q :=
-      ⟨inv_limitMap_mul_mem_dynamicUnipotent c x, Q.mul_mem (Q.inv_mem (hs x hq)) hq⟩
-    rw [hu, Subgroup.mem_bot, inv_mul_eq_one] at h1
-    exact h1 ▸ limitMap_mem_dynamicLevi R A c x
-
-/-- The Levi does not depend on the sign of the cocharacter. -/
-theorem dynamicLevi_neg (c : Cocharacter R (Spec[R] A)) :
-    dynamicLevi R A c.neg = dynamicLevi R A c := by
-  rw [← dynamicParabolic_inter_neg, Cocharacter.neg_involutive R _, inf_comm,
-    dynamicParabolic_inter_neg]
 
 theorem dynamicParabolic_le_iff (c : Cocharacter R (Spec[R] A)) :
     dynamicParabolic R A c ≤ Q ↔ dynamicLevi R A c ≤ Q ∧ dynamicUnipotent R A c ≤ Q := by

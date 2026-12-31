@@ -206,9 +206,28 @@ theorem stay_mem {C : List (List ℤ)} {m : List ℤ} (h : stay C m = true) (h' 
 abbrev Comp (R : List (List ℤ)) (y : ℕ × List ℤ × List (List ℤ)) : Prop :=
   ∀ r ∈ R, r.getD y.1 0 = 0 → dotL r y.2.1 = 2 → ∀ l ∈ y.2.2, stay y.2.2 (List.zipWith (· + ·) l r) = true ∧ stay y.2.2 (List.zipWith (· - ·) l r) = true
 
-theorem comp4_check_0 : ∀ y ∈ comp4.take 3, Comp Z8 y := by decide +kernel
+-- Check the closure condition on disjoint lists of roots. The early
+-- roots contribute many more steps, so use shorter blocks there.
+private theorem comp_parts {L : List (ℕ × List ℤ × List (List ℤ))} {R : List (List ℤ)}
+    (n : ℕ) (ha : ∀ y ∈ L, Comp (R.take n) y) (hb : ∀ y ∈ L, Comp (R.drop n) y) :
+    ∀ y ∈ L, Comp R y := by
+  intro y hy
+  unfold Comp
+  rw [← List.take_append_drop n R, List.forall_mem_append]
+  exact ⟨ha y hy, hb y hy⟩
 
-theorem comp4_check_1 : ∀ y ∈ comp4.drop 3, Comp (Z8.take 120) y := by decide +kernel
+theorem comp4_check_0 : ∀ y ∈ comp4.take 3, Comp Z8 y := by
+  rw [← List.take_append_drop 1 (comp4.take 3), List.forall_mem_append]
+  constructor
+  · refine comp_parts 12 ?_ ?_ <;> as_aux_lemma => decide +kernel
+  · rw [← List.take_append_drop 1 ((comp4.take 3).drop 1), List.forall_mem_append]
+    constructor <;> refine comp_parts 12 ?_ ?_ <;> as_aux_lemma => decide +kernel
+
+theorem comp4_check_1 : ∀ y ∈ comp4.drop 3, Comp (Z8.take 120) y := by
+  refine comp_parts 8 ?_ ?_
+  · refine comp_parts 4 ?_ ?_ <;> refine comp_parts 2 ?_ ?_ <;>
+      as_aux_lemma => decide +kernel
+  · refine comp_parts 4 ?_ ?_ <;> as_aux_lemma => decide +kernel
 
 theorem comp4_check_2 : ∀ y ∈ comp4.drop 3, Comp (Z8.drop 120) y := by decide +kernel
 
@@ -229,7 +248,13 @@ theorem twice4_check : ∀ y ∈ twice4, (∃ l ∈ Z8, l.getD 0 0 = 2 ∧ dotL 
 theorem fin8_check : ∀ y ∈ fin8, (∃ z ∈ comp4, z.1 = y.1 ∧ z.2.1 = y.2) ∨ y.1 = 0 ∧ ((∃ z ∈ twice4, z.1 = y.2) ∨ y.2 = [-26, 2, 2, 2, 2, 2, 2, 12]) := by decide +kernel
 
 /-- Two roots whose heights differ by at least `20`. -/
-theorem far_check : ∀ l ∈ posE8, ∀ m ∈ posE8, leL l m = true → l.sum + 20 ≤ m.sum → ∀ c t : Fin 8, l.getD c 0 = m.getD c 0 → l.getD c 0 ≠ 0 → t ≠ c → l.getD t 0 ≠ m.getD t 0 := by decide +kernel
+theorem far_check : ∀ l ∈ posE8, ∀ m ∈ posE8, leL l m = true → l.sum + 20 ≤ m.sum → ∀ c t : Fin 8, l.getD c 0 = m.getD c 0 → l.getD c 0 ≠ 0 → t ≠ c → l.getD t 0 ≠ m.getD t 0 := by
+  have block {L : List (List ℕ)} {P : List ℕ → Prop} (n : ℕ)
+      (h : ∀ x ∈ L.take n, P x) (h' : ∀ x ∈ L.drop n, P x) : ∀ x ∈ L, P x := by
+    rw [← List.take_append_drop n L, List.forall_mem_append]
+    exact ⟨h, h'⟩
+  refine block 60 ?_ ?_ <;> refine block 30 ?_ ?_ <;> refine block 15 ?_ ?_ <;>
+    as_aux_lemma => decide +kernel
 
 theorem pos1 : ∀ E ∈ tab1, E.k = 1 ∧ E.c < 8 ∧ pos 0 E.S = [E.c] ∧ ∀ s : Fin 8, E.S.getD s false = true ↔ (s : ℕ) = E.c := by decide +kernel
 

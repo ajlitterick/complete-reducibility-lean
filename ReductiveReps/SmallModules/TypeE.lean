@@ -148,7 +148,20 @@ def orbitE7 : List (List ℤ) :=
 
 theorem isOrbitE7 : IsOrbit datE7 7 [0, 0, 0, 0, 0, 0, 1] 12 orbitE7 := by constructor <;> decide +kernel
 
-theorem isOrbitE8 : IsOrbit datE8 8 [0, 0, 0, 0, 0, 0, 0, 1] 60 orbitE8 := by constructor <;> decide +kernel
+theorem isOrbitE8 : IsOrbit datE8 8 [0, 0, 0, 0, 0, 0, 0, 1] 60 orbitE8 := by
+  constructor
+  · decide +kernel
+  · -- Encode each weight by a natural number before checking distinctness.
+    apply List.Nodup.of_map (fun l => l.foldl (fun n z => n * 5 + (z + 2).toNat) (0 : ℕ))
+    decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · apply orbitE8_forall <;> as_aux_lemma => decide +kernel
+  · apply orbitE8_forall <;> as_aux_lemma => decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 variable (p : ℕ) [hp : Fact p.Prime] [CharP k p]
 

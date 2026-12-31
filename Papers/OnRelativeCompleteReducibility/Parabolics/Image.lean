@@ -1,3 +1,4 @@
+import AlgGroups.Structure.Dynamic.Pushforward
 import AlgGroups.Structure.Dynamic.DoubleCell
 import CompleteReducibility.SurjectiveCR
 
@@ -19,17 +20,6 @@ namespace AlgebraicGeometry.GroupScheme
 
 variable {k A B : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
   [CommRing B] [HopfAlgebra k B]
-
-/-- Evaluation commutes with any pushforward, including noninjective
-maps of the coordinate algebras. -/
-theorem kPointsPullHom_cocharEval (f : B →ₐc[k] A)
-    (c : Cocharacter k (Spec[k] A)) (t : kˣ) :
-    kPointsPullHom (k := k) f (cocharEval (k := k) c t) =
-      cocharEval (k := k) (cocharPush f c) t := by
-  apply WithConv.ofConv_injective
-  ext b
-  change (cocharEval (k := k) c t).ofConv (f b) = _
-  rw [cocharEval_apply, cocharEval_apply, cocharAlg_cocharPush]
 
 variable [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
 

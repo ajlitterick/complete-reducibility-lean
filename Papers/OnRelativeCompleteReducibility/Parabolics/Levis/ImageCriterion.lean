@@ -1,3 +1,4 @@
+import AlgGroups.Structure.Levi.Image
 import Papers.OnRelativeCompleteReducibility.Parabolics.Levis.MinimalLimits
 import Papers.OnRelativeCompleteReducibility.Rationality.Levis.Conjugacy
 import Papers.OnRelativeCompleteReducibility.Parabolics.Levis.LimitOn
@@ -15,26 +16,6 @@ open scoped MonoidalCategory MonObj TensorProduct
 universe u
 
 namespace AlgebraicGeometry.GroupScheme
-
-section Ring
-
-variable {R A : Type u} [CommRing R] [CommRing A] [HopfAlgebra R A]
-  {c d : Cocharacter R (Spec[R] A)}
-  {H Q : Subgroup (Points (Spec[R] A) (baseSpec R))}
-
-theorem leviImage_eq_conj (hh : H ≤ dynamicParabolic R A c)
-    {g : Points (Spec[R] A) (baseSpec R)}
-    (hl : ∀ x, ∀ hx : x ∈ H, limitMap R A c ⟨x, hh hx⟩ = g * x * g⁻¹) :
-    leviImage c H = conjSubgroup g H := by
-  ext z
-  rw [mem_leviImage_iff hh]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, (hl x hx).symm⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, hl x hx⟩
-
-end Ring
 
 variable {F k : Type u} [Field F] [Field k] [Algebra F k]
   {A₀ : Type u} [CommRing A₀] [HopfAlgebra F A₀]

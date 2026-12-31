@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Dynamic.LimitPoints
 import CompleteReducibility.CitedLinearlyReductive
 import CompleteReducibility.SurjectiveCR
 import CompleteReducibility.UnipotentConjugacy
@@ -501,11 +502,6 @@ theorem exists_conj_le_leviSubgroup_of_quotient (J : Ideal A) [J.IsHopfIdeal k]
     exact this
 
 variable (c : Cocharacter k (Spec[k] A))
-
-/-- `x ∈ L_c` iff `x` commutes with all `c(s)`. -/
-lemma mem_leviSubgroup_iff_commute (x : WithConv (A →ₐ[k] k)) :
-    x ∈ leviSubgroup k k c ↔ ∀ s : kˣ, cocharEval (k := k) c s * x = x * cocharEval (k := k) c s := by
-  rw [← killsIdeal_levi_iff, killsIdeal_dynamicLeviIdeal_iff_commute]
 
 /-- If `x` commutes with `c` and `σ(t) = c(t)ᵐ d(t)`, then `x ∈ U_σ` iff `x ∈ U_d`. -/
 lemma mem_uniSubgroup_iff_of_commute {d σ : Cocharacter k (Spec[k] A)} {m : ℕ}

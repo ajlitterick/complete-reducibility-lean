@@ -1,3 +1,4 @@
+import AlgGroups.Structure.Dynamic.LeviIntersection
 import Papers.OnRelativeCompleteReducibility.Opposition.LeastOpposite
 import Papers.OnRelativeCompleteReducibility.Parabolics.Restriction
 import Papers.OnRelativeCompleteReducibility.Parabolics.Levis.LeviIntersections
@@ -22,25 +23,6 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfA
   {K : ClosedSubgroupScheme (Spec[k] A)}
   {P Q : Subgroup (Points (Spec[k] A) (baseSpec k))}
   {c d : Cocharacter k (Spec[k] A)}
-
-/-- A limit in a closed subgroup stays in it if the subgroup contains
-the cocharacter. This discharges the stability clause in the ring test. -/
-theorem dynamicParabolic_inf_le_dynamicLevi_iff_disjoint
-    (c : Cocharacter k (Spec[k] A)) (M : ClosedSubgroupScheme (Spec[k] A))
-    (hc : ∀ t : kˣ, Spec.mapMulEquiv (cocharEval (k := k) c t) ∈
-      M.pointsSubgroup (baseSpec k)) :
-    dynamicParabolic k A c ⊓ M.pointsSubgroup (baseSpec k) ≤ dynamicLevi k A c ↔
-      Disjoint (dynamicUnipotent k A c) (M.pointsSubgroup (baseSpec k)) := by
-  rw [dynamicParabolic_inf_le_dynamicLevi_iff, disjoint_iff, and_iff_left_iff_imp]
-  exact fun _ x => limitMap_mem_pointsSubgroup_of_mem c x hc
-
-/-- Membership of one cocharacter in the other's Levi puts it in
-the other's parabolic. -/
-theorem CocharFactorsThrough.eval_mem_parabolic
-    (h : CocharFactorsThrough (dynamicLeviIdeal k A d) c) (t : kˣ) :
-    Spec.mapMulEquiv (cocharEval (k := k) c t) ∈ dynamicParabolic k A d :=
-  dynamicLevi_le_dynamicParabolic k A d ((killsIdeal_levi_iff_mem _ _).mp
-    ((cocharFactorsThrough_iff_forall_cocharEval _ _).mp h t))
 
 /-- Commuting representatives for ambient R-parabolics. -/
 theorem IsRParabolic.exists_commuting (hG : IsReductive k (Spec[k] A))

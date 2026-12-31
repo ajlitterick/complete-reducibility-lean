@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Kempf.RationalOperations
 import ReductiveReps.HighestWeight.Restricted
 import ReductiveReps.ComodulePoints
 
@@ -246,15 +247,6 @@ theorem HasSimple.sum {ι : Type*} (S : Finset ι) {f : ι → CharLattice k I} 
   Finset.sum_induction f (HasSimple b) (fun _ _ h h' => h.add h') hasSimple_zero h
 
 /-! ### Every character is a weight -/
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
-/-- The representation on a comodule is rational. -/
-theorem Comodule.isRational_rep (τ : Comodule k A V) : IsRational τ.rep := fun f v => by
-  refine ⟨TensorProduct.lid k A (f.rTensor A (τ.coact v)), fun g => ?_⟩
-  have h : f ∘ₗ (TensorProduct.rid k V).toLinearMap ∘ₗ g.ofConv.toLinearMap.lTensor V =
-      g.ofConv.toLinearMap ∘ₗ (TensorProduct.lid k A).toLinearMap ∘ₗ f.rTensor A := by
-    apply TensorProduct.ext'; intro w a; simp [mul_comm]
-  exact LinearMap.congr_fun h (τ.coact v)
 
 omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
 /-- The points act on a submodule of the coordinate ring by right translation. -/

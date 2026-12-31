@@ -5,6 +5,7 @@ Authors: Alastair Litterick
 -/
 import ReductiveReps.Isomorphism.SemiInvariant
 import ReductiveReps.Isomorphism.KummerExtension
+import Mathlib.Algebra.MvPolynomial.Funext
 import ReductiveReps.HighestWeight.Normal
 import AlgGroups.Structure.Isogeny.PointHom
 

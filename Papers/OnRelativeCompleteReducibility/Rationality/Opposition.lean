@@ -1,3 +1,4 @@
+import AlgGroups.Structure.Rationality.ParabolicIdeal
 import Papers.OnRelativeCompleteReducibility.Rationality.Levi
 
 /-! # Rational opposition
@@ -25,16 +26,6 @@ variable [IsAlgClosed k] [Algebra.FiniteType F A₀]
 section Ideals
 
 variable [_root_.IsReduced (k ⊗[F] A₀)]
-
-theorem IsDefinedOver.parabolic_ideal (h : IsDefinedOver F (dynamicParabolic k (k ⊗[F] A₀) c)) :
-    ∃ I : Ideal A₀, dynamicParabolicIdeal k (k ⊗[F] A₀) c =
-      I.map (Algebra.TensorProduct.includeRight : A₀ →ₐ[F] (k ⊗[F] A₀)) := by
-  obtain ⟨I, hi, hr⟩ := h.exists_ideal
-  have := isReduced_dynamicParabolic (A := (k ⊗[F] A₀)) c
-  refine ⟨I, le_antisymm (le_of_forall_killsIdeal (k := k) _ _ fun x hx => ?_)
-    (le_of_forall_killsIdeal (k := k) _ _ fun x hx => ?_)⟩
-  · exact (killsIdeal_parabolic_iff_mem c x).mpr ((hi x).mpr hx)
-  · exact (hi x).mp ((killsIdeal_parabolic_iff_mem c x).mp hx)
 
 /-- Since the scheme intersection is the smooth Levi, the sum of
 the two defining ideals is already radical. -/

@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Lie.WeightProjection
 import CompleteReducibility.LeviConjugacyCR
 import CompleteReducibility.UnipotentConjugacy
 import AlgGroups.Structure.Subgroups.SubgroupClass
@@ -299,13 +300,6 @@ def IsReductivePair (I_H : Ideal A) : Prop :=
 
 variable [IsAlgClosed k] [Algebra.FiniteType k A] [_root_.IsReduced A]
   (c : Cocharacter k (Spec[k] A))
-
-/-- `Ad(λ(s))` acts on the `λ`-weight-`m` space by `s ^ m`. -/
-lemma pdWeightProj_Ad_cocharEval (s : kˣ) (m : ℤ) (D : PointDerivation k A) :
-    pdWeightProj c m (Ad (cocharEval (k := k) c s) D) = (s : k) ^ m • pdWeightProj c m D := by
-  ext a
-  rw [pdWeightProj_apply, Ad_apply, conjAlgEquiv_cocharEval_dynCoeff, map_smul,
-    PointDerivation.smul_apply, pdWeightProj_apply, smul_eq_mul]
 
 /-- A subspace of `Lie G` stable under `Ad(λ(s))` for all `s ∈ kˣ` is the sum of its
 `λ`-weight components. -/

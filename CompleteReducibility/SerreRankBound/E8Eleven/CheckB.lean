@@ -27,9 +27,26 @@ theorem check2_3 : ((tab2.drop 6).take 2).all (fun E => full E.S [E.k₀, E.k₁
 
 theorem check2_4 : ((tab2.drop 8).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
 
-theorem check2_5 : ((tab2.drop 10).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
+-- For the larger checks, separate the entries and the three choices of first coefficient.
+theorem check2_5 : ((tab2.drop 10).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by
+  rw [show ((tab2.drop 10).take 2) = [tab2[10]'(by decide), tab2[11]'(by decide)] from rfl,
+    List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  constructor
+  · rw [full, show nk (tab2[10]'(by decide)).S = 6 from rfl, run, Bool.and_eq_true, Bool.and_eq_true]
+    exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
+  · rw [full, show nk (tab2[11]'(by decide)).S = 6 from rfl, run, Bool.and_eq_true, Bool.and_eq_true]
+    exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-theorem check2_6 : ((tab2.drop 12).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
+theorem check2_6 : ((tab2.drop 12).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by
+  rw [show ((tab2.drop 12).take 2) = [tab2[12]'(by decide), tab2[13]'(by decide)] from rfl,
+    List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  constructor
+  · rw [full, show nk (tab2[12]'(by decide)).S = 6 from rfl, run, Bool.and_eq_true, Bool.and_eq_true]
+    refine ⟨by decide +kernel, by decide +kernel, ?_⟩
+    rw [run, Bool.and_eq_true, Bool.and_eq_true]
+    exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
+  · rw [full, show nk (tab2[13]'(by decide)).S = 6 from rfl, run, Bool.and_eq_true, Bool.and_eq_true]
+    exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 theorem check2_7 : ((tab2.drop 14).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
 
@@ -47,11 +64,28 @@ theorem check2_13 : ((tab2.drop 26).take 2).all (fun E => full E.S [E.k₀, E.k�
 
 theorem check2_14 : ((tab2.drop 28).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
 
-theorem check2_15 : ((tab2.drop 30).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
+theorem check2_15 : ((tab2.drop 30).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by
+  rw [show ((tab2.drop 30).take 2) = [tab2[30]'(by decide), tab2[31]'(by decide)] from rfl,
+    List.all_cons, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  constructor
+  · rw [full, show nk (tab2[30]'(by decide)).S = 6 from rfl, run, Bool.and_eq_true, Bool.and_eq_true]
+    exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
+  · rw [full, show nk (tab2[31]'(by decide)).S = 6 from rfl, run, Bool.and_eq_true, Bool.and_eq_true]
+    exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-theorem check2_16a : ((tab2.drop 32).take 1).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
+theorem check2_16a : ((tab2.drop 32).take 1).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by
+  rw [show ((tab2.drop 32).take 1) = [tab2[32]'(by decide)] from rfl,
+    List.all_cons, List.all_nil, Bool.and_true]
+  rw [full, show nk (tab2[32]'(by decide)).S = 6 from rfl, run, Bool.and_eq_true, Bool.and_eq_true]
+  refine ⟨by decide +kernel, by decide +kernel, ?_⟩
+  rw [run, Bool.and_eq_true, Bool.and_eq_true]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-theorem check2_16b : ((tab2.drop 33).take 1).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by decide +kernel
+theorem check2_16b : ((tab2.drop 33).take 1).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := by
+  rw [show ((tab2.drop 33).take 1) = [tab2[33]'(by decide)] from rfl,
+    List.all_cons, List.all_nil, Bool.and_true]
+  rw [full, show nk (tab2[33]'(by decide)).S = 6 from rfl, run, Bool.and_eq_true, Bool.and_eq_true]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 theorem check2_16 : ((tab2.drop 32).take 2).all (fun E => full E.S [E.k₀, E.k₁] (leaf2 E)) = true := all_split 1 check2_16a check2_16b
 

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import CompleteReducibility.SerreRankBound.Factor
+import Mathlib.Data.List.GetD
 
 /-!
 # Homomorphisms from `SL₂` which are not completely reducible: a finite condition on the root system

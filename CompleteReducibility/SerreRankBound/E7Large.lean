@@ -45,7 +45,22 @@ def posE7 : List (List ℕ) :=
    [1, 2, 2, 4, 3, 2, 1], [1, 2, 3, 4, 3, 2, 1], [2, 2, 3, 4, 3, 2, 1]]
 
 /-- The differences of heights. -/
-theorem heights_E7 : Heights datE7 7 rootsE7 posE7 16 10 := ⟨by decide +kernel, by decide +kernel⟩
+theorem heights_E7 : Heights datE7 7 rootsE7 posE7 16 10 where
+  mem := by decide +kernel
+  chk l hl l' hl' hle j hj h0 := by
+    -- As in E₈, check the smaller height bound first. Only pairs failing it
+    -- need the comparisons of the individual root coefficients.
+    have h : (posE7.all fun l => posE7.all fun l' => Nat.ble l'.sum (l.sum + 10) ||
+        decide ((∀ j : Fin 7, l.getD j 0 ≤ l'.getD j 0) →
+          ∀ j : Fin 7, l.getD j 0 = l'.getD j 0 → 0 < l.getD j 0 →
+            l'.sum ≤ l.sum + 16 ∧
+              ((∃ j' : Fin 7, j' ≠ j ∧ l.getD j' 0 = l'.getD j' 0) → l'.sum ≤ l.sum + 10))) = true := by
+      decide +kernel
+    have h1 := List.all_eq_true.1 (List.all_eq_true.1 h l hl) l' hl'
+    rw [Bool.or_eq_true, Nat.ble_eq, decide_eq_true_eq] at h1
+    rcases h1 with h1 | h1
+    · exact ⟨by omega, fun _ => h1⟩
+    · exact h1 hle j hj h0
 
 /-- **Type `E₇`, characteristic at least `13`**: the image of every homomorphism from `SL₂` to a simply connected group of type `E₇` is completely reducible. -/
 theorem gcr_E7_of_ge {k : Type u} [Field k] [IsAlgClosed k] {p : ℕ} [Fact p.Prime] [CharP k p] (hp : 13 ≤ p) {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]

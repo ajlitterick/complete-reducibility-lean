@@ -3,6 +3,8 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Dynamic.Pushforward
+import AlgGroups.Structure.Subgroups.FiniteIndex
 import CompleteReducibility.BialgEquivTransportCR
 import CompleteReducibility.LeviConjugate
 import AlgGroups.Structure.Dynamic.OpenCell
@@ -31,109 +33,6 @@ namespace GroupScheme
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A B : Type u} [CommRing A] [HopfAlgebra k A] [CommRing B] [HopfAlgebra k B]
-
-/-- The cocharacter `π ∘ λ` of `Spec B`, for `f : B → A` the comorphism of `π`. -/
-noncomputable abbrev cocharPush (f : B →ₐc[k] A) (c : Cocharacter k (Spec[k] A)) :
-    Cocharacter k (Spec[k] B) := Cocharacter.map k (ofBialgHom f) c
-
-omit [IsAlgClosed k] in
-lemma cocharAlg_cocharPush (f : B →ₐc[k] A) (c : Cocharacter k (Spec[k] A)) (b : B) :
-    cocharAlg k (cocharPush f c) b = cocharAlg k c (f b) := AlgHom.congr_fun (cocharAlg_map f c) b
-
-omit [IsAlgClosed k] in
-lemma cocharPush_neg (f : B →ₐc[k] A) (c : Cocharacter k (Spec[k] A)) :
-    cocharPush f c.neg = (cocharPush f c).neg :=
-  Cocharacter.ext _ (Category.assoc _ _ _)
-
-omit [IsAlgClosed k] in
-lemma kPointsPullHom_mem_parSubgroup_cocharPush (f : B →ₐc[k] A) (c : Cocharacter k (Spec[k] A))
-    {g : WithConv (A →ₐ[k] k)} (hg : g ∈ parSubgroup k k c) : kPointsPullHom (k := k) f g ∈ parSubgroup k k (cocharPush f c) :=
-  pointsPullHom_mem_parSubgroup_of_bialgHom f c _ (cocharAlg_cocharPush f c) hg
-
-omit [IsAlgClosed k] in
-lemma kPointsPullHom_mem_leviSubgroup_cocharPush (f : B →ₐc[k] A) (c : Cocharacter k (Spec[k] A))
-    {g : WithConv (A →ₐ[k] k)} (hg : g ∈ leviSubgroup k k c) : kPointsPullHom (k := k) f g ∈ leviSubgroup k k (cocharPush f c) :=
-  pointsPullHom_mem_leviSubgroup_of_bialgHom f c _ (cocharAlg_cocharPush f c) hg
-
-omit [IsAlgClosed k] in
-lemma kPointsPullHom_mem_uniSubgroup_cocharPush (f : B →ₐc[k] A) (c : Cocharacter k (Spec[k] A))
-    {g : WithConv (A →ₐ[k] k)} (hg : g ∈ uniSubgroup k k c) : kPointsPullHom (k := k) f g ∈ uniSubgroup k k (cocharPush f c) := by
-  obtain ⟨ψ, hψ, hψg⟩ := hg
-  refine ⟨pointsPullHom f _ ψ, ?_, ?_⟩
-  · rw [SetLike.mem_coe, MonoidHom.mem_ker] at hψ ⊢
-    rw [convPost_pointsPullHom, hψ, map_one]
-  · exact (convPost_pointsPullHom f _ ψ).trans ((congrArg _ hψg).trans
-      (orbitHom_pointsPullHom_of_bialgHom f c _ (cocharAlg_cocharPush f c) k g).symm)
-
-omit [IsAlgClosed k] in
-/-- For a closed subgroup `Spec A ≤ Spec B` (`f` surjective) one has `P_λ(A) = P_{λ'}(B) ∩ A` on points. -/
-lemma kPointsPullHom_mem_parSubgroup_cocharPush_iff (f : B →ₐc[k] A) (hf : Function.Surjective f) (c : Cocharacter k (Spec[k] A))
-    (g : WithConv (A →ₐ[k] k)) : kPointsPullHom (k := k) f g ∈ parSubgroup k k (cocharPush f c) ↔ g ∈ parSubgroup k k c := by
-  refine ⟨fun h => ?_, kPointsPullHom_mem_parSubgroup_cocharPush f c⟩
-  rw [mem_parSubgroup_iff_negSucc] at h ⊢
-  intro a n
-  obtain ⟨b, rfl⟩ := hf a
-  rw [← h b n]
-  exact congrArg (fun x : WithConv (B →ₐ[k] GmHopf k) => (x.ofConv b).coeff (Int.negSucc n))
-    (orbitHom_pointsPullHom_of_bialgHom f c _ (cocharAlg_cocharPush f c) k g).symm
-
-omit [IsAlgClosed k] in
-/-- The same for the Levi subgroups. -/
-lemma kPointsPullHom_mem_leviSubgroup_cocharPush_iff (f : B →ₐc[k] A) (hf : Function.Surjective f) (c : Cocharacter k (Spec[k] A))
-    (g : WithConv (A →ₐ[k] k)) : kPointsPullHom (k := k) f g ∈ leviSubgroup k k (cocharPush f c) ↔ g ∈ leviSubgroup k k c := by
-  refine ⟨fun h => ?_, kPointsPullHom_mem_leviSubgroup_cocharPush f c⟩
-  have h1 : orbitHom k k (cocharPush f c) (pointsPullHom f k g) = convPost k B (laurentConst k k) (pointsPullHom f k g) := h
-  rw [orbitHom_pointsPullHom_of_bialgHom f c _ (cocharAlg_cocharPush f c), convPost_pointsPullHom] at h1
-  change orbitHom k k c g = convPost k A (laurentConst k k) g
-  apply WithConv.ofConv_injective; apply AlgHom.ext; intro a
-  obtain ⟨b, rfl⟩ := hf a
-  exact congrArg (fun x : WithConv (B →ₐ[k] GmHopf k) => x.ofConv b) h1
-
-/-- **A surjective homomorphism of connected groups maps `U_λ` onto `U_{π ∘ λ}`.** -/
-theorem exists_uniSubgroup_kPointsPullHom_eq [Algebra.FiniteType k A] [IsDomain A] [Algebra.FiniteType k B] [IsDomain B]
-    (f : B →ₐc[k] A) (hf : Function.Injective f) (c : Cocharacter k (Spec[k] A)) {v : WithConv (B →ₐ[k] k)}
-    (hv : v ∈ uniSubgroup k k (cocharPush f c)) : ∃ u ∈ uniSubgroup k k c, kPointsPullHom (k := k) f u = v := by
-  set c' := cocharPush f c with hc'
-  have ftA : Algebra.FiniteType k (A ⧸ dynamicUnipotentIdeal k A c) :=
-    Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
-  have ftB : Algebra.FiniteType k (B ⧸ dynamicUnipotentIdeal k B c') :=
-    Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
-  have hdA : IsDomain (A ⧸ dynamicUnipotentIdeal k A c) := isDomain_dynamicUnipotent c
-  have hle : ∀ b ∈ dynamicUnipotentIdeal k B c', f b ∈ dynamicUnipotentIdeal k A c := by
-    intro b hb
-    by_contra hne
-    have hne' : Ideal.Quotient.mk (dynamicUnipotentIdeal k A c) (f b) ≠ 0 := fun h => hne (Ideal.Quotient.eq_zero_iff_mem.mp h)
-    obtain ⟨χ, hχ⟩ := exists_algHom_ne_zero_of_isReduced (k := k) hne'
-    let x := WithConv.toConv χ
-    have hx := (killsIdeal_unipotent_iff k _).mp (killsIdeal_kPointsPullHom_mk (dynamicUnipotentIdeal k A c) x)
-    exact hχ ((killsIdeal_unipotent_iff k _).mpr (kPointsPullHom_mem_uniSubgroup_cocharPush f c hx) b hb)
-  have hinj : ∀ b, f b ∈ dynamicUnipotentIdeal k A c → b ∈ dynamicUnipotentIdeal k B c' := by
-    intro b hb
-    by_contra hne
-    rw [← Cocharacter.neg_neg_eq c'] at hne
-    obtain ⟨b₁, hb₁, h⟩ := exists_ne_zero_of_notMem_dynamicUnipotentIdeal_neg c'.neg hne
-    refine hb₁ (hf ((eq_zero_of_forall_cell c.neg fun u p hu hp => ?_).trans (map_zero f).symm))
-    rw [Cocharacter.neg_neg_eq] at hu
-    have hp' := (killsIdeal_parabolic_iff k p).mp hp
-    have h1 := h (kPointsPullHom (k := k) f u) (kPointsPullHom (k := k) f p) ?_ ?_ (hu _ hb)
-    · rw [← map_mul] at h1; exact h1
-    · rw [Cocharacter.neg_neg_eq]
-      exact (killsIdeal_unipotent_iff k _).mpr (kPointsPullHom_mem_uniSubgroup_cocharPush f c ((killsIdeal_unipotent_iff k u).mp hu))
-    · refine (killsIdeal_parabolic_iff k _).mpr ?_
-      rw [hc', ← cocharPush_neg]
-      exact kPointsPullHom_mem_parSubgroup_cocharPush f c.neg hp'
-  let g : (B ⧸ dynamicUnipotentIdeal k B c') →ₐc[k] A ⧸ dynamicUnipotentIdeal k A c :=
-    quotLiftBialgHom _ ((Bialgebra.Quotient.mkBialgHom (R := k) (dynamicUnipotentIdeal k A c)).comp f)
-      fun b hb => Ideal.Quotient.eq_zero_iff_mem.mpr (hle b hb)
-  have hg : Function.Injective g := by
-    rw [injective_iff_map_eq_zero]
-    intro x hx
-    obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective x
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr (hinj b (Ideal.Quotient.eq_zero_iff_mem.mp hx))
-  obtain ⟨w, hw⟩ := exists_kPointsPullHom_mk_eq _ ((killsIdeal_unipotent_iff k v).mpr hv)
-  obtain ⟨z, rfl⟩ := kPointsPullHom_surjective_of_injective g hg w
-  exact ⟨kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) (dynamicUnipotentIdeal k A c)) z,
-    (killsIdeal_unipotent_iff k _).mp (killsIdeal_kPointsPullHom_mk _ z), hw⟩
 
 /-- **Lifting a Levi subgroup along a surjection.** Let `π : G → G'` be a surjective homomorphism of connected groups with `G'` reductive, and
 let `λ` be a cocharacter of `G` with `ker π ∩ U_λ(k) = 1`. If `X ≤ P_λ(k)` and `π(X)` is `G'`-completely reducible, then
@@ -177,21 +76,6 @@ lemma isGCompletelyReducible_of_forall_conj {X : Subgroup (WithConv (A →ₐ[k]
   refine (mem_dynamicLevi_conj_iff k A (e u) c (e x)).mpr ?_
   rw [← map_inv, ← map_mul, ← map_mul]
   exact (mem_dynamicLevi_mapMulEquiv_iff k A c _).mpr (h1 x hx)
-
-/-- A finite normal subgroup of the `k`-points of a connected group is central. -/
-lemma commute_of_mem_finite_normal [Algebra.FiniteType k A] [IsDomain A] {N : Subgroup (WithConv (A →ₐ[k] k))} (hN : N.Normal)
-    (hfin : (N : Set (WithConv (A →ₐ[k] k))).Finite) {n : WithConv (A →ₐ[k] k)} (hn : n ∈ N) (g : WithConv (A →ₐ[k] k)) : Commute n g := by
-  refine commute_of_mem_killSubgroup_closureIdentityIdeal (Γ := N) (Δ := ⊤) hfin (fun a ha b _ => ?_) hn ?_
-  · rw [mul_assoc, mul_assoc, ← mul_assoc b]
-    exact mul_mem ha (hN.conj_mem _ (inv_mem ha) b)
-  · have h0 : closureIdentityIdeal (⊤ : Subgroup (WithConv (A →ₐ[k] k))) ≤ ⊥ := by
-      have : (⊥ : Ideal A).IsPrime := Ideal.isPrime_bot
-      refine closureIdentityIdeal_le ⊤ ⊥ (fun a ha => ?_) (fun a ha => by rw [(Submodule.mem_bot A).mp ha, map_zero])
-      by_contra h
-      obtain ⟨χ, hχ⟩ := exists_algHom_ne_zero_of_isReduced (k := k) (a := a) h
-      exact hχ ((mem_vanishingIdeal_iff k A ⊤ a).mp ha (WithConv.toConv χ) trivial)
-    refine (mem_killSubgroup_iff _ _).mpr fun a ha => ?_
-    rw [(Submodule.mem_bot A).mp (h0 ha), map_zero]
 
 /-- **Complete reducibility lifts along an isogeny.** Let `π : G → G'` be a surjective homomorphism of connected groups, with `G'` reductive and
 `ker π` finite on `k`-points. If `π(X)` is `G'`-completely reducible then `X` is `G`-completely reducible. This is part of

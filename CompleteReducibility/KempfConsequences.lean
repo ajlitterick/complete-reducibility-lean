@@ -3,6 +3,8 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Structure.Dynamic.LimitPoints
+import AlgGroups.Structure.GIT.TuplePolynomials
 import AlgGroups.Structure.Kempf.OrbitBoundary
 import CompleteReducibility.NormalSubgroupRelative
 import CompleteReducibility.OptimalCocharacterDisc
@@ -61,44 +63,6 @@ section Limit
 
 variable (c : Cocharacter k (Spec[k] A))
 
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-/-- Regular functions along `t ↦ c(t) x c(t)⁻¹`, for `x` in `P_c`, are polynomials in `t`, with value at `0` given by the limit. -/
-lemma exists_polynomial_tupleFun {Q : Type*} {f : (Q → WithConv (A →ₐ[k] k)) → k} (hf : f ∈ tupleFun k A Q) (x : Q → WithConv (A →ₐ[k] k))
-    (hx : ∀ i, x i ∈ parSubgroup k k c) :
-    ∃ q : Polynomial k, (∀ t : kˣ, f (conjTuples Q (cocharEval (k := k) c t) x) = q.eval (t : k)) ∧ f (fun i => limitMapPoints c ⟨x i, hx i⟩) = q.eval 0 := by
-  induction hf using Algebra.adjoin_induction with
-  | mem f hf =>
-    obtain ⟨⟨i, a⟩, rfl⟩ := hf
-    obtain ⟨P, hP⟩ := hx i
-    refine ⟨P.ofConv a, fun t => ?_, ?_⟩
-    · change (conjTuples Q _ x i).ofConv a = _
-      rw [conjTuples_apply, ← convPost_laurentEvalT_orbitHom, ← hP, convPost_ofConv_apply, convPost_ofConv_apply]
-      have : (laurentEvalT (k := k) k t).comp (polyT k k) = Polynomial.aeval (t : k) := by
-        ext
-        change laurentEvalT (k := k) k t (polyToLaurent k Polynomial.X) = _
-        rw [← Polynomial.monomial_one_one_eq_X, polyToLaurent_monomial, laurentEvalT_single]
-        simp
-      exact (AlgHom.congr_fun this (P.ofConv a)).trans (Polynomial.aeval_def _ _)
-    · change (limitMapPoints c ⟨x i, hx i⟩).ofConv a = _
-      rw [limitMapPoints_ofConv_apply]
-      have h1 := congrArg (fun φ => φ.ofConv a) hP
-      simp only [convPost_ofConv_apply] at h1
-      change (x i).ofConv _ = _
-      have h2 : (P.ofConv a).coeff 0 = (polyT k k (P.ofConv a)).coeff 0 := by
-        have h3 := polyT_coeff_zero k k (P.ofConv a)
-        rw [h3]
-        exact Polynomial.coeff_zero_eq_aeval_zero _
-      rw [← Polynomial.coeff_zero_eq_eval_zero, h2, h1, orbitHom_coeff]
-  | algebraMap r => exact ⟨Polynomial.C r, fun t => by rw [Polynomial.eval_C]; rfl, by rw [Polynomial.eval_C]; rfl⟩
-  | add f f' _ _ h h' =>
-    obtain ⟨q, h1, h2⟩ := h
-    obtain ⟨q', h1', h2'⟩ := h'
-    exact ⟨q + q', fun t => by rw [Pi.add_apply, h1, h1', Polynomial.eval_add], by rw [Pi.add_apply, h2, h2', Polynomial.eval_add]⟩
-  | mul f f' _ _ h h' =>
-    obtain ⟨q, h1, h2⟩ := h
-    obtain ⟨q', h1', h2'⟩ := h'
-    exact ⟨q * q', fun t => by rw [Pi.mul_apply, h1, h1', Polynomial.eval_mul], by rw [Pi.mul_apply, h2, h2', Polynomial.eval_mul]⟩
-
 omit [Algebra.FiniteType k A] in
 /-- The limit of a tuple lies in the closure of its orbit. -/
 lemma inOrbitClosure_limit {Q : Type*} (v : Q → WithConv (A →ₐ[k] k)) (g : WithConv (A →ₐ[k] k))
@@ -112,24 +76,6 @@ lemma inOrbitClosure_limit {Q : Type*} (v : Q → WithConv (A →ₐ[k] k)) (g :
     rw [Set.mem_ofPred_eq, Polynomial.eval_zero]
     exact h3.symm
   rw [h2, hq, Polynomial.eval_zero]
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-/-- `x = l u` with `l` the limit of `x ∈ P_c` and `u ∈ U_c`. -/
-lemma limitMapPoints_inv_mul_mem_uniSubgroup {x : WithConv (A →ₐ[k] k)} (hx : x ∈ parSubgroup k k c) :
-    (limitMapPoints c ⟨x, hx⟩)⁻¹ * x ∈ uniSubgroup k k c := by
-  have hg' := (mem_dynamicParabolic_mapMulEquiv_iff k A c x).2 hx
-  let p : dynamicParabolic k A c := ⟨Spec.mapMulEquiv x, hg'⟩
-  let l₀ := limitRetract k A c p
-  have hl : l₀.1 ∈ dynamicParabolic k A c := dynamicLevi_le_dynamicParabolic k A c l₀.2
-  rw [← mem_dynamicUnipotent_mapMulEquiv_iff, map_mul, map_inv, mapMulEquiv_limitMapPoints, mem_dynamicUnipotent_iff]
-  refine ⟨mul_mem (inv_mem hl) hg', ?_⟩
-  have h1 : (⟨l₀.1⁻¹ * Spec.mapMulEquiv x, mul_mem (inv_mem hl) hg'⟩ : dynamicParabolic k A c) =
-      (⟨l₀.1, hl⟩ : dynamicParabolic k A c)⁻¹ * p := rfl
-  have h2 := congrArg Subtype.val (limitRetract_of_mem_levi k A c l₀)
-  change limitMap k A c ⟨l₀.1, _⟩ = l₀.1 at h2
-  have h3 : limitMap k A c p = l₀.1 := rfl
-  refine (congrArg (limitMap k A c) h1).trans ?_
-  rw [map_mul, map_inv, h2, h3, inv_mul_cancel]
 
 end Limit
 
@@ -168,16 +114,11 @@ lemma exists_le_leviSubgroup_cocharConj (hred : IsReductive k (Spec[k] A)) {H : 
   obtain ⟨u, hu, hH'⟩ := exists_uniSubgroup_conj_le_leviSubgroup_of_isGCompletelyReducible hred c hc hH
   exact ⟨u, hu, fun h hh => (mem_leviSubgroup_conj_iff u h c).2 (hH' h hh)⟩
 
-omit [Algebra.FiniteType k A] [IsDomain A] in
-omit [IsAlgClosed k] in
-lemma mem_parSubgroup_of_mem_uniSubgroup {c : Cocharacter k (Spec[k] A)} {u : WithConv (A →ₐ[k] k)} (hu : u ∈ uniSubgroup k k c) :
-    u ∈ parSubgroup k k c :=
-  (killsIdeal_parabolic_iff k u).1 (killsIdeal_parabolic_of_unipotent _ ((killsIdeal_unipotent_iff k u).2 hu))
-
 /-! ### Unipotent subgroups; the identity component of a completely reducible subgroup -/
 
-omit [Algebra.FiniteType k A] [IsDomain A] in
-lemma eq_one_of_par_neg {c : Cocharacter k (Spec[k] A)} {x : WithConv (A →ₐ[k] k)} (h : x ∈ parSubgroup k k c)
+lemma eq_one_of_par_neg {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A]
+    {c : Cocharacter k (Spec[k] A)} {x : WithConv (A →ₐ[k] k)} (h : x ∈ parSubgroup k k c)
     (h' : x ∈ uniSubgroup k k c.neg) : x = 1 := by
   have h1 := mem_leviSubgroup_of_mem_parSubgroup_of_neg c h (mem_parSubgroup_of_mem_uniSubgroup h')
   exact eq_one_of_mem_leviSubgroup_of_mem_uniSubgroup c.neg (by rw [leviSubgroup_neg]; exact h1) h'
