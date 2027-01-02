@@ -1,3 +1,5 @@
+import AlgGroups.Structure.Disconnected.RootDatum
+import AlgGroups.Structure.Radical.Commuting
 import AlgGroups.Structure.Lie.Separability.IdentityComponent
 import AlgGroups.Structure.Morphisms.SubgroupTransport
 import AlgGroups.Structure.Subgroups.ReducedNormaliser

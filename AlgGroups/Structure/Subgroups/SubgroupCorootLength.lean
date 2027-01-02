@@ -180,11 +180,14 @@ lemma cocharToRat_cocharLatticeOf_eq_charRestrictRat (hle : I ≤ TK.comap (Idea
   rw [cocharLatticeOf_eq_comp_charRestrict hle c hc γ hγ hl]
   rfl
 
-omit [IsDomain A] [IsDomain (A ⧸ I)] [I.IsHopfIdeal k] [IsDomain (A ⧸ IK)]
-  [IsDomain ((A ⧸ IK) ⧸ TK)] in
 /-- Every element of `Y(T_K)` is the class of a cocharacter of `T_K` whose image in `G` factors
 through `T`. -/
-lemma exists_cochar_lift_of_cocharLattice (hTK : IsMaxTorusIdeal k (A ⧸ IK) TK)
+lemma exists_cochar_lift_of_cocharLattice
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    {I : Ideal A} (IK : Ideal A) [IK.IsHopfIdeal k]
+    (TK : Ideal (A ⧸ IK)) [TK.IsHopfIdeal k]
+    (hTK : IsMaxTorusIdeal k (A ⧸ IK) TK)
     (hle : I ≤ TK.comap (Ideal.Quotient.mk IK)) (y : CocharLattice k TK) :
     ∃ (c : Cocharacter k (Spec[k] A))
       (_ : CocharFactorsThrough I c) (γ : Cocharacter k (Spec[k] (A ⧸ IK)))

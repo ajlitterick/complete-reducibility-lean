@@ -135,7 +135,11 @@ lemma linearIndependent_r : LinearIndependent ℚ fun j : b.support => E.r j := 
   rw [← LinearIndependent.iff_fractionRing ℤ ℚ]
   exact b.linearIndepOn_root.map' E.emb.toIntLinearMap (LinearMap.ker_eq_bot.2 E.injective)
 
-lemma r_eq_sum (i : ι) : E.r i = ∑ j : b.support, (rootCoeff b i j : ℚ) • E.r j := by
+/-- Express the image of a root in the images of the simple roots. The finiteness
+argument is retained for compatibility with the original theorem. -/
+lemma r_eq_sum {ι X Y V : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup V]
+    [Module ℚ V] {P : RootDatum ι X Y} (E : VectorModel P V) [Finite ι] (b : P.Base) (i : ι) :
+    E.r i = ∑ j : b.support, (rootCoeff b i j : ℚ) • E.r j := by
   conv_lhs => rw [r, root_eq_sum_rootCoeff b i, map_sum]
   exact Finset.sum_congr rfl fun j _ => by rw [map_zsmul, Int.cast_smul_eq_zsmul]; rfl
 

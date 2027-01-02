@@ -468,9 +468,10 @@ theorem hom_ins {U : Type*} [AddCommGroup U] [Module k U] {F : OperatorFamily k 
     F.Hom q (tens F G) ((TensorProduct.mk k V U).flip w) := by
   intro n _ v
   simp only [LinearMap.flip_apply, TensorProduct.mk_apply]
-  rw [tens_X, tens_Y, Finset.sum_eq_single (n, 0), Finset.sum_eq_single (n, 0), hG.X_zero, hG.Y_zero]
+  have hmem : (n, 0) ∈ Finset.antidiagonal n := by simp
+  rw [tens_X, tens_Y, Finset.sum_eq_single_of_mem _ hmem, Finset.sum_eq_single_of_mem _ hmem,
+    hG.X_zero, hG.Y_zero]
   · exact ⟨rfl, rfl⟩
-  all_goals first | (intro h; simp at h) | skip
   all_goals
     rintro ⟨x, y⟩ hz hne
     rw [Finset.mem_antidiagonal] at hz
@@ -483,10 +484,11 @@ theorem hom_ins {U : Type*} [AddCommGroup U] [Module k U] {F : OperatorFamily k 
 theorem hom_ctr {U : Type*} [AddCommGroup U] [Module k U] {F : OperatorFamily k V} {G : OperatorFamily k U} (hG : DividedPowerRelations G) {φ : U →ₗ[k] k}
     (hφ : ∀ n, n ≠ 0 → ∀ u, φ (G.X n u) = 0 ∧ φ (G.Y n u) = 0) (q : ℕ) : (tens F G).Hom q F (ctr φ) := by
   refine hom_of_tmul fun n _ v u => ?_
-  rw [tens_X, tens_Y, map_sum, map_sum, Finset.sum_eq_single (n, 0), Finset.sum_eq_single (n, 0), hG.X_zero, hG.Y_zero, ctr_tmul, ctr_tmul,
+  have hmem : (n, 0) ∈ Finset.antidiagonal n := by simp
+  rw [tens_X, tens_Y, map_sum, map_sum, Finset.sum_eq_single_of_mem _ hmem, Finset.sum_eq_single_of_mem _ hmem,
+    hG.X_zero, hG.Y_zero, ctr_tmul, ctr_tmul,
     ctr_tmul, map_smul, map_smul]
   · exact ⟨rfl, rfl⟩
-  all_goals first | (intro h; simp at h) | skip
   all_goals
     rintro ⟨x, y⟩ hz hne
     rw [Finset.mem_antidiagonal] at hz
@@ -567,7 +569,7 @@ theorem stab_triv (hp : p.Prime) {q : ℕ} {F : OperatorFamily k V} (hF : Lev p 
     rw [hy, map_zero, hF.h_X, hh, map_zero, zero_add] at h
     have h2 : F.Y 1 (F.X (n + 1) v) = -((n : k) • F.X n v) := by
       rw [← sub_eq_zero] at h ⊢
-      rw [← neg_eq_zero, ← h]; push_cast; module
+      rw [← neg_eq_zero, ← h]; module
     rw [h2, hX, neg_zero]
   · change F.X 1 (F.Y (n + 1) v) = 0
     rw [hF.relY n hn, hx, hh, map_zero, map_zero, hY]; simp

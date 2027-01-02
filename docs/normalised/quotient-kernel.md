@@ -24,11 +24,35 @@ The three quotient constructions are in `AlgGroups`, under
   It gives exactly the three inputs used in [Theorem 6.2](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/LieAlgebras/NormaliserQuotient.lean),
   [Theorem 6.5 and Corollary 6.6](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/LieAlgebras/ClosedOrbits.lean) and
   [the descended Lie action](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieActionQuotient.lean). The common
-  application has the following form.
+  application has the following form. Here `Nₐ` is the coordinate ring of the reduced
+  normaliser. The comparison works for all `Z` with the same quotient.
 
 ```lean
-obtain ⟨B,_,_,_,_,π,hs,hk,hr⟩ := exists_lie_quotient K hK
-exact theorem_6_2 hG K hK π hs hk hr Z
+import AlgGroups.Structure.Morphisms.Quotient.NormaliserQuotient
+import Papers.RelativeCompleteReducibilityAndNormalisedSubgroups.LieAlgebras.NormaliserQuotient
+
+open CategoryTheory AlgebraicGeometry AlgebraicGeometry.GroupScheme
+open scoped MonoidalCategory MonObj
+
+universe u
+variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
+  [Algebra.FiniteType k A] (K : Ideal A) [K.IsHopfIdeal k]
+
+local notation "I₀" =>
+  Ideal.comap (Ideal.Quotient.mk K) (identityComponentIdeal k (A ⧸ K))
+local notation "Rₙ" => vanishingIdeal k A (normaliserPoints k I₀)
+local notation "Nₐ" => A ⧸ Rₙ
+
+example (hG : IsReductive k (Spec[k] A)) (hK : IsReductive k (Spec[k] (A ⧸ K))) :
+    ∃ (B : Type u) (_ : CommRing B) (_ : HopfAlgebra k B) (_ : Algebra.FiniteType k B)
+      (_ : _root_.IsReduced B) (π : B →ₐc[k] Nₐ), ∀ Z : LieSubalgebra k (PointDerivation k Nₐ),
+      LieCR (killSubgroup (k := k) K)
+        (Z.map (PointDerivation.mapLieHom (Bialgebra.Quotient.mkBialgHom (R := k) Rₙ)) :
+          Set (PointDerivation k A)) ↔
+        LieCR ⊤ (Z.map (PointDerivation.mapLieHom π) : Set (PointDerivation k B)) := by
+  obtain ⟨B, _, _, _, _, π, hs, hk, hr⟩ := exists_lie_quotient K hK
+  exact ⟨B, inferInstance, inferInstance, inferInstance, inferInstance, π,
+    NormalisedSubgroups.theorem_6_2 hG K hK π hs hk hr⟩
 ```
 
 ## Scheme kernel calculation

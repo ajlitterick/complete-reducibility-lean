@@ -567,10 +567,6 @@ theorem centraliserIdentityIdeal_eq_bot_iff (S : Set (WithConv (A →ₐ[k] k)))
     exact Subgroup.mem_centralizer_iff.mp
       (mem_centraliser_of_killsIdeal_centraliserIdentityIdeal hg) s hs
   · intro h
-    have : (⊥ : Ideal A).IsHopfIdeal k :=
-      { counit_eq_zero := fun a ha => by rw [Ideal.mem_bot.mp ha, map_zero]
-        map_mkQ_comul_eq_zero := fun a ha => by rw [Ideal.mem_bot.mp ha, map_zero, map_zero]
-        antipode_mem := fun a ha => by rw [Ideal.mem_bot.mp ha, map_zero]; exact zero_mem _ }
     refine le_bot_iff.mp (centraliserIdentityIdeal_le (k := k) (A := A) S ⊥ fun g _ => ?_)
     exact Subgroup.mem_centralizer_iff.mpr fun s hs => h s hs g
 

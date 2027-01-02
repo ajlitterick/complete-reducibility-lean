@@ -478,9 +478,6 @@ theorem luna_unipotent_le_all_borels {A : Type u} [CommRing A] [IsDomain A] [Hop
   -- Trivial case: `G` is solvable (`I_B₀ = ⊥`), so `comap (conj g) ⊥ = ⊥ ≤ I_U`.
   by_cases hG_solv : Group.IsSolvable (WithConv (A →ₐ[k] k))
   · have hB₀_bot : I_B₀ = ⊥ := by
-      have hbot_hopf : (⊥ : Ideal A).IsHopfIdeal k := by
-        have : RingHom.ker (BialgHom.id k A).toAlgHom.toRingHom = ⊥ := by ext a; simp
-        exact this ▸ isHopfIdeal_ker_bialgHom (BialgHom.id k A)
       have hbot_dom : IsDomain (A ⧸ (⊥ : Ideal A)) :=
         Function.Injective.isDomain (RingEquiv.quotientBot A).toRingHom (RingEquiv.quotientBot A).injective
       have hbot_solv : Group.IsSolvable (WithConv ((A ⧸ (⊥ : Ideal A)) →ₐ[k] k)) := by

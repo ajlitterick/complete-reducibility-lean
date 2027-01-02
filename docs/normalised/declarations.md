@@ -97,7 +97,7 @@ The index links that theorem under both numbers.
 | Theorem 4.2 | Statement | [`NormalisedSubgroups.theorem_4_2_2_char_zero`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Applications/Reductivity.lean#L113) |
 | Theorem 4.3 | Statement | [`NormalisedSubgroups.theorem_4_3_1_char_zero`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/Action.lean#L37) |
 | Theorem 4.3 | Statement | [`NormalisedSubgroups.theorem_4_3_1`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/Action.lean#L51) |
-| Theorem 4.3 | Statement | [`NormalisedSubgroups.theorem_4_3_2_reverse`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieConverse.lean#L66) |
+| Theorem 4.3 | Statement | [`NormalisedSubgroups.theorem_4_3_2_reverse`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieConverse.lean#L68) |
 | Theorem 4.3 | Statement | [`NormalisedSubgroups.theorem_4_3_2`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LiePositive.lean#L43) |
 | Theorem 4.3 | Statement | [`NormalisedSubgroups.theorem_4_3_2_char_zero`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieZero.lean#L31) |
 | Theorem 4.3 | Check | [`NormalisedSubgroups.Accuracy.theorem_4_3_2_counterexample`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Accuracy/Adjoint.lean#L34) |

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.Kempf.StateFunction
+import AlgGroups.Foundations.Rational.Basic
 import AlgGroups.Structure.RootDatum.LevelsIrreducible
 
 /-!
@@ -30,10 +31,6 @@ namespace GroupScheme
 variable {k : Type u} [Field k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 variable {V : Type v} [AddCommGroup V] [Module k V]
-
-/-- The matrix coefficients of `ρ` are regular functions on `G`. -/
-def IsRational (ρ : Representation k (WithConv (A →ₐ[k] k)) V) : Prop :=
-  ∀ (f : Module.Dual k V) (v : V), ∃ a : A, ∀ g, f (ρ g v) = g.ofConv a
 
 /-- All weights of `γ` in `v` are at least `n`: the coordinates of `t⁻ⁿ ρ(γ(t)) v` are polynomials in `t`. -/
 def WeightGE (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k (Spec[k] A)) (n : ℤ) (v : V) : Prop :=
@@ -123,7 +120,9 @@ lemma leastWeight_cocharConj (ρ : Representation k (WithConv (A →ₐ[k] k)) V
   unfold leastWeight
   simp only [weightGE_cocharConj_iff]
 
-lemma leastWeight_cocharConj_of_mem [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ)
+-- Keep the original instance argument for callers of this theorem.
+omit [IsAlgClosed k] in
+lemma leastWeight_cocharConj_of_mem [IsAlgClosed k] [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ)
     {γ : Cocharacter k (Spec[k] A)} (v : V) {p : WithConv (A →ₐ[k] k)} (hp : p ∈ parSubgroup k k γ) :
     leastWeight ρ (cocharConj p γ) v = leastWeight ρ γ v := by
   have h1 : ∀ x y : WithConv (A →ₐ[k] k), ρ x (ρ y v) = ρ (x * y) v := fun x y => by rw [map_mul, mul_apply_eq_comp]
@@ -176,10 +175,9 @@ end Parabolic
 
 section Torus
 
-variable [Algebra.FiniteType k A] [IsDomain A]
+section
 variable (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
 
-omit [Algebra.FiniteType k A] [IsDomain A] in
 include hT in
 /-- The restriction of a regular function to `T` is a linear combination of characters. -/
 private lemma exists_finsupp_char (a : A) : ∃ c : CharLattice k I →₀ k, ∀ (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0),
@@ -194,7 +192,7 @@ private lemma exists_finsupp_char (a : A) : ∃ c : CharLattice k I →₀ k, �
   rw [h2, ← hc, Finsupp.sum, map_sum]
   exact Finset.sum_congr rfl fun χ _ => by rw [map_smul, smul_eq_mul]; rfl
 
-variable [IsDomain (A ⧸ I)]
+variable [IsDomain A]
 
 include hT in
 /-- Independence of characters of `T`, with coefficients in a vector space. -/
@@ -320,9 +318,14 @@ private lemma exists_states [FiniteDimensional k V] {ρ : Representation k (With
         show cocharLatticeOf I γ hγ χ = n + d χ by have := hd χ hχ; omega, zpow_add₀ t.ne_zero, zpow_natCast]
       ring
 
-include hT in
+end
+
+-- Keep the class parameters of the three public theorems in their original order.
 /-- **`γ ↦ leastWeight ρ γ v` is a state function**, for a rational representation `ρ` and `v ≠ 0`. -/
-theorem isStateFunction_leastWeight [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) {v : V} (hv : v ≠ 0) :
+theorem isStateFunction_leastWeight [Algebra.FiniteType k A] [IsDomain A]
+    (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    [IsDomain (A ⧸ I)] [FiniteDimensional k V]
+    {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) {v : V} (hv : v ≠ 0) :
     IsStateFunction I fun γ => leastWeight ρ γ v := by
   classical
   obtain ⟨Φ, hΦ⟩ := exists_states I hT hρ
@@ -350,9 +353,11 @@ theorem isStateFunction_leastWeight [FiniteDimensional k V] {ρ : Representation
 noncomputable def leastWeightSet (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k (Spec[k] A)) (Y : Set V) : ℤ :=
   sSup {n | ∀ y ∈ Y, WeightGE ρ γ n y}
 
-include hT in
 /-- For a set `Y ⊆ V` with a nonzero element: the least weight of `γ` in `Y` is attained, and is at least `n` iff all weights in `Y` are. -/
-theorem weightGE_leastWeightSet_iff [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) {Y : Set V}
+theorem weightGE_leastWeightSet_iff [Algebra.FiniteType k A] [IsDomain A]
+    (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    [IsDomain (A ⧸ I)] [FiniteDimensional k V]
+    {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) {Y : Set V}
     (hY : ∃ y ∈ Y, y ≠ 0) (γ : Cocharacter k (Spec[k] A)) (hγ : CocharFactorsThrough I γ) (n : ℤ) :
     n ≤ leastWeightSet ρ γ Y ↔ ∀ y ∈ Y, WeightGE ρ γ n y := by
   classical
@@ -378,15 +383,17 @@ theorem weightGE_leastWeightSet_iff [FiniteDimensional k V] {ρ : Representation
   change _ ↔ n ∈ {n | ∀ y ∈ Y, WeightGE ρ γ n y}
   rw [leastWeightSet, this, csSup_Iic, Set.mem_Iic]
 
-omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
+omit [IsAlgClosed k] in
 lemma leastWeightSet_cocharConj (ρ : Representation k (WithConv (A →ₐ[k] k)) V) (γ : Cocharacter k (Spec[k] A)) (Y : Set V)
     (g : WithConv (A →ₐ[k] k)) : leastWeightSet ρ (cocharConj g γ) (ρ g '' Y) = leastWeightSet ρ γ Y := by
   unfold leastWeightSet
   simp only [Set.forall_mem_image, weightGE_cocharConj_iff]
 
-include hT in
 /-- **`γ ↦ leastWeightSet ρ γ Y` is a state function**, for a rational representation `ρ` and a set `Y` with a nonzero element. -/
-theorem isStateFunction_leastWeightSet [FiniteDimensional k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) {Y : Set V}
+theorem isStateFunction_leastWeightSet [Algebra.FiniteType k A] [IsDomain A]
+    (I : Ideal A) [I.IsHopfIdeal k] (hT : IsTorus k (Spec[k] (A ⧸ I)))
+    [IsDomain (A ⧸ I)] [FiniteDimensional k V]
+    {ρ : Representation k (WithConv (A →ₐ[k] k)) V} (hρ : IsRational ρ) {Y : Set V}
     (hY : ∃ y ∈ Y, y ≠ 0) : IsStateFunction I fun γ => leastWeightSet ρ γ Y := by
   classical
   have hinv : ∀ (g : WithConv (A →ₐ[k] k)) (y : V), ρ g⁻¹ (ρ g y) = y := fun g y => by
@@ -422,7 +429,6 @@ theorem isStateFunction_leastWeightSet [FiniteDimensional k V] {ρ : Representat
     · obtain ⟨χ, hχ, e⟩ := Finset.exists_mem_eq_inf' hT0 fun χ => cocharLatticeOf I _ hγ χ
       exact ⟨χ, hχ, h2.trans e⟩
   · refine le_of_eq ?_
-    change leastWeightSet ρ γ Y = leastWeightSet ρ (cocharConj p γ) Y
     unfold leastWeightSet
     congr 1
     ext n

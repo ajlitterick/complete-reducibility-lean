@@ -132,7 +132,9 @@ lemma root_eq_sum_rootCoeff (i : ι) :
   simpa only [rootCoeff, Submodule.coe_sum, SetLike.val_smul, RootPairing.Base.coe_toWeightBasisInt_apply]
     using hcoe.symm
 
-lemma rootCoeff_unique {i : ι} {f : b.support → ℤ}
+-- Keep the finiteness argument of the original coefficient and height lemmas.
+lemma rootCoeff_unique {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} (b : P.Base) {i : ι} {f : b.support → ℤ}
     (hf : P.root i = ∑ j : b.support, f j • P.root j) (j : b.support) :
     rootCoeff b i j = f j :=
   Fintype.linearIndependent_iffₛ.mp b.linearIndepOn_root (rootCoeff b i) f
@@ -173,7 +175,8 @@ lemma rootCoeff_add {i j k : ι} (h : P.root k = P.root i + P.root j) (l : b.sup
   rw [h, root_eq_sum_rootCoeff b i, root_eq_sum_rootCoeff b j, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun m _ => (add_smul _ _ _).symm
 
-lemma height_eq_sum_rootCoeff (i : ι) :
+lemma height_eq_sum_rootCoeff {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} (b : P.Base) (i : ι) :
     b.height i = ∑ j : b.support, rootCoeff b i j := by
   classical
   let f : ι → ℤ := fun u => if h : u ∈ b.support then rootCoeff b i ⟨u, h⟩ else 0
@@ -187,7 +190,8 @@ lemma height_eq_sum_rootCoeff (i : ι) :
 noncomputable def corootCoeff (i : ι) (j : b.support) : ℤ :=
   rootCoeff b.flip i j
 
-lemma coroot_eq_sum_corootCoeff (i : ι) :
+lemma coroot_eq_sum_corootCoeff {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} (b : P.Base) (i : ι) :
     P.coroot i = ∑ j : b.support, corootCoeff b i j • P.coroot j :=
   root_eq_sum_rootCoeff b.flip i
 
@@ -302,7 +306,7 @@ theorem existsUnique_component_support (i : ι) :
             have hrhs : ∑ x ∈ b.support, (if hx : x ∈ b.support then rootCoeff b a ⟨x, hx⟩ else 0) • P.root x =
                 ∑ x : b.support, rootCoeff b a x • P.root x := by
               rw [← b.support.sum_finset_coe]
-              refine Finset.sum_congr rfl fun x hx => by simp [hx]
+              refine Finset.sum_congr rfl fun _ _ => by simp
             rw [hrhs] at hsub'
             rw [← b.support.sum_finset_coe] at hsub'
             exact eq_sub_of_add_eq hsub'

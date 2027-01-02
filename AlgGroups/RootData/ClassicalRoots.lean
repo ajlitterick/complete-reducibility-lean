@@ -450,7 +450,7 @@ lemma coroot_simpleB (i : Fin n) : coroot (simpleB n i) = simpleCorootB n i := b
   unfold simpleB simpleCorootB
   split_ifs with h
   · refine coroot_eq_of_dot (N := 2) (dot_epsN_sub (by omega) i.2 h) (by norm_num) fun k => ?_
-    simp only [Pi.sub_apply, epsN] <;> split_ifs <;> (try simp_all) <;> (try omega)
+    simp only [Pi.sub_apply, epsN]
   · refine coroot_eq_of_dot (N := 1) (dot_epsN _ i.2) (by norm_num) fun k => ?_
     simp [epsN]
 
@@ -458,18 +458,18 @@ lemma coroot_simpleC (i : Fin n) : coroot (simpleC n i) = simpleCorootC n i := b
   unfold simpleC simpleCorootC
   split_ifs with h
   · refine coroot_eq_of_dot (N := 2) (dot_epsN_sub (by omega) i.2 h) (by norm_num) fun k => ?_
-    simp only [Pi.sub_apply, epsN] <;> split_ifs <;> (try simp_all) <;> (try omega)
+    simp only [Pi.sub_apply, epsN]
   · refine coroot_eq_of_dot (N := 4) (dot_two_epsN _ i.2) (by norm_num) fun k => ?_
-    simp [epsN] <;> split_ifs <;> simp
+    simp [epsN]
 
 lemma coroot_simpleD (hn : 2 ≤ n) (i : Fin n) : coroot (simpleD n i) = simpleCorootD n i := by
   unfold simpleD simpleCorootD simpleD
   split_ifs with h
   · refine coroot_eq_of_dot (N := 2) (dot_epsN_sub (by omega) i.2 h) (by norm_num) fun k => ?_
-    simp only [Pi.sub_apply, epsN] <;> split_ifs <;> (try simp_all) <;> (try omega)
+    simp only [Pi.sub_apply, epsN]
   · refine coroot_eq_of_dot (N := 2) (dot_epsN_add (by omega) (by omega) (by omega))
       (by norm_num) fun k => ?_
-    simp only [Pi.add_apply, epsN] <;> split_ifs <;> (try simp_all) <;> (try omega)
+    simp only [Pi.add_apply, epsN]
 
 /-- The pairing matrix of the standard simple roots of `B_n` is Mathlib's `CartanMatrix.B n`. -/
 theorem pairing_simpleB (i j : Fin n) :

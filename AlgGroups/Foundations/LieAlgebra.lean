@@ -745,7 +745,7 @@ private lemma inr_matrix_mul_inr_matrix {n : Type} [Fintype n] [DecidableEq n]
     X.map (TrivSqZeroExt.inr (R := R) (M := R)) *
       Y.map (TrivSqZeroExt.inr (R := R) (M := R)) = 0 := by
   apply Matrix.ext; intro i j
-  simp [Matrix.mul_apply, TrivSqZeroExt.inr_mul_inr]
+  simp [Matrix.mul_apply]
 
 /-- First-order expansion of the determinant over dual numbers:
 `det(I + ε X) = 1 + ε · trace(X)` in `DualNumber R = R[ε]`. -/

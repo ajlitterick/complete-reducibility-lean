@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.SimpleFactors.ProjectionReductive
+import ReductiveReps.Standard
 import ReductiveReps.ReductiveModule
 import Mathlib.RingTheory.Bialgebra.TensorProduct
 import Mathlib.RepresentationTheory.Basic
@@ -88,55 +89,6 @@ lemma exists_tensor_point (x : WithConv (A →ₐ[k] k)) (y : WithConv (B →ₐ
     rw [inclRight_apply]; simp
 
 end Points
-
-section Std
-
-variable [IsAlgClosed k] {n : Type} [Fintype n] [DecidableEq n] {A B : Type u} [CommRing A]
-  [HopfAlgebra k A] [CommRing B] [HopfAlgebra k B]
-
-/-- The module `k^n` of `Spec A` given by a homomorphism `Spec A → GL_n`. -/
-noncomputable abbrev stdRep (f : GLHopf k n →ₐc[k] A) : Representation k (WithConv (A →ₐ[k] k)) (n → k) :=
-  (stdComodule f).rep
-
-lemma stdRep_apply (f : GLHopf k n →ₐc[k] A) (g : WithConv (A →ₐ[k] k)) (v : n → k) (i : n) :
-    stdRep f g v i = ∑ j, g.ofConv (f (glX k n i j)) * v j := by
-  have h := LinearMap.toMatrix'_mulVec (stdRep f g) v
-  rw [← h, Matrix.mulVec, dotProduct]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [← stdComodule_toMatrix, LinearMap.toMatrix_eq_toMatrix']
-  rfl
-
-/-- The action through `GLHopf.pointsEquiv`. -/
-lemma stdRep_eq_mulVec (f : GLHopf k n →ₐc[k] A) (g : WithConv (A →ₐ[k] k)) (v : n → k) :
-    stdRep f g v = (GLHopf.pointsEquiv k k n (kPointsPullHom f g) : Matrix n n k).mulVec v := by
-  ext i
-  rw [stdRep_apply]
-  rfl
-
-lemma stdRep_comp (f : GLHopf k n →ₐc[k] A) (h : A →ₐc[k] B) (g : WithConv (B →ₐ[k] k)) :
-    stdRep (h.comp f) g = stdRep f (kPointsPullHom h g) := by
-  refine LinearMap.ext fun v => ?_
-  rw [stdRep_eq_mulVec, stdRep_eq_mulVec]
-  rfl
-
-lemma stdRep_id_pull (f : GLHopf k n →ₐc[k] A) (g : WithConv (A →ₐ[k] k)) :
-    stdRep (BialgHom.id k _) (kPointsPullHom f g) = stdRep f g := by
-  refine LinearMap.ext fun v => ?_
-  rw [stdRep_eq_mulVec, stdRep_eq_mulVec]
-  rfl
-
-lemma eq_one_of_stdRep_id {g : WithConv (GLHopf k n →ₐ[k] k)} (h : stdRep (BialgHom.id k _) g = 1) : g = 1 := by
-  apply (GLHopf.pointsEquiv k k n).injective
-  rw [map_one]
-  apply Units.ext
-  apply Matrix.ext_of_mulVec_single
-  intro i
-  have := LinearMap.congr_fun h (Pi.single i 1)
-  rw [stdRep_eq_mulVec] at this
-  rw [Units.val_one, Matrix.one_mulVec]
-  exact this
-
-end Std
 
 section Scalars
 

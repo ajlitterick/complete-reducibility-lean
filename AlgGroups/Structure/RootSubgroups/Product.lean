@@ -264,46 +264,6 @@ theorem prodPt_comp_conjAlgEquiv (hred : IsReductive k (Spec[k] A))
   rw [comp_conjAlgEquiv_of_algebra, ← MulAut.conj_apply, key]
   exact congrArg WithConv.ofConv (convPost_apply k A _ (prodPt I hred hT αs hαs).ofConv)
 
-omit [Algebra.FiniteType k A] [IsDomain A] [I.IsHopfIdeal k] in
-lemma cocharEval_kills (c : Cocharacter k (Spec[k] A))
-    (hc : CocharFactorsThrough I c) (lam : kˣ) :
-    ∀ a ∈ I, (cocharEval (k := k) c lam).ofConv a = 0 :=
-  (cocharFactorsThrough_iff_forall_cocharEval I c).1 hc lam
-
-omit [Algebra.FiniteType k A] [IsDomain A] in
-/-- `α(λ(lam)) = lam ^ ⟨α, λ⟩`. -/
-lemma torusPtChar_cocharEval (c : Cocharacter k (Spec[k] A))
-    (hc : CocharFactorsThrough I c) (lam : kˣ) (α : CharLattice k I) :
-    torusPtChar I (cocharEval (k := k) c lam)
-        (cocharEval_kills I c hc lam)
-        (Multiplicative.ofAdd α) =
-      (lam : k) ^ cocharLatticeOf I c hc α := by
-  rw [torusPtChar_ofAdd]
-  obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (Additive.toMul α).val
-  rw [← ha]
-  change laurentEvalT (k := k) k lam (cocharAlg k c a) = _
-  rw [← cocharQuot_mk I c hc, ha, cocharQuot_groupLike I c hc (Additive.toMul α),
-    laurentEvalT_single, smul_eq_mul, mul_one]
-  rfl
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A] in
-/-- `χ(s t) = χ(s) χ(t)`. -/
-lemma torusPtChar_mul {s t : WithConv (A →ₐ[k] k)}
-    (hs : ∀ a ∈ I, s.ofConv a = 0) (ht : ∀ a ∈ I, t.ofConv a = 0)
-    (hst : ∀ a ∈ I, (s * t).ofConv a = 0) (x : Multiplicative (CharLattice k I)) :
-    torusPtChar I (s * t) hst x = torusPtChar I s hs x * torusPtChar I t ht x := by
-  obtain ⟨s', rfl⟩ := exists_kPointsPullHom_mk_eq I hs
-  obtain ⟨t', rfl⟩ := exists_kPointsPullHom_mk_eq I ht
-  have key : ∀ (u : WithConv ((A ⧸ I) →ₐ[k] k)) (v : WithConv (A →ₐ[k] k)) (hv)
-      (_ : kPointsPullHom (k := k) (Bialgebra.Quotient.mkBialgHom (R := k) I) u = v),
-      torusPtChar I v hv x = u.ofConv (Additive.toMul (Multiplicative.toAdd x)).val := by
-    rintro u v hv rfl
-    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (Additive.toMul (Multiplicative.toAdd x)).val
-    change Ideal.Quotient.liftₐ I _ hv (Additive.toMul (Multiplicative.toAdd x)).val = _
-    rw [← ha]; rfl
-  rw [key (s' * t') _ hst (map_mul _ _ _), key s' _ hs rfl, key t' _ ht rfl, AlgHom.convMul_apply]
-  simp [(Additive.toMul (Multiplicative.toAdd x)).isGroupLikeElem_val.comul_eq_tmul_self]
-
 omit [Algebra.FiniteType k A] [IsDomain A] in
 /-- If `m [c₁] = [c₂] + n [c₃]` in `Y(T)` then `c₁(t)^m = c₂(t) c₃(t)^n`. -/
 lemma cocharEval_zpow_eq_mul

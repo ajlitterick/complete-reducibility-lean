@@ -1,4 +1,4 @@
-import AlgGroups.Structure.Kempf.RationalOperations
+import AlgGroups.Foundations.Rational.Operations
 import AlgGroups.Structure.Morphisms.Quotient.EquivariantProjection
 import AlgGroups.Structure.Morphisms.Quotient.RepresentationImage
 import AlgGroups.Structure.Morphisms.Quotient.SchemeKernel

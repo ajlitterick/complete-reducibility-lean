@@ -55,15 +55,25 @@ lemma mem_support_left : i ∈ B.support := (h.mem_support_iff i).2 (Or.inl rfl)
 omit [Finite ι] [Module.IsTorsionFree ℤ X] [P.IsReduced] [P.IsCrystallographic] in
 lemma mem_support_right : j ∈ B.support := (h.mem_support_iff j).2 (Or.inr rfl)
 
-lemma linearIndependent_pair : LinearIndependent ℤ ![P.root i, P.root j] :=
+-- Spell out the original instance arguments and base witness together to retain their order.
+omit h in
+lemma linearIndependent_pair {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) : LinearIndependent ℤ ![P.root i, P.root j] :=
   B.linearIndependent_pair_of_ne (i := ⟨i, mem_support_left h⟩) (j := ⟨j, mem_support_right h⟩)
     (by simpa using h.ne)
 
-lemma linearIndependent_pair' : LinearIndependent ℤ ![P.root j, P.root i] :=
+omit h in
+lemma linearIndependent_pair' {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) : LinearIndependent ℤ ![P.root j, P.root i] :=
   B.linearIndependent_pair_of_ne (i := ⟨j, mem_support_right h⟩) (j := ⟨i, mem_support_left h⟩)
     (by simpa using h.ne.symm)
 
-lemma chainTop_left_right : P.chainTopCoeff i j = 3 := by
+omit h in
+lemma chainTop_left_right {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) : P.chainTopCoeff i j = 3 := by
   have := B.chainTopCoeff_eq_of_ne (i := ⟨i, mem_support_left h⟩) (j := ⟨j, mem_support_right h⟩)
     (by simpa using h.ne)
   have h2 := P.algebraMap_pairingIn ℤ j i
@@ -71,7 +81,10 @@ lemma chainTop_left_right : P.chainTopCoeff i j = 3 := by
   simp only at this
   omega
 
-lemma chainTop_right_left : P.chainTopCoeff j i = 1 := by
+omit h in
+lemma chainTop_right_left {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) : P.chainTopCoeff j i = 1 := by
   have := B.chainTopCoeff_eq_of_ne (i := ⟨j, mem_support_right h⟩) (j := ⟨i, mem_support_left h⟩)
     (by simpa using h.ne.symm)
   have h2 := P.algebraMap_pairingIn ℤ i j
@@ -108,17 +121,27 @@ lemma isRoot_two_alpha_add_beta : (2 : ℕ) • P.root i + P.root j ∈ range P.
 lemma isRoot_three_alpha_add_beta : (3 : ℕ) • P.root i + P.root j ∈ range P.root := by
   simpa [add_comm] using (add_nsmul_left_mem_iff h 3).2 le_rfl
 
-lemma reflection_left_beta :
+omit h in
+lemma reflection_left_beta {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) :
     P.reflection i (P.root j) = (3 : ℕ) • P.root i + P.root j := by
   rw [P.reflection_apply, coroot'_left_right h]; simp [add_comm]; norm_cast
 
-lemma reflection_left_three_alpha_add_beta :
+omit h in
+lemma reflection_left_three_alpha_add_beta
+    {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) :
     P.reflection i ((3 : ℕ) • P.root i + P.root j) = P.root j := by
   rw [P.reflection_apply]
   simp only [map_add, map_nsmul, coroot'_self, coroot'_left_right h]
   module
 
-lemma coroot'_left_three_alpha_two_beta :
+omit h in
+lemma coroot'_left_three_alpha_two_beta {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) :
     P.coroot' i ((3 : ℕ) • P.root i + (2 : ℕ) • P.root j) = 0 := by
   simp only [map_add, map_nsmul, coroot'_self, coroot'_left_right h]
   norm_num
@@ -137,12 +160,23 @@ lemma isRoot_three_alpha_two_beta :
   simp only [map_add, map_nsmul, coroot'_right_left h, coroot'_self]
   module
 
-lemma coroot'_left_alpha_add_beta : P.coroot' i (P.root i + P.root j) = -1 := by
+omit h in
+lemma coroot'_left_alpha_add_beta {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) : P.coroot' i (P.root i + P.root j) = -1 := by
   simp only [map_add, coroot'_self, coroot'_left_right h]; norm_num
-lemma coroot'_left_two_alpha_add_beta :
+
+omit h in
+lemma coroot'_left_two_alpha_add_beta {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) :
     P.coroot' i ((2 : ℕ) • P.root i + P.root j) = 1 := by
   simp only [map_add, map_nsmul, coroot'_self, coroot'_left_right h]; norm_num
-lemma coroot'_left_three_alpha_add_beta :
+
+omit h in
+lemma coroot'_left_three_alpha_add_beta {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    [Module.IsTorsionFree ℤ X] {P : RootPairing ι ℤ X Y} [P.IsReduced] [P.IsCrystallographic]
+    {B : P.Base} {i j : ι} (h : IsG2Base B i j) :
     P.coroot' i ((3 : ℕ) • P.root i + P.root j) = 3 := by
   simp only [map_add, map_nsmul, coroot'_self, coroot'_left_right h]; norm_num
 
@@ -218,6 +252,8 @@ lemma coeff_eq {a b c d : ℤ}
     rw [this, e, sub_self])
   omega
 
+-- Positivity uses only the base, but existing calls pass the G₂ witness h first.
+set_option linter.unusedSectionVars false in
 lemma isPos_of_root_eq_add {a s k : ι} (ha : B.IsPos a) (hs : s ∈ B.support)
     (hk : P.root k = P.root a + P.root s) : B.IsPos k :=
   ha.add (B.isPos_of_mem_support hs) hk
@@ -285,6 +321,8 @@ theorem mem_range_root_iff (v : X) :
       refine ⟨P.reflectionPerm k k, ?_⟩
       rw [P.root_reflectionPerm, P.reflection_apply_self, hk, neg_neg]
 
+-- The coefficient list is combinatorial, but callers supply h before the membership proof.
+set_option linter.unusedSectionVars false in
 lemma exists_coeffs_of_mem_positiveRoots {v : X} (hv : v ∈ positiveRoots (P.root i) (P.root j)) :
     ∃ c d : ℤ, ((c = 1 ∧ d = 0) ∨ (c = 0 ∧ d = 1) ∨ (c = 1 ∧ d = 1) ∨ (c = 2 ∧ d = 1) ∨
       (c = 3 ∧ d = 1) ∨ (c = 3 ∧ d = 2)) ∧ v = c • P.root i + d • P.root j := by
@@ -322,6 +360,8 @@ theorem A2_mem_range_iff (m n : ℕ) (hmn : m ≠ 0 ∨ n ≠ 0) :
     · have := isRoot_three_alpha_two_beta h
       convert this using 1; module
 
+-- The proof uses the general root lemma. Keep the original G₂ argument h for callers.
+set_option linter.unusedSectionVars false in
 /-- `3α + β - β = 3α` is not a root. -/
 lemma three_alpha_add_beta_sub_beta_not_mem :
     (3 : ℕ) • P.root i + P.root j - P.root j ∉ range P.root := by

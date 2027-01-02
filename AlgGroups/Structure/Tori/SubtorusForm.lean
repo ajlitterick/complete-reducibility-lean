@@ -38,6 +38,8 @@ section SubtorusForm
 variable {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 variable (IS : Ideal A) [IS.IsHopfIdeal k] [IsDomain (A ⧸ IS)]
 
+-- Keep the named binder hcS in the conclusion for compatibility.
+set_option linter.unusedVariables false in
 /-- **Conjugation on the cocharacters of a subtorus is Weyl conjugation.** -/
 theorem exists_weyl_smul_cocharLatticeOf_of_comap_conj_eq (hT : IsMaxTorusIdeal k A I)
     (hS : IsTorus k (Spec[k] (A ⧸ IS))) (hIS : I ≤ IS)

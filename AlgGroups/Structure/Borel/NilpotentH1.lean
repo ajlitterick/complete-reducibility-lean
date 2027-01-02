@@ -597,7 +597,7 @@ def PolyMat (F : k → Matrix (Fin m) (Fin m) k) : Prop := ∀ i j, IsPolyFun fu
 
 namespace PolyMat
 
-lemma const (M : Matrix (Fin m) (Fin m) k) : PolyMat fun _ => M := fun i j => IsPolyFun.const _
+lemma const (M : Matrix (Fin m) (Fin m) k) : PolyMat fun _ => M := fun _ _ => IsPolyFun.const _
 
 lemma mul {F G : k → Matrix (Fin m) (Fin m) k} (hF : PolyMat F) (hG : PolyMat G) :
     PolyMat fun s => F s * G s := by

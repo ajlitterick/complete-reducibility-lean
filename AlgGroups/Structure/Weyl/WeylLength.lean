@@ -169,8 +169,11 @@ noncomputable def charGens (hT : IsMaxTorusIdeal k A I) : Finset (CharLattice k 
   haveI : Module.Finite ℤ (CharLattice k I) := moduleFinite_charLattice I hT.isTorus
   (this.1 : (⊤ : Submodule ℤ (CharLattice k I)).FG).choose
 
-omit [IsDomain A] in
-lemma span_charGens (hT : IsMaxTorusIdeal k A I) :
+lemma span_charGens
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hT : IsMaxTorusIdeal k A I) :
     Submodule.span ℤ (charGens hT : Set (CharLattice k I)) = ⊤ := by
   have : Module.Finite ℤ (CharLattice k I) := moduleFinite_charLattice I hT.isTorus
   exact (this.1 : (⊤ : Submodule ℤ (CharLattice k I)).FG).choose_spec
@@ -179,11 +182,18 @@ lemma span_charGens (hT : IsMaxTorusIdeal k A I) :
 noncomputable def sqForm (hT : IsMaxTorusIdeal k A I) (y : CocharLattice k I) : ℤ :=
   ∑ x ∈ charGens hT, y x ^ 2
 
-omit [IsDomain A] in
-lemma sqForm_nonneg (hT : IsMaxTorusIdeal k A I) (y : CocharLattice k I) : 0 ≤ sqForm hT y :=
+lemma sqForm_nonneg
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hT : IsMaxTorusIdeal k A I) (y : CocharLattice k I) : 0 ≤ sqForm hT y :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-lemma sqForm_pos (hT : IsMaxTorusIdeal k A I) {y : CocharLattice k I} (hy : y ≠ 0) :
+lemma sqForm_pos
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
+    {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hT : IsMaxTorusIdeal k A I) {y : CocharLattice k I} (hy : y ≠ 0) :
     0 < sqForm hT y := by
   by_contra hle
   have h0 : ∀ x ∈ charGens hT, y x = 0 := by

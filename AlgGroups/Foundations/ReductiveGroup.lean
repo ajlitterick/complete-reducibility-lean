@@ -67,6 +67,15 @@ abbrev ClosedSubgroupScheme.IsReductive {G : Over (Spec ↧K)} [GrpObj G]
     (H : ClosedSubgroupScheme G) : Prop :=
   GroupScheme.IsReductive K H.carrier
 
+/-- A reductive group is a linear algebraic group. Use
+`have := h.isLinearAlgebraicGroup` to apply results with that instance argument. -/
+theorem IsReductive.isLinearAlgebraicGroup {K : Type u} [Field K]
+    {G : Over (Spec ↧K)} [GrpObj G] (h : IsReductive K G) : IsLinearAlgebraicGroup G where
+  isAffine := h.isAffine
+  locallyOfFiniteType := by
+    have := h.smooth
+    infer_instance
+
 end GroupScheme
 
 end AlgebraicGeometry

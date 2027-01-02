@@ -125,7 +125,10 @@ lemma rank_compDynkinType_eq_card (C : Component b) :
   exact Fintype.card_congr (compEquiv b C)
 
 /-- The simple roots of an irreducible component are linearly independent. -/
-lemma linearIndependent_compSupport (C : Component b) :
+lemma linearIndependent_compSupport
+    {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} (b : P.Base)
+    (C : Component b) :
     LinearIndependent ℤ (fun i : compSupport b C => P.root i.1.1) :=
   b.linearIndepOn_root.comp (fun i : compSupport b C => (⟨i.1.1, i.1.2⟩ : (b.support : Set ι)))
     fun _ _ h => Subtype.ext (Subtype.ext (congrArg Subtype.val h))

@@ -108,9 +108,13 @@ variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [I
   {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)] {J : Ideal A} [J.IsHopfIdeal k] [IsDomain (A ⧸ J)]
   {I' : Ideal (A ⧸ J)} [I'.IsHopfIdeal k] [IsDomain ((A ⧸ J) ⧸ I')]
 
-omit [IsDomain A] [IsDomain (A ⧸ I)] in
+-- Keep the original domain hypotheses on A ⧸ J and its torus quotient.
 /-- The roots of a closed subgroup are restrictions of roots. -/
-theorem exists_root_res_eq (hT : IsTorus k (Spec[k] (A ⧸ I))) (hT' : IsTorus k (Spec[k] ((A ⧸ J) ⧸ I')))
+theorem exists_root_res_eq {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    {I : Ideal A} [I.IsHopfIdeal k] {J : Ideal A} [J.IsHopfIdeal k] [IsDomain (A ⧸ J)]
+    {I' : Ideal (A ⧸ J)} [I'.IsHopfIdeal k] [IsDomain ((A ⧸ J) ⧸ I')]
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) (hT' : IsTorus k (Spec[k] ((A ⧸ J) ⧸ I')))
     (hle : I ≤ I'.comap (Bialgebra.Quotient.mkBialgHom (R := k) J)) {γ : CharLattice k I'} (hγ : γ ∈ rootSet I' hT') :
     ∃ δ ∈ rootSet I hT, charLatticeRes (Bialgebra.Quotient.mkBialgHom (R := k) J) I I' hle δ = γ := by
   by_contra hne

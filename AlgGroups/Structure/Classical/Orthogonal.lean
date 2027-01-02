@@ -152,7 +152,7 @@ lemma qB_add_single_none_some (v : Option (l ⊕ l) → k) (α : k) (c : l ⊕ l
     funext a
     simp [Pi.single_apply]
   rw [h, qD_add_single]
-  simp [Pi.single_apply]
+  simp
   ring
 
 lemma qB_add_single_some (v : Option (l ⊕ l) → k) (a : l ⊕ l) (c : k) :

@@ -1,5 +1,5 @@
 import CompleteReducibility.Lie.RelativeCriterion
-import CompleteReducibility.NormalCentraliserCR
+import AlgGroups.Structure.Dynamic.NormalContraction
 
 /-! # Lie complete reducibility under quotient maps with a reductive supplement -/
 

@@ -339,9 +339,6 @@ lemma isSemisimplePoint_cocharEval {A : Type u} [CommRing A] [HopfAlgebra k A]
     -- `evPt` pulls back from `DiagHopf k (DiagM 1)` via `eGm.symm`.
     let dPt : WithConv (DiagHopf k (DiagM.{u} 1) →ₐ[k] k) := kPointsPullHom (k := k) eGm.symm.toBialgHom evPt
     have hd_ss : IsSemisimplePoint dPt := by
-      have _ : (⊥ : Ideal (DiagHopf k (DiagM.{u} 1))).IsHopfIdeal k := by
-        convert isHopfIdeal_ker_bialgHom (BialgHom.id k (DiagHopf k (DiagM.{u} 1)))
-        ext x; simp
       have hT : IsTorus k (Spec[k] (DiagHopf k (DiagM.{u} 1) ⧸ (⊥ : Ideal (DiagHopf k (DiagM.{u} 1))))) := by
         let eQ_alg : (DiagHopf k (DiagM.{u} 1) ⧸ (⊥ : Ideal _)) ≃ₐ[k] DiagHopf k (DiagM.{u} 1) :=
           AlgEquiv.ofCommutes (RingEquiv.quotientBot (DiagHopf k (DiagM.{u} 1))) (fun _ => rfl)

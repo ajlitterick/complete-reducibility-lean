@@ -448,6 +448,30 @@ instance isHopfIdeal_ker_bialgHom {k A B : Type*} [Field k] [CommRing A] [CommRi
     rw [hfx, show f x = 0 from hx, map_zero]
   exact { counit_eq_zero := hcounit, map_mkQ_comul_eq_zero := hcomul, antipode_mem := hanti }
 
+/-- Over a field, the zero ideal is the Hopf ideal of the full group.
+It is the kernel of the identity on coordinates. -/
+instance (priority := low) isHopfIdeal_bot (k A : Type*) [Field k] [CommRing A] [HopfAlgebra k A] :
+    (⊥ : Ideal A).IsHopfIdeal k := by
+  convert isHopfIdeal_ker_bialgHom (BialgHom.id k A)
+  ext x
+  simp
+
+/-- The preimage in `A` of a Hopf ideal of `A ⧸ I` is a Hopf ideal. -/
+lemma isHopfIdeal_comap_mk {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
+    (I : Ideal A) [I.IsHopfIdeal k] (K : Ideal (A ⧸ I)) [K.IsHopfIdeal k] :
+    (Ideal.comap (Ideal.Quotient.mk I) K).IsHopfIdeal k := by
+  let φ : A →ₐc[k] ((A ⧸ I) ⧸ K) :=
+    (Bialgebra.Quotient.mkBialgHom (R := k) K).comp (Bialgebra.Quotient.mkBialgHom (R := k) I)
+  have hker : RingHom.ker φ.toAlgHom.toRingHom = Ideal.comap (Ideal.Quotient.mk I) K := by
+    ext a
+    change Ideal.Quotient.mk K (Ideal.Quotient.mk I a) = 0 ↔ _
+    exact Ideal.Quotient.eq_zero_iff_mem
+  exact hker ▸ isHopfIdeal_ker_bialgHom φ
+
+-- The specific quotient projection fixes the inner and outer ideals.
+-- Each premise concerns a strictly smaller expression.
+attribute [instance low] isHopfIdeal_comap_mk
+
 /-- The scheme-theoretic image of a group scheme homomorphism `φ : Spec A ⟶ Spec B` over a field
 `k`, defined as the closed subgroup scheme `Spec (B / ker (comorph φ))` of `Spec B`. -/
 noncomputable def ClosedSubgroupScheme.imageClosure {k A B : Type u} [Field k]
@@ -2134,18 +2158,8 @@ instance ClosedSubgroupScheme.isPrime_identityComponentIdeal
 instance ClosedSubgroupScheme.isHopfIdeal_identityComponentIdeal
     (H : ClosedSubgroupScheme (Spec[k] A)) :
     (H.identityComponentIdeal k A).IsHopfIdeal k := by
-  let I := vanishingIdeal k A ((H.pointsSubgroup (baseSpec k)).comap
-    (affinePointsEquiv (R := k) (A := A) (T := k)).toMonoidHom)
-  let p₀ := GroupScheme.identityComponentIdeal k (A ⧸ I)
-  let f : A →ₐc[k] ((A ⧸ I) ⧸ p₀) :=
-    (Bialgebra.Quotient.mkBialgHom p₀).comp (Bialgebra.Quotient.mkBialgHom I)
-  have hker : RingHom.ker f.toAlgHom.toRingHom = H.identityComponentIdeal k A := by
-    ext a
-    change Ideal.Quotient.mk p₀ (Ideal.Quotient.mk I a) = 0 ↔
-      Ideal.Quotient.mk I a ∈ p₀
-    exact Ideal.Quotient.eq_zero_iff_mem
-  rw [← hker]
-  exact isHopfIdeal_ker_bialgHom f
+  unfold ClosedSubgroupScheme.identityComponentIdeal
+  exact isHopfIdeal_comap_mk _ _
 
 /-- The reduced identity component `(H°)_red` of an arbitrary closed subgroup scheme `H` of `Spec A`. -/
 noncomputable def ClosedSubgroupScheme.identityComponent

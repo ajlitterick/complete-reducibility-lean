@@ -258,6 +258,10 @@ import CompleteReducibility.SerreRankBound.E8Thirteen.MiddleCases5
 import CompleteReducibility.SerreRankBound.FactorCriterion
 import CompleteReducibility.SerreRankBound.Transfer
 import CompleteReducibility.ToralKernelCR
+import CompleteReducibility.Absolute
+import CompleteReducibility.Rationality
+import CompleteReducibility.Relative
+import CompleteReducibility.Separability
 
 /-!
 # `CompleteReducibility`

@@ -1,0 +1,18 @@
+name = "groupExamples"
+defaultTargets = ["Examples"]
+# Share the checkout's pinned Mathlib when testing locally or in CI.
+packagesDir = "../.lake/packages"
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+warningAsError = true
+
+[[require]]
+name = "completeReducibility"
+path = ".."
+
+[[lean_lib]]
+name = "Examples"

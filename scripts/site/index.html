@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Algebraic groups · Lean declarations</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="search.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <nav class="metadata">
+      <span id="edition">complete-reducibility-lean</span>
+      <a href="modules.html">Browse modules</a>
+    </nav>
+    <h1>Algebraic groups in Lean</h1>
+    <p>Find a declaration by name, module, signature or words from its documentation.</p>
+  </header>
+  <form id="search" role="search">
+    <label>Search <input id="query" type="search" autocomplete="off"
+      placeholder="e.g. maximal torus" spellcheck="false"></label>
+    <label>Available after importing <select id="scope">
+      <option value="">All project declarations</option></select></label>
+    <label class="kind">Declaration kind <select id="kind">
+      <option value="">All kinds</option>
+      <option value="theorem">Theorems and lemmas</option>
+      <option value="definition">Definitions and abbreviations</option>
+      <option value="instance">Instances</option>
+      <option value="type">Structures, classes, inductives</option>
+    </select></label>
+  </form>
+  <p class="try">Try <a href="#q=IsReductive">IsReductive</a>
+    <a href="#q=affinePointsEquiv">affinePointsEquiv</a>
+    <a href="#q=IsRational">IsRational</a>
+    <a href="#q=relative+levi">relative levi</a></p>
+  <a id="example" hidden></a>
+  <p id="status" aria-live="polite">Loading the declaration index…</p>
+  <noscript>Enable JavaScript to search the local index.</noscript>
+  <section id="matches" aria-label="Search results"></section>
+  <button type="button" id="more" hidden>Show more</button>
+  <footer>Signatures are pretty-printed by Lean. Counts include the defining module and
+    its project imports. Use the source link for the exact statement and context.
+    <a href="LICENSE.txt">Apache 2.0 licence</a></footer>
+</main>
+</body>
+</html>

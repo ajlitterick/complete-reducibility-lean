@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import AlgGroups.Foundations.Lie.Adjoint
+import AlgGroups.Foundations.Hopf.Characters
+import AlgGroups.Foundations.Hopf.PointExt
 import AlgGroups.Structure.GIT.Luna
 import AlgGroups.Structure.Radical.Basic
 
@@ -610,16 +612,6 @@ lemma mem_of_forall_killsIdeal [Algebra.FiniteType k A] (I : Ideal A) [_root_.Is
       exact h s hs
   exact Ideal.Quotient.eq_zero_iff_mem.mp hnil.eq_zero
 
-/-- A regular function on a reduced affine group scheme which vanishes at all `k`-points is zero. -/
-theorem eq_zero_of_forall_ofConv [Algebra.FiniteType k A] [_root_.IsReduced A] {a : A}
-    (h : ∀ g : WithConv (A →ₐ[k] k), g.ofConv a = 0) : a = 0 :=
-  (isNilpotent_of_forall_algHom_eq_zero (k := k) fun φ => h (WithConv.toConv φ)).eq_zero
-
-/-- Regular functions on a reduced affine group scheme are determined by their values at the `k`-points. -/
-theorem eq_of_forall_point [Algebra.FiniteType k A] [_root_.IsReduced A] {F F' : A}
-    (h : ∀ g : WithConv (A →ₐ[k] k), g.ofConv F = g.ofConv F') : F = F' :=
-  sub_eq_zero.1 (eq_zero_of_forall_ofConv (k := k) fun g => by rw [map_sub, h g, sub_self])
-
 variable (k) in
 /-- The group `N_G(H)(k)` of `k`-points of the normaliser of `H = Spec (A ⧸ I)` in `G`. -/
 noncomputable def normaliserPoints (I : Ideal A) : Subgroup (WithConv (A →ₐ[k] k)) :=
@@ -776,16 +768,6 @@ noncomputable instance instMulDistribMulActionWeylGroupLike :
 
 lemma weylGroup_mk_smul_val (n : normaliserPoints k I) (x : GroupLike k (A ⧸ I)) :
     ((QuotientGroup.mk n : WeylGroup k I) • x).val = quotConj I n⁻¹ x.val := rfl
-
-variable (k) in
-/-- The character lattice `X(T)` of `T = Spec (A ⧸ I)`: the group-like elements of `A ⧸ I`,
-written additively. The Weyl group acts by `w • χ = χ ∘ Ad(w⁻¹)`. -/
-abbrev CharLattice (I : Ideal A) [I.IsHopfIdeal k] : Type u := Additive (GroupLike k (A ⧸ I))
-
-variable (k) in
-/-- The cocharacter lattice `Y(T) = Hom(X(T), ℤ)` of `T = Spec (A ⧸ I)`; the pairing
-`X(T) × Y(T) → ℤ` is evaluation. See `cocharLatticeOf` for the class of a cocharacter. -/
-abbrev CocharLattice (I : Ideal A) [I.IsHopfIdeal k] : Type u := CharLattice k I →+ ℤ
 
 /-- The action of the Weyl group on `X(T)`: `w • χ = χ ∘ Ad(w⁻¹)`. -/
 noncomputable instance instDistribMulActionWeylCharLattice :

@@ -161,8 +161,6 @@ end Commuting
 
 section Centraliser
 
-attribute [local instance] isHopfIdeal_comap_mk
-
 variable (K_X : Ideal A) [K_X.IsHopfIdeal k]
 
 local notation "IM" => vanishingIdeal k A

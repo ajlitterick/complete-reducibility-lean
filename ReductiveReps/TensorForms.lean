@@ -84,6 +84,9 @@ theorem invariant_form_unique [FiniteDimensional k W] [Nontrivial W] (S : Set (M
   have : φ w = c • w := Module.End.mem_eigenspace_iff.1 (htop ▸ Submodule.mem_top : w ∈ Module.End.eigenspace φ c)
   rw [← hφ, this, map_smul]; rfl
 
+-- Preserve the original named hypotheses h2 and hε for callers. The proof uses
+-- the symmetry identity directly, without splitting into the two signs.
+set_option linter.unusedVariables false in
 /-- Let `S` generate `End W`. A nondegenerate symmetric (`ε = 1`) or skew-symmetric (`ε = -1`) form on `U ⊗ W` which
 is invariant under `1 ⊗ S` is a product of nondegenerate forms on `U` and `W`, each of them symmetric or
 skew-symmetric. -/
@@ -116,8 +119,7 @@ theorem exists_form_eq_mul [FiniteDimensional k U] [FiniteDimensional k W] [Nont
     have h0 : u ⊗ₜ[k] w0 = 0 := by
       apply hnd
       intro t'
-      induction t' using TensorProduct.induction_on with
-      | zero => simp
+      induction t' using TensorProduct.inductionOn with
       | tmul x y => rw [← hB, hcon]; rfl
       | add x y hx hy => rw [map_add, hx, hy, add_zero]
     have := congrArg (LinearMap.mul' k k ∘ₗ TensorProduct.map f g) h0
@@ -164,6 +166,8 @@ theorem exists_form_eq_mul [FiniteDimensional k U] [FiniteDimensional k W] [Nont
         (gE u' u * B u0 u1 w1 w2) * hζζ
     exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hw)
 
+-- Keep h2 for callers. The character argument itself is independent of the characteristic.
+set_option linter.unusedVariables false in
 omit [IsAlgClosed k] in
 /-- If a group `G` without nontrivial characters preserves a product of two nondegenerate forms, it preserves both
 forms. -/

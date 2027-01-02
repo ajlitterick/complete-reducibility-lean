@@ -82,7 +82,10 @@ omit [IsAlgClosed k] in
 lemma curveMap_glX (i j : n) : curveMap γ hu (glX k n i j) = γ i j := by
   simp [curveMap, glX]
 
-lemma eval_curveMap (t : k) (g : Matrix.GeneralLinearGroup n k)
+lemma eval_curveMap
+    {k : Type u} [Field k] {n : Type} [Fintype n] [DecidableEq n]
+    [IsAlgClosed k] {γ : Matrix n n k[X]} {hu : IsUnit γ.det}
+    (t : k) (g : Matrix.GeneralLinearGroup n k)
     (hg : (g : Matrix n n k) = γ.map (Polynomial.eval t)) (f : GLHopf k n) :
     Polynomial.eval t (curveMap γ hu f) =
       ((GLHopf.pointsEquiv k k n).symm g).ofConv f := by
@@ -110,7 +113,10 @@ lemma curveMap_eq_zero_of_mem {S : Subgroup (Matrix.GeneralLinearGroup n k)}
   exact (mem_vanishingIdeal_iff k _ _ f).mp hf _ ⟨g, hgS, rfl⟩
 
 /-- The counit of `GLHopf k n` on `f` is `f(1)`; for a curve with `γ(0) = 1`, it is `f(γ(0))`. -/
-lemma counit_eq_eval_curveMap (h0 : γ.map (Polynomial.eval (0 : k)) = 1) (f : GLHopf k n) :
+lemma counit_eq_eval_curveMap
+    {k : Type u} [Field k] {n : Type} [Fintype n] [DecidableEq n]
+    [IsAlgClosed k] {γ : Matrix n n k[X]} {hu : IsUnit γ.det}
+    (h0 : γ.map (Polynomial.eval (0 : k)) = 1) (f : GLHopf k n) :
     Coalgebra.counit (R := k) f = Polynomial.eval 0 (curveMap γ hu f) := by
   have key : (Polynomial.aeval (0 : k) : k[X] →ₐ[k] k).comp (curveMap γ hu) =
       Bialgebra.counitAlgHom k (GLHopf k n) := by

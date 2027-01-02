@@ -76,9 +76,10 @@ theorem ss_of_tens_simp_of_triv (hp : p.Prime) {q c : ℕ} (hc : c < p) {F : Ope
   -- for `p ∣ n` the operators act on the first factor only
   have hT : ∀ n, p ∣ n → ∀ v w, (tens F (simp k c)).X n (v ⊗ₜ w) = F.X n v ⊗ₜ w ∧ (tens F (simp k c)).Y n (v ⊗ₜ w) = F.Y n v ⊗ₜ w := by
     intro n hn v w
-    rw [tens_X, tens_Y, Finset.sum_eq_single (n, 0), Finset.sum_eq_single (n, 0), hL.X_zero, hL.Y_zero]
+    have hmem : (n, 0) ∈ Finset.antidiagonal n := by simp
+    rw [tens_X, tens_Y, Finset.sum_eq_single_of_mem _ hmem, Finset.sum_eq_single_of_mem _ hmem,
+      hL.X_zero, hL.Y_zero]
     · exact ⟨rfl, rfl⟩
-    all_goals first | (intro h; simp at h) | skip
     all_goals
       rintro ⟨x, y⟩ hz hne
       rw [Finset.mem_antidiagonal] at hz
@@ -252,9 +253,10 @@ include hp
 theorem tens_flat_low (hG : DividedPowerRelations G) {n : ℕ} (hn : n < p) (v : V) (w : W) :
     (tens F (flat p G)).X n (v ⊗ₜ w) = F.X n v ⊗ₜ w ∧ (tens F (flat p G)).Y n (v ⊗ₜ w) = F.Y n v ⊗ₜ w := by
   have hL := lev_flat hp le_rfl hG
-  rw [tens_X, tens_Y, Finset.sum_eq_single (n, 0), Finset.sum_eq_single (n, 0), hL.X_zero, hL.Y_zero]
+  have hmem : (n, 0) ∈ Finset.antidiagonal n := by simp
+  rw [tens_X, tens_Y, Finset.sum_eq_single_of_mem _ hmem, Finset.sum_eq_single_of_mem _ hmem,
+    hL.X_zero, hL.Y_zero]
   · exact ⟨rfl, rfl⟩
-  all_goals first | (intro h; simp at h) | skip
   all_goals
     rintro ⟨x, y⟩ hz hne
     rw [Finset.mem_antidiagonal] at hz

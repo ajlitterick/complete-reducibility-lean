@@ -513,9 +513,6 @@ theorem exists_borel_closed_orbit_rep {A : Type u} [CommRing A] [IsDomain A] [Ho
         change f₁ (f₂ v) i = f₂ (f₁ v) i
         rw [hlin f₁ (f₂ v), hlin f₂ v, hlin f₂ (f₁ v), hlin f₁ v]; ring
       rw [map_mul, map_mul]; exact hcomm (ρ.toAutHom g₁) (ρ.toAutHom g₂)
-    have hbot_hopf : (⊥ : Ideal A).IsHopfIdeal k := by
-      have : RingHom.ker (BialgHom.id k A).toAlgHom.toRingHom = ⊥ := by ext a; simp
-      exact this ▸ isHopfIdeal_ker_bialgHom (BialgHom.id k A)
     have hbot_dom : IsDomain (A ⧸ (⊥ : Ideal A)) :=
       Function.Injective.isDomain (RingEquiv.quotientBot A).toRingHom (RingEquiv.quotientBot A).injective
     have hbot_solv : Group.IsSolvable (WithConv ((A ⧸ (⊥ : Ideal A)) →ₐ[k] k)) := by

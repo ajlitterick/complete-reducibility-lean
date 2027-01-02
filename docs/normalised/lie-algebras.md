@@ -121,7 +121,7 @@ itself is unchanged.
 | Journal | Lean result | Scope |
 | --- | --- | --- |
 | Theorem 4.3 (2) | [theorem_4_3_2_char_zero](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieZero.lean#L31) | Characteristic zero, including disconnected G, K and H. |
-| Theorem 4.3 (2), converse | [theorem_4_3_2_reverse](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieConverse.lean#L66) | The printed implication in positive characteristic under p > 2h_K − 2, with arbitrary component group. |
+| Theorem 4.3 (2), converse | [theorem_4_3_2_reverse](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieConverse.lean#L68) | The printed implication in positive characteristic under p > 2h_K − 2, with arbitrary component group. |
 | Theorem 4.3 (2), equivalence | [theorem_4_3_2](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LiePositive.lean#L43) | Positive characteristic under p > 2h_K − 2 and the component condition needed for the forward implication. |
 | Corollary 4.4 | [corollary_4_4_char_zero](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieZero.lean#L47) | Both equivalences (1) ↔ (2) and (1) ↔ (3) in characteristic zero. |
 | Corollary 4.4 | [corollary_4_4_of_exceptional](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieCorollary.lean#L36) | Positive characteristic with the endpoint correction below. The comparison with the unipotent radical uses the absolute rank criterion on exceptional factors. |

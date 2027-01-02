@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import AlgGroups.Foundations.HopfPoints
+import AlgGroups.Foundations.Hopf.AlgebraPoints
 import AlgGroups.RootData.PrimeTables
 import AlgGroups.Structure.Dynamic.RParabolic
 
@@ -63,114 +64,6 @@ universe u
 namespace AlgebraicGeometry
 
 namespace GroupScheme
-
-/-! ### A group structure on `WithConv (A →ₐ[R] T)` for every commutative `R`-algebra `T` -/
-
-section ConvGroup
-
-open Algebra.TensorProduct
-
-variable {R A T : Type u} [CommRing R] [CommRing A] [HopfAlgebra R A] [CommRing T] [Algebra R T]
-
-/-- The convolution group `WithConv (A →ₐ[R] T)` for a commutative Hopf algebra `A` and an
-*arbitrary* commutative `R`-algebra `T`. Mathlib's `AlgHom.convGroup` also asks for a
-`Bialgebra R T` instance, which it does not use. This copy of its proof has low priority, so that
-Mathlib's instance (which is definitionally equal) is preferred where it applies. -/
-noncomputable instance (priority := low) convGroupGen : Group (WithConv (A →ₐ[R] T)) where
-  inv f := WithConv.toConv (f.ofConv.comp (HopfAlgebra.antipodeAlgHom R A))
-  inv_mul_cancel f := by
-    have H : (lmul' R).comp (Algebra.TensorProduct.map f.ofConv f.ofConv) =
-      f.ofConv.comp (lmul' R) := by ext <;> simp
-    trans WithConv.toConv <| ((lmul' R).comp (Algebra.TensorProduct.map f.ofConv f.ofConv)).comp
-      ((Algebra.TensorProduct.map
-      (HopfAlgebra.antipodeAlgHom R A) (.id _ _)).comp (Bialgebra.comulAlgHom R A))
-    · rw [AlgHom.comp_assoc, ← AlgHom.comp_assoc (Algebra.TensorProduct.map f.ofConv f.ofConv),
-        ← Algebra.TensorProduct.map_comp]; rfl
-    rw [H, AlgHom.comp_assoc, WithConv.ext_iff, ← AlgHom.toLinearMap_injective.eq_iff]
-    change f.ofConv.toLinearMap.comp
-        (WithConv.toConv (HopfAlgebra.antipode R (A := A)) * WithConv.toConv LinearMap.id).ofConv =
-      WithConv.ofConv (1 : WithConv <| A →ₗ[R] T)
-    rw [LinearMap.antipode_mul_id]
-    ext
-    simp
-
-lemma convGroupGen_inv_ofConv (f : WithConv (A →ₐ[R] T)) :
-    (f⁻¹).ofConv = f.ofConv.comp (HopfAlgebra.antipodeAlgHom R A) := rfl
-
-end ConvGroup
-
-/-! ### A criterion for Hopf ideals via points -/
-
-section HopfIdealCriterion
-
-variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
-
-/-- A criterion for an ideal `I` of a commutative Hopf algebra `A` to be a Hopf ideal: for every
-commutative `R`-algebra `T`, the set of `g ∈ WithConv (A →ₐ[R] T)` killing `I` is a subgroup. -/
-lemma isHopfIdeal_of_forall_subgroup (I : Ideal A)
-    (h : ∀ (T : Type u) [CommRing T] [Algebra R T],
-      ∃ H : Subgroup (WithConv (A →ₐ[R] T)), ∀ g, g ∈ H ↔ KillsIdeal R A I g) :
-    I.IsHopfIdeal R := by
-  -- the unit
-  have hcounit : ∀ x ∈ I, Coalgebra.counit (R := R) x = 0 := by
-    intro x hx
-    obtain ⟨H, hH⟩ := h R
-    have h1 : KillsIdeal R A I (1 : WithConv (A →ₐ[R] R)) := (hH 1).mp H.one_mem
-    exact h1 x hx
-  -- the quotient map and its convolution inverse
-  let π : WithConv (A →ₐ[R] (A ⧸ I)) := WithConv.toConv (Ideal.Quotient.mkₐ R I)
-  have hπ : KillsIdeal R A I π := fun x hx =>
-    Ideal.Quotient.eq_zero_iff_mem.mpr hx
-  have hanti : ∀ x ∈ I, HopfAlgebra.antipode R x ∈ I := by
-    intro x hx
-    obtain ⟨H, hH⟩ := h (A ⧸ I)
-    have h1 : KillsIdeal R A I π⁻¹ := (hH _).mp (H.inv_mem ((hH π).mpr hπ))
-    exact Ideal.Quotient.eq_zero_iff_mem.mp (h1 x hx)
-  -- the comultiplication
-  have hcomul : ∀ x ∈ I, Algebra.TensorProduct.map (Ideal.Quotient.mkₐ R I)
-      (Ideal.Quotient.mkₐ R I) (Bialgebra.comulAlgHom R A x) = 0 := by
-    intro x hx
-    obtain ⟨H, hH⟩ := h ((A ⧸ I) ⊗[R] (A ⧸ I))
-    let jL : (A ⧸ I) →ₐ[R] ((A ⧸ I) ⊗[R] (A ⧸ I)) := Algebra.TensorProduct.includeLeft
-    let jR : (A ⧸ I) →ₐ[R] ((A ⧸ I) ⊗[R] (A ⧸ I)) := Algebra.TensorProduct.includeRight
-    let ι₁ : WithConv (A →ₐ[R] ((A ⧸ I) ⊗[R] (A ⧸ I))) :=
-      WithConv.toConv (jL.comp (Ideal.Quotient.mkₐ R I))
-    let ι₂ : WithConv (A →ₐ[R] ((A ⧸ I) ⊗[R] (A ⧸ I))) :=
-      WithConv.toConv (jR.comp (Ideal.Quotient.mkₐ R I))
-    have hι₁ : KillsIdeal R A I ι₁ := fun y hy => by
-      change jL (Ideal.Quotient.mkₐ R I y) = 0
-      rw [show Ideal.Quotient.mkₐ R I y = 0 from Ideal.Quotient.eq_zero_iff_mem.mpr hy, map_zero]
-    have hι₂ : KillsIdeal R A I ι₂ := fun y hy => by
-      change jR (Ideal.Quotient.mkₐ R I y) = 0
-      rw [show Ideal.Quotient.mkₐ R I y = 0 from Ideal.Quotient.eq_zero_iff_mem.mpr hy, map_zero]
-    have hmul : KillsIdeal R A I (ι₁ * ι₂) :=
-      (hH _).mp (H.mul_mem ((hH ι₁).mpr hι₁) ((hH ι₂).mpr hι₂))
-    have h2 := hmul x hx
-    rw [AlgHom.convMul_def] at h2
-    change (Algebra.TensorProduct.lmul' R)
-      (Algebra.TensorProduct.map (jL.comp (Ideal.Quotient.mkₐ R I))
-        (jR.comp (Ideal.Quotient.mkₐ R I)) (Bialgebra.comulAlgHom R A x)) = 0 at h2
-    have hmap : (Algebra.TensorProduct.lmul' R).toLinearMap ∘ₗ
-          (Algebra.TensorProduct.map (jL.comp (Ideal.Quotient.mkₐ R I))
-            (jR.comp (Ideal.Quotient.mkₐ R I))).toLinearMap =
-        (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ R I)
-          (Ideal.Quotient.mkₐ R I)).toLinearMap := by
-      apply TensorProduct.ext'
-      intro a b
-      change ((Ideal.Quotient.mkₐ R I a) ⊗ₜ[R] (1 : A ⧸ I)) *
-          ((1 : A ⧸ I) ⊗ₜ[R] (Ideal.Quotient.mkₐ R I b)) =
-        (Ideal.Quotient.mkₐ R I a) ⊗ₜ[R] (Ideal.Quotient.mkₐ R I b)
-      rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
-    have h3 := LinearMap.congr_fun hmap (Bialgebra.comulAlgHom R A x)
-    simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply] at h3
-    rw [← h3]
-    exact h2
-  have : (I.restrictScalars R).IsCoideal :=
-    { counit_eq_zero := fun x hx => hcounit x hx
-      map_mkQ_comul_eq_zero := fun x hx => hcomul x hx }
-  exact { antipode_mem := fun x hx => hanti x hx }
-
-end HopfIdealCriterion
 
 /-! ### Orbit maps over a general base algebra `T` -/
 
@@ -629,45 +522,6 @@ instance isHopfIdeal_dynamicUnipotentIdeal : (dynamicUnipotentIdeal R A c).IsHop
 
 end Ideals
 
-/-! ### Points of the subgroup scheme attached to a Hopf ideal -/
-
-section PointsOfHopfIdeal
-
-variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [HopfAlgebra R A]
-
-/-- A morphism `Spec T ⟶ Spec A` over `Spec R` lies in the `T`-points of the closed subgroup scheme
-`Spec (A ⧸ I)` attached to a Hopf ideal `I` if and only if the corresponding algebra homomorphism
-`A →ₐ[R] T` kills `I`. -/
-lemma mem_pointsSubgroup_ofHopfIdeal_mapMulEquiv_iff (I : Ideal A) [I.IsHopfIdeal R]
-    (T : Type u) [CommRing T] [Algebra R T] (f : WithConv (A →ₐ[R] T)) :
-    Spec.mapMulEquiv f ∈
-        (ClosedSubgroupScheme.ofHopfIdeal R A I).pointsSubgroup (Spec[R] T) ↔
-      KillsIdeal R A I f := by
-  constructor
-  · rintro ⟨h, hh⟩
-    let hl' : Spec ↧T ⟶ Spec ↧(A ⧸ I) := h.left
-    have hl : hl' ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mkₐ R I).toRingHom) =
-        Spec.map (CommRingCat.ofHom f.ofConv.toRingHom) := congrArg CommaMorphism.left hh
-    intro x hx
-    have hP : Spec.map (Spec.preimage hl') = hl' := Spec.map_preimage _
-    rw [← hP, ← Spec.map_comp] at hl
-    have h2 := Spec.map_injective hl
-    have h3 := congrArg (fun φ => φ.hom x) h2
-    have hx0 : Ideal.Quotient.mkₐ R I x = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hx
-    change (Spec.preimage hl').hom (Ideal.Quotient.mkₐ R I x) = f.ofConv x at h3
-    rw [← h3, hx0, map_zero]
-  · intro hf
-    let ĥ : (A ⧸ I) →ₐ[R] T := Ideal.Quotient.liftₐ I f.ofConv hf
-    refine ⟨(Spec.map (CommRingCat.ofHom ĥ.toRingHom)).asOver (Spec ↧R), ?_⟩
-    ext1
-    change Spec.map (CommRingCat.ofHom ĥ.toRingHom) ≫
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mkₐ R I).toRingHom) =
-      Spec.map (CommRingCat.ofHom f.ofConv.toRingHom)
-    rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
-    congr 2
-
-end PointsOfHopfIdeal
-
 /-! ### The closed subgroup schemes -/
 
 section Schemes
@@ -815,6 +669,95 @@ theorem dynamicUnipotentScheme_pointsSubgroup :
     mem_dynamicUnipotent_mapMulEquiv_iff]
 
 end Comparison
+
+/-! ### The Levi decomposition on rational points
+
+Use these lemmas when the point is given by an algebra map over a field.
+The factorisation requires neither reductivity nor the conjugacy theorem.
+-/
+
+section FieldPoints
+
+variable {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
+
+variable (c : Cocharacter k (Spec[k] A))
+
+/-- Test membership of a rational point in the dynamic parabolic by evaluating equations. -/
+lemma killsIdeal_parabolic_iff_mem (g : WithConv (A →ₐ[k] k)) :
+    KillsIdeal k A (dynamicParabolicIdeal k A c) g ↔
+      Spec.mapMulEquiv (R := k) (S := A) (T := k) g ∈ dynamicParabolic k A c := by
+  rw [killsIdeal_parabolic_iff, mem_dynamicParabolic_mapMulEquiv_iff]
+
+/-- Test membership of a rational point in the dynamic Levi by evaluating equations. -/
+lemma killsIdeal_levi_iff_mem (g : WithConv (A →ₐ[k] k)) :
+    KillsIdeal k A (dynamicLeviIdeal k A c) g ↔
+      Spec.mapMulEquiv (R := k) (S := A) (T := k) g ∈ dynamicLevi k A c := by
+  rw [killsIdeal_levi_iff, mem_dynamicLevi_mapMulEquiv_iff]
+
+/-- Test membership of a rational point in the dynamic unipotent subgroup by evaluating equations. -/
+lemma killsIdeal_unipotent_iff_mem (g : WithConv (A →ₐ[k] k)) :
+    KillsIdeal k A (dynamicUnipotentIdeal k A c) g ↔
+      Spec.mapMulEquiv (R := k) (S := A) (T := k) g ∈ dynamicUnipotent k A c := by
+  rw [killsIdeal_unipotent_iff, mem_dynamicUnipotent_mapMulEquiv_iff]
+
+lemma killsIdeal_levi_of_unipotent_inf {g : WithConv (A →ₐ[k] k)}
+    (hl : KillsIdeal k A (dynamicLeviIdeal k A c) g)
+    (hu : KillsIdeal k A (dynamicUnipotentIdeal k A c) g) : g = 1 := by
+  rw [killsIdeal_levi_iff_mem] at hl
+  rw [killsIdeal_unipotent_iff_mem] at hu
+  have h := dynamicLevi_inf_dynamicUnipotent k A c
+  have : Spec.mapMulEquiv (R := k) (S := A) (T := k) g ∈ (⊥ : Subgroup _) := h ▸ ⟨hl, hu⟩
+  rw [Subgroup.mem_bot] at this
+  exact (Spec.mapMulEquiv (R := k) (S := A) (T := k)).injective (this.trans (map_one _).symm)
+
+lemma killsIdeal_unipotent_conj {p u : WithConv (A →ₐ[k] k)}
+    (hp : KillsIdeal k A (dynamicParabolicIdeal k A c) p)
+    (hu : KillsIdeal k A (dynamicUnipotentIdeal k A c) u) :
+    KillsIdeal k A (dynamicUnipotentIdeal k A c) (p * u * p⁻¹) := by
+  rw [killsIdeal_parabolic_iff_mem] at hp
+  rw [killsIdeal_unipotent_iff_mem] at hu ⊢
+  rw [map_mul, map_mul, map_inv]
+  exact dynamicUnipotent_normal_in_parabolic k A c hp hu
+
+lemma killsIdeal_parabolic_of_levi {g : WithConv (A →ₐ[k] k)}
+    (h : KillsIdeal k A (dynamicLeviIdeal k A c) g) :
+    KillsIdeal k A (dynamicParabolicIdeal k A c) g := by
+  rw [killsIdeal_levi_iff_mem] at h
+  rw [killsIdeal_parabolic_iff_mem]
+  exact dynamicLevi_le_dynamicParabolic k A c h
+
+lemma killsIdeal_parabolic_of_unipotent {g : WithConv (A →ₐ[k] k)}
+    (h : KillsIdeal k A (dynamicUnipotentIdeal k A c) g) :
+    KillsIdeal k A (dynamicParabolicIdeal k A c) g := by
+  rw [killsIdeal_unipotent_iff_mem] at h
+  rw [killsIdeal_parabolic_iff_mem]
+  exact dynamicUnipotent_le_dynamicParabolic k A c h
+
+/-- `P_G(c)(k) = L_G(c)(k) · U_G(c)(k)`. -/
+lemma exists_levi_mul_unipotent {g : WithConv (A →ₐ[k] k)}
+    (hg : KillsIdeal k A (dynamicParabolicIdeal k A c) g) :
+    ∃ l v : WithConv (A →ₐ[k] k), KillsIdeal k A (dynamicLeviIdeal k A c) l ∧
+      KillsIdeal k A (dynamicUnipotentIdeal k A c) v ∧ g = l * v := by
+  have hg' := (killsIdeal_parabolic_iff_mem c g).mp hg
+  let e := Spec.mapMulEquiv (R := k) (S := A) (T := k)
+  let p : dynamicParabolic k A c := ⟨e g, hg'⟩
+  let l₀ := limitRetract k A c p
+  refine ⟨e.symm l₀.1, e.symm (l₀.1⁻¹ * e g), ?_, ?_, ?_⟩
+  · rw [killsIdeal_levi_iff_mem, MulEquiv.apply_symm_apply]; exact l₀.2
+  · rw [killsIdeal_unipotent_iff_mem, MulEquiv.apply_symm_apply, mem_dynamicUnipotent_iff]
+    have hl : l₀.1 ∈ dynamicParabolic k A c := dynamicLevi_le_dynamicParabolic k A c l₀.2
+    refine ⟨mul_mem (inv_mem hl) hg', ?_⟩
+    have h1 : (⟨l₀.1⁻¹ * e g, mul_mem (inv_mem hl) hg'⟩ : dynamicParabolic k A c) =
+        (⟨l₀.1, hl⟩ : dynamicParabolic k A c)⁻¹ * p := rfl
+    rw [h1, map_mul, map_inv]
+    have h2 := congrArg Subtype.val (limitRetract_of_mem_levi k A c l₀)
+    change limitMap k A c ⟨l₀.1, _⟩ = l₀.1 at h2
+    have h3 : limitMap k A c p = l₀.1 := rfl
+    rw [h2, h3, inv_mul_cancel]
+  · apply e.injective
+    rw [map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply, mul_inv_cancel_left]
+
+end FieldPoints
 
 /-! ### The trivial cocharacter -/
 

@@ -67,9 +67,9 @@ structure IsStateFunction (I : Ideal A) [I.IsHopfIdeal k] (m : Cocharacter k (Sp
 variable [IsAlgClosed k] [Algebra.FiniteType k A] [IsDomain A]
 variable {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
-omit [Algebra.FiniteType k A] [IsDomain A] in
-variable (I) in
-lemma free_cocharLattice' (hT : IsTorus k (Spec[k] (A ⧸ I))) [Algebra.FiniteType k A] : Module.Free ℤ (CocharLattice k I) := by
+lemma free_cocharLattice' {k : Type u} [Field k] {A : Type u} [CommRing A] [HopfAlgebra k A]
+    [IsAlgClosed k] (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) [Algebra.FiniteType k A] : Module.Free ℤ (CocharLattice k I) := by
   have _ : Module.Finite ℤ (CharLattice k I) := moduleFinite_charLattice I hT
   have _ : Module.Free ℤ (CharLattice k I) := free_charLattice I hT
   exact Module.Free.of_equiv (addMonoidHomLequivInt (B := ℤ) ℤ (A := CharLattice k I)).symm

@@ -845,9 +845,11 @@ lemma pdWeightSpace_eq_iSup_of_finrank_eq_one
   have h0 : Module.finrank k ↥(pdWeightSpace I hT β) = 0 := by omega
   exact hβ (Submodule.finrank_eq_zero.mp h0)
 
-omit [IsDomain (A ⧸ I)] in
 /-- Two roots occurring in a one-dimensional sum of weight spaces are equal. -/
 lemma eq_of_finrank_iSup_pdWeightSpace_eq_one
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
+    (I : Ideal A) [I.IsHopfIdeal k]
     (hT : IsTorus k (Spec[k] (A ⧸ I))) (q : CharLattice k I → Prop)
     (h1 : Module.finrank k ↥(⨆ β, ⨆ (_ : q β), pdWeightSpace I hT β) = 1)
     {β β' : CharLattice k I} (hq : q β) (hβ : pdWeightSpace I hT β ≠ ⊥)

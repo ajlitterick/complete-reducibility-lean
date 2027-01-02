@@ -162,10 +162,12 @@ lemma cocharBialgHom_eq_wtEval {w : n → (Fin r → ℤ)} (y : Fin r → ℤ) (
     · simp [wtBialgHom, hij]
   exact AlgHom.congr_fun this a
 
-variable {k} in
 /-- If `ν_i = ⟨y, w_i⟩` and `J ≤ wtTorusIdeal w`, the cocharacter `diag(t^{ν_i})` of `GL_n`
 factors through the closed subgroup `GL_n / J`. -/
-lemma cocharFactorsThrough_cocharOfWeights_wt {w : n → (Fin r → ℤ)} (y : Fin r → ℤ) (ν : n → ℤ)
+lemma cocharFactorsThrough_cocharOfWeights_wt
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {n : Type} [Fintype n] [DecidableEq n] {r : ℕ}
+    {w : n → (Fin r → ℤ)} (y : Fin r → ℤ) (ν : n → ℤ)
     (hν : ∀ i, ν i = ∑ l, y l * w i l) (J : Ideal (GLHopf k n))
     (hJ : J ≤ wtTorusIdeal.{u} k w) :
     CocharFactorsThrough J (GL.cocharOfWeights k ν) := by

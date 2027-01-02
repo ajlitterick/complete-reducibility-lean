@@ -16,25 +16,71 @@ concurrency:
 
 jobs:
   layers:
-    name: Layers and module list
+    name: Layers, subject imports and documentation
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - run: python3 scripts/check_layers.py
       - run: python3 scripts/module_list.py --check
+      - run: python3 scripts/check_docs.py
+      - run: python3 scripts/find_import.py --within ReductiveReps.Rational IsRational
 
   build:
     name: Build and axiom audit
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       # Installs Lean, fetches Mathlib's compiled files and runs `lake build`.
-      - uses: leanprover/lean-action@v1
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
           build: true
           test: false
           lint: false
       - name: Axiom audit
         run: lake env lean scripts/AxiomAudit.lean
+      - name: Compile Lean snippets in the guides
+        run: lake env python3 scripts/check_docs.py --lean
+      - name: Build downstream examples and audit their axioms
+        working-directory: examples
+        run: |
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          python3 ../scripts/check_versions.py
+          lake build
+          lake env lean Audit.lean
+
+  starter:
+    name: Fresh downstream project
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          # Lake fetches this commit from the checkout as a Git dependency.
+          fetch-depth: 0
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Install this commit outside the repository
+        run: |
+          python3 scripts/start_project.py --local "$RUNNER_TEMP/groupStudy"
+          cd "$RUNNER_TEMP/groupStudy" || exit 1
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          test "$(git -C .lake/packages/completeReducibility rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 .lake/packages/completeReducibility/scripts/check_versions.py
+          lake exe cache get First
+          lake build First
+          lake --no-build build First
+          lake env lean First.lean

@@ -16,13 +16,6 @@ namespace AlgebraicGeometry.GroupScheme
 variable {k A : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k A]
   [Algebra.FiniteType k A]
 
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-theorem separable_charZero [CharZero k] (H : Subgroup (WithConv (A →ₐ[k] k))) :
-    IsSeparablePts H := by
-  have : (⊥ : Ideal A).IsHopfIdeal k := by
-    convert isHopfIdeal_ker_bialgHom (BialgHom.id k A); ext x; simp
-  exact (isSeparableFor_bot_iff H).mp (isSeparableFor_of_charZero ⊥ H)
-
 /-- Every subgroup of a connected reductive group is separable in
 very good characteristic. -/
 theorem separable_veryGood [IsDomain A] {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]

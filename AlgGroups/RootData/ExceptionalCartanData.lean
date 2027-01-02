@@ -48,7 +48,7 @@ def normalisedSymmetriserG2 : Fin 2 → ℚ := ![1, (1/3 : ℚ)]
 lemma isCartanSymmetriser_normalisedSymmetriserG2 : IsCartanSymmetriser cartanMatrixG2 normalisedSymmetriserG2 := by
   refine ⟨?_, ?_⟩
   · intro i; fin_cases i <;> simp [normalisedSymmetriserG2]
-  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserG2, cartanMatrixG2_eq] <;> norm_num
+  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserG2, cartanMatrixG2_eq]
 
 lemma exists_eq_smul_normalisedSymmetriserG2 (s : Fin 2 → ℚ) (hs : IsCartanSymmetriser cartanMatrixG2 s) :
     ∃ c : ℚ, 0 < c ∧ s = c • normalisedSymmetriserG2 := by
@@ -57,7 +57,8 @@ lemma exists_eq_smul_normalisedSymmetriserG2 (s : Fin 2 → ℚ) (hs : IsCartanS
   have e0_1 := hsym 0 1
   simp [cartanMatrixG2_eq] at e0_1
   funext i
-  fin_cases i <;> simp [normalisedSymmetriserG2] <;> linarith
+  fin_cases i <;> simp [normalisedSymmetriserG2]
+  linarith
 
 /-- The matrix of inner products of the fundamental coweights in type `G₂`, for the normalised form. -/
 def coweightGramMatrixG2 : Matrix (Fin 2) (Fin 2) ℚ := !![2, 3;
@@ -98,7 +99,7 @@ def normalisedSymmetriserF4 : Fin 4 → ℚ := ![1, 1, (1/2 : ℚ), (1/2 : ℚ)]
 lemma isCartanSymmetriser_normalisedSymmetriserF4 : IsCartanSymmetriser cartanMatrixF4 normalisedSymmetriserF4 := by
   refine ⟨?_, ?_⟩
   · intro i; fin_cases i <;> simp [normalisedSymmetriserF4]
-  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserF4, cartanMatrixF4_eq] <;> norm_num
+  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserF4, cartanMatrixF4_eq]
 
 lemma exists_eq_smul_normalisedSymmetriserF4 (s : Fin 4 → ℚ) (hs : IsCartanSymmetriser cartanMatrixF4 s) :
     ∃ c : ℚ, 0 < c ∧ s = c • normalisedSymmetriserF4 := by
@@ -156,7 +157,7 @@ def normalisedSymmetriserE6 : Fin 6 → ℚ := fun _ => 1
 lemma isCartanSymmetriser_normalisedSymmetriserE6 : IsCartanSymmetriser cartanMatrixE6 normalisedSymmetriserE6 := by
   refine ⟨?_, ?_⟩
   · intro i; fin_cases i <;> simp [normalisedSymmetriserE6]
-  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserE6, cartanMatrixE6_eq] <;> norm_num
+  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserE6, cartanMatrixE6_eq]
 
 lemma exists_eq_smul_normalisedSymmetriserE6 (s : Fin 6 → ℚ) (hs : IsCartanSymmetriser cartanMatrixE6 s) :
     ∃ c : ℚ, 0 < c ∧ s = c • normalisedSymmetriserE6 := by
@@ -221,7 +222,7 @@ def normalisedSymmetriserE7 : Fin 7 → ℚ := fun _ => 1
 lemma isCartanSymmetriser_normalisedSymmetriserE7 : IsCartanSymmetriser cartanMatrixE7 normalisedSymmetriserE7 := by
   refine ⟨?_, ?_⟩
   · intro i; fin_cases i <;> simp [normalisedSymmetriserE7]
-  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserE7, cartanMatrixE7_eq] <;> norm_num
+  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserE7, cartanMatrixE7_eq]
 
 lemma exists_eq_smul_normalisedSymmetriserE7 (s : Fin 7 → ℚ) (hs : IsCartanSymmetriser cartanMatrixE7 s) :
     ∃ c : ℚ, 0 < c ∧ s = c • normalisedSymmetriserE7 := by
@@ -290,7 +291,7 @@ def normalisedSymmetriserE8 : Fin 8 → ℚ := fun _ => 1
 lemma isCartanSymmetriser_normalisedSymmetriserE8 : IsCartanSymmetriser cartanMatrixE8 normalisedSymmetriserE8 := by
   refine ⟨?_, ?_⟩
   · intro i; fin_cases i <;> simp [normalisedSymmetriserE8]
-  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserE8, cartanMatrixE8_eq] <;> norm_num
+  · intro i j; fin_cases i <;> fin_cases j <;> simp [normalisedSymmetriserE8, cartanMatrixE8_eq]
 
 lemma exists_eq_smul_normalisedSymmetriserE8 (s : Fin 8 → ℚ) (hs : IsCartanSymmetriser cartanMatrixE8 s) :
     ∃ c : ℚ, 0 < c ∧ s = c • normalisedSymmetriserE8 := by

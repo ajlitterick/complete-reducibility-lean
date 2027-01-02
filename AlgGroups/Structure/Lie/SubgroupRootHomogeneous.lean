@@ -363,12 +363,16 @@ theorem rootPt_subgroup_mem_closure
   exact ⟨δ, hδ, m, hm, hres, fun ω hωT hJ => hω ω hωT fun a ha =>
     Ideal.Quotient.eq_zero_iff_mem.mpr (hJ ha), x, hx⟩
 
-omit [IsDomain A] in
 /-- **Root vectors of a closed connected subgroup.** In the situation of
 `rootPt_subgroup_mem_closure`, the root space of `Lie J` at `γ`, viewed in `Lie G`, lies in the sum
 of the root spaces `𝔤_δ`, `δ ∈ Φ(G, T)`, with `δ|_S = γ` and `⟨δ, ω⟩ = 0` for every cocharacter `ω`
 of `T` with `J ≤ C_G(ω)`. -/
 theorem subgroupLieMap_mem_iSup_pdWeightSpace
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    (I_T I_S I_J : Ideal A) [I_T.IsHopfIdeal k] [I_J.IsHopfIdeal k]
+    [IsDomain (A ⧸ I_J)] [(I_S.map (Ideal.Quotient.mk I_J)).IsHopfIdeal k]
+    (hTS : I_T ≤ I_S)
     (hT : IsTorus k (Spec[k] (A ⧸ I_T)))
     (hS : IsMaxTorusIdeal k (A ⧸ I_J) (I_S.map (Ideal.Quotient.mk I_J)))
     {γ : CharLattice k (I_S.map (Ideal.Quotient.mk I_J))}

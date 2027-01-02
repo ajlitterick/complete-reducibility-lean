@@ -3,10 +3,18 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Module.Torsion.Free
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Data.Fintype.Perm
-import Mathlib.Tactic
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Tactic.NthRewrite
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
 
 /-!
 # Three or four weights
@@ -60,7 +68,8 @@ theorem sum_four {a b c d : Fin 4} (hab : a ≠ b) (h1 : c ≠ a) (h2 : c ≠ b)
   · simp [hab, h1.symm, h3.symm]
 
 /-- A family of four elements with sum zero which contains `x` and `- x` is stable under `-1`. -/
-theorem neg_of_opposite {ω : Fin 4 → X} (h0 : ∑ i, ω i = 0) {a b : Fin 4} (hab : a ≠ b) (h : ω a + ω b = 0) : ∃ π : Equiv.Perm (Fin 4), ∀ i, ω (π i) = -ω i := by
+theorem neg_of_opposite {X : Type*} [AddCommGroup X] [IsAddTorsionFree X]
+    {ω : Fin 4 → X} (h0 : ∑ i, ω i = 0) {a b : Fin 4} (hab : a ≠ b) (h : ω a + ω b = 0) : ∃ π : Equiv.Perm (Fin 4), ∀ i, ω (π i) = -ω i := by
   obtain ⟨c, d, h1, h2, h3, h4, h5, hall⟩ := exists_others hab
   rw [sum_four hab h1 h2 h3 h4 h5, h, zero_add] at h0
   refine ⟨Equiv.swap a b * Equiv.swap c d, fun i => ?_⟩
@@ -163,7 +172,7 @@ theorem neg_of_pair_sum_ne (h2 : ∀ β ∈ R, cor β β = 2) (hR : HasNeighbour
   have h7 := (hpair (τ a) (τ d) fun h => h3.symm (τ.injective h)).resolve_left (key a d h3.symm ⟨_, e2⟩)
   have h8 : τ b = τ d := by
     rcases h6 with ⟨h6, h6'⟩ | ⟨h6, h6'⟩ | ⟨h6, h6'⟩ | ⟨h6, h6'⟩ <;> rcases h7 with ⟨h7, h7'⟩ | ⟨h7, h7'⟩ | ⟨h7, h7'⟩ | ⟨h7, h7'⟩ <;> rw [h6'] <;> rw [h7'] <;>
-      rw [h6] at h7 <;> first | rfl | (exfalso; first | exact h1 h7 | exact h1 h7.symm | exact hab h7 | exact hab h7.symm | exact h3 h7 | exact h3 h7.symm | exact h2' h7 | exact h2' h7.symm | exact h4 h7 | exact h4 h7.symm | exact h5 h7 | exact h5 h7.symm)
+      rw [h6] at h7 <;> (exfalso; first | exact h1 h7 | exact h1 h7.symm | exact hab h7 | exact hab h7.symm | exact h3 h7 | exact h3 h7.symm | exact h2' h7 | exact h2' h7.symm | exact h4 h7 | exact h4 h7.symm | exact h5 h7 | exact h5 h7.symm)
   exact h4.symm (τ.injective h8)
 
 /-- **Four weights.** -/

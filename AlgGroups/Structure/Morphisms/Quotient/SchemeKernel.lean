@@ -1,5 +1,5 @@
 import AlgGroups.Structure.Isogeny.Root
-import AlgGroups.Structure.Kempf.RationalRep
+import AlgGroups.Foundations.Rational.Basic
 
 /-! # Recovering the full ideal of a line stabiliser from projection coefficients -/
 

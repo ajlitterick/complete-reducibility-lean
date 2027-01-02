@@ -750,6 +750,22 @@ import AlgGroups.Structure.Tori.RegularMatrix.TorusEntries
 import AlgGroups.Structure.Tori.ToralKernelComponent
 import AlgGroups.Structure.Weyl.NormaliserCentrality
 import AlgGroups.Structure.Weyl.NormaliserParabolic
+import AlgGroups.ClassicalGroups
+import AlgGroups.Cocharacters
+import AlgGroups.Isogenies
+import AlgGroups.LieAlgebras
+import AlgGroups.Parabolics
+import AlgGroups.Points
+import AlgGroups.Quotients
+import AlgGroups.RootDatum
+import AlgGroups.RootSystems
+import AlgGroups.Tori
+import AlgGroups.Structure.FixedPoints.FixedReductive
+import AlgGroups.Structure.Products.SemidirectHopf
+import AlgGroups.Structure.Rationality.DescentLevi
+import AlgGroups.Structure.Levi.ConjugateLimits
+import AlgGroups.Structure.Products.AffineProductDynamics
+import AlgGroups.Structure.Dynamic.Images
 
 /-!
 # `AlgGroups`: affine group schemes and the structure theory of reductive groups

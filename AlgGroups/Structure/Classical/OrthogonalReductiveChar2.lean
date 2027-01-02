@@ -42,6 +42,8 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 every stable `W ⊇ R` with `W ≠ R` is `V`. Then every unipotent-radical point acts trivially on
 `V / R`. -/
 theorem unipotentRadicalPoints_trivial_mod
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {B : Type u} [CommRing B] [HopfAlgebra k B] [Algebra.FiniteType k B] [_root_.IsReduced B]
     {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
     (ρ : Comodule k B V) (hfaith : Function.Injective ρ.toAutHom) (R : Submodule k V)
     (hRne : R ≠ ⊤) (hRst : ∀ g, ∀ w ∈ R, ρ.toAutHom g w ∈ R)

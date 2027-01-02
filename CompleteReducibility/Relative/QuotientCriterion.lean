@@ -1,5 +1,7 @@
 import AlgGroups.Structure.Disconnected.CocharacterLifts
-import CompleteReducibility.NormalCentraliserCR
+import AlgGroups.Structure.Dynamic.NormalContraction
+import CompleteReducibility.Relative.ConjugacyTest
+import CompleteReducibility.SurjectiveCR
 
 /-! # Unipotent conjugacy tests for disconnected epimorphisms
 
@@ -13,12 +15,6 @@ variable {k A B : Type u} [Field k] [IsAlgClosed k] [CommRing A] [HopfAlgebra k 
 local notation:max "Pt" R:max => WithConv (R →ₐ[k] k)
 local notation:max "V" I:max => killSubgroup (k := k) I
 local notation:max "pull" f:max => kPointsPullHom (k := k) f
-
-/-- The unipotent conjugacy condition inside a closed ambient group.
-X denotes the allowed acting subgroup on points. -/
-def ConjugacyTest (X H : Subgroup (Pt A)) : Prop :=
-  ∀ c : Cocharacter k (Spec[k] A), (∀ t, cocharEval c t ∈ X) → H ≤ parSubgroup k k c →
-    ∃ u ∈ uniSubgroup k k c, u ∈ X ∧ ∀ x ∈ H, u⁻¹ * x * u ∈ leviSubgroup k k c
 
 variable {D : Type u} [CommRing D] [HopfAlgebra k D] [Algebra.FiniteType k D]
 

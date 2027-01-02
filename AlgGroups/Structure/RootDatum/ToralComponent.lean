@@ -36,8 +36,6 @@ theorem very_good_of_torus_component [_root_.IsReduced A] (hr : IsReductive k (S
     (ht : IsTorus k (Spec[k] (A ⧸ identityComponentIdeal k A))) :
     VeryGoodCharacteristic k A := by
   let B := A ⧸ identityComponentIdeal k A
-  have : (⊥ : Ideal B).IsHopfIdeal k := by
-    convert isHopfIdeal_ker_bialgHom (BialgHom.id k B); ext x; simp
   let f := Bialgebra.Quotient.mkBialgHom (R := k) (⊥ : Ideal B)
   have hbij : Function.Bijective f := by
     refine ⟨?_,Ideal.Quotient.mk_surjective⟩

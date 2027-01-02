@@ -44,7 +44,10 @@ omit [Finite ι] [P.IsReduced] in
 theorem coord_apply (α : Fin (n + 1) → ι) (x : X) (i : Fin (n + 1)) :
     coord P α x i = ∑ j, (if i ≤ j then (if j = Fin.last n then 1 else 2) else 0) * P.coroot (α j) x := rfl
 
-theorem coord_last (α : Fin (n + 1) → ι) (x : X) : coord P α x (Fin.last n) = P.coroot (α (Fin.last n)) x := by
+-- The two coordinate formulas keep the original finiteness and reducedness arguments.
+theorem coord_last {ι X : Type*} [Finite ι] [AddCommGroup X]
+    {P : RootPairing ι ℤ X (X →+ ℤ)} [P.IsReduced] {n : ℕ} (α : Fin (n + 1) → ι) (x : X) :
+    coord P α x (Fin.last n) = P.coroot (α (Fin.last n)) x := by
   rw [coord_apply, Finset.sum_eq_single (Fin.last n)]
   · simp
   · intro j _ hj
@@ -52,7 +55,9 @@ theorem coord_last (α : Fin (n + 1) → ι) (x : X) : coord P α x (Fin.last n)
     simp [this]
   · simp
 
-theorem coord_sub (α : Fin (n + 1) → ι) (x : X) (j : Fin n) : coord P α x j.castSucc - coord P α x j.succ = 2 * P.coroot (α j.castSucc) x := by
+theorem coord_sub {ι X : Type*} [Finite ι] [AddCommGroup X]
+    {P : RootPairing ι ℤ X (X →+ ℤ)} [P.IsReduced] {n : ℕ} (α : Fin (n + 1) → ι) (x : X) (j : Fin n) :
+    coord P α x j.castSucc - coord P α x j.succ = 2 * P.coroot (α j.castSucc) x := by
   rw [coord_apply, coord_apply, ← Finset.sum_sub_distrib, Finset.sum_eq_single j.castSucc]
   · have h1 : ¬ j.succ ≤ j.castSucc := by simp [Fin.le_def]
     have h2 : j.castSucc ≠ Fin.last n := (Fin.castSucc_lt_last j).ne
@@ -101,7 +106,7 @@ theorem coord_simple (i : Fin (n + 1)) : coord P α (P.root (α i)) = (2 : ℤ) 
     simp only [CartanMatrix.B, Matrix.of_apply, Pi.smul_apply, sB, simpleB, Fin.ext_iff, Fin.val_castSucc, smul_eq_mul]
     have := i.2
     have := j.2
-    split_ifs <;> simp_all [Pi.sub_apply, epsN] <;> (try split_ifs) <;> (try omega)
+    split_ifs <;> simp_all [Pi.sub_apply, epsN] <;> (try split_ifs) <;> omega
 
 omit [Finite ι] [P.IsReduced] in
 theorem coroot_eq_zero (x : X) (hx : ∀ j, P.coroot (α j) x = 0) : x = 0 := by

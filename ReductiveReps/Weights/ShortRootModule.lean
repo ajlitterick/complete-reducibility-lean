@@ -66,9 +66,15 @@ theorem rootPt_apply_of_wt {α : CharLattice k I} (hα : α ∈ rootSet I hT.isT
   · simp
   · rw [rX_eq_zero hred hT hρ hα hv (h _ (by omega)), smul_zero]
 
-include hρ in
+-- Retain the domain assumption on the torus quotient in its original position.
 /-- The component of `x_α(t) v` in the weight space of `μ + m • α`. -/
-theorem proj_rootPt {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) {μ ν : CharLattice k I} {v : V} (hv : v ∈ wt I ρ μ) {π : V →ₗ[k] V}
+theorem proj_rootPt {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
+    {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
+    {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
+    [FiniteDimensional k V] (hρ : IsRational ρ)
+    {α : CharLattice k I} (hα : α ∈ rootSet I hT.isTorus) {μ ν : CharLattice k I} {v : V} (hv : v ∈ wt I ρ μ) {π : V →ₗ[k] V}
     (h1 : ∀ v ∈ wt I ρ ν, π v = v) (h2 : ∀ ν' ≠ ν, ∀ v ∈ wt I ρ ν', π v = 0) {m : ℕ} (hm : ν = μ + m • α) (t : k) :
     π (ρ (rootPt I hred hT hα t) v) = t ^ m • rX hred hT hρ hα m v := by
   have := isAddTorsionFree_charLattice (k := k) hT

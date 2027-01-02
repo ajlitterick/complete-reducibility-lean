@@ -1,4 +1,4 @@
-import AlgGroups.Structure.Kempf.RationalComodule
+import AlgGroups.Foundations.Rational.Comodule
 import AlgGroups.Structure.Morphisms.ReducedImage
 
 /-! # Matrix coefficients on the closed image of a rational representation -/

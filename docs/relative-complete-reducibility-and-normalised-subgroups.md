@@ -86,7 +86,7 @@ are proved separately.
 | Theorem 4.2(1) | [theorem_4_2_1](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Applications/Reductivity.lean#L108) | Rᵤ(H) ≤ C in every characteristic |
 | Theorem 4.2(2) | [theorem_4_2_2_char_zero](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Applications/Reductivity.lean#L113), [theorem_4_2_2_classical and theorem_4_2_2_of_exceptional](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Applications/RankBound.lean) | The converse with the component and rank hypotheses in positive characteristic |
 | Theorem 4.3(1) | [theorem_4_3_1_char_zero and theorem_4_3_1](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/Action.lean) | Low height and semisimplicity for a Q-module, with nondegeneracy in the converse. In positive characteristic both directions assume p ∤ [π(H) : π(H) ∩ Q°] |
-| Theorem 4.3(2) | [characteristic zero](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieZero.lean), [theorem_4_3_2](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LiePositive.lean#L43), [theorem_4_3_2_reverse](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieConverse.lean#L66) | The adjoint module. Only the forward implication uses the component condition of 4.3(1) |
+| Theorem 4.3(2) | [characteristic zero](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieZero.lean), [theorem_4_3_2](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LiePositive.lean#L43), [theorem_4_3_2_reverse](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieConverse.lean#L68) | The adjoint module. Only the forward implication uses the component condition of 4.3(1) |
 | Corollary 4.4 | [corollary_4_4_char_zero](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieZero.lean#L47), [corollary_4_4_of_exceptional](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/LieCorollary.lean#L36) | Three equivalent conditions. In positive characteristic assume p > 2h_K − 2 and p ∤ [H : H°] |
 | Corollary 4.5 | [corollary_4_5_char_zero and corollary_4_5](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/SmallDimension.lean) | Semisimplicity on H for connected Q, with dim V ≤ p in positive characteristic |
 | Corollary 4.6 | [corollary_4_6](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Semisimplicity/TensorCriterion.lean#L27) | The semisimplicity test on V ⊗ V∗ for connected Q and nondegenerate V |
@@ -112,10 +112,12 @@ instantiated independently. No extra axiom is declared.
   Corollary 4.4. In the first and third instances the factors are those of
   K°. In the second they are those of Q°. The classical case is discharged
   by [ExceptionalRankBound.of_classical](../CompleteReducibility/SerreRankBound/FactorCriterion.lean#L28).
-* [Bate, Martin and Röhrle, Theorem 1.3](https://arxiv.org/abs/math/0609433)
-  supplies the exceptional simple-factor case of the absolute commuting
-  product theorem. [The factor reduction](../CompleteReducibility/CommutingReduction.lean) is
-  applied in Corollary 4.11 under its characteristic hypothesis. In
+* For Corollary 4.11 the input is the exceptional simple-factor case of
+  [Bate, Martin and Röhrle, Theorem 1.3](https://arxiv.org/abs/math/0609433)
+  for the product of commuting connected subgroups. It is the explicit
+  hypothesis `hex` on the exceptional factors of K°. The library proves
+  [the factor reduction](../CompleteReducibility/CommutingReduction.lean)
+  and applies it under the characteristic hypothesis. In
   [characteristic zero](../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Applications/Commuting.lean), reductivity of the product
   suffices without an exceptional-factor hypothesis.
 

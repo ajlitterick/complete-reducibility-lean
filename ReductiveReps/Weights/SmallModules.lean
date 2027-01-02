@@ -6,6 +6,8 @@ Authors: Alastair Litterick
 import ReductiveReps.Weights.FourWeights
 import ReductiveReps.Weights.Splitting
 import AlgGroups.Structure.Cited.CitedGaribaldi
+-- Preserve the previous tactics here without requiring them for FourWeights alone.
+import Mathlib.Tactic
 
 /-!
 # Modules of dimension three and eight
@@ -180,6 +182,8 @@ theorem false_of_finrank_three (hss : IsSemisimpleGroup I hred hT) (hR : HasNeig
   rw [h3, h1] at h2
   omega
 
+-- The proof uses nondegeneracy. Keep the named reflexivity argument hrefl for existing callers.
+set_option linter.unusedVariables false in
 include hinv hnd in
 /-- **Modules of dimension eight.** -/
 theorem isSemisimple_of_eight (hss : IsSemisimpleGroup I hred hT) (hR : HasNeighbours (rootSet I hT.isTorus) (cor hred hT))

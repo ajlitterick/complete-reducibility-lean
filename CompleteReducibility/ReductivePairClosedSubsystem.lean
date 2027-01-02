@@ -31,8 +31,6 @@ open scoped MonoidalCategory MonObj
 namespace AlgebraicGeometry
 namespace GroupScheme
 
-attribute [local instance] isHopfIdeal_comap_mk
-
 variable {k : Type u} [Field k] [IsAlgClosed k] {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 variable (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)

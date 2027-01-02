@@ -79,6 +79,8 @@ theorem exists_monoidHom_units_extend (k : Type u) [Field k] [IsAlgClosed k] {X 
             map_mul' := fun x y => by simp }, fun x => ?_⟩
   exact congrArg Additive.toMul (hG x)
 
+-- Preserve the named stability hypothesis hθ for existing callers.
+set_option linter.unusedVariables false in
 theorem exists_monoidHom_twist (k : Type u) [Field k] [IsAlgClosed k] {X : Type u} [AddCommGroup X]
     (X' : AddSubgroup X) (θ : X →+ X) (hθ : ∀ x ∈ X', θ x ∈ X') (t : Multiplicative X →* kˣ)
     (ht : ∀ x ∈ X', θ x = x → t (Multiplicative.ofAdd x) = 1) :
@@ -698,7 +700,7 @@ theorem fixedRadicalInStableBorels_of_hasInvariantEigenReps
     FixedRadicalInStableBorels k e.toBialgHom := fun I_B hB hσB u hu =>
   killsIdeal_stable_borel_of_fixedRadical
     (fun τ w hw σ => exists_linCut_twist τ w hw σ)
-    (fun σ l hl u hu => killsIdeal_fixedRadicalIdeal_conj σ l hl hu)
+    (fun σ l hl _ hu => killsIdeal_fixedRadicalIdeal_conj σ l hl hu)
     e hn hnk hen hB hσB (hD I_B hB hσB) u hu
 
 end Conclusion

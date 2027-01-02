@@ -6,6 +6,8 @@ Authors: Alastair Litterick
 import AlgGroups.Structure.RootDatum.Roots
 import AlgGroups.Structure.Tori.TorusCent
 import AlgGroups.RootData.ReflectionParabolic
+-- Keep this import for existing users of LeviWeyl, outside the abstract root data layer.
+import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
 # Levi subgroups containing a maximal torus and parabolic subgroups of the Weyl group

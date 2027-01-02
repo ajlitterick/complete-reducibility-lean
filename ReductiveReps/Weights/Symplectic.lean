@@ -40,7 +40,11 @@ def AllSS (k : Type u) [Field k] [IsAlgClosed k] (A : Type u) [CommRing A] [Hopf
   ∀ (W : Type v) [AddCommGroup W] [Module k W] [FiniteDimensional k W] (σ : Representation k (WithConv (A →ₐ[k] k)) W), IsRational σ →
     Module.finrank k W < b → σ.IsSemisimpleRepresentation
 
-theorem AllSS.subquot [FiniteDimensional k V] {b : ℕ} (hb : AllSS.{u, v} k A b) (hρ : IsRational ρ) (X Y : Subrepresentation ρ) (_ : X ≤ Y)
+-- Retain the original hypotheses on the coordinate algebra.
+theorem AllSS.subquot {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
+    {V : Type v} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
+    [FiniteDimensional k V] {b : ℕ} (hb : AllSS.{u, v} k A b) (hρ : IsRational ρ) (X Y : Subrepresentation ρ) (_ : X ≤ Y)
     (h : ¬ (subquotRep X Y).IsSemisimpleRepresentation) : b ≤ Module.finrank k (Subquot X Y) := by
   by_contra h1
   exact h (hb _ _ (isRational_subquot hρ X Y) (not_le.1 h1))
@@ -92,8 +96,13 @@ theorem eigen_orth {c d : k} (hcd : c * d = -1) {v w : V} (hv : v ∈ (eigenSub 
   rw [mem_eigenSub.1 hv, mem_eigenSub.1 hw, map_smul, map_smul, LinearMap.smul_apply, smul_smul, mul_comm d, hcd, neg_one_smul] at h1
   exact (mul_eq_zero.1 (by linear_combination -h1 : (2 : k) * _ = 0)).resolve_left h2
 
-include hinv h2 hzz in
-theorem eigen_nondegenerate (halt : f.IsAlt) (hnd : f.Nondegenerate) {c : k} (hc : c = 1 ∨ c = -1) :
+-- These eigenspace lemmas keep the public hypotheses on the field and coordinate algebra.
+theorem eigen_nondegenerate {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
+    {V : Type v} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
+    {f : LinearMap.BilinForm k V} (hinv : ∀ g v w, f (ρ g v) (ρ g w) = f v w)
+    (h2 : (2 : k) ≠ 0) {z : WithConv (A →ₐ[k] k)} (hz : ∀ g, g * z = z * g) (hzz : ∀ v, ρ z (ρ z v) = v)
+    (halt : f.IsAlt) (hnd : f.Nondegenerate) {c : k} (hc : c = 1 ∨ c = -1) :
     (f.restrict (eigenSub ρ z hz c).toSubmodule).Nondegenerate := by
   have hl : ∀ x : (eigenSub ρ z hz c).toSubmodule, (∀ y : (eigenSub ρ z hz c).toSubmodule, f x y = 0) → x = 0 := fun x hx => by
     refine Subtype.ext (hnd.1 _ fun v => ?_)
@@ -104,9 +113,12 @@ theorem eigen_nondegenerate (halt : f.IsAlt) (hnd : f.Nondegenerate) {c : k} (hc
   refine ⟨fun x hx => hl x hx, fun x hx => hl x fun y => ?_⟩
   rw [alt_swap halt, show f y x = 0 from hx y, neg_zero]
 
-include h2 hzz in
 /-- If `z` has semisimple eigenspaces then the module is semisimple. -/
-theorem isSemisimple_of_eigen (h1 : (subRep (eigenSub ρ z hz 1)).IsSemisimpleRepresentation) [FiniteDimensional k V]
+theorem isSemisimple_of_eigen {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
+    {V : Type v} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
+    (h2 : (2 : k) ≠ 0) {z : WithConv (A →ₐ[k] k)} (hz : ∀ g, g * z = z * g) (hzz : ∀ v, ρ z (ρ z v) = v)
+    (h1 : (subRep (eigenSub ρ z hz 1)).IsSemisimpleRepresentation) [FiniteDimensional k V]
     (h1' : (subRep (eigenSub ρ z hz (-1))).IsSemisimpleRepresentation) : ρ.IsSemisimpleRepresentation := by
   have key : ∀ X : Subrepresentation ρ, (subRep X).IsSemisimpleRepresentation → Compl ⊥ X := fun X h N _ hN => by
     obtain ⟨T, hT⟩ := h.exists_isCompl (⟨N.toSubmodule.comap X.toSubmodule.subtype, fun g w hw => N.apply_mem_toSubmodule g hw⟩ : Subrepresentation (subRep X))
@@ -208,6 +220,8 @@ theorem exists_wt_sp [FiniteDimensional k V] {μ : CharLattice k I} (hμ : wt I 
   obtain ⟨w, hw⟩ := exists_smul_coord h hs σ
   exact ⟨w, wt_smul_ne_bot w hμ, hw μ⟩
 
+-- The dimension bound does not use the type B witness h, but callers pass it explicitly.
+set_option linter.unusedSectionVars false in
 /-- A finite set of images of weights under `coord` has at most `dim V` elements. -/
 theorem card_coord_le [FiniteDimensional k V] (S : Finset (Fin (n + 1) → ℤ)) (hS : ∀ y ∈ S, ∃ μ : CharLattice k I, wt I ρ μ ≠ ⊥ ∧
     coord (reductiveRootDatum I hred hT) α μ = y) : S.card ≤ Module.finrank k V := by

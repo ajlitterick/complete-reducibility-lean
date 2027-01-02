@@ -358,7 +358,10 @@ def qSum (q₁ : QuadraticForm k (n₁ → k)) (q₂ : QuadraticForm k (n₂ →
     QuadraticForm k ((n₁ ⊕ n₂) → k) :=
   q₁.comp (LinearMap.funLeft k k Sum.inl) + q₂.comp (LinearMap.funLeft k k Sum.inr)
 
-@[simp] lemma qSum_apply (q₁ : QuadraticForm k (n₁ → k)) (q₂ : QuadraticForm k (n₂ → k))
+@[simp] lemma qSum_apply
+    {k : Type*} [Field k] {n₁ n₂ : Type}
+    [Fintype n₁] [Fintype n₂] [DecidableEq n₁] [DecidableEq n₂]
+    (q₁ : QuadraticForm k (n₁ → k)) (q₂ : QuadraticForm k (n₂ → k))
     (x : (n₁ ⊕ n₂) → k) : qSum q₁ q₂ x = q₁ (fun i => x (Sum.inl i)) + q₂ (fun i => x (Sum.inr i)) :=
   rfl
 
@@ -368,7 +371,10 @@ def ωSum (ω₁ : LinearMap.BilinForm k (n₁ → k)) (ω₂ : LinearMap.BilinF
   ω₁.compl₁₂ (LinearMap.funLeft k k Sum.inl) (LinearMap.funLeft k k Sum.inl) +
     ω₂.compl₁₂ (LinearMap.funLeft k k Sum.inr) (LinearMap.funLeft k k Sum.inr)
 
-@[simp] lemma ωSum_apply (ω₁ : LinearMap.BilinForm k (n₁ → k)) (ω₂ : LinearMap.BilinForm k (n₂ → k))
+@[simp] lemma ωSum_apply
+    {k : Type*} [Field k] {n₁ n₂ : Type}
+    [Fintype n₁] [Fintype n₂] [DecidableEq n₁] [DecidableEq n₂]
+    (ω₁ : LinearMap.BilinForm k (n₁ → k)) (ω₂ : LinearMap.BilinForm k (n₂ → k))
     (x y : (n₁ ⊕ n₂) → k) : ωSum ω₁ ω₂ x y =
       ω₁ (fun i => x (Sum.inl i)) (fun i => y (Sum.inl i)) +
         ω₂ (fun i => x (Sum.inr i)) (fun i => y (Sum.inr i)) := rfl
@@ -380,10 +386,10 @@ def blockDiagGL (g₁ : Matrix.GeneralLinearGroup n₁ k) (g₂ : Matrix.General
   inv := Matrix.fromBlocks g₁⁻¹.1 0 0 g₂⁻¹.1
   val_inv := by
     rw [Matrix.fromBlocks_multiply]
-    simp [← Matrix.GeneralLinearGroup.coe_mul]
+    simp
   inv_val := by
     rw [Matrix.fromBlocks_multiply]
-    simp [← Matrix.GeneralLinearGroup.coe_mul]
+    simp
 
 lemma blockDiagGL_mulVec (g₁ : Matrix.GeneralLinearGroup n₁ k)
     (g₂ : Matrix.GeneralLinearGroup n₂ k) (x : (n₁ ⊕ n₂) → k) :

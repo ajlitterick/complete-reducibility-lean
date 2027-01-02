@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.FixedPoints.VeryGoodCentralisers
+import AlgGroups.Structure.Tori.Characters
 import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
 import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 import Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
@@ -138,12 +139,6 @@ section Points
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 variable {M : Type u} [AddCommGroup M]
-
-/-- The point of `H` obtained by evaluating `k[M]` at the character `ξ : M → k`, through a
-comorphism `φ : A → k[M]` (for instance that of a torus, or of a diagonalisable subgroup). -/
-noncomputable def diagPoint (φ : A →ₐc[k] AddMonoidAlgebra k M) (ξ : Multiplicative M →* k) :
-    WithConv (A →ₐ[k] k) :=
-  WithConv.toConv ((AddMonoidAlgebra.lift k k M ξ).comp (φ : A →ₐ[k] AddMonoidAlgebra k M))
 
 lemma convPost_lift_convPost_singleZero (ξ : Multiplicative M →* k) (g : WithConv (A →ₐ[k] k)) :
     convPost k A (AddMonoidAlgebra.lift k k M ξ) (convPost k A AddMonoidAlgebra.singleZeroAlgHom g) = g := by

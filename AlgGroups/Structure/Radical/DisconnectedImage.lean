@@ -27,8 +27,6 @@ theorem quotient_reductive [_root_.IsReduced A] (hA : IsReductive k (Spec[k] A))
   obtain ⟨q,hq,_⟩ := restrict_epi f hs
   have hr : IsReductive k (Spec[k] (B ⧸ J)) := isReductive_of_surjective_kPointsPullHom
     (k := k) (B := A ⧸ I) (C := B ⧸ J) (isReductive_quotient_identityComponentIdeal hA) q hq
-  have : (⊥ : Ideal B).IsHopfIdeal k := by
-    convert isHopfIdeal_ker_bialgHom (BialgHom.id k B); ext x; simp
   let e : (B ⧸ (⊥ : Ideal B)) ≃ₐc[k] B :=
     quotBialgEquivOfSurjective ⊥ (BialgHom.id k B) Function.surjective_id fun b => (Submodule.mem_bot B).symm
   have : _root_.IsReduced (B ⧸ (⊥ : Ideal B)) :=

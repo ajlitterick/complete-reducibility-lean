@@ -203,8 +203,14 @@ theorem duality_orth [FiniteDimensional k V] (hρ : IsRational ρ) {n : normalis
     omega
   d_lt := finrank_strictMono
 
-omit hT hrefl in
-theorem top_inf_orth : (⊤ : Subrepresentation ρ) ⊓ orth hinv ⊤ = ⊥ := by
+-- Keep the original field and coordinate algebra assumptions for existing callers.
+omit hT hnd hrefl in
+theorem top_inf_orth {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
+    {V : Type*} [AddCommGroup V] [Module k V] {ρ : Representation k (WithConv (A →ₐ[k] k)) V}
+    {f : LinearMap.BilinForm k V} (hinv : ∀ g v w, f (ρ g v) (ρ g w) = f v w)
+    (hnd : f.Nondegenerate) :
+    (⊤ : Subrepresentation ρ) ⊓ orth hinv ⊤ = ⊥ := by
   refine le_antisymm (fun v hv => ?_) bot_le
   exact (Submodule.mem_bot k).2 (hnd.2 v fun w => (mem_orth hinv).1 hv.2 w trivial)
 

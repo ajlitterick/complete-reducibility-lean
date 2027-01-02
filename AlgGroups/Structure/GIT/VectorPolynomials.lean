@@ -1,4 +1,4 @@
-import AlgGroups.Structure.Kempf.RationalRep
+import AlgGroups.Foundations.Rational.Basic
 
 /-!
 # Polynomial functions on a vector space
@@ -7,8 +7,8 @@ The Zariski closure test used for Lie algebra tuples in 6.5 and 6.6.
 Its generators are all linear forms, so it is independent of a basis.
 -/
 
-open CategoryTheory AlgebraicGeometry WithConv
-open scoped TensorProduct MonoidalCategory MonObj
+open WithConv
+open scoped TensorProduct
 
 universe u
 

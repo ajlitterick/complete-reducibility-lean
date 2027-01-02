@@ -41,7 +41,8 @@ def PtStable (I : Ideal (GLHopf k n)) (W : Submodule k (n → k)) : Prop :=
     ∀ w ∈ W, (pointMatrix g).mulVec w ∈ W
 
 /-- A point of `GL_n` killing the Hopf ideal `I` acts on `k^n` by an invertible linear map. -/
-lemma exists_equiv_of_kills (I : Ideal (GLHopf k n)) [I.IsHopfIdeal k]
+lemma exists_equiv_of_kills {k : Type u} [Field k] [IsAlgClosed k]
+    {n : Type} [Fintype n] [DecidableEq n] (I : Ideal (GLHopf k n)) [I.IsHopfIdeal k]
     (g : WithConv (GLHopf k n →ₐ[k] k)) (hg : KillsIdeal k (GLHopf k n) I g) :
     ∃ φ : (n → k) ≃ₗ[k] (n → k), ∀ v, φ v = (pointMatrix g).mulVec v := by
   classical

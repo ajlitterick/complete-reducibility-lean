@@ -89,7 +89,9 @@ omit [Finite ι] [RootPairing.IsReduced P] in
 lemma weylRefl_inv (α : ι) : (weylRefl P α)⁻¹ = weylRefl P α :=
   Subtype.ext (RootPairing.Equiv.reflection_inv P α)
 
-lemma weylActDualQ_refl (α : ι) (f : RootDualQ P) :
+-- Keep the published instance arguments explicit, including reducedness in the dual-form lemmas.
+lemma weylActDualQ_refl {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (α : ι) (f : RootDualQ P) :
     weylActDualQ (weylRefl P α) f =
       f - f (P.rootSpanMem ℤ α) • evalCorootQ (P.flip.rootSpanMem ℤ α) := by
   ext ⟨x, hx⟩
@@ -147,7 +149,7 @@ lemma dualFormQ_add_left (f₁ f₂ g : RootDualQ P) :
     dualFormQ (f₁ + f₂) g = dualFormQ f₁ g + dualFormQ f₂ g := by
   simp only [dualFormQ, LinearMap.add_apply, add_mul, Finset.sum_add_distrib]
 
-lemma dualFormQ_add_right (f g₁ g₂ : RootDualQ P) :
+lemma dualFormQ_add_right {P : RootDatum ι X Y} [P.IsReduced] (f g₁ g₂ : RootDualQ P) :
     dualFormQ f (g₁ + g₂) = dualFormQ f g₁ + dualFormQ f g₂ := by
   rw [dualFormQ_symm, dualFormQ_add_left, dualFormQ_symm, dualFormQ_symm g₂]
 
@@ -165,11 +167,11 @@ lemma dualFormQ_smul_left (c : ℚ) (f g : RootDualQ P) :
     dualFormQ (c • f) g = c * dualFormQ f g := by
   simp only [dualFormQ, LinearMap.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
 
-lemma dualFormQ_smul_right (c : ℚ) (f g : RootDualQ P) :
+lemma dualFormQ_smul_right {P : RootDatum ι X Y} [P.IsReduced] (c : ℚ) (f g : RootDualQ P) :
     dualFormQ f (c • g) = c * dualFormQ f g := by
   rw [dualFormQ_symm, dualFormQ_smul_left, dualFormQ_symm]
 
-lemma dualFormQ_weyl (w : P.weylGroup) (f g : RootDualQ P) :
+lemma dualFormQ_weyl {P : RootDatum ι X Y} [P.IsReduced] (w : P.weylGroup) (f g : RootDualQ P) :
     dualFormQ (weylActDualQ w f) (weylActDualQ w g) = dualFormQ f g := by
   let : Fintype ι := Fintype.ofFinite ι
   simp only [dualFormQ, weylActDualQ_apply_root]
@@ -194,7 +196,7 @@ lemma dualFormQ_self_pos_of_ne_zero {f : RootDualQ P} (hf : f ≠ 0) : 0 < dualF
   simp only [dualFormQ]
   exact Finset.sum_pos' (fun β _ => mul_self_nonneg _) ⟨α, Finset.mem_univ _, mul_self_pos.mpr hα⟩
 
-lemma dualFormQ_evalCorootQ_pos (α : ι) :
+lemma dualFormQ_evalCorootQ_pos {P : RootDatum ι X Y} [P.IsReduced] (α : ι) :
     0 < dualFormQ (evalCorootQ (P.flip.rootSpanMem ℤ α)) (evalCorootQ (P.flip.rootSpanMem ℤ α)) := by
   refine dualFormQ_self_pos_of_ne_zero fun h0 => ?_
   have h := congrArg (fun f : RootDualQ P => f (P.rootSpanMem ℤ α)) h0

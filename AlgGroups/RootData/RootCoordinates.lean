@@ -5,6 +5,7 @@ Authors: Alastair Litterick
 -/
 import AlgGroups.RootData.DatumPrimes
 import Mathlib.LinearAlgebra.Span.TensorProduct
+import Mathlib.RingTheory.Flat.Localization
 
 /-!
 # Roots as vectors of coefficients
@@ -270,6 +271,7 @@ lemma span_rootVec_eq_map (E : Set ι) : Submodule.span ℤ (rootVec b e '' E) =
 theorem finrank_span_root_eq (E : Set ι) :
     Module.finrank ℤ (Submodule.span ℤ (P.root '' E)) = Module.finrank ℚ (Submodule.span ℚ (rootVec b e '' E)) := by
   have : Module.Finite ℤ (Submodule.span ℤ (rootVec b e '' E)) := Module.Finite.span_of_finite ℤ (Set.toFinite _)
+  have : Module.Flat ℤ ℚ := IsLocalization.flat ℚ (nonZeroDivisors ℤ)
   rw [Submodule.finrank_span_eq_finrank_span ℤ ℚ, span_root_eq_map b e, span_rootVec_eq_map b e,
     LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ (ofCoeff_injective b e) _).symm,
     LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ castVec_injective _).symm]

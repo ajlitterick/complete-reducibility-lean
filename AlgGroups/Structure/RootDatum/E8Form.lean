@@ -35,9 +35,12 @@ variable {k : Type u} [Field k] [IsAlgClosed k]
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
 variable {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
 
-omit [IsDomain A] in
 /-- `Y(T) ⊗ ℚ = Hom(X(T), ℚ)` is spanned by `Y(T)`. -/
-lemma span_range_cocharToRat (hT : IsTorus k (Spec[k] (A ⧸ I))) :
+lemma span_range_cocharToRat
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) :
     span ℚ (Set.range (cocharToRat (k := k) (I := I))) = ⊤ := by
   let : Module.Free ℤ (CharLattice k I) := free_charLattice I hT
   let : Module.Finite ℤ (CharLattice k I) := moduleFinite_charLattice I hT
@@ -235,7 +238,7 @@ theorem e8_rootsIrreducible_and_normalisation (hE8 : IsOfDynkinType I hred hT .E
         obtain ⟨c, hc, rfl⟩ := hx
         obtain ⟨j, rfl⟩ := hsupp c hc
         exact subset_span ⟨j, rfl⟩
-      | zero => simpa [show cocharToRat (0 : CocharLattice k I) = 0 by ext; simp] using zero_mem _
+      | zero => simp [show cocharToRat (0 : CocharLattice k I) = 0 by ext; simp]
       | add x z _ _ hx hz =>
         rw [show cocharToRat (x + z) = cocharToRat x + cocharToRat z by ext; simp]
         exact add_mem hx hz

@@ -49,7 +49,7 @@ def ofDynkinType : DynkinType → SimpleDynkinType
   | .G₂ => G2
 
 lemma isCanonical_ofDynkinType (t : DynkinType) : (ofDynkinType t).IsCanonical := by
-  cases t <;> first | trivial | assumption
+  cases t <;> trivial
 
 @[simp] lemma toDynkinType_ofDynkinType (t : DynkinType) :
     toDynkinType (ofDynkinType t) (isCanonical_ofDynkinType t) = t := by
@@ -70,7 +70,7 @@ lemma rank_ofDynkinType (t : DynkinType) : (ofDynkinType t).rank = t.rank := by
 def canonicalEquiv : {t : SimpleDynkinType // t.IsCanonical} ≃ DynkinType where
   toFun t := toDynkinType t.1 t.2
   invFun t := ⟨ofDynkinType t, isCanonical_ofDynkinType t⟩
-  left_inv t := Subtype.ext (ofDynkinType_toDynkinType _ _)
+  left_inv t := Subtype.ext (ofDynkinType_toDynkinType t.1 t.2)
   right_inv t := toDynkinType_ofDynkinType t
 
 /-- Our Cartan matrix of a canonical type is, after relabelling, Mathlib's. -/
@@ -104,7 +104,8 @@ open AlgebraicGeometry GroupScheme
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {M : Matrix ι ι ℤ}
 
-private lemma isOfDynkinType_iff (t : DynkinType) :
+private lemma isOfDynkinType_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : Matrix ι ι ℤ} (t : DynkinType) :
     M.IsOfDynkinType t ↔
       ∃ e : Fin (SimpleDynkinType.ofDynkinType t).rank ≃ ι,
         M.submatrix e e = (SimpleDynkinType.ofDynkinType t).cartanMatrix := by

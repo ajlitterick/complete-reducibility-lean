@@ -55,9 +55,9 @@ from the files, is [modules.md](modules.md).
 | `Dynamic` | `P_G(λ)`, `L_G(λ)`, `U_G(λ)` as subgroups of `G(R)`; limit map; `P = L ⋉ U`; `P_λ ∩ P_{-λ} = L_λ`; description of `P` and `L` for `GL_n`. |
 | `RParabolic` | R-parabolic and R-Levi subgroups of `G(R)`; cocharacters of a closed subgroup scheme; the statement `LeviConjugacy`. |
 | `DynamicScheme` | `P_G(λ)`, `L_G(λ)`, `U_G(λ)` as closed subgroup schemes, cut out by explicit Hopf ideals; their `R`-points are the subgroups of `Dynamic`. |
-| `SchemeContainment` | `L_λ, U_λ ≤ P_λ` as schemes; containment in `P_λ`, `L_λ`, `U_λ` detected on rational points; `DynamicParabolicsReduced`. |
-| `DynamicSmooth`, `DynamicCell` | Smoothness and connectedness of `P_G(λ)`, `L_G(λ)`, `U_G(λ)` and of centralisers of tori; the open cell; `Lie U_λ` is the sum of the positive weight spaces. |
-| `ParabolicsReduced` | The schemes `P_G(λ)` are reduced. |
+| `SchemeContainment` | `L_λ, U_λ ≤ P_λ` as schemes; containment of a reduced subgroup locally of finite type in `P_λ`, `L_λ`, `U_λ` detected on points over an algebraically closed field, `DynamicParabolicsReduced`. |
+| `DynamicSmooth`, `DynamicCell` | For a reduced affine algebraic group over an algebraically closed field, smoothness of `P_G(λ)`, `L_G(λ)`, `U_G(λ)` and torus centralisers. Connectedness for connected `G`. The open cell and the positive weight spaces in `Lie U_λ`. |
+| `ParabolicsReduced` | The schemes `P_G(λ)` are reduced for `G = Spec A` with A reduced of finite type over an algebraically closed field. |
 | `CommutingCocharacters` | Lemma 6.2(i) of Bate–Martin–Röhrle for two cocharacters of a commutative closed subgroup scheme. |
 
 ## `AlgGroups.Structure` (over an algebraically closed field unless stated)
@@ -194,7 +194,8 @@ One line each; the header of each file gives the statements and any cited hypoth
 | `CorootRatioThree` | Coroot length ratio `3` forces rank at most `2`. |
 | `CorootSaturation` | Coroots of a base of a simply connected root datum span a saturated sublattice. |
 | `G2Roots` | Roots of a reduced root pairing with a `G₂` base. |
-| `LeviSubsystems` | Levi (node-subset) subsystems of the exceptional Dynkin diagrams. |
+| `LeviSubdiagrams` | Components of Dynkin subdiagrams, exceptional Cartan submatrices and calculations in `F₄`. |
+| `LeviSubsystems` | Levi types of nonempty `E₈` node subsets with each factor of rank at least three, checked over all 256 subsets. |
 | `RootLength` | Root lengths and Weyl-group transitivity on roots of a given length. |
 
 **`AlgGroups/Structure`**

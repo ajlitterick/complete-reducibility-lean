@@ -90,10 +90,14 @@ theorem sum_assoc {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → ℕ → �
     ?_ ?_ ?_ ?_ ?_
   · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ h
     simp only [Finset.mem_sigma, Finset.mem_antidiagonal] at h
-    refine Finset.mem_sigma.2 ⟨Finset.mem_antidiagonal.2 ?_, Finset.mem_antidiagonal.2 ?_⟩ <;> dsimp only at * <;> omega
+    refine Finset.mem_sigma.2 ⟨Finset.mem_antidiagonal.2 ?_, Finset.mem_antidiagonal.2 rfl⟩
+    dsimp only
+    omega
   · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ h
     simp only [Finset.mem_sigma, Finset.mem_antidiagonal] at h
-    refine Finset.mem_sigma.2 ⟨Finset.mem_antidiagonal.2 ?_, Finset.mem_antidiagonal.2 ?_⟩ <;> dsimp only at * <;> omega
+    refine Finset.mem_sigma.2 ⟨Finset.mem_antidiagonal.2 ?_, Finset.mem_antidiagonal.2 rfl⟩
+    dsimp only
+    omega
   · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ h
     simp only [Finset.mem_sigma, Finset.mem_antidiagonal] at h
     obtain ⟨h1, rfl⟩ := h; rfl

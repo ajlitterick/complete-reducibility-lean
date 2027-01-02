@@ -243,18 +243,6 @@ lemma isUnipotentPoint_conj (h : WithConv (A →ₐ[k] k)) {g : WithConv (A →�
   rw [(jordan_conj h g).2, ← hg]
 
 omit [IsAlgClosed k] in
-/-- The preimage in `A` of a Hopf ideal of `A ⧸ I` is a Hopf ideal. -/
-lemma isHopfIdeal_comap_mk (I : Ideal A) [I.IsHopfIdeal k] (K : Ideal (A ⧸ I)) [K.IsHopfIdeal k] :
-    (Ideal.comap (Ideal.Quotient.mk I) K).IsHopfIdeal k := by
-  let φ : A →ₐc[k] ((A ⧸ I) ⧸ K) :=
-    (Bialgebra.Quotient.mkBialgHom (R := k) K).comp (Bialgebra.Quotient.mkBialgHom (R := k) I)
-  have hker : RingHom.ker φ.toAlgHom.toRingHom = Ideal.comap (Ideal.Quotient.mk I) K := by
-    ext a
-    change Ideal.Quotient.mk K (Ideal.Quotient.mk I a) = 0 ↔ _
-    exact Ideal.Quotient.eq_zero_iff_mem
-  exact hker ▸ isHopfIdeal_ker_bialgHom φ
-
-omit [IsAlgClosed k] in
 /-- If `Spec (A ⧸ I)` is normal in `Spec A`, its `k`-points are stable under conjugation. -/
 lemma killsIdeal_conj_of_isNormal (I : Ideal A) [I.IsHopfIdeal k]
     (hn : (ClosedSubgroupScheme.ofHopfIdeal k A I).IsNormal) (g : WithConv (A →ₐ[k] k))

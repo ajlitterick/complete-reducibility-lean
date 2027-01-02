@@ -455,15 +455,11 @@ private lemma SimpleDynkinType.isTorsionPrime_mem_235 (s : SimpleDynkinType) (p 
 
 private lemma SimpleDynkinType.isBadPrime_mem_23_of_ne_E8 (s : SimpleDynkinType) (hne : s ≠ .E8)
     (p : ℕ) (hp : s.IsBadPrime p) : p = 2 ∨ p = 3 := by
-  cases s with
-  | E8 => exact absurd rfl hne
-  | _ => simp [SimpleDynkinType.IsBadPrime] at hp <;> tauto
+  cases s <;> simp [SimpleDynkinType.IsBadPrime] at hp hne <;> tauto
 
 private lemma SimpleDynkinType.isTorsionPrime_mem_23_of_ne_E8 (s : SimpleDynkinType) (hne : s ≠ .E8)
     (p : ℕ) (hp : s.IsTorsionPrime p) : p = 2 ∨ p = 3 := by
-  cases s with
-  | E8 => exact absurd rfl hne
-  | _ => simp [SimpleDynkinType.IsTorsionPrime] at hp <;> tauto
+  cases s <;> simp [SimpleDynkinType.IsTorsionPrime] at hp hne <;> tauto
 
 private lemma extCartanMatrix_A_none_some {n : ℕ} (hn : 2 ≤ n)
     (j : Fin (SimpleDynkinType.A n).rank) :
@@ -1063,14 +1059,17 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
       | some i =>
         cases v with
         | none =>
-          rw [extCartanMatrix_C_some_none ht i] at h2; split_ifs at h2 <;> norm_num at h2
+          rw [extCartanMatrix_C_some_none ht i] at h2
+          split_ifs at h2
+          norm_num at h2
         | some j =>
           have hij : i ≠ j := fun h => huv (congrArg some h)
           rw [extCartanMatrix_C_some_some n i j, ite_eq_right hij] at h2
           by_cases hin1 : i.val = n - 1
           · have : i = ⟨n - 1, hn1_lt⟩ := Fin.ext hin1
             rw [this]; exact hext_deg_last
-          · split_ifs at h2 <;> norm_num at h2
+          · split_ifs at h2
+            norm_num at h2
     -- Only `A m`, `B 2`, `C m` survive.
     cases s with
     | A m => exact ⟨fun _ h => by simp [SimpleDynkinType.IsBadPrime] at h,
@@ -1201,18 +1200,23 @@ theorem heredity_of_extCartan_submatrix {s t : SimpleDynkinType}
           cases v with
           | none => exact absurd rfl huv
           | some j =>
-            rw [extCartanMatrix_B_none_some hn3 j] at h2; split_ifs at h2 <;> norm_num at h2
+            rw [extCartanMatrix_B_none_some hn3 j] at h2
+            split_ifs at h2
+            norm_num at h2
         | some i =>
           cases v with
           | none =>
-            rw [extCartanMatrix_B_some_none hn3 i] at h2; split_ifs at h2 <;> norm_num at h2
+            rw [extCartanMatrix_B_some_none hn3 i] at h2
+            split_ifs at h2
+            norm_num at h2
           | some j =>
             have hij : i ≠ j := fun h => huv (congrArg some h)
             rw [extCartanMatrix_B_some_some n i j, ite_eq_right hij] at h2
             by_cases hjn1 : j.val = n - 1
             · have : j = ⟨n - 1, hn1_lt⟩ := Fin.ext hjn1
               rw [this]; exact hext_deg_last
-            · split_ifs at h2 <;> norm_num at h2
+            · split_ifs at h2
+              norm_num at h2
       -- No vertex of degree ≥ 3 has 2 distinct neighbours of degree ≥ 2 (rules out `E6, E7, E8`):
       have hext_no_E : ∀ v w₁ w₂ : Option (Fin (SimpleDynkinType.B n).rank),
           w₁ ≠ w₂ → w₁ ≠ v → w₂ ≠ v →

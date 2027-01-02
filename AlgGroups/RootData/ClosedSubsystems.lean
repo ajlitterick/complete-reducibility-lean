@@ -119,22 +119,14 @@ noncomputable def restrictSubsystem [Finite ι] (P : RootDatum ι X Y) [P.IsRedu
     (Ψ : Set ι) (hΨ : IsClosedSubsystem P Ψ) : RootDatum Ψ X Y where
   toLinearMap := P.toLinearMap
   isPerfPair_toLinearMap := P.isPerfPair_toLinearMap
-  root := ⟨fun α => P.root α.1, fun α β h => Subtype.ext (P.root.injective h)⟩
-  coroot := ⟨fun α => P.coroot α.1, fun α β h => Subtype.ext (P.coroot.injective h)⟩
+  root := ⟨fun α => P.root α.1, fun _ _ h => Subtype.ext (P.root.injective h)⟩
+  coroot := ⟨fun α => P.coroot α.1, fun _ _ h => Subtype.ext (P.coroot.injective h)⟩
   root_coroot_two α := P.root_coroot_two α.1
   reflectionPerm α :=
     { toFun := fun β => ⟨P.reflectionPerm α.1 β.1, hΨ.reflectionPerm_mem α.2 β.2⟩
       invFun := fun β => ⟨P.reflectionPerm α.1 β.1, hΨ.reflectionPerm_mem α.2 β.2⟩
-      left_inv := fun β => Subtype.ext (by
-        have h := P.reflectionPerm_inv α.1
-        change P.reflectionPerm α.1 (P.reflectionPerm α.1 β.1) = β.1
-        have h2 := congrArg (fun e : Equiv.Perm ι => e β.1) (mul_inv_cancel (P.reflectionPerm α.1))
-        simpa [h] using h2)
-      right_inv := fun β => Subtype.ext (by
-        have h := P.reflectionPerm_inv α.1
-        change P.reflectionPerm α.1 (P.reflectionPerm α.1 β.1) = β.1
-        have h2 := congrArg (fun e : Equiv.Perm ι => e β.1) (mul_inv_cancel (P.reflectionPerm α.1))
-        simpa [h] using h2) }
+      left_inv := fun β => Subtype.ext (P.reflectionPerm_self α.1 β.1)
+      right_inv := fun β => Subtype.ext (P.reflectionPerm_self α.1 β.1) }
   reflectionPerm_root α β := P.reflectionPerm_root α.1 β.1
   reflectionPerm_coroot α β := P.reflectionPerm_coroot α.1 β.1
 

@@ -1,3 +1,4 @@
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 import AlgGroups.Structure.Morphisms.Quotient.CyclicModule
 
 /-! # The projection onto Chevalley’s line
@@ -6,8 +7,7 @@ Normality makes all translates of a semi-invariant vector simultaneous
 eigenvectors. Complete the original vector to a basis of such translates.
 The resulting projection onto its span commutes with the normal subgroup. -/
 
-open CategoryTheory AlgebraicGeometry WithConv Subgroup
-open scoped MonoidalCategory MonObj
+open Subgroup
 universe u
 namespace AlgebraicGeometry.GroupScheme.SmoothQuotient
 

@@ -1,4 +1,4 @@
-import AlgGroups.Structure.Kempf.RationalComodule
+import AlgGroups.Foundations.Rational.Comodule
 import ReductiveReps.ReductiveModule
 
 /-! # A semisimple rational module kills the unipotent radical -/

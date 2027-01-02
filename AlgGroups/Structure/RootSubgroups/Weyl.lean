@@ -155,45 +155,6 @@ theorem exists_weyl_rootLevi (hred : IsReductive k (Spec[k] A))
 
 end WeylElement
 
-/-! ### `α : T(k) → kˣ` is surjective -/
-
-section TorusChar
-
-variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
-variable (I : Ideal A) [I.IsHopfIdeal k]
-
-omit [IsAlgClosed k] in
-/-- A power `r ^ m` (`m ∈ ℤ`, `m > 0`) of a unit, as `(r : k) ^ m.toNat`. -/
-lemma units_zpow_eq_pow_toNat (r : kˣ) {m : ℤ} (hm : 0 < m) :
-    (r : k) ^ m = (r : k) ^ m.toNat := by
-  rw [← zpow_natCast, Int.toNat_of_nonneg hm.le]
-
-/-- Over `k = k̄`, every unit is an `m`-th power of a unit (`m ∈ ℤ`, `m > 0`). -/
-lemma exists_units_zpow_eq {m : ℤ} (hm : 0 < m) (s : kˣ) : ∃ r : kˣ, (r : k) ^ m = s := by
-  have hm' : 0 < m.toNat := by omega
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (s : k) hm'
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hm'.ne'] at hz
-    exact s.ne_zero hz.symm
-  refine ⟨Units.mk0 z hz0, ?_⟩
-  rw [units_zpow_eq_pow_toNat _ hm, Units.val_mk0, hz]
-
-omit [Algebra.FiniteType k A] [IsDomain A] in
-/-- **`α : T(k) → kˣ` is surjective.** For a nonzero character `α` of the torus `T`
-and `s ∈ kˣ` there is `t ∈ T(k)` with `α(t) = s`; `t` can be taken as `λ(r)` for a cocharacter
-`λ` through `T`. -/
-theorem exists_torusPtChar_eq (hT : IsTorus k (Spec[k] (A ⧸ I)))
-    {α : CharLattice k I} (hα : α ≠ 0) (s : kˣ) :
-    ∃ (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0),
-      torusPtChar I t ht (Multiplicative.ofAdd α) = s := by
-  obtain ⟨c, hc, hpos⟩ := exists_cochar_pos I hT α
-  obtain ⟨r, hr⟩ := exists_units_zpow_eq (hpos hα) s
-  exact ⟨cocharEval (k := k) c r, cocharEval_kills I c hc r,
-    (torusPtChar_cocharEval I c hc r α).trans hr⟩
-
-end TorusChar
-
 /-! ### The root homomorphism `x_α` is a bijection onto `U_α(k)` -/
 
 section RootPt

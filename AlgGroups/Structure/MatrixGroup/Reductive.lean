@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
+import AlgGroups.Foundations.MatrixGroup.StandardComodule
 import AlgGroups.Foundations.ClassicalGroups
 
 /-!
@@ -95,10 +96,11 @@ lemma unipotentRadicalPoints_normal_and_unipotent :
   · rw [hpts_iSup]
     exact isUnipotentPoint_of_mem_iSup_normal N hN_unip
 
+omit [_root_.IsReduced B] in
 /-- **The unipotent radical is trivial if `G` has a faithful semisimple representation.**
 Let `ρ` be a faithful finite-dimensional comodule of `B` such that every `G(k)`-stable subspace
 of `V` has a `G(k)`-stable complement.  Then `R_u(G)(k) = 1`, in every characteristic. -/
-theorem unipotentRadicalPoints_eq_bot_of_semisimple
+theorem unipotentRadicalPoints_eq_bot_of_semisimple [_root_.IsReduced B]
     {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
     (ρ : Comodule k B V) (hfaith : Function.Injective ρ.toAutHom)
     (hss : ∀ W : Submodule k V, (∀ g, ∀ w ∈ W, ρ.toAutHom g w ∈ W) →
@@ -193,57 +195,10 @@ section Natural
 variable {n : Type} [Fintype n] [DecidableEq n]
   {B : Type u} [CommRing B] [HopfAlgebra k B]
 
-/-- The natural comodule `k^n` of a Hopf algebra `B` equipped with a bialgebra map
-`f : GLHopf k n → B`: `e_j ↦ ∑ i, e_i ⊗ f(x_ij)`. -/
-noncomputable def stdComodule (f : GLHopf k n →ₐc[k] B) : Comodule k B (n → k) :=
-  let eStd : Module.Basis n k (n → k) := Pi.basisFun k n
-  { coact := eStd.constr k fun j => ∑ i, eStd i ⊗ₜ[k] f (glX k n i j)
-    coassoc := by
-      apply eStd.ext; intro j
-      simp only [LinearMap.comp_apply, Module.Basis.constr_basis, map_sum,
-        LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, TensorProduct.sum_tmul]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have hcomul : Coalgebra.comul (R := k) (f (glX k n i j)) =
-          ∑ l, f (glX k n i l) ⊗ₜ[k] f (glX k n l j) := by
-        have := congrArg (fun F => F (glX k n i j)) f.toCoalgHom.map_comp_comul
-        simp only [LinearMap.comp_apply] at this
-        have h2 : Coalgebra.comul (R := k) (glX k n i j) =
-            ∑ l, glX k n i l ⊗ₜ[k] glX k n l j := glComul_glX k n i j
-        refine (this.symm.trans ?_)
-        change TensorProduct.map f.toCoalgHom.toLinearMap f.toCoalgHom.toLinearMap
-            (Coalgebra.comul (R := k) (glX k n i j)) = _
-        rw [h2, map_sum]
-        simp
-      rw [hcomul, TensorProduct.tmul_sum]
-      simp [eStd]
-    counit := by
-      apply eStd.ext; intro j
-      simp only [LinearMap.comp_apply, Module.Basis.constr_basis, map_sum,
-        LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul,
-        LinearMap.id_apply]
-      have hc : ∀ i, Coalgebra.counit (R := k) (f (glX k n i j)) =
-          glCounit k n (glX k n i j) := fun i =>
-        LinearMap.congr_fun f.counit_comp (glX k n i j)
-      simp only [hc, glCounit_glX]
-      simp [eStd] }
-
-omit [IsAlgClosed k] in
-lemma stdComodule_toMatrix (f : GLHopf k n →ₐc[k] B) (g : WithConv (B →ₐ[k] k)) (i j : n) :
-    LinearMap.toMatrix (Pi.basisFun k n) (Pi.basisFun k n) ((stdComodule f).toAutHom g).toLinearMap
-      i j = g.ofConv (f (glX k n i j)) := by
-  rw [LinearMap.toMatrix_apply]
-  have hval : ((stdComodule f).toAutHom g) (Pi.basisFun k n j) =
-      (TensorProduct.rid k (n → k))
-        (g.ofConv.toLinearMap.lTensor (n → k) (∑ l, Pi.basisFun k n l ⊗ₜ[k] f (glX k n l j))) := by
-    change (TensorProduct.rid k (n → k))
-        (g.ofConv.toLinearMap.lTensor (n → k) ((stdComodule f).coact (Pi.basisFun k n j))) = _
-    simp [stdComodule]
-  change (Pi.basisFun k n).repr (((stdComodule f).toAutHom g) (Pi.basisFun k n j)) i = _
-  rw [hval]
-  simp [map_sum, TensorProduct.rid_tmul, Pi.single_apply]
-
-lemma stdComodule_faithful (f : GLHopf k n →ₐc[k] B) (hf : Function.Surjective f) :
+/-- Surjectivity on coordinates makes the standard action faithful.
+The algebraic closure argument is retained for compatibility. -/
+lemma stdComodule_faithful {k : Type u} [Field k] [IsAlgClosed k] {n : Type}
+    [Fintype n] [DecidableEq n] {B : Type u} [CommRing B] [HopfAlgebra k B] (f : GLHopf k n →ₐc[k] B) (hf : Function.Surjective f) :
     Function.Injective (stdComodule f).toAutHom := by
   intro g₁ g₂ hEq
   apply WithConv.ofConv_injective

@@ -1,26 +1,54 @@
 # complete-reducibility-lean
 
-A Lean 4 / Mathlib library on affine group schemes, reductive groups
-and complete reducibility. It treats `G`-complete reducibility in the work
-of Serre and of Bate, Martin and Röhrle, and the relative version of
-Bate, Martin, Röhrle and Tange.
-The [paper guides](#paper-formalisations) cover *On relative complete
-reducibility* and *Relative complete reducibility and normalized subgroups*.
+A Lean 4 library for working with affine group schemes, reductive groups,
+their representations and complete reducibility. The general theory can
+be used independently of the [two paper formalisations](#paper-formalisations).
 
-- **Lean / Mathlib:** `v4.37.1` (see `lean-toolchain`, `lake-manifest.json`; ported from `v4.37.0-rc1` in December 2026).
-  Mathlib `v4.37.1` lists the nodes of `CartanMatrix.D n` in the reverse of Bourbaki's order. This library keeps
-  Bourbaki's order, which its tables follow, as `CartanMatrix.DBourbaki`, with `CartanMatrix.D_eq_submatrix_rev`
-  relating the two.
-- **Four libraries in one package:** `AlgGroups` (general theory of affine group schemes and algebraic groups),
-  `ReductiveReps` (representation theory of reductive groups) and `CompleteReducibility` (general complete
-  reducibility) form the base for `Papers`. The original three imports remain independent of `Papers`.
-  Importing `CompleteReducibility` also imports all of `AlgGroups`.
-- **Status:** the library builds with no errors and no `sorry`. The theorems in
-  [docs/main-results.md](docs/main-results.md) depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
-- **Not done:** see "Limitations".
+**[Start a project](docs/getting-started.md)** · [Find a subject](docs/subjects.md) ·
+[Translate between models](docs/conventions.md) · [Worked examples](examples/README.md) ·
+[Search declarations](docs/declarations.md) · [Upgrade notes](docs/upgrading.md)
 
-The code was written by AI agents (Claude, Gemini and Codex) under the direction of Alastair Litterick. Every
-statement is checked by Lean; the proofs have not all been read by a human.
+## First import
+
+From a Git checkout of a published revision, `python3 scripts/start_project.py ../groupStudy`
+creates a small project pinned to that revision. Add `--topic Tori`
+or `--topic Relative` to start from a worked example. For a source
+archive use `--path`. The guide also shows how to write the three files
+yourself.
+
+Use the [pinned Lean and Mathlib setup](docs/getting-started.md) for **v4.37.1**.
+In a project with this dependency, a first file might say
+
+```lean
+import AlgGroups.Points
+
+open CategoryTheory AlgebraicGeometry AlgebraicGeometry.GroupScheme
+open scoped MonoidalCategory MonObj
+
+universe u
+
+-- A morphism of affine groups is recovered from the map on coordinates.
+example {k A B : Type u} [Field k] [CommRing A] [CommRing B]
+    [HopfAlgebra k A] [HopfAlgebra k B] (φ : Spec[k] A ⟶ Spec[k] B) [IsMonHom φ] :
+    ofBialgHom (comorph φ) = φ := by
+  simp
+```
+
+To find a name before building, run `python3 scripts/find_import.py IsRational`
+in the checkout. See [source lookup](docs/declarations.md#find-an-import-without-building)
+for other searches. Build just the points topic with `lake build AlgGroups.Points`. For other
+tasks try `AlgGroups.Parabolics`, `ReductiveReps.Weights` or
+`CompleteReducibility.Relative`. The [import table](docs/modules.md#import-costs)
+counts how much project code each topic pulls in. All four original library
+imports remain available. The largest ones include expensive special calculations.
+
+The [main results](docs/main-results.md), [scope and assumptions](#limitations)
+and [paper guides](#paper-formalisations) distinguish proved theorems from
+results with explicit external hypotheses. The audit checks every project
+declaration against `propext`, `Classical.choice` and `Quot.sound`.
+The code was written by AI agents (Claude, Gemini and Codex) under the
+direction of Alastair Litterick. Lean checks every statement. The proofs
+have not all been read by a human.
 
 ## Paper formalisations
 
@@ -50,58 +78,51 @@ For this paper and its prerequisites, run
 ## Building
 
 ```bash
-lake exe cache get   # fetch Mathlib's compiled files
-lake build           # all four libraries
+lake exe cache get AlgGroups ReductiveReps CompleteReducibility Papers
+lake build
 ```
 
-To use the library in another project, add it to that project's `lakefile.toml`, fixed at a tag or commit, and
-use the same Lean and Mathlib versions:
+The first command fetches the Mathlib files needed for the four roots.
+The second builds all four libraries. To work on one topic you can name
+that topic in both commands, for example `lake exe cache get AlgGroups.Tori`
+and `lake build AlgGroups.Tori`.
 
-```toml
-[[require]]
-name = "completeReducibility"
-git = "https://github.com/ajlitterick/complete-reducibility-lean"
-rev = "<tag or commit>"
-```
-
-Then:
-
-```lean
-import AlgGroups              -- or import CompleteReducibility, or individual modules
-
-open CategoryTheory AlgebraicGeometry AlgebraicGeometry.GroupScheme
-open scoped MonoidalCategory MonObj   -- needed for the group structure on points
-```
+Use the committed `lean-toolchain` and `lake-manifest.json`. For a local
+checkout the [downstream tests](examples/README.md) and
+[declaration browser](docs/declarations.md) are optional.
+For a separate project see the [installation guide](docs/getting-started.md).
 
 ## Layout and rules
 
-The library is organised in layers (`AlgGroups`, then `ReductiveReps`, then `CompleteReducibility` and finally `Papers`). A module may import only from its own layer or lower ones
-(`python3 scripts/check_layers.py` checks this):
+The four Lake libraries are organised in layers. A layer may import its
+own modules and permitted earlier layers in this table. The first three
+libraries are independent of `Papers`.
+Importing the root `CompleteReducibility` also brings in all of `AlgGroups`.
 
 | Layer | Contents |
 |---|---|
 | `AlgGroups.LinearAlgebra` | linear algebra used by the other layers (imports Mathlib only) |
 | `AlgGroups.Foundations` | group schemes over a base, base change, closed subgroup schemes, actions, `𝔾ₐ`, `𝔾ₘ`, `GL_n`, `SL_n`, diagonalisable groups, comodules, the tangent group, identity component, dimension, `IsReductive`, `GL_n` reductive |
 | `AlgGroups.RootData` | Dynkin types and prime tables, root subsets of a root datum, classification of finite Cartan matrices (imports Mathlib only) |
-| `AlgGroups.Structure` | everything else of the general theory; `Structure.Dynamic` holds the dynamic subgroups `P_λ`, `L_λ`, `U_λ`, R-parabolic and R-Levi subgroups |
-| `ReductiveReps` | representation theory of reductive groups (mostly in the namespaces `Representation`, `ReductiveReps` and `AlgebraicGeometry.GroupScheme`); Serre's theorem on factors of semisimple tensor products, Clifford's theorem, isotypic components and invariant forms, commuting sets of operators, semisimple modules of connected reductive groups and their simple factors, semisimple tensor products for `SL₂` and its Frobenius kernels, weights of modules with invariant forms, highest weights and Steinberg's tensor product theorem, semisimplicity of modules of dimension less than `2p` in rank at least two (`SmallModules`) |
-| `CompleteReducibility` | general complete reducibility: `G`-complete reducibility, relative and scheme-theoretic versions, comparisons with Mathlib, optimal cocharacters, reductivity of centralisers, reductive pairs, closed orbits of tuples; connected reductive subgroups of classical groups, and images of `SL₂` in exceptional groups, in characteristic larger than the rank (`SerreRankBound`) |
+| `AlgGroups.Structure` | Structure of reductive groups, including dynamic subgroups `P_λ`, `L_λ` and `U_λ`, R-parabolics and R-Levi subgroups |
+| `ReductiveReps` | Representations, invariant forms, Clifford theory, tensor products, highest weights and Steinberg's tensor product theorem. For simply connected groups of simple type and rank at least two in odd characteristic `p`, `SmallModules` proves semisimplicity below dimension `2p`. |
+| `CompleteReducibility` | Absolute, relative and scheme-theoretic versions, optimal cocharacters, centralisers, reductive pairs and closed orbits. The rank results in `SerreRankBound` cover connected reductive subgroups of classical groups and images of `SL₂` in simply connected groups of type `F₄`, `E₆`, `E₇` and `E₈`. |
 | `Papers` | Paper-specific proofs, examples and checks, grouped by title. Each paper has its own import and theorem index. |
 
-Further rules:
-- Declarations of `AlgGroups` and `CompleteReducibility` about group schemes live in the namespace `AlgebraicGeometry.GroupScheme` whatever
-  the module, so moving a file between layers never renames a theorem. Results on linear algebra, matrices and root data use
-  the namespace of their subject.
+Some conventions apply across the libraries.
+
+- Most group scheme declarations live in `AlgebraicGeometry.GroupScheme`.
+  Open `AlgebraicGeometry` as well for `IsLinearAlgebraicGroup` and
+  `IsAlgebraicGroup`. Module names need not match namespaces. For example
+  `SimpleDynkinType` belongs to `AlgebraicGeometry.GroupScheme`.
 - Results quoted from the literature are **never** introduced with `axiom`. State them as named
   propositions next to their use (e.g. `TupleQuotientMapFinite`) and take them as hypotheses,
   so that every theorem shows which cited facts it depends on. Put all the conditions of the source (connected, reductive,
   reduced, the characteristic) inside the proposition, as in `KempfOptimalOfInvariantForm`. A theorem that assumes a false statement
   for every group is vacuous, and the axiom check cannot see this.
-- `scripts/` holds checking tools. GitHub Actions runs all of them, and the build, on every push:
-  `check_layers.py` (layers, and that every module is built), `module_list.py --check` (that `docs/modules.md` is up
-  to date; run it without `--check` after adding a module) and `AxiomAudit.lean` (axioms).
-
-The shared Lean project on the author's machine uses this library as a path dependency.
+- CI checks the layers, the generated module list, documentation links,
+  all four libraries and the downstream examples. See
+  [local verification](docs/upgrading.md#verification) for the commands.
 
 ## Conventions
 
@@ -109,6 +130,11 @@ A group scheme is `G : Over S` with `[GrpObj G]`. An affine group scheme over a 
 `R` is `Spec[R] A` (notation for `(Spec ↧A).asOver (Spec ↧R)`) for a commutative Hopf algebra `A`. `Points G T` is the group
 of morphisms `T ⟶ G`, and `baseSpec R` is `Spec R` over itself, so `Points G (baseSpec R)` is
 `G(R)`. A cocharacter is a homomorphism `𝔾ₘ ⟶ G` over `R`.
+
+The [conversion guide](docs/conventions.md) covers coordinate Hopf algebras,
+bundled subgroups, Lie algebras and the different point conventions. For
+Cartan type D this library uses Bourbaki numbering. The comparison with
+Mathlib v4.37.1 is `CartanMatrix.D_eq_submatrix_rev` for `CartanMatrix.DBourbaki`.
 
 ## Modules and main results
 
@@ -128,8 +154,10 @@ In outline, over an algebraically closed field unless stated:
   theorem on torsion primes.
 - **Dynamic subgroups:** `P_λ`, `L_λ`, `U_λ` as subgroup schemes over any commutative ring, conjugacy of
   R-Levi subgroups, and Lemma 6.2 of Bate–Martin–Röhrle.
-- **Complete reducibility:** `G`-complete reducibility and its relative version, for subgroups of points and for
-  subgroup schemes; for `GL_n` over any field, equivalence with semisimplicity.
+- **Complete reducibility.** The library treats both ordinary and relative
+  complete reducibility, for subgroups of points and for subgroup schemes.
+  Over any field `k`, a subgroup `H ≤ GL_n(k)` is completely reducible
+  using `k`-cocharacters exactly when `kⁿ` is semisimple as an `H`-module.
 
 ## Definitions that involve a choice
 
@@ -153,26 +181,41 @@ In outline, over an algebraically closed field unless stated:
   [exceptional-factor hypotheses](docs/relative-complete-reducibility-and-normalised-subgroups.md#exceptional-factor-inputs).
   The [statement checks](docs/normalised/discrepancies.md) explain
   separately which printed claims require corrections.
-- **Structure theory is partial.** It is restricted to algebraically closed fields, and most of it
-  to connected groups. The Bruhat decomposition is proved on `k`-points as `G(k) = B N_G(T) B` (`exists_bruhat`), without uniqueness
+- **Structure theory is partial.** Most results concern connected groups
+  over algebraically closed fields. The Bruhat decomposition is proved on `k`-points as `G(k) = B N_G(T) B` (`exists_bruhat`), without uniqueness
   of the double coset. There are no exact structure constants in the commutator formula. The existence theorem and the
   isomorphism theorem are proved for simply connected simple groups only (`simplyConnectedGroupExists`, `isomorphismTheoremSC`), not
   for groups with an arbitrary root datum. `IsReductive` is verified directly only for the classical groups, subgroups of them, and `E₈`.
-- **Geometric invariant theory is partly cited.** Kempf's optimality theorem is proved, for the length of an invariant form
-  (`kempfOptimal_of_form`). Richardson's closed-orbit criterion for tuples is proved too (`gcrIffClosedOrbitTuples`). Martin's finiteness theorem and the
-  separation of closed orbits by invariants enter as named hypotheses (`TupleQuotientMapFinite`,
-  `ClosedOrbitsSeparatedByInvariants`). Invariants are `G(k)`-fixed functions.
-- **No Lang–Steinberg theorem.** The lemmas in `Frobenius` take surjectivity of the Lang map as a
-  hypothesis, and the Frobenius endomorphism is built only over bases with `r^p = r`.
+- **Geometric invariant theory.** `kempfOptimal_of_form` proves optimality
+  for nonzero unstable Lie algebra vectors of a connected reductive group,
+  with length from an invariant positive definite integral form.
+  Richardson's closed-orbit criterion for tuples (`gcrIffClosedOrbitTuples`)
+  is proved. The finite closed-orbit intersection results in
+  [Tuples](CompleteReducibility/Tuples.lean) take three extra hypotheses.
+  They use `TupleQuotientMapFinite` (Martin, with the positive characteristic
+  argument by Cotner), `ClosedOrbitsSeparatedByInvariants` and the dimension
+  equality below. Invariants are functions fixed by `G(k)`.
+- **Reductive pairs.** [`UnipotentFixedDimEqLieFixed`](CompleteReducibility/ReductivePair.lean#L209)
+  compares dimensions of a reduced fixed subgroup and a Lie fixed space
+  in a unipotent radical. It can fail in characteristic two.
+  [`isGCompletelyReducible_of_isReductivePair`](CompleteReducibility/ReductivePair.lean#L477)
+  also requires this equality. Check the hypotheses even where a name
+  suggests an unconditional result.
+- **Lang maps.** [Frobenius](AlgGroups/Structure/FixedPoints/Frobenius.lean)
+  assumes the required surjectivity of the Lang map. The general
+  `frobeniusEndo` requires `r^p = r` for every base element. The formulas
+  for entrywise `p^m` powers on `GL` and `SL` points and the corresponding
+  scheme morphism for `GL` work over a commutative ring of prime characteristic `p`.
 - **Lie algebras are on point derivations.** The bracket, `p`-power map and `Ad` live on
   `PointDerivation k A`; `Ad` agrees with `TangentGroup.adjoint` under `affineTangentGroupEquiv`
   (`affineTangentGroupEquiv_Ad`), but the bracket is not transported to `TangentGroup`.
 - **The prime tables in `AlgGroups.RootData.PrimeTables` are definitions by cases.** They agree with the definition by highest
   roots for canonical types (`isBadPrime_iff_exists_dvd_highestRootCoeff`), but give literal entries for degenerate
   ranks such as `B_1`.
-- **One global instance on Mathlib types** to be aware of is in `DynamicScheme`: `convGroupGen`, a low-priority copy of
-  Mathlib's convolution group on `A →ₐ[R] T` for an arbitrary commutative `R`-algebra `T`
-  (Mathlib's instance asks for a bialgebra structure on `T` that its proof does not use).
+- **Global instances.** `AlgGroups.Foundations.Hopf.AlgebraPoints` supplies
+  `convGroupGen` at low priority for algebra-valued points. The
+  [instance notes](docs/upgrading.md#instances) describe this and other
+  interactions with Mathlib.
 
 ## Licence
 

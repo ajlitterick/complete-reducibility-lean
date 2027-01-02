@@ -3,6 +3,8 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+-- Preserve the previous full import, including the E₈ enumeration.
+import AlgGroups.RootData.LeviSubsystems
 import ReductiveReps.Projection
 import ReductiveReps.TensorFactor
 import ReductiveReps.Clifford
@@ -195,6 +197,11 @@ import ReductiveReps.Weights.BlockEmbedding
 import ReductiveReps.Weights.EndomorphismAction
 import ReductiveReps.Weights.LinearCoordinates
 import ReductiveReps.Weights.OperatorEntries
+import ReductiveReps.HighestWeight
+import ReductiveReps.Rational
+import ReductiveReps.Semisimplicity
+import ReductiveReps.Weights
+import ReductiveReps.CharZeroSemisimple
 
 /-!
 # Representation theory of reductive groups

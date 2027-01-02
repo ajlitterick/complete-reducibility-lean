@@ -178,8 +178,8 @@ lemma GLHopf.latticeBialgHom_surjective (w : n → M)
   intro y
   refine AddMonoidAlgebra.induction_on (motive := fun y => y ∈ Set.range f) y ?_ ?_ ?_
   · intro m
-    have := hall m
-    rwa [AddMonoidAlgebra.of_apply] at *
+    rw [AddMonoidAlgebra.of_apply]
+    exact hall m
   · rintro a b ⟨x, rfl⟩ ⟨y, rfl⟩
     exact ⟨x + y, map_add _ _ _⟩
   · rintro c a ⟨x, rfl⟩
@@ -235,7 +235,10 @@ noncomputable def wtTorusEquiv {w : n → (Fin r → ℤ)} (hw : AddSubgroup.clo
   quotBialgEquivOfSurjective _ (wtBialgHom k w) (wtBialgHom_surjective k hw)
     (fun a => (mem_wtTorusIdeal k w a).symm)
 
-lemma wtTorusEquiv_mk {w : n → (Fin r → ℤ)} (hw : AddSubgroup.closure (Set.range w) = ⊤)
+lemma wtTorusEquiv_mk
+    (k : Type u) [Field k] [IsAlgClosed k]
+    {n : Type} [Fintype n] [DecidableEq n] {r : ℕ}
+    {w : n → (Fin r → ℤ)} (hw : AddSubgroup.closure (Set.range w) = ⊤)
     (a : GLHopf k n) :
     wtTorusEquiv k hw (Ideal.Quotient.mk _ a) = wtBialgHom k w a := rfl
 

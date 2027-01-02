@@ -24,20 +24,6 @@ namespace GroupScheme
 variable {k : Type u} [Field k] [IsAlgClosed k] {R : Type u} [CommRing R] [HopfAlgebra k R]
   {n : Type} [Fintype n] [DecidableEq n]
 
-/-- The matrix coefficient `g ↦ f (g v)` is a regular function. -/
-lemma exists_matrixCoeff (σ : GLHopf k n →ₐc[k] R) (f : Module.Dual k (n → k)) (v : n → k) :
-    ∃ F : R, ∀ g : WithConv (R →ₐ[k] k), g.ofConv F = f (stdRep σ g v) := by
-  refine ⟨∑ i, ∑ j, (f (Pi.single i 1) * v j) • σ (glX k n i j), fun g => ?_⟩
-  have h : stdRep σ g v = ∑ i, stdRep σ g v i • (Pi.single i (1 : k) : n → k) := by
-    ext a
-    simp [Finset.sum_apply, Pi.single_apply]
-  rw [h, map_sum, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_sum, map_smul, stdRep_apply, smul_eq_mul, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_smul, smul_eq_mul]
-  ring
-
 /-- The stabiliser of a subspace. -/
 def stabiliser (σ : GLHopf k n →ₐc[k] R) (M : Submodule k (n → k)) : Subgroup (WithConv (R →ₐ[k] k)) where
   carrier := {g | M.map (stdRep σ g) = M}

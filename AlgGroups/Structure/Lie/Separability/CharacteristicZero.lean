@@ -111,4 +111,9 @@ theorem isSeparableFor_of_charZero [CharZero k] (K : Ideal A) [K.IsHopfIdeal k]
   rw [IsSeparableFor, lie_radical_charZero, pointDerivationKill_sup,
     pointDerivationKill_centraliserPtsIdeal]
 
+/-- In characteristic zero every subgroup of the ground-field points is separable. -/
+theorem separable_charZero [CharZero k] (H : Subgroup (WithConv (A →ₐ[k] k))) :
+    IsSeparablePts H :=
+  (isSeparableFor_bot_iff H).mp (isSeparableFor_of_charZero ⊥ H)
+
 end AlgebraicGeometry.GroupScheme

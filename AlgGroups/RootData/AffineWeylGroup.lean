@@ -24,13 +24,16 @@ section AffineWeylTheory
 variable {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
 variable {P : RootDatum ι X Y} [P.IsReduced]
 
-lemma root_indexNeg (P : RootDatum ι X Y) (α : ι) :
+-- Keep the original finiteness and reducedness arguments explicit where the proofs do not need them.
+lemma root_indexNeg {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    (P : RootDatum ι X Y) (α : ι) :
     letI := P.indexNeg
     P.root (-α) = -P.root α := by
   let := P.indexNeg
   change P.root (P.reflectionPerm α α) = -P.root α
   rw [RootPairing.root_reflectionPerm, RootPairing.reflection_apply_self]
 
+omit [Finite ι] in
 private lemma coroot_indexNeg (P : RootDatum ι X Y) (α : ι) :
     letI := P.indexNeg
     P.coroot (-α) = -P.coroot α := by
@@ -38,6 +41,7 @@ private lemma coroot_indexNeg (P : RootDatum ι X Y) (α : ι) :
   change P.coroot (P.reflectionPerm α α) = -P.coroot α
   rw [RootPairing.coroot_reflectionPerm, RootPairing.coreflection_apply_self]
 
+omit [Finite ι] [RootPairing.IsReduced P] in
 private lemma weylGroup_ext_weightMap {w₁ w₂ : P.weylGroup}
     (h : ∀ x : X, w₁.1.weightMap x = w₂.1.weightMap x) : w₁ = w₂ := by
   apply Subtype.ext
@@ -58,6 +62,7 @@ private lemma weylGroup_ext_weightMap {w₁ w₂ : P.weylGroup}
     rw [← RootPairing.Hom.root_weightMap_apply P P α w₁.1.toHom,
       ← RootPairing.Hom.root_weightMap_apply P P α w₂.1.toHom, h]
 
+omit [Finite ι] in
 private lemma weylGroup_closure_refl_eq_top (P : RootDatum ι X Y) :
     Subgroup.closure {v : P.weylGroup | ∃ α : ι, v = weylRefl P α} = ⊤ := by
   rw [eq_top_iff]; rintro ⟨w, hw⟩ _
@@ -70,14 +75,16 @@ private lemma weylGroup_closure_refl_eq_top (P : RootDatum ι X Y) :
 
 /-! ### Weyl group generation by simple reflections and chamber triviality -/
 
-lemma weylRefl_mul_self (P : RootDatum ι X Y) [P.IsReduced] (α : ι) :
+lemma weylRefl_mul_self {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    (P : RootDatum ι X Y) [P.IsReduced] (α : ι) :
     weylRefl P α * weylRefl P α = 1 := by
   have h := weylRefl_inv (P := P) α
   calc weylRefl P α * weylRefl P α
       = weylRefl P α * (weylRefl P α)⁻¹ := by rw [h]
     _ = 1 := mul_inv_cancel _
 
-lemma weylRefl_conj (w : P.weylGroup) (α : ι) :
+lemma weylRefl_conj {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (w : P.weylGroup) (α : ι) :
     w * weylRefl P α * w⁻¹ = weylRefl P (w.1.indexEquiv α) := by
   apply weylGroup_ext_weightMap; intro x
   change w.1.weightMap (P.reflection α (w⁻¹.1.weightMap x)) =
@@ -330,7 +337,8 @@ lemma weylActY_zsmul (w : P.weylGroup) (m : ℤ) (y : Y) :
     weylActY w (m • y) = m • weylActY w y :=
   map_zsmul _ m y
 
-lemma weylActY_mul (w₁ w₂ : P.weylGroup) (y : Y) :
+lemma weylActY_mul {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (w₁ w₂ : P.weylGroup) (y : Y) :
     weylActY (w₁ * w₂) y = weylActY w₁ (weylActY w₂ y) := by
   apply P.flip.toPerfPair.injective
   ext x
@@ -340,7 +348,8 @@ lemma weylActY_mul (w₁ w₂ : P.weylGroup) (y : Y) :
     rw [_root_.mul_inv_rev]; rfl
   rw [hinv]
 
-lemma weylActY_refl (α : ι) (y : Y) :
+lemma weylActY_refl {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (α : ι) (y : Y) :
     weylActY (weylRefl P α) y = y - P.toLinearMap (P.root α) y • P.coroot α := by
   apply P.flip.toPerfPair.injective
   ext x
@@ -397,7 +406,8 @@ lemma weylActY_sub_self_mem_corootSpan (w : P.weylGroup) (y : Y) :
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨α, rfl⟩)
   exact hwS y
 
-lemma weylActDualQ_evalYQ (w : P.weylGroup) (y : Y) :
+lemma weylActDualQ_evalYQ {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (w : P.weylGroup) (y : Y) :
     weylActDualQ w (evalYQ P y) = evalYQ P (weylActY w y) := by
   ext ⟨x, hx⟩
   change (P.toLinearMap (w⁻¹.1.weightMap x) y : ℚ) = (P.toLinearMap x (weylActY w y) : ℚ)
@@ -458,13 +468,19 @@ instance : Group (ExtendedAffineWeyl P) where
     · change -weylActY a.w⁻¹ a.t + weylActY a.w⁻¹ a.t = 0
       exact neg_add_cancel _
 
-@[simp] lemma ExtendedAffineWeyl.one_w : (1 : ExtendedAffineWeyl P).w = 1 := rfl
-@[simp] lemma ExtendedAffineWeyl.one_t : (1 : ExtendedAffineWeyl P).t = 0 := rfl
-@[simp] lemma ExtendedAffineWeyl.mul_w (u v : ExtendedAffineWeyl P) : (u * v).w = u.w * v.w := rfl
-@[simp] lemma ExtendedAffineWeyl.mul_t (u v : ExtendedAffineWeyl P) :
+@[simp] lemma ExtendedAffineWeyl.one_w {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] : (1 : ExtendedAffineWeyl P).w = 1 := rfl
+@[simp] lemma ExtendedAffineWeyl.one_t {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] : (1 : ExtendedAffineWeyl P).t = 0 := rfl
+@[simp] lemma ExtendedAffineWeyl.mul_w {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (u v : ExtendedAffineWeyl P) : (u * v).w = u.w * v.w := rfl
+@[simp] lemma ExtendedAffineWeyl.mul_t {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (u v : ExtendedAffineWeyl P) :
     (u * v).t = u.t + weylActY u.w v.t := rfl
-@[simp] lemma ExtendedAffineWeyl.inv_w (u : ExtendedAffineWeyl P) : u⁻¹.w = u.w⁻¹ := rfl
-@[simp] lemma ExtendedAffineWeyl.inv_t (u : ExtendedAffineWeyl P) :
+@[simp] lemma ExtendedAffineWeyl.inv_w {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (u : ExtendedAffineWeyl P) : u⁻¹.w = u.w⁻¹ := rfl
+@[simp] lemma ExtendedAffineWeyl.inv_t {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (u : ExtendedAffineWeyl P) :
     u⁻¹.t = -weylActY u.w⁻¹ u.t := rfl
 
 lemma ExtendedAffineWeyl.pow_w (u : ExtendedAffineWeyl P) (n : ℕ) : (u ^ n).w = u.w ^ n := by
@@ -476,7 +492,7 @@ lemma ExtendedAffineWeyl.pow_w (u : ExtendedAffineWeyl P) (n : ℕ) : (u ^ n).w 
 def affineWeylSubgroup (P : RootDatum ι X Y) [P.IsReduced] : Subgroup (ExtendedAffineWeyl P) where
   carrier := {u | u.t ∈ P.corootSpan ℤ}
   one_mem' := (P.corootSpan ℤ).zero_mem
-  mul_mem' {u v} hu hv := Submodule.add_mem _ hu (weylActY_mem_corootSpan u.w hv)
+  mul_mem' {u v} hu hv := Submodule.add_mem _ hu (weylActY_mem_corootSpan u.w (y := v.t) hv)
   inv_mem' {u} hu := Submodule.neg_mem _ (weylActY_mem_corootSpan u.w⁻¹ hu)
 
 @[simp] lemma mem_affineWeylSubgroup {u : ExtendedAffineWeyl P} :
@@ -486,7 +502,9 @@ def affineWeylSubgroup (P : RootDatum ι X Y) [P.IsReduced] : Subgroup (Extended
 noncomputable def extAffAct (u : ExtendedAffineWeyl P) (f : RootDualQ P) : RootDualQ P :=
   weylActDualQ u.w f + evalYQ P u.t
 
-lemma extAffAct_one (f : RootDualQ P) : extAffAct (1 : ExtendedAffineWeyl P) f = f := by
+lemma extAffAct_one {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced]
+    (f : RootDualQ P) : extAffAct (1 : ExtendedAffineWeyl P) f = f := by
   simp [extAffAct, weylActDualQ_one, evalYQ_zero]
 
 lemma extAffAct_mul (u v : ExtendedAffineWeyl P) (f : RootDualQ P) :
@@ -495,7 +513,8 @@ lemma extAffAct_mul (u v : ExtendedAffineWeyl P) (f : RootDualQ P) :
     weylActDualQ_add, weylActDualQ_evalYQ, evalYQ_add]
   abel
 
-lemma extAffAct_apply_root (u : ExtendedAffineWeyl P) (f : RootDualQ P) (α : ι) :
+lemma extAffAct_apply_root {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} [P.IsReduced] (u : ExtendedAffineWeyl P) (f : RootDualQ P) (α : ι) :
     extAffAct u f (P.rootSpanMem ℤ α) =
       f (P.rootSpanMem ℤ (u.w⁻¹.1.indexEquiv α)) + (P.toLinearMap (P.root α) u.t : ℚ) := by
   simp [extAffAct, weylActDualQ_apply_root, evalYQ_apply]
@@ -847,9 +866,10 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
     rw [hu] at hval
     have h2 : (2 : ℤ) * v 6 = u i₀ := by
       simpa [dotProduct, Fin.sum_univ_seven] using hval
-    fin_cases i₀ <;>
-      (try exact absurd h1 (by decide)) <;>
-      (have hmod := congrArg (· % 2) h2; rw [Int.mul_emod_right] at hmod; revert hmod; dsimp [u]; decide)
+    fin_cases i₀ <;> try exact absurd h1 (by decide)
+    have hmod := congrArg (· % 2) h2
+    rw [Int.mul_emod_right] at hmod
+    revert hmod; dsimp [u]; decide
   | A n =>
     dsimp only [SimpleDynkinType.rank] at i₀ h1 v hv hdot
     have hn : 1 ≤ n := hcan
@@ -868,7 +888,7 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
           (if j.val + 1 = i.val then -u i else 0) := by
         intro i; rw [hA i]
         by_cases hij : i = j
-        · subst hij; simp [show ¬ i.val + 1 = i.val by omega]; ring
+        · subst hij; simp; ring
         · by_cases h1 : i.val + 1 = j.val
           · have h2 : ¬ j.val + 1 = i.val := by omega
             simp [hij, h1, h2]
@@ -951,7 +971,7 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
           intro i
           simp only [CartanMatrix.B, Matrix.of_apply]
           by_cases hij : i = j
-          · subst hij; simp [show ¬ i.val + 1 = i.val by omega]; ring
+          · subst hij; simp; ring
           · by_cases h1 : i.val + 1 = j.val
             · have h2 : ¬ j.val + 1 = i.val := by omega
               simp [hij, h1, hj_last, h2]
@@ -1103,12 +1123,12 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
                 intro i
                 simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
                 by_cases hij : i = j
-                · subst hij; simp [show ¬ i.val + 1 = i.val by omega, show ¬ i.val = n - 2 by omega,
+                · subst hij; simp [show ¬ i.val = n - 2 by omega,
                     show ¬ i.val = n - 1 by omega]; ring
                 · by_cases h1 : i.val + 1 = j.val
                   · simp [hij, h1, show ¬ i.val = n - 2 by omega, show ¬ i.val = n - 1 by omega, hj3]; omega
                   · by_cases h2 : i.val = n - 2
-                    · simp [hij, h2, show ¬ i.val = n - 1 by omega, hj3]; omega
+                    · simp [hij, h2, hj3]; omega
                     · by_cases h3 : i.val = n - 1
                       · simp [hij, h3, hj3]; omega
                       · have hcond : ¬ (i.val + 1 = j.val ∧ j.val + 2 < n) ∧
@@ -1152,7 +1172,7 @@ lemma not_exists_cartan_mulVec_single_of_highestRootCoeff_eq_one
                 intro i
                 simp only [CartanMatrix.DBourbaki, Matrix.of_apply, hn2, ↓reduceIte]
                 by_cases hij : i = j
-                · subst hij; simp [show ¬ i.val + 1 = i.val by omega]; ring
+                · subst hij; simp; ring
                 · by_cases h1 : i.val + 1 = j.val
                   · simp [hij, h1, show ¬ j.val + 1 = i.val by omega]; omega
                   · by_cases h2 : j.val + 1 = i.val

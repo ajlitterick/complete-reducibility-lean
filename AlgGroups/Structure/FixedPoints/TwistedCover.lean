@@ -329,7 +329,7 @@ lemma cocharPt_conj_dynCoeff (s : kˣ) (g : WithConv (A →ₐ[k] k)) (m : ℤ) 
       AddMonoidAlgebra.single m (g.ofConv (dynCoeff k c m a)) := by
     apply AddMonoidAlgebra.ext; apply Finsupp.ext; intro n
     rw [orbitHom_coeff, dynCoeff_comp, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-    split_ifs <;> first | rfl | exact map_zero _ | (subst_vars; rfl) | (exfalso; omega)
+    split_ifs <;> first | rfl | exact map_zero _ | (exfalso; omega)
   rw [hsingle, gmEvalUnit_single, mul_comm]
 
 lemma cocharPt_pow_conj_dynCoeff (s : kˣ) (n : ℕ) (g : WithConv (A →ₐ[k] k)) (m : ℤ) (a : A) :

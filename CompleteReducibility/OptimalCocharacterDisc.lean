@@ -95,7 +95,6 @@ private lemma eq_of_optimal_of_torus (I : Ideal A) [I.IsHopfIdeal k]
     omega
   have hnρ := hN.2.1 ρ hρ1
   have h2 := ho.2 ρ hρ1
-  unfold kempfRatio at h2
   rw [div_le_div_iff₀ hnρ hn] at h2
   have hm : (0 : ℝ) < minWeight γ w := by exact_mod_cast hpos
   have hadd' : (minWeight γ w : ℝ) + minWeight γ w ≤ minWeight ρ w := by exact_mod_cast hadd

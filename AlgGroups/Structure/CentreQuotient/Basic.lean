@@ -763,7 +763,7 @@ instance isDomain_quotient_pushIdeal (φ : B →ₐc[k] A) (J : Ideal A) [IsDoma
 
 lemma killsIdeal_kPointsPullHom_pushIdeal (φ : B →ₐc[k] A) (J : Ideal A) {x : WithConv (A →ₐ[k] k)}
     (hx : KillsIdeal k A J x) : KillsIdeal k B (pushIdeal φ J) (kPointsPullHom φ x) :=
-  fun b hb => hx _ hb
+  fun b hb => hx (φ b) hb
 
 /-- The points of the image of a closed subgroup `L ≤ H` (for `A ⧸ J` reduced) are the images of the
 points of `L`. -/
@@ -919,7 +919,8 @@ theorem killSubgroup_pushIdeal_eq_map
     obtain ⟨x, hx, hxy⟩ := exists_kPointsPullHom_eq_of_killsIdeal_pushIdeal φ I hy
     exact ⟨x, (mem_killSubgroup_iff I x).2 hx, hxy⟩
   · rintro ⟨x, hx, rfl⟩
-    exact killsIdeal_kPointsPullHom_pushIdeal φ I ((mem_killSubgroup_iff I x).1 hx)
+    exact (hq.killsIdeal_pushIdeal_kPointsPullHom_iff_torus hred I hT x).2
+      ((mem_killSubgroup_iff I x).1 hx)
 
 /-! ### Levi subgroups -/
 

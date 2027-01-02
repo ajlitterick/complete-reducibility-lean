@@ -6,7 +6,13 @@ Authors: Alastair Litterick
 import Mathlib.Data.Set.Card
 import Mathlib.LinearAlgebra.FreeModule.Basic
 import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Tactic.Module
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Group
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Parabolic subgroups of a lattice reflection group are the stabilisers of covectors

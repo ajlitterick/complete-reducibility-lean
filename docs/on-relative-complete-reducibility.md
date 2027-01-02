@@ -106,7 +106,7 @@ equivalent.
 
 | Reference | Content | Lean |
 | --- | --- | --- |
-| Definition 2.1 | Change the representative in K and ask for H to lie in both signs. This works over a commutative ring. | [`isRelativelyGCompletelyReducible_iff_exists_partner`](../Papers/OnRelativeCompleteReducibility/Opposition/Basic.lean#L50) |
+| Definition 2.1 | Change the representative in K and ask for H to lie in both signs. This works over a commutative ring. | [`isRelativelyGCompletelyReducible_iff_exists_partner`](../CompleteReducibility/Relative/Parabolics/Partners.lean#L50) |
 | Lemma 2.2 | Refine inside a maximal ambient overgroup. For connected G reconstruct in a fixed maximal torus. | [`IsRelativeRParabolic.exists_maximal_le_of_maximal_ambient`](../Papers/OnRelativeCompleteReducibility/Parabolics/Maximal/ParabolicFaces.lean#L116) and [`exists_finset_maximal_in_fixed_torus`](../Papers/OnRelativeCompleteReducibility/Parabolics/Tori/FixedTorus.lean#L61) |
 | Example 2.3 and Lemma 2.7 | The cyclic example separates an ambient R-Levi intersection from a common Levi. Both claims about maximality and reconstruction hold with the common-Levi definition. | [`lemma_2_7_counterexample`](../Papers/OnRelativeCompleteReducibility/Examples/Components/CyclicCounterexample.lean#L120) and [`relative_families_iff_of_common_levi`](../Papers/OnRelativeCompleteReducibility/Opposition/Meets.lean#L259) |
 | Lemma 2.4 | Represent an intersection by a positive combination given a common Borel, with prescribed lower bounds on coefficients. | [`exists_positive_combination_of_borel`](../Papers/OnRelativeCompleteReducibility/Parabolics/Sums.lean#L118) |

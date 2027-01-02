@@ -78,7 +78,7 @@ private lemma finite_and_card_rootsOfUnity_le {q : ℕ} (hq : 0 < q) :
     exact one_ne_zero (hc1.symm.trans hc)
   have hdeg : P.natDegree ≤ q := by
     refine (Polynomial.natDegree_sub_le _ _).trans ?_
-    simp [Polynomial.natDegree_X_pow]
+    simp
   let f : U → P.roots.toFinset := fun u =>
     ⟨(u.1 : k), Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP_ne).mpr (by
       simp only [Polynomial.IsRoot, P, Polynomial.eval_sub, Polynomial.eval_pow,
@@ -550,10 +550,6 @@ theorem ker_kerCharHom_rootSpan_eq_centreIdeal
     exact Ideal.Quotient.eq_zero_iff_mem.mp hmk
   · -- `centreIdeal k A ≤ K`: by `diagConjCoeff_kerCharHom_mem`, `Spec (A ⧸ K)` is central in `G`.
     have hdiag_bot : diagCentraliserIdeal k A φZ = ⊥ := by
-      have : (⊥ : Ideal A).IsHopfIdeal k :=
-        { counit_eq_zero := fun a ha => by rw [Ideal.mem_bot.mp ha, map_zero]
-          map_mkQ_comul_eq_zero := fun a ha => by rw [Ideal.mem_bot.mp ha, map_zero, map_zero]
-          antipode_mem := fun a ha => by rw [Ideal.mem_bot.mp ha, map_zero]; exact zero_mem _ }
       have : IsDomain (A ⧸ (⊥ : Ideal A)) :=
         Function.Injective.isDomain (RingEquiv.quotientBot A).toRingHom (RingEquiv.quotientBot A).injective
       rw [eq_bot_iff, diagCentraliserIdeal, Ideal.span_le]
@@ -649,7 +645,7 @@ private lemma isTorus_addMonoidAlgebra_of_fg_torsionFree {M : Type u} [AddCommGr
   let eM : M ≃+ DiagM.{u} r :=
     { toFun := fun m => ULift.up (fun i => b.repr m i)
       invFun := fun f => ∑ i : Fin r, f.down i • b i
-      left_inv := fun m => by simpa using b.sum_repr m
+      left_inv := fun m => by simp
       right_inv := fun f => by
         apply ULift.ext; ext i
         change (b.repr (∑ j : Fin r, f.down j • b j) i) = f.down i
@@ -2065,10 +2061,10 @@ noncomputable def derivedCharRes (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A �
   let φ : (A ⧸ I) →ₐc[k] ((A ⧸ D) ⧸ I') :=
     quotLiftBialgHom I ((Bialgebra.Quotient.mkBialgHom (R := k) I').comp
       (Bialgebra.Quotient.mkBialgHom (R := k) D))
-      (fun a ha => Ideal.Quotient.eq_zero_iff_mem.mpr (hle ha))
+      (fun _ ha => Ideal.Quotient.eq_zero_iff_mem.mpr (hle ha))
   { toFun := fun x => Additive.ofMul (groupLikeMap φ (Additive.toMul x))
     map_zero' := congrArg Additive.ofMul (map_one (groupLikeMap φ))
-    map_add' := fun x y => congrArg Additive.ofMul (map_mul (groupLikeMap φ) _ _) }
+    map_add' := fun _ _ => congrArg Additive.ofMul (map_mul (groupLikeMap φ) _ _) }
 
 omit [Algebra.FiniteType k A] [IsDomain A] in
 lemma derivedCharRes_surjective (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]

@@ -287,8 +287,7 @@ theorem exists_tensor_equiv_of_isIsotypic {k R C : Type*} [Field k] [IsAlgClosed
   refine ⟨m, Module.finrank k S1, Nat.pos_of_ne_zero hm.out, Module.finrank_pos, e,
       (b.conjAlgEquiv k).toAlgHom.comp ρ, (b.conjAlgEquiv k).surjective.comp hρ, ?_⟩
   intro r t
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, smul_add, hx, hy]
   | tmul u w =>
     change r • g.symm (fun i => b.symm (u i • w)) = g.symm (fun i => b.symm (u i • b (r • b.symm w)))
@@ -481,7 +480,7 @@ theorem isotypicComponent_isotropic_or_nondegenerate [FiniteDimensional k V] (X 
     have hle : (isotypicComponent 𝒜[X] V S).restrictScalars k ≤ B.orthogonal
         ((isotypicComponent 𝒜[X] V S).restrictScalars k) := by
       intro v hv w hw
-      exact h0 w hw v hv
+      exact hr v w (h0 v hv w hw)
     have h1 := LinearMap.BilinForm.finrank_orthogonal hnd ((isotypicComponent 𝒜[X] V S).restrictScalars k)
     have h2 := Submodule.finrank_mono hle
     have h3 := Submodule.finrank_le ((isotypicComponent 𝒜[X] V S).restrictScalars k)
@@ -625,8 +624,7 @@ theorem exists_eq_range_rTensor [FiniteDimensional k W] (N : Submodule k (U ⊗[
     have key : ∀ (i) (w : W) (t : U ⊗[k] W), LinearMap.lTensor U ((b.coord i).smulRight w) t =
         (TensorProduct.rid k U (LinearMap.lTensor U (b.coord i) t)) ⊗ₜ[k] w := by
       intro i w t
-      induction t using TensorProduct.induction_on with
-      | zero => simp
+      induction t using TensorProduct.inductionOn with
       | tmul u v => simp [TensorProduct.smul_tmul, TensorProduct.tmul_smul]
       | add x y hx hy => simp only [map_add, hx, hy, TensorProduct.add_tmul]
     have hsum : t = ∑ i, c i ⊗ₜ[k] b i := by
@@ -644,8 +642,7 @@ theorem exists_eq_range_rTensor [FiniteDimensional k W] (N : Submodule k (U ⊗[
     have hc : c i ∈ U' := (hU _).2 fun w => by rw [← key]; exact hN _ t ht
     exact ⟨⟨c i, hc⟩ ⊗ₜ b i, by simp⟩
   · rintro _ ⟨t, rfl⟩
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul u w => simpa using (hU u.1).1 u.2 w
     | add x y hx hy => rw [map_add]; exact N.add_mem hx hy
 
@@ -668,8 +665,7 @@ theorem exists_eq_tmul_of_commute [Nontrivial W] (z : U ⊗[k] W →ₗ[k] U ⊗
   have key : ∀ t : U ⊗[k] W, LinearMap.lTensor U (φ.smulRight w) t = (TensorProduct.rid k U
       (LinearMap.lTensor U φ t)) ⊗ₜ[k] w := by
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul u v => simp [TensorProduct.smul_tmul, TensorProduct.tmul_smul]
     | add x y hx hy => simp only [map_add, hx, hy, TensorProduct.add_tmul]
   rw [h1, hz, key]; rfl
@@ -691,8 +687,7 @@ theorem exists_eq_tmul_of_normalises [FiniteDimensional k U] [FiniteDimensional 
     let b := Module.finBasis k U
     have key : ∀ t : U ⊗[k] W, t = ∑ i, b i ⊗ₜ[k] TensorProduct.lid k W (LinearMap.rTensor W (b.coord i) t) := by
       intro t
-      induction t using TensorProduct.induction_on with
-      | zero => simp
+      induction t using TensorProduct.inductionOn with
       | tmul u v =>
         conv_lhs => rw [← b.sum_repr u, TensorProduct.sum_tmul]
         exact Finset.sum_congr rfl fun i _ => by simp [TensorProduct.smul_tmul]
@@ -706,8 +701,7 @@ theorem exists_eq_tmul_of_normalises [FiniteDimensional k U] [FiniteDimensional 
   have hcomm : ∀ (a : Module.End k W) (t : U ⊗[k] W), TensorProduct.lid k W (LinearMap.rTensor W f
       (LinearMap.lTensor U a t)) = a (TensorProduct.lid k W (LinearMap.rTensor W f t)) := by
     intro a t
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul u v => simp
     | add x y hx hy => simp only [map_add, hx, hy]
   have hs : ∀ a a' : Module.End k W, (∀ t, y (LinearMap.lTensor U a t) = LinearMap.lTensor U a' (y t)) → ∀ w, s
@@ -813,8 +807,7 @@ theorem isSemisimpleOn_of_leftFactors [FiniteDimensional k W] (X Y : Subgroup (V
   have hsup : N0 ⊔ T2 = ⊤ := by
     rw [eq_top_iff]
     intro t _
-    induction t using TensorProduct.induction_on with
-    | zero => exact zero_mem _
+    induction t using TensorProduct.inductionOn with
     | add x y hx hy => exact add_mem (hx trivial) (hy trivial)
     | tmul u w =>
       obtain ⟨a, b, ha, hb, rfl⟩ := Submodule.codisjoint_iff_exists_add_eq.1 hc.2 u
@@ -832,8 +825,7 @@ theorem isSemisimpleOn_of_leftFactors [FiniteDimensional k W] (X Y : Subgroup (V
     · intro hv; exact ⟨e.symm ⟨v, hv⟩, trivial, by simp [ι]⟩
   refine ⟨T2.map ι, hrange ▸ Submodule.map_mono le_top, ?_, ?_, ?_⟩
   · rintro f hf _ ⟨t, ⟨z, rfl⟩, rfl⟩
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | add x y hx hy => simp only [map_add]; exact add_mem hx hy
     | tmul u w =>
       rcases hf with ⟨x, hx, rfl⟩ | ⟨y, hy, rfl⟩

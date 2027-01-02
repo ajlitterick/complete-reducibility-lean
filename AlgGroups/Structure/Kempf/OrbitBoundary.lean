@@ -222,8 +222,7 @@ lemma exists_regular_orbitMap {f : (ι → WithConv (A →ₐ[k] k)) → k} (hf 
   refine ⟨Algebra.TensorProduct.productMap (AlgHom.id k A) ((Algebra.ofId k A).comp (Pi.evalAlgHom k (fun _ => k) x)) s, fun g => ?_⟩
   rw [hs]
   clear hs
-  induction s using TensorProduct.induction_on with
-  | zero => simp
+  induction s using TensorProduct.inductionOn with
   | tmul a f => simp [Algebra.ofId_apply]
   | add s t hs ht => rw [map_add, map_add, map_add, ← hs, ← ht]
 

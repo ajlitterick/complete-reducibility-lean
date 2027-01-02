@@ -158,11 +158,8 @@ theorem torusVal_sq_root {n : normaliserPoints k I} (hn : ActsAsNeg n) {α : Cha
     have h4 : n.1 * cocharEval γ r * n.1⁻¹ = n.1⁻¹ * cocharEval γ r * n.1 := by
       have h5 := (mem_centraliserPoints_iff I _).1 (by
         rw [centraliserPoints_eq_killSubgroup_of_isReductive I hred hT]; exact sq_mem_of_neg hred hT hn) _ (cocharEval_kills I γ hγ r)
-      have h6 : n.1 * n.1 * cocharEval γ r = cocharEval γ r * (n.1 * n.1) := by
-        first
-        | exact h5
-        | exact h5.symm
-        | exact mul_inv_eq_iff_eq_mul.1 h5
+      have h6 : n.1 * n.1 * cocharEval γ r = cocharEval γ r * (n.1 * n.1) :=
+        mul_inv_eq_iff_eq_mul.1 h5
       calc n.1 * cocharEval γ r * n.1⁻¹ = n.1⁻¹ * (n.1 * n.1 * cocharEval γ r) * n.1⁻¹ := by group
         _ = n.1⁻¹ * cocharEval γ r * n.1 := by rw [h6]; group
     rw [h4, eq_inv_of_mul_eq_one_left h3, inv_inv]
@@ -211,10 +208,7 @@ theorem sq_central {n : normaliserPoints k I} (hn : ActsAsNeg n) (g : WithConv (
   rintro x (hx | ⟨α, hα, a, rfl⟩) <;> refine Subgroup.mem_centralizer_iff.2 fun z hz' => ?_ <;> rw [Set.mem_singleton_iff.1 hz']
   · have h5 := (mem_centraliserPoints_iff I _).1 (by
       rw [centraliserPoints_eq_killSubgroup_of_isReductive I hred hT]; exact hz) _ ((mem_killSubgroup_iff I _).1 hx)
-    first
-    | exact h5
-    | exact h5.symm
-    | exact mul_inv_eq_iff_eq_mul.1 h5
+    exact mul_inv_eq_iff_eq_mul.1 h5
   · have h3 := torusPt_mul_rootPt_mul_inv I hred hT hα (n.1 * n.1) (kills_torusPts ⟨_, hz⟩) a
     have h4 : torusPtChar I (n.1 * n.1) (kills_torusPts ⟨_, hz⟩) (Multiplicative.ofAdd α) = 1 := torusVal_sq_root hred hT hn hα
     rw [h4, one_mul] at h3

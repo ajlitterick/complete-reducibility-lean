@@ -68,7 +68,8 @@ noncomputable def wtPoint (φ : AddMonoidAlgebra k (DiagM.{u} r) →ₐ[k] k) :
     Matrix.GeneralLinearGroup n k :=
   GLHopf.pointsEquiv k k n (WithConv.toConv (φ.comp (wtBialgHom.{u} k w).toAlgHom))
 
-lemma killsIdeal_wtPoint (φ : AddMonoidAlgebra k (DiagM.{u} r) →ₐ[k] k) :
+lemma killsIdeal_wtPoint {k : Type u} [Field k] {n : Type} [Fintype n] [DecidableEq n]
+    [IsAlgClosed k] {r : ℕ} (w : n → (Fin r → ℤ)) (φ : AddMonoidAlgebra k (DiagM.{u} r) →ₐ[k] k) :
     KillsIdeal k (GLHopf k n) (wtTorusIdeal.{u} k w) (GLHopf.glPoint (wtPoint w φ)) := by
   intro f hf
   rw [wtPoint, glPoint_pointsEquiv]

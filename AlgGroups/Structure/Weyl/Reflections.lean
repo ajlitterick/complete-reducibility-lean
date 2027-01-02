@@ -87,7 +87,7 @@ lemma diagConjCoeff_mul_diagConjCoeff (φ : B →ₐc[k] AddMonoidAlgebra k M) (
   change (diagUnivOrbit φ (diagConjCoeff φ p a * diagConjCoeff φ q b)).coeff m = _
   rw [map_mul, diagUnivOrbit_diagConjCoeff, diagUnivOrbit_diagConjCoeff,
     AddMonoidAlgebra.single_mul_single, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-  <;> exact if_congr eq_comm rfl rfl
+  exact if_congr eq_comm rfl rfl
 
 /-- The weight components for a diagonalisable subgroup preserve the augmentation ideal. -/
 lemma diagConjCoeff_mem_ker_counit (φ : B →ₐc[k] AddMonoidAlgebra k M) (m : M) {b : B}
@@ -506,7 +506,11 @@ theorem exists_sub_smul_eq_zsmul_of_mem_leviWeyl
 group over the algebraically closed field `k` and `T = Spec (A ⧸ I)` a maximal torus. For every
 root `α` there are `s ∈ W(G, T)` and an additive `a : X(T) → ℤ` with `a(α) = 2` and
 `s • x = x - a(x) α` for all `x ∈ X(T)`. -/
-theorem hasReflections (hred : IsReductive k (Spec[k] A))
+theorem hasReflections
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
+    (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hred : IsReductive k (Spec[k] A))
     (hT : IsMaxTorusIdeal k A I) : HasReflections I hT.isTorus := by
   intro α hα
   obtain ⟨cα, hcα, _, hroot, hLie⟩ := exists_cochar_forall_rootSet_eq_zero_iff I hT.isTorus α

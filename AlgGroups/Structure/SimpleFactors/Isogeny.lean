@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Foundations.Morphisms.PointIsogeny
 import AlgGroups.Structure.SimpleFactors.CentralProduct
 import AlgGroups.Structure.SimpleFactors.Factors
 
@@ -36,27 +37,6 @@ set_option linter.unusedSectionVars false
 namespace AlgebraicGeometry
 
 namespace GroupScheme
-
-/-! ### Isogenies -/
-
-section Isogeny
-
-variable {k : Type u} [Field k] [IsAlgClosed k]
-  {B A' : Type u} [CommRing B] [HopfAlgebra k B] [CommRing A'] [HopfAlgebra k A']
-
-/-- `f : B →ₐc[k] A'` (the comorphism of a homomorphism `Spec A' → Spec B`) is an
-**isogeny** on `k`-points: the induced map on `k`-points is surjective with finite kernel. -/
-def IsIsogeny (f : B →ₐc[k] A') : Prop :=
-  Function.Surjective (kPointsPullHom f) ∧
-    ((kPointsPullHom f).ker : Set (WithConv (A' →ₐ[k] k))).Finite
-
-/-- A **central isogeny** on `k`-points: an isogeny whose kernel on `k`-points is central. This is weaker than the usual
-scheme-theoretic notion: a Frobenius endomorphism satisfies it, as its kernel has only one `k`-point. For the stronger notion, with
-isomorphisms of root spaces, see `IsCentralIsogenyData`. -/
-def IsCentralIsogenyOnPoints (f : B →ₐc[k] A') : Prop :=
-  IsIsogeny f ∧ (kPointsPullHom f).ker ≤ Subgroup.center (WithConv (A' →ₐ[k] k))
-
-end Isogeny
 
 /-! ### Generic criteria for products of commuting subgroups -/
 

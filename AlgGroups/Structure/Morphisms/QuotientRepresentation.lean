@@ -1,5 +1,6 @@
 import AlgGroups.Foundations.Algebra.DescentDenominator
-import AlgGroups.Structure.Kempf.RationalRep
+import AlgGroups.Foundations.Rational.Basic
+import AlgGroups.Foundations.RepresentationQuotient
 import AlgGroups.Structure.Morphisms.MatrixCoefficients
 import AlgGroups.Structure.Morphisms.QuotientFibres
 
@@ -68,33 +69,6 @@ private theorem rational_of_surjective_pull
   change _ * (z.ofConv (algebraMap B A s) * z.ofConv (a i)) =
     _ * z.ofConv (algebraMap B A (b i))
   rw [← map_mul,hb]
-
-omit [FiniteDimensional k V] [IsAlgClosed k] in
-/-- A representation of points trivial on the kernel factors as a
-representation of the quotient group of points. -/
-theorem point_quotient_representation {D Q : Type u} [Group D] [Group Q]
-    (q : D →* Q) (hs : Function.Surjective q)
-    (ρ : Representation k D V) (hk : ∀ g ∈ q.ker, ρ g = 1) :
-    ∃ σ : Representation k Q V, ∀ g, σ (q g) = ρ g := by
-  let φ (g : Q) := ρ (Function.surjInv hs g)
-  have he (g : D) : φ (q g) = ρ g := by
-    let r := Function.surjInv hs (q g)
-    have h : g⁻¹ * r ∈ (q).ker := by
-      rw [MonoidHom.mem_ker,map_mul,map_inv,show q r = q g from
-        Function.surjInv_eq hs _,inv_mul_cancel]
-    change ρ r = ρ g
-    calc
-      ρ r = ρ (g * (g⁻¹ * r)) := by rw [mul_inv_cancel_left]
-      _ = ρ g := by rw [map_mul,hk _ h,mul_one]
-  let σ : Representation k (Q) V :=
-    { toFun := φ
-      map_one' := by rw [← (q).map_one,he,map_one]
-      map_mul' := by
-        intro x y
-        obtain ⟨a,rfl⟩ := hs x
-        obtain ⟨b,rfl⟩ := hs y
-        rw [← map_mul,he,he,he,map_mul] }
-  exact ⟨σ,he⟩
 
 /-- A finite-dimensional rational representation trivial on the reduced
 kernel descends to the quotient. -/

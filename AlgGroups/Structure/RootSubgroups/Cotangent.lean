@@ -170,7 +170,7 @@ instance PointDerivation.finite_cotangent [Algebra.FiniteType k B] :
     refine ⟨Coalgebra.counit (R := k) b, ?_⟩
     show Ideal.Quotient.mk _ (algebraMap k B _) = _
     rw [Ideal.Quotient.eq]
-    simpa [mem_augIdeal] using (mem_augIdeal (R := k) (b := b - algebraMap k B (Coalgebra.counit (R := k) b))).2 (by simp) |> fun h => by simpa using h
+    simp
   have : IsScalarTower k (B ⧸ augIdeal k B) (augIdeal k B).Cotangent := by
     refine ⟨fun r q x => ?_⟩
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective q
@@ -184,9 +184,5 @@ lemma PointDerivation.finrank_cotangent_eq [Module.Finite k (augIdeal k B).Cotan
   rw [PointDerivation.cotangentDualEquiv.finrank_eq, Subspace.dual_finrank_eq]
 
 end Field
-
-#print axioms PointDerivation.cotangentDualEquiv
-#print axioms PointDerivation.finrank_cotangent_eq
-#print axioms PointDerivation.finite_cotangent
 
 end AlgebraicGeometry.GroupScheme

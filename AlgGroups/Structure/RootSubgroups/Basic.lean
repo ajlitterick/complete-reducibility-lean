@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.Lie.FixedUnipotent
+import AlgGroups.Structure.Tori.Characters
 
 /-!
 # Root subgroups of a connected reductive group: definition and Lie algebra
@@ -64,24 +65,6 @@ lemma pointDerivationKill_sup (J K : Ideal A) :
   · rintro ⟨h1, h2⟩ x hx
     obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp hx
     rw [map_add, h1 y hy, h2 z hz, add_zero]
-
-omit [Algebra.FiniteType k A] [IsDomain A] [IsDomain (A ⧸ I)] in
-/-- Some cocharacter through `T` pairs positively with a given nonzero character. -/
-lemma exists_cochar_pos (hT : IsTorus k (Spec[k] (A ⧸ I)))
-    (α : CharLattice k I) :
-    ∃ (c : Cocharacter k (Spec[k] A)) (hc : CocharFactorsThrough I c),
-      α ≠ 0 → 0 < cocharLatticeOf I c hc α := by
-  by_cases hα : α = 0
-  · obtain ⟨c, hc, -⟩ := exists_cocharLatticeOf_eq I hT 0
-    exact ⟨c, hc, fun h => absurd hα h⟩
-  · obtain ⟨y, hy⟩ := exists_cocharLattice_apply_ne_zero I hT hα
-    rcases lt_or_gt_of_ne hy with h | h
-    · obtain ⟨c, hc, hcy⟩ := exists_cocharLatticeOf_eq I hT (-y)
-      refine ⟨c, hc, fun _ => ?_⟩
-      rw [hcy, AddMonoidHom.neg_apply]
-      omega
-    · obtain ⟨c, hc, hcy⟩ := exists_cocharLatticeOf_eq I hT y
-      exact ⟨c, hc, fun _ => hcy ▸ h⟩
 
 /-! ### The Levi subgroup `C_α` -/
 

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.Subgroups.ClosedProducts
+import AlgGroups.Structure.Radical.ReductivityCriterion
 
 /-!
 # Products of commuting connected reductive subgroups
@@ -78,13 +79,6 @@ lemma isZariskiClosedPoints_killSubgroup (K : Ideal A) [K.IsHopfIdeal k] :
     fun g hg => (mem_killSubgroup_iff _ g).mp hg a ha)
 
 /-! ### Unipotent points -/
-
-/-- A point of a connected unipotent closed subgroup is unipotent. -/
-lemma isUnipotentPoint_of_killsIdeal {R : Ideal A} [R.IsHopfIdeal k] [IsDomain (A ⧸ R)]
-    (hU : IsUnipotent k (Spec[k] (A ⧸ R))) {x : WithConv (A →ₐ[k] k)}
-    (hx : KillsIdeal k A R x) : IsUnipotentPoint x := by
-  obtain ⟨x₀, rfl⟩ := exists_kPointsPullHom_mk_eq R hx
-  exact isUnipotentPoint_kPointsPullHom _ (isUnipotent_iff_forall_isUnipotentPoint.mp hU x₀)
 
 /-- A connected closed subgroup of a connected unipotent closed subgroup is unipotent. -/
 lemma isUnipotent_of_le {R V : Ideal A} [R.IsHopfIdeal k] [V.IsHopfIdeal k] [IsDomain (A ⧸ R)]

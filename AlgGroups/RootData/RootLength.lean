@@ -178,8 +178,13 @@ lemma two_mul_form_coroot_eq_pairing_mul (φ : N →+ V) (Q : LinearMap.BilinFor
   push_cast at h
   linarith
 
-/-- There is a coroot of the same length as `β^∨` which is not orthogonal to `η^∨`. -/
-lemma exists_form_coroot_eq_and_ne_zero (φ : N →+ V) (ρ : ι → V →ₗ[ℚ] ℚ)
+/-- There is a coroot of the same length as `β^∨` which is not orthogonal to `η^∨`.
+The finiteness, crystallographic and reducedness assumptions are retained for
+compatibility with the original theorem. -/
+lemma exists_form_coroot_eq_and_ne_zero {ι M N V : Type*} [Finite ι]
+    [AddCommGroup M] [AddCommGroup N] [AddCommGroup V] [Module ℚ V]
+    (P : RootPairing ι ℤ M N) [P.IsCrystallographic] [P.IsReduced]
+    (φ : N →+ V) (ρ : ι → V →ₗ[ℚ] ℚ)
     (hρ : ∀ i y, ρ i (φ y) = (P.toLinearMap (P.root i) y : ℚ))
     (Q : LinearMap.BilinForm ℚ V)
     (hinv : ∀ i j l, Q (φ (P.coroot (P.reflectionPerm i j))) (φ (P.coroot (P.reflectionPerm i l))) =

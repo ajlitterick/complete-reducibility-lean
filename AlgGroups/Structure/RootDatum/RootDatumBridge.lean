@@ -45,8 +45,11 @@ lemma moduleFinite_charLattice (hT : IsTorus k (Spec[k] (A ⧸ I))) :
   obtain ⟨r, ⟨e⟩⟩ := exists_charLattice_addEquiv I hT
   exact Module.Finite.equiv e.symm.toIntLinearEquiv
 
-omit [IsDomain A] in
-lemma moduleFinite_cocharLattice (hT : IsTorus k (Spec[k] (A ⧸ I))) :
+lemma moduleFinite_cocharLattice
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    (hT : IsTorus k (Spec[k] (A ⧸ I))) :
     Module.Finite ℤ (CocharLattice k I) := by
   have : Module.Finite ℤ (CharLattice k I) := moduleFinite_charLattice I hT
   have : Module.Free ℤ (CharLattice k I) := free_charLattice I hT
@@ -83,8 +86,11 @@ noncomputable def reductiveRootDatum :
   letI : Module.Free ℤ (CharLattice k I) := free_charLattice I hT.isTorus
   (weylRootDatum I hred hT).toRootDatum
 
-omit [IsDomain A] [IsDomain (A ⧸ I)] in
-lemma finite_rootSet_subtype : Finite (rootSet I hT.isTorus) :=
+lemma finite_rootSet_subtype
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    (I : Ideal A) [I.IsHopfIdeal k] (hT : IsMaxTorusIdeal k A I)
+    : Finite (rootSet I hT.isTorus) :=
   (finite_rootSet I hT.isTorus).to_subtype
 
 lemma isReduced_reductiveRootDatum : (reductiveRootDatum I hred hT).IsReduced := by

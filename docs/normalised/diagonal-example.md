@@ -58,7 +58,7 @@ closed immersion on the corresponding general linear groups.
 
 | Journal assertion | Lean declarations |
 | --- | --- |
-| (1) The invariant complementary totally isotropic graphs | [`opposite_slopes`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Cases.lean#L21), [`oddFrame`, `OddFrame.action_e`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Odd.lean#L86) |
+| (1) The invariant complementary totally isotropic graphs | [`opposite_slopes`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Cases.lean#L21), [`oddFrame`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Odd.lean#L28), [`OddFrame.action_e`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Odd.lean#L86) |
 | (1) Complete reducibility and the Levi | [`SimpleAction.odd_cr`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Reduction.lean#L70), [`SimpleAction.odd_levi`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/LeviCases.lean#L36) |
 | (1) Connected centraliser | [`odd_centraliser`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Components.lean#L40), [`torus_embedding`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Parametric.lean#L33), [`OddFrame.torus_left` and `torus_right`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Odd.lean) |
 | (2) Unique nonzero invariant null subspace, unique proper parabolic, no proper Levi and failure of complete reducibility | [`SimpleAction.even_unique`, `even_parabolic`, `even_levi`, `even_not_cr`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Reduction.lean) |
@@ -89,10 +89,12 @@ copy of SL₂ afterwards. All three parametrisations induce surjections
 on coordinate rings. The group of type A₁ acts on the two-dimensional
 tensor factor.
 
-Theorem 1 applies to the three actors using [`SimpleAction.diagonal_actor`,
-`paired_actor` and `Summand.actor`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Instance.lean#L84). For (3) use the
+Theorem 1 applies to the three actors using
+[`SimpleAction.diagonal_actor`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Instance.lean#L70),
+[`paired_actor`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Instance.lean#L62) and
+[`Summand.actor`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Instance.lean#L84). For (3) use the
 source K with its natural first module and the given second representation.
-`SimpleAction.natural_simple` passes simplicity on the second summand to
+[`SimpleAction.natural_simple`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Instance.lean#L44) passes simplicity on the second summand to
 its full connected classical group. [`Summand.left` and `right`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/Axes.lean)
 choose either summand. [`Actor.matrix_range`](../../Papers/RelativeCompleteReducibilityAndNormalisedSubgroups/Diagonal/ActorPoints.lean#L85)
 identifies the normaliser on the given space.

@@ -69,7 +69,7 @@ variable {hω}
 theorem mem_Wge {n : ℤ} {δ : CharLattice k I} (h : n ≤ cocharLatticeOf I ω hω δ) {x : PointDerivation k A} (hx : x ∈ pdWeightSpace I hT.isTorus δ) : x ∈ Wge hT hω n :=
   Submodule.mem_iSup_of_mem δ (Submodule.mem_iSup_of_mem h hx)
 
-theorem Wge_mono {n m : ℤ} (h : m ≤ n) : Wge hT hω n ≤ Wge hT hω m := iSup₂_le fun δ hδ _ hx => mem_Wge hT (h.trans hδ) hx
+theorem Wge_mono {n m : ℤ} (h : m ≤ n) : Wge hT hω n ≤ Wge hT hω m := iSup₂_le fun _ hδ _ hx => mem_Wge hT (h.trans hδ) hx
 
 theorem Geq_le (n : ℤ) : Geq hT hω n ≤ Wge hT hω n := iSup₂_le fun _ hδ _ hx => mem_Wge hT hδ.ge hx
 
@@ -182,7 +182,7 @@ theorem Ad_Q_sub_mem {n : ℕ} (hn : 1 ≤ n) {q : WithConv (A →ₐ[k] k)} (hq
         have h1 := hg m x hx
         have h2 := ih (m + n) (by push_cast at hm; omega) _ h1
         have e : Ad g⁻¹ x - x = -((Ad g⁻¹ (Ad g x - x) - (Ad g x - x)) + (Ad g x - x)) := by
-          rw [map_sub, show Ad g⁻¹ (Ad g x) = x by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl]; abel
+          rw [map_sub, show Ad g⁻¹ (Ad g x) = x by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl]; abel
         rw [e]
         exact Submodule.neg_mem _ (Submodule.add_mem _ (Wge_mono hT (by omega) h2) h1)
     exact key (M - m).toNat m (by omega) x hx
@@ -241,7 +241,7 @@ theorem exists_leading {n : ℕ} (hn : 1 ≤ n) {q : WithConv (A →ₐ[k] k)} (
       have h6 := Ad_Q_sub_mem hred hT hω hn (inv_mem hg) _ _ h5
       have e : Ad g⁻¹ (cocharDer k ω) - cocharDer k ω + (n : k) • (-D) = -((Ad g⁻¹ (Ad g (cocharDer k ω) - cocharDer k ω) - (Ad g (cocharDer k ω) - cocharDer k ω)) +
           (Ad g (cocharDer k ω) - cocharDer k ω + (n : k) • D)) := by
-        rw [map_sub, show Ad g⁻¹ (Ad g (cocharDer k ω)) = cocharDer k ω by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl, smul_neg]; abel
+        rw [map_sub, show Ad g⁻¹ (Ad g (cocharDer k ω)) = cocharDer k ω by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl, smul_neg]; abel
       rw [e]
       exact Submodule.neg_mem _ (Submodule.add_mem _ (Wge_mono hT (by omega) h6) h2)
 

@@ -324,6 +324,8 @@ section EigChar
 
 variable {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
+-- The calculation uses only line stability. Keep the Borel hypothesis hB for callers.
+set_option linter.unusedVariables false in
 omit [IsDomain A] [Algebra.FiniteType k A] in
 /-- **The character of a `B`-eigenvector.** Let `T ⊆ B` be a maximal torus of `G` in a Borel
 subgroup and `w ≠ 0` a vector of a representation `τ` of `G` whose line is `B(k)`-stable. There is
@@ -460,7 +462,9 @@ lemma pointsPullHom_kPointsPullHom_mk' (σ : A →ₐc[k] A) (h : ∀ a ∈ I, �
   rfl
 
 /-- If `σ^*` preserves `T(k)` then `σ(I) ⊆ I`, for `A ⧸ I` reduced. -/
-lemma map_mem_of_killsIdeal_pointsPullHom [Algebra.FiniteType k A] [_root_.IsReduced (A ⧸ I)]
+lemma map_mem_of_killsIdeal_pointsPullHom {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] (I : Ideal A) [I.IsHopfIdeal k]
+    [Algebra.FiniteType k A] [_root_.IsReduced (A ⧸ I)]
     (σ : A →ₐc[k] A)
     (hσ : ∀ g : WithConv (A →ₐ[k] k), KillsIdeal k A I (pointsPullHom σ k g) ↔ KillsIdeal k A I g) :
     ∀ a ∈ I, σ a ∈ I := fun a ha =>

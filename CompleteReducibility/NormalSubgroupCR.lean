@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import CompleteReducibility.Closure
 import CompleteReducibility.CitedResults
 import CompleteReducibility.AdjoinCentralisingTorus
 import AlgGroups.Structure.Radical.CentreDerived
@@ -14,9 +15,9 @@ import AlgGroups.Structure.CentreQuotient.Basic
 
 Let `G = Spec A` over an algebraically closed field `k`.
 
-* `isGCompletelyReducible_map_iff_closure`: an abstract subgroup `J ≤ G(k)` is `G`-completely
-  reducible iff its Zariski closure `killSubgroup (vanishingIdeal J)` is (R-parabolic and R-Levi
-  subgroups are closed). No hypothesis on `G`.
+* `isGCompletelyReducible_map_iff_closure` in `CompleteReducibility.Closure` compares
+  `G`-complete reducibility of an abstract subgroup `J ≤ G(k)` with that of its Zariski
+  closure `killSubgroup (vanishingIdeal J)`. The public lemma assumes A of finite type.
 * `killSubgroup_vanishingIdeal_map_pull`: the closure of a subgroup of a closed subgroup `N`, taken in `G` or in `N`.
 -/
 
@@ -34,31 +35,6 @@ section Closure
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
-/-- **`G`-complete reducibility passes to and from the Zariski closure.** An abstract subgroup
-`J ≤ G(k)` is `G`-completely reducible iff its Zariski closure `killSubgroup (vanishingIdeal J)` is.
-(BMR, *Complete reducibility in algebraic groups*, Remark 4.1.2; proved here directly.) -/
-theorem isGCompletelyReducible_map_iff_closure (J : Subgroup (WithConv (A →ₐ[k] k))) :
-    IsGCompletelyReducible k A (J.map (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) ↔
-      IsGCompletelyReducible k A ((killSubgroup (k := k) (vanishingIdeal k A J)).map
-        (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom) := by
-  constructor
-  · intro hJ c hc
-    obtain ⟨L, ⟨c', hP, hL⟩, hJL⟩ :=
-      hJ c ((Subgroup.map_mono (le_killSubgroup_vanishingIdeal J)).trans hc)
-    refine ⟨L, ⟨c', hP, hL⟩, ?_⟩
-    rintro _ ⟨h, hh, rfl⟩
-    subst hL
-    exact (killsIdeal_levi_iff_mem c' h).mp (killsIdeal_of_mem_killSubgroup_vanishingIdeal
-      (fun j hj => (killsIdeal_levi_iff_mem c' j).mpr (hJL ⟨j, hj, rfl⟩)) hh)
-  · intro hcl c hc
-    have hc' : (killSubgroup (k := k) (vanishingIdeal k A J)).map
-        (Spec.mapMulEquiv (R := k) (S := A) (T := k)).toMonoidHom ≤ dynamicParabolic k A c := by
-      rintro _ ⟨h, hh, rfl⟩
-      exact (killsIdeal_parabolic_iff_mem c h).mp (killsIdeal_of_mem_killSubgroup_vanishingIdeal
-        (fun j hj => (killsIdeal_parabolic_iff_mem c j).mpr (hc ⟨j, hj, rfl⟩)) hh)
-    obtain ⟨L, hL, hle⟩ := hcl c hc'
-    exact ⟨L, hL, (Subgroup.map_mono (le_killSubgroup_vanishingIdeal J)).trans hle⟩
-
 /-- An element normalising `X ≤ G(k)` normalises its Zariski closure. -/
 lemma mem_normaliserPoints_vanishingIdeal {X : Subgroup (WithConv (A →ₐ[k] k))}
     {g : WithConv (A →ₐ[k] k)} (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X ∧ g⁻¹ * x * g ∈ X) :
@@ -68,13 +44,6 @@ lemma mem_normaliserPoints_vanishingIdeal {X : Subgroup (WithConv (A →ₐ[k] k
   · have := CentreQuotient.killsIdeal_vanishingIdeal_conj _ g⁻¹
       (fun x hx => by simpa only [inv_inv] using (hg x hx).2) h hh
     simpa only [inv_inv] using this
-
-/-- If `Γ ≤ killSubgroup I` then the Zariski closure of `Γ` lies in `killSubgroup I`. -/
-lemma killSubgroup_vanishingIdeal_le {Γ : Subgroup (WithConv (A →ₐ[k] k))} {I : Ideal A}
-    [I.IsHopfIdeal k] (hΓ : Γ ≤ killSubgroup (k := k) I) :
-    killSubgroup (k := k) (vanishingIdeal k A Γ) ≤ killSubgroup (k := k) I := fun h hh =>
-  (mem_killSubgroup_iff _ h).mpr (killsIdeal_of_mem_killSubgroup_vanishingIdeal
-    (fun j hj => (mem_killSubgroup_iff _ j).mp (hΓ hj)) hh)
 
 end Closure
 

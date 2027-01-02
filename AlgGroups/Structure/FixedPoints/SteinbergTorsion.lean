@@ -1082,7 +1082,9 @@ lemma torusChar_subquot_comp (C I : Ideal A) [C.IsHopfIdeal k] [I.IsHopfIdeal k]
 `pdWeightSpace I_H ν` into `pdWeightSpace I (subquotCharEquiv C I hCI ν)`, and conversely
 every `D ∈ pdWeightSpace I α ⊓ pointDerivationKill C` is `pdRestrict C D'` for a unique
 `D' ∈ pdWeightSpace I_H ((subquotCharEquiv C I hCI).symm α)`. -/
-lemma pdRestrict_mem_pdWeightSpace_iff (C I : Ideal A) [C.IsHopfIdeal k] [I.IsHopfIdeal k]
+lemma pdRestrict_mem_pdWeightSpace_iff {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [IsDomain A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    (C I : Ideal A) [C.IsHopfIdeal k] [I.IsHopfIdeal k]
     [IsDomain (A ⧸ C)] [IsDomain (A ⧸ I)] (hCI : C ≤ I)
     (hT : IsTorus k (Spec[k] (A ⧸ I)))
     (hTH : IsTorus k (Spec[k] ((A ⧸ C) ⧸ Ideal.map (Ideal.Quotient.mk C) I)))
@@ -1278,6 +1280,8 @@ noncomputable def subquotWeylIncl (C I : Ideal A) [C.IsHopfIdeal k] [I.IsHopfIde
   obtain ⟨tH, htH, rfl⟩ := hlift_I t ht
   rw [← map_inv, ← map_mul, ← map_mul, (mem_centraliserPoints_iff I_H n.1).mp hn tH htH]
 
+-- Keep the names hν and hα in the fourth conjunct for compatibility.
+set_option linter.unusedVariables false in
 /-- Equivariance, injectivity, reflection preservation, and coroot preservation for
 `subquotWeylIncl` on a connected reductive subgroup `H = Spec (A ⧸ C)` with `C ≤ I`. -/
 theorem subquotWeylIncl_properties (C I : Ideal A) [C.IsHopfIdeal k] [I.IsHopfIdeal k]
@@ -1995,7 +1999,7 @@ lemma no_closed_coroot_p_torsion_of_maxTorus (I₁ I₂ : Ideal A)
         rintro β₁ β₂ ⟨α₁, hα₁, hβ₁⟩ hneg
         let α₂_val := eChar.symm β₂.1
         have hα₂_mem : α₂_val ∈ rootSet I₂ hT₂.isTorus :=
-          (hroot_iff α₂_val).mpr (by simpa [α₂_val] using β₂.2)
+          (hroot_iff α₂_val).mpr (by simp [α₂_val])
         have hneg₂ : (reductiveRootDatum I₂ hred hT₂).root ⟨α₂_val, hα₂_mem⟩ =
             -(reductiveRootDatum I₂ hred hT₂).root α₁ := by
           apply eChar.injective
@@ -2007,7 +2011,7 @@ lemma no_closed_coroot_p_torsion_of_maxTorus (I₁ I₂ : Ideal A)
         rintro β₁ β₂ β₃ ⟨α₁, hα₁, hβ₁⟩ ⟨α₂, hα₂, hβ₂⟩ hadd
         let α₃_val := eChar.symm β₃.1
         have hα₃_mem : α₃_val ∈ rootSet I₂ hT₂.isTorus :=
-          (hroot_iff α₃_val).mpr (by simpa [α₃_val] using β₃.2)
+          (hroot_iff α₃_val).mpr (by simp [α₃_val])
         have hadd₂ : (reductiveRootDatum I₂ hred hT₂).root ⟨α₃_val, hα₃_mem⟩ =
             (reductiveRootDatum I₂ hred hT₂).root α₁ + (reductiveRootDatum I₂ hred hT₂).root α₂ := by
           apply eChar.injective
@@ -2534,7 +2538,7 @@ if `w₀ ∈ WeylGroup k I` has `w₀ ^ p = 1` and `n₀ ∈ N_G(T)(k)` represen
 private lemma exists_p_element_lift_of_weyl_order_p
     (I : Ideal A) [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
     (hred : IsReductive k (Spec[k] A)) (hT : IsMaxTorusIdeal k A I)
-    {p : ℕ} (hp : p.Prime)
+    {p : ℕ} (_hp : p.Prime)
     (n₀ : normaliserPoints k I) (hw₀ : (QuotientGroup.mk n₀ : WeylGroup k I) ^ p = 1)
     {s : WithConv (A →ₐ[k] k)} (hs : KillsIdeal k A I s) (hns : n₀.1 * s * n₀.1⁻¹ = s) :
     ∃ (g : normaliserPoints k I) (b : ℕ),
@@ -3042,10 +3046,6 @@ theorem steinberg_torsion_primes_tfae
         refine ⟨⟨I, inferInstance, inferInstance, hT, fun x hx => ?_⟩, fun g _ => ?_⟩
         · rw [hEbot, Subgroup.mem_bot] at hx; subst hx; exact killsIdeal_one I
         · have hC_bot : centraliserIdentityIdeal k A (E : Set (WithConv (A →ₐ[k] k))) = ⊥ := by
-            have : (⊥ : Ideal A).IsHopfIdeal k :=
-              { counit_eq_zero := fun _ ha => by rw [Ideal.mem_bot.mp ha, map_zero]
-                map_mkQ_comul_eq_zero := fun _ ha => by rw [Ideal.mem_bot.mp ha, map_zero, map_zero]
-                antipode_mem := fun _ ha => by rw [Ideal.mem_bot.mp ha, map_zero]; exact zero_mem _ }
             have : (⊥ : Ideal A).IsPrime :=
               ⟨by simp, fun {a b} hab => by
                 simpa [Ideal.mem_bot] using mul_eq_zero.mp (Ideal.mem_bot.mp hab)⟩

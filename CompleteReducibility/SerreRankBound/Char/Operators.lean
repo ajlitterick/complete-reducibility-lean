@@ -409,7 +409,7 @@ theorem no_seven (hd : Diag σ w) (hx : PolyLE D fun t => σ (upper t)) (hy : Po
     (hval : ∀ y ∈ S, w y = 10 * (5 ^ i : ℕ) ∨ w y = 4 * (5 ^ i : ℕ) ∨ w y = 2 * (5 ^ i : ℕ) ∨ w y = 0 ∨ w y = -(2 * (5 ^ i : ℕ)) ∨ w y = -(4 * (5 ^ i : ℕ)) ∨ w y = -(10 * (5 ^ i : ℕ)))
     {xa xb xc xd : ι} (ha : xa ∈ S) (hb : xb ∈ S) (hc : xc ∈ S) (hwa : w xa = 10 * (5 ^ i : ℕ)) (hwb : w xb = 4 * (5 ^ i : ℕ)) (hwc : w xc = 2 * (5 ^ i : ℕ)) (hwd : w xd = 0)
     (huc : ∀ y ∈ S, w y = w xc → y = xc) (hud : ∀ y ∈ S, w y = w xd → y = xd) (hua : ∀ y ∈ S, w y = w xa → y = xa) : False := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hq : 0 < 5 ^ i := by positivity
   have h5 : (5 : k) = 0 := by exact_mod_cast CharP.cast_eq_zero k 5
   have h1 : (1 : k) ≠ 0 := one_ne_zero

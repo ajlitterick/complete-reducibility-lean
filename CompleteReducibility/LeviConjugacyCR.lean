@@ -41,6 +41,30 @@ theorem isRelativelyGCompletelyReducible_iff_unipotentConjCondition_of_isReducti
         (K.pointsSubgroup (baseSpec k)) H :=
   isRelativelyGCompletelyReducible_iff_unipotentConjCondition (leviConjugacy_of_isReductive hred K)
 
+variable {H : Subgroup (Points (Spec[k] A) (baseSpec k))}
+
+/-- Choose the unipotent conjugator directly from a cocharacter of K.
+The conclusion tests each conjugate in the original Levi. -/
+theorem IsRelativelyGCompletelyReducible.exists_unipotent_conjugator
+    {K : ClosedSubgroupScheme (Spec[k] A)} (h : IsRelativelyGCompletelyReducible k A K H)
+    (hG : IsReductive k (Spec[k] A)) (c : Cocharacter k K.carrier)
+    (hc : H ≤ dynamicParabolic k A (K.cocharacter k c)) :
+    ∃ u ∈ dynamicUnipotent k A (K.cocharacter k c) ⊓ K.pointsSubgroup (baseSpec k),
+      ∀ x ∈ H, u⁻¹ * x * u ∈ dynamicLevi k A (K.cocharacter k c) := by
+  obtain ⟨u, hu, hl⟩ :=
+    h.unipotentConjCondition (leviConjugacy_of_isReductive hG K) _ ⟨c, rfl⟩ hc
+  exact ⟨u, hu, fun x hx => (mem_dynamicLevi_conj_iff k A u _ x).mp (hl hx)⟩
+
+/-- The absolute form of the unipotent conjugacy test for a single cocharacter. -/
+theorem IsGCompletelyReducible.exists_unipotent_conjugator
+    (h : IsGCompletelyReducible k A H) (hG : IsReductive k (Spec[k] A))
+    (c : Cocharacter k (Spec[k] A)) (hc : H ≤ dynamicParabolic k A c) :
+    ∃ u ∈ dynamicUnipotent k A c, ∀ x ∈ H, u⁻¹ * x * u ∈ dynamicLevi k A c := by
+  have hr := isRelativelyGCompletelyReducible_top_iff.mpr h
+  obtain ⟨u, hu, hl⟩ := hr.unipotentConjCondition (leviConjugacy_of_isReductive hG _) c
+    ⟨c, ClosedSubgroupScheme.top_cocharacter k (G := Spec[k] A) c⟩ hc
+  exact ⟨u, hu.1, fun x hx => (mem_dynamicLevi_conj_iff k A u c x).mp (hl hx)⟩
+
 end Main
 
 section Statement

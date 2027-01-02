@@ -1304,8 +1304,6 @@ theorem exists_borelIdeal_and_conjugate_le {A : Type u} [CommRing A] [IsDomain A
         rw [map_mul]; change ρ.toAutHom g₂ (ρ.toAutHom g₁ v) ⟨0, by omega⟩ = _
         rw [hsc g₂, hsc g₁]
       rw [h12, h21]; ring
-    have hbot_hopf : (⊥ : Ideal A).IsHopfIdeal k := by
-      convert isHopfIdeal_ker_bialgHom (BialgHom.id k A); ext x; simp
     let eBot : (A ⧸ (⊥ : Ideal A)) ≃ₐ[k] A :=
       AlgEquiv.ofCommutes (RingEquiv.quotientBot A) (fun _ => rfl)
     have hbot_dom : IsDomain (A ⧸ (⊥ : Ideal A)) := Function.Injective.isDomain eBot.toRingHom eBot.injective
@@ -1317,7 +1315,7 @@ theorem exists_borelIdeal_and_conjugate_le {A : Type u} [CommRing A] [IsDomain A
       apply WithConv.ofConv_injective; apply AlgHom.ext; intro z
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
       exact AlgHom.congr_fun (congrArg WithConv.ofConv h1) a
-    refine ⟨⊥, ⟨hbot_hopf, hbot_dom, hbot_solv, fun J _ _ _ hle => le_antisymm hle bot_le⟩,
+    refine ⟨⊥, ⟨isHopfIdeal_bot k A, hbot_dom, hbot_solv, fun J _ _ _ hle => le_antisymm hle bot_le⟩,
       fun J _ _ _ => ⟨1, fun a ha => by
         change conjAlgEquiv (1 : WithConv (A →ₐ[k] k)) a ∈ (⊥ : Ideal A) at ha
         rw [Ideal.mem_bot] at ha

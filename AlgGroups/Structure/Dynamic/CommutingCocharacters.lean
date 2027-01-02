@@ -201,10 +201,9 @@ lemma swapTwo_coeff (z : GmHopf (GmHopf A)) (i j : ℤ) :
       rw [hx, hy]
     | single j₀ b =>
       rw [swapTwo_single]
-      simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-      by_cases hi : i₀ = i <;> by_cases hj : j₀ = j <;>
-        simp [hi, hj, @eq_comm _ j j₀, @eq_comm _ i i₀, AddMonoidAlgebra.coeff_single,
-          Finsupp.single_apply, ← LaurentPolynomial.single_eq_C_mul_T]
+      by_cases hi : i = i₀ <;> by_cases hj : j = j₀ <;>
+        simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, hi, hj, ↓reduceIte,
+          AddMonoidAlgebra.coeff_zero, zero_apply]
 
 lemma swapTwo_varOut :
     Units.map ((swapTwo (R := R) (A := A) : GmHopf (GmHopf A) →ₐ[R] GmHopf (GmHopf A)) :

@@ -239,8 +239,6 @@ section Dynamic
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
 
-attribute [local instance] isHopfIdeal_comap_mk
-
 /-- `P_G(c) ∩ K` is reduced when `K = Spec (A ⧸ J)` is reduced: the quotient of `A` by the
 preimage of `P_{c'}(K)`. -/
 lemma isReduced_quotient_comap_dynamicParabolicIdeal (J : Ideal A) [J.IsHopfIdeal k]
@@ -497,7 +495,6 @@ lemma mem_parabolicInf_and_killsIdeal_levi_iff [Algebra.FiniteType k A]
     · exact killsIdeal_mono (dynamicParabolicIdeal_le_dynamicLeviIdeal k A c) x hc
     · exact killsIdeal_mono (dynamicParabolicIdeal_le_dynamicLeviIdeal k A d) x hd
 
-attribute [local instance] isHopfIdeal_comap_mk in
 open BMR in
 /-- **`L_σ(P_c ∩ P_d)` is reductive.**  For `G` reductive, `c, d` commuting cocharacters with images
 in `P_c ∩ P_d` and `σ = c + d`, the Levi subgroup of `P_c ∩ P_d` with respect to `σ` is reductive.

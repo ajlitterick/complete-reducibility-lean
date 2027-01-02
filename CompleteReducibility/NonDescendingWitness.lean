@@ -62,7 +62,8 @@ theorem not_isGDescendingHereditaryHom_of_witness {A C : Type u} [CommRing A] [H
 /-- **Witnesses transport along `G`-hereditary subgroups.** If `H = Spec B` is a `G`-hereditary
 closed subgroup of `G = Spec A` (`f : A → B`) and the closed subgroup `K = Spec C` of `H`
 (`g : B → C`) has a non-descending witness, then so does `K ≤ G` (`g ∘ f`). -/
-theorem NonDescendingWitness.comp_of_isGHereditaryHom {A B C : Type u} [CommRing A]
+theorem NonDescendingWitness.comp_of_isGHereditaryHom
+    {k : Type u} [Field k] [IsAlgClosed k] {A B C : Type u} [CommRing A]
     [HopfAlgebra k A] [CommRing B] [HopfAlgebra k B] [CommRing C] [HopfAlgebra k C]
     {f : A →ₐc[k] B} {g : B →ₐc[k] C} (hf : IsGHereditaryHom k f)
     (hg : NonDescendingWitness k g) : NonDescendingWitness k (g.comp f) := by

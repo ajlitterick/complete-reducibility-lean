@@ -3,6 +3,7 @@ Copyright (c) 2026 Alastair Litterick. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Litterick
 -/
+import AlgGroups.Foundations.Hopf.Closure
 import AlgGroups.Structure.Lie.Fixed
 import AlgGroups.Structure.Radical.UnipotentRadicalParabolic
 
@@ -269,21 +270,11 @@ theorem algDim_fixedUnipotent_eq_finrank_lieFixed_of_lieFixed_le_lieCentraliserR
     le_antisymm (lieCentraliserPos_le J c) (le_inf h inf_le_right)
   rw [algDim_fixedUnipotent_eq_finrank_lieCentraliserPos hJ, hpos]
 
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-/-- `J` lies in its Zariski closure `killSubgroup (vanishingIdeal J)`. -/
-lemma le_killSubgroup_vanishingIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) :
-    J ≤ killSubgroup (k := k) (vanishingIdeal k A J) := fun g hg =>
-  (mem_killSubgroup_iff (k := k) _ g).mpr fun _ ha => ha g hg
-
-omit [IsAlgClosed k] [Algebra.FiniteType k A] in
-/-- A closed condition holding on `J` holds on its Zariski closure. -/
-lemma killsIdeal_of_mem_killSubgroup_vanishingIdeal {J : Subgroup (WithConv (A →ₐ[k] k))}
-    {I : Ideal A} (hJ : ∀ g ∈ J, KillsIdeal k A I g) {h : WithConv (A →ₐ[k] k)}
-    (hh : h ∈ killSubgroup (k := k) (vanishingIdeal k A J)) : KillsIdeal k A I h := fun a ha =>
-  (mem_killSubgroup_iff (k := k) _ h).mp hh a fun g hg => hJ g hg a ha
-
 /-- `J` and its Zariski closure have the same centraliser in `G(k)`. -/
-lemma centraliser_killSubgroup_vanishingIdeal (J : Subgroup (WithConv (A →ₐ[k] k))) :
+lemma centraliser_killSubgroup_vanishingIdeal
+    {k A : Type u} [Field k] [CommRing A] [HopfAlgebra k A]
+    [IsAlgClosed k] [Algebra.FiniteType k A]
+    (J : Subgroup (WithConv (A →ₐ[k] k))) :
     Subgroup.centralizer ((killSubgroup (k := k) (vanishingIdeal k A J) :
         Subgroup (WithConv (A →ₐ[k] k))) : Set (WithConv (A →ₐ[k] k))) =
       Subgroup.centralizer (J : Set (WithConv (A →ₐ[k] k))) := by

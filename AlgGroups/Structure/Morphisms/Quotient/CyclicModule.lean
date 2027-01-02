@@ -1,9 +1,9 @@
-import AlgGroups.Structure.Kempf.RationalRep
+import Mathlib.RepresentationTheory.Basic
+import Mathlib.Tactic.Group
 
 /-! # A cyclic representation and its spanning orbit -/
 
-open CategoryTheory AlgebraicGeometry WithConv Subgroup
-open scoped MonoidalCategory MonObj
+open Subgroup
 universe u
 namespace AlgebraicGeometry.GroupScheme.SmoothQuotient
 

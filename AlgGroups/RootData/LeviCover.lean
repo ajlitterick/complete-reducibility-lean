@@ -273,6 +273,7 @@ omit [Finite ι'] in
 lemma leviIdx_mem_leviSupport (k : RootPairing.Base.supportInLeviComp P c i₀ b) : H.leviIdx b k ∈ H.leviSupport b :=
   (Set.Finite.mem_toFinset _).mpr ⟨k, rfl⟩
 
+omit [Finite ι'] in
 private lemma linearIndepOn_leviSupport : LinearIndepOn ℤ P'.root (H.leviSupport b : Set ι') := by
   classical
   rw [H.coe_leviSupport, linearIndepOn_range_iff (H.leviIdx_injective b), Fintype.linearIndependent_iff]
@@ -286,6 +287,7 @@ private lemma linearIndepOn_leviSupport : LinearIndepOn ℤ P'.root (H.leviSuppo
   have := congrFun hG k.1
   simpa [G, k.2] using this
 
+omit [Finite ι'] in
 private lemma pairwise_leviSupport :
     (H.leviSupport b : Set ι').Pairwise fun i j => P'.pairingIn ℤ i j ≤ 0 := by
   rw [H.coe_leviSupport]
@@ -300,6 +302,7 @@ private lemma pairwise_leviSupport :
 
 variable (hdom : ∀ j ∈ b.support, 0 ≤ c (P.root j))
 
+omit [Finite ι'] in
 include hdom in
 private lemma root_mem_span_leviSupport (i' : ι') :
     P'.root i' ∈ Submodule.span ℤ (P'.root '' (H.leviSupport b : Set ι')) := by

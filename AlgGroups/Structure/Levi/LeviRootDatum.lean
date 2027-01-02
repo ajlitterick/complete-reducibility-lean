@@ -5,7 +5,7 @@ Authors: Alastair Litterick
 -/
 import AlgGroups.Structure.Levi.LeviCentre
 import AlgGroups.Structure.RootDatum.SimplyConnected
-import AlgGroups.RootData.LeviSubsystems
+import AlgGroups.RootData.LeviSubdiagrams
 
 /-!
 # Sub-bases of root data cut out by a sub-diagram
@@ -57,6 +57,7 @@ lemma coroot_apply_res {i : ι} (hi : Φ i) {i' : ι'} (h : res (P.root i) = P'.
     P'.coroot i' (res x) = P.coroot i x := by
   rw [← H.coroot_comp_res i hi i' h]; rfl
 
+omit [Finite ι'] [Fintype κ] in
 private lemma eq_zero_of_sum_res (g : b.support → ℤ) (hg : ∀ j, j ∉ Set.range ε → g j = 0)
     (h : ∑ j : b.support, g j • res (P.root j) = 0) : g = 0 := by
   refine RootPairing.Base.eq_zero_of_forall_pairing_eq_zero b (Set.range ε) g hg (fun j' hj' => ?_)
@@ -76,7 +77,11 @@ omit [Finite ι] [Finite ι'] [Fintype κ] in
 lemma root_idx (s : κ) : P'.root (H.idx s) = res (P.root (ε s)) :=
   (H.maps_root (ε s : ι) (H.simple s)).choose_spec
 
-lemma idx_injective : Function.Injective H.idx := by
+omit H in
+lemma idx_injective {ι ι' X X' : Type*} [AddCommGroup X] [AddCommGroup X'] [Finite ι] [Finite ι']
+    {P : RootDatum ι X (X →+ ℤ)} {P' : RootDatum ι' X' (X' →+ ℤ)}
+    {b : P.Base} {κ : Type*} [Fintype κ] {ε : κ → b.support} {Φ : ι → Prop} {res : X →+ X'}
+    (H : SubBaseData (P' := P') b ε Φ res) : Function.Injective H.idx := by
   classical
   intro s t h
   have hr : res (P.root (ε s)) = res (P.root (ε t)) := by rw [← H.root_idx, ← H.root_idx, h]
@@ -106,6 +111,7 @@ lemma idx_mem_supp (s : κ) : H.idx s ∈ H.supp := (Set.Finite.mem_toFinset _).
 section Base
 
 open Classical in
+omit [Finite ι] [Finite ι'] in
 private lemma sum_over_range {M : Type*} [AddCommMonoid M] (F : b.support → M)
     (hF : ∀ j, j ∉ Set.range ε → F j = 0) :
     ∑ j, F j = ∑ s : κ, F (ε s) := by
@@ -128,6 +134,7 @@ private lemma linearIndepOn_supp : LinearIndepOn ℤ P'.root (H.supp : Set ι') 
   have := congrFun hG (ε s)
   rwa [hGe] at this
 
+omit [Finite ι'] in
 private lemma pairwise_supp : (H.supp : Set ι').Pairwise fun i j => P'.pairingIn ℤ i j ≤ 0 := by
   rw [H.coe_supp]
   rintro _ ⟨s, rfl⟩ _ ⟨t, rfl⟩ hne
@@ -141,6 +148,7 @@ private lemma pairwise_supp : (H.supp : Set ι').Pairwise fun i j => P'.pairingI
   calc _ = P.pairing (ε s : ι) (ε t) := (H.pair_eq (P.root _) (P.coroot _)).symm
     _ ≤ 0 := h3
 
+omit [Finite ι] [Finite ι'] in
 private lemma root_mem_span_supp (i' : ι') :
     P'.root i' ∈ Submodule.span ℤ (P'.root '' (H.supp : Set ι')) := by
   classical
@@ -151,11 +159,13 @@ private lemma root_mem_span_supp (i' : ι') :
   rw [map_zsmul, ← H.root_idx]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨H.idx s, H.idx_mem_supp s, rfl⟩)
 
+omit [Finite ι] [Finite ι'] [Fintype κ] in
 private lemma ext_of_comp_res {y z : X' →+ ℤ} (h : ∀ x, y (res x) = z (res x)) : y = z := by
   ext x'
   obtain ⟨x, rfl⟩ := H.res_surjective x'
   exact h x
 
+omit [Finite ι'] in
 private lemma coroot_mem_span_supp (i' : ι') :
     P'.coroot i' ∈ Submodule.span ℤ (P'.coroot '' (H.supp : Set ι')) := by
   classical

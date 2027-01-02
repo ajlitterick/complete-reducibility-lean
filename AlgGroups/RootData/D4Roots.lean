@@ -68,7 +68,11 @@ variable {P : RootDatum ι X Y} (b : P.Base) (e : Fin 4 ≃ b.support)
 /-- The coordinate vector of a root for the indexing `e` of the simple roots. -/
 noncomputable def vec (γ : ι) : Fin 4 → ℤ := fun j => rootCoeff b γ (e j)
 
-lemma root_eq_sum_vec (γ : ι) : P.root γ = ∑ j, vec b e γ j • P.root (e j) := by
+/-- Expand a root in the basis indexed by `e`. The finiteness argument is
+retained for compatibility with the original theorem. -/
+lemma root_eq_sum_vec {ι X Y : Type*} [AddCommGroup X] [AddCommGroup Y] [Finite ι]
+    {P : RootDatum ι X Y} (b : P.Base) (e : Fin 4 ≃ b.support) (γ : ι) :
+    P.root γ = ∑ j, vec b e γ j • P.root (e j) := by
   rw [root_eq_sum_rootCoeff b γ]
   exact (Equiv.sum_comp e fun l => rootCoeff b γ l • P.root l).symm
 

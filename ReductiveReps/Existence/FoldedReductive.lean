@@ -44,7 +44,9 @@ theorem exists_sq_ne_one [Infinite k] : ∃ s : kˣ, (s : k) ^ 2 ≠ 1 := by
     · exact hs.2.2 h⟩
 
 /-- A one-parameter group of fixed points which is scaled by an element of `(G^σ)°` lies in `(G^σ)°`. -/
-theorem killsIdeal_fixedIdentity_of_scaled (σ : A →ₐc[k] A) (u : k → WithConv (A →ₐ[k] k)) (hu : ∀ r s, u (r + s) = u r * u s)
+theorem killsIdeal_fixedIdentity_of_scaled {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A] [IsDomain A]
+    (σ : A →ₐc[k] A) (u : k → WithConv (A →ₐ[k] k)) (hu : ∀ r s, u (r + s) = u r * u s)
     (hf : ∀ r, pointsPullHom σ k (u r) = u r) {t : WithConv (A →ₐ[k] k)} (ht : KillsIdeal k A (fixedIdentityIdeal σ) t) {z : k} (hz : z ≠ 1)
     (hconj : ∀ r, t * u r * t⁻¹ = u (z * r)) (r : k) : KillsIdeal k A (fixedIdentityIdeal σ) (u r) := by
   have hz' : z - 1 ≠ 0 := sub_ne_zero.2 hz

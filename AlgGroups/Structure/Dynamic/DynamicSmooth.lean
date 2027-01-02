@@ -3871,8 +3871,9 @@ theorem formallySmooth_dynamicParabolic [Algebra.FormallySmooth k A]
     apply Subtype.ext
     have hval := congrArg (fun D : AugDeriv k A J2 => (((D a).1.coeff (r : ℤ)).coeff q).coeff r) hD_sum
     dsimp only [R2, Rts] at hval
-    -- `Finsupp.add_apply` is deprecated, but its replacement `add_apply` does not fire here.
-    simp only [AugDeriv.add_apply, Submodule.coe_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply] at hval
+    simp only [AugDeriv.add_apply, Submodule.coe_add] at hval
+    rw [AddMonoidAlgebra.coeff_add, add_apply, AddMonoidAlgebra.coeff_add, add_apply,
+      Polynomial.coeff_add] at hval
     rw [hD₁₂_val, hπ₁₂_coeff, hD_conj_coeff, hD₁_val, hπ₁_sc_coeff] at hval
     simp only [↓reduceIte] at hval
     change (dynWeightProj c q (C r r) a).1 + (((C₀ a).1).coeff q).coeff r = ((if q = (r : ℤ) then C r r else 0) a).1

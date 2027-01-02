@@ -22,7 +22,7 @@ the root subgroup (`I_{U_α} = rootSubgroupIdeal I hT α`).
 * `rootSubgroupBialgEquiv hred hT hα : GaHopf k ≃ₐc[k] A ⧸ I_{U_α}`, the comorphism of an
   isomorphism `x_α : 𝔾ₐ ≅ U_α`, and `rootCoord hred hT hα`, the image of `X`; it is homogeneous of
   positive degree for the `λ_α`-grading (`rootCoord_mem_uniGradeSubmodule`).
-* `torusPtChar t ht : X(T) → k`, the evaluation `χ ↦ χ(t)` of characters at a `k`-point `t`
+* `torusPtChar I t ht : X(T) → k`, the evaluation `χ ↦ χ(t)` of characters at a `k`-point `t`
   of `T`, and `Ad_of_mem_pdWeightSpace`: `Ad(t) D = α(t) D` for `D ∈ 𝔤_α`.
 * `rootConj t ht`: the automorphism of `k[U_α]` induced by `conj_t`, and
   `rootConj_rootCoord`: `conj_t (x) = α(t) x` for the coordinate `x = rootCoord`.
@@ -160,36 +160,6 @@ section TorusPoints
 
 variable {A : Type u} [CommRing A] [HopfAlgebra k A]
 variable (I : Ideal A) [I.IsHopfIdeal k]
-
-/-- For a `k`-point `t` of `T = Spec (A ⧸ I)` (a `k`-point of `G` killing `I`), the evaluation
-`χ ↦ χ(t)` of characters `χ ∈ X(T)` at `t`. -/
-noncomputable def torusPtChar (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) :
-    Multiplicative (CharLattice k I) →* k where
-  toFun m := Ideal.Quotient.liftₐ I t.ofConv ht (Additive.toMul (Multiplicative.toAdd m)).val
-  map_one' := by simp
-  map_mul' m n := by simp
-
-omit [IsAlgClosed k] in
-lemma torusPtChar_ofAdd (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0)
-    (χ : CharLattice k I) :
-    torusPtChar I t ht (Multiplicative.ofAdd χ) =
-      Ideal.Quotient.liftₐ I t.ofConv ht (Additive.toMul χ).val := rfl
-
-/-- A `k`-point of a torus `T` is the point of `T` given by evaluating characters at it. -/
-lemma diagPoint_torusPtChar (hT : IsTorus k (Spec[k] (A ⧸ I)))
-    (t : WithConv (A →ₐ[k] k)) (ht : ∀ a ∈ I, t.ofConv a = 0) :
-    diagPoint (M := CharLattice k I) (torusChar I hT) (torusPtChar I t ht) = t := by
-  have key : (AddMonoidAlgebra.lift k k (CharLattice k I) (torusPtChar I t ht)).comp
-      (torusCharEquiv I hT).toBialgHom.toAlgHom = Ideal.Quotient.liftₐ I t.ofConv ht := by
-    apply algHom_ext_groupLike (M := CharLattice k I) (torusCharEquiv I hT)
-    intro x
-    change AddMonoidAlgebra.lift k k (CharLattice k I) (torusPtChar I t ht)
-      (torusCharEquiv I hT x.val) = _
-    rw [torusCharEquiv_groupLike, AddMonoidAlgebra.lift_single, one_smul]
-    rfl
-  apply WithConv.ofConv_injective
-  ext a
-  exact AlgHom.congr_fun key (Ideal.Quotient.mk I a)
 
 /-- Conjugation by the point `d = diagPoint φ ξ` of a diagonalisable subgroup scales a weight
 vector of weight `m` by `ξ(m)`. -/

@@ -126,10 +126,14 @@ variable {f : A →ₐc[k] A'} {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ 
   {hred' : IsReductive k (Spec[k] A')}
   {hT : IsMaxTorusIdeal k A I} {hT' : IsMaxTorusIdeal k A' I'} {hle : I ≤ I'.comap f}
 
-omit [IsDomain A] in
 /-- For `ω̃ ∈ Y(T̃)` and `ω = π ∘ ω̃`, the pairing of `α ∈ X(T)` with `ω` is that of `res α` with
 `ω̃`. -/
-lemma cocharLatticeOf_map_apply {ω : Cocharacter k (Spec[k] A')}
+lemma cocharLatticeOf_map_apply {k : Type u} [Field k] [IsAlgClosed k]
+    {A : Type u} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
+    {A' : Type u} [CommRing A'] [HopfAlgebra k A'] [Algebra.FiniteType k A'] [IsDomain A']
+    {f : A →ₐc[k] A'} {I : Ideal A} [I.IsHopfIdeal k] [IsDomain (A ⧸ I)]
+    {I' : Ideal A'} [I'.IsHopfIdeal k] [IsDomain (A' ⧸ I')] {hle : I ≤ I'.comap f}
+    {ω : Cocharacter k (Spec[k] A')}
     (hω : CocharFactorsThrough I' ω) (α : CharLattice k I) :
     cocharLatticeOf I (Cocharacter.map k (ofBialgHom f) ω) (cocharFactorsThrough_map hle hω) α =
       cocharLatticeOf I' ω hω (charLatticeRes f I I' hle α) := by

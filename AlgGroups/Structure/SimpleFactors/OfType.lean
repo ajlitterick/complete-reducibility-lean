@@ -29,7 +29,10 @@ section RootDatum
 variable {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y] {P : RootDatum ι X Y} [P.IsCrystallographic]
 
 /-- If the Cartan matrix of `b` is that of a canonical type, the Dynkin diagram of `b` is connected. -/
-theorem subsingleton_component_of_cartanMatrix (b : P.Base) {t : SimpleDynkinType} (ht : t.IsCanonical) (e : Fin t.rank ≃ b.support)
+theorem subsingleton_component_of_cartanMatrix
+    {ι X Y : Type*} [Finite ι] [AddCommGroup X] [AddCommGroup Y]
+    {P : RootDatum ι X Y} [P.IsCrystallographic]
+    (b : P.Base) {t : SimpleDynkinType} (ht : t.IsCanonical) (e : Fin t.rank ≃ b.support)
     (he : b.cartanMatrix.submatrix e e = t.cartanMatrix) : Subsingleton (Component b) := by
   have hconn : ∀ i j : b.support, cartanRel b i j := by
     intro i j

@@ -206,7 +206,10 @@ lemma wtGroupLike_val (hw : AddSubgroup.closure (Set.range w) = ⊤) (i : n) :
     rw [GLHopf.latticeBialgHom_glX, ite_eq_left rfl]
   exact (wtTorusEquiv k hw).symm_apply_eq.2 h.symm
 
-lemma mk_glX_eq_zero (i j : n) (hij : i ≠ j) (w : n → (Fin r → ℤ)) :
+lemma mk_glX_eq_zero
+    {k : Type u} [Field k] [IsAlgClosed k]
+    {n : Type} [Fintype n] [DecidableEq n] {r : ℕ}
+    (i j : n) (hij : i ≠ j) (w : n → (Fin r → ℤ)) :
     Ideal.Quotient.mk (wtTorusIdeal.{u} k w) (glX k n i j) = 0 := by
   rw [Ideal.Quotient.eq_zero_iff_mem, mem_wtTorusIdeal]
   change GLHopf.latticeBialgHom k (wtVec.{u} w) (glX k n i j) = 0
@@ -322,7 +325,7 @@ theorem mem_rootSet_wt_iff
   · rintro ⟨E, hE, hne⟩
     rw [mem_pdWeightSpace_iff] at hE
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     apply hne
     apply pointDerivation_quot_eq_zero J
     intro i j
@@ -512,7 +515,7 @@ lemma closure_sl2Weights : AddSubgroup.closure (Set.range sl2Weights) = ⊤ := b
 
 lemma slIdeal_le_sl2 : slIdeal k (Fin 2) ≤ wtTorusIdeal.{u} k sl2Weights :=
   slIdeal_le_wtTorusIdeal (by
-    funext i; fin_cases i <;> simp [sl2Weights, Fin.sum_univ_two])
+    funext i; fin_cases i; simp [sl2Weights, Fin.sum_univ_two])
 
 /-- **Acceptance test (`Sp_2 = SL_2`).** The roots of `SL_2` with respect to the diagonal torus are
 `±2e₁`, with `ψ : X(T) ≃ ℤ`, `ψ χ₁ = 1`. -/

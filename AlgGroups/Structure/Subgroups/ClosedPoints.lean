@@ -43,8 +43,6 @@ lemma killsIdeal_comap_mk_iff_pull (I : Ideal A) [I.IsHopfIdeal k] (J : Ideal (A
   · intro h a ha
     exact h _ ha
 
-attribute [local instance] isHopfIdeal_comap_mk
-
 omit [IsAlgClosed k] [Algebra.FiniteType k A] in
 /-- `pull` of a closed subgroup `Spec ((A ⧸ I) ⧸ J)` of `H = Spec (A ⧸ I)` is the closed subgroup of
 `G` with ideal `J.comap mk`. -/

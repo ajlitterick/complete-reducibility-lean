@@ -107,7 +107,8 @@ lemma exists_spTorusDiag_ne {a b : Fin n ⊕ Fin n} (hab : a ≠ b) :
     simpa using hsi1.symm
 
 /-- A diagonal `g ∈ GL_{2n}(k)` with `g_{ii} g_{i'i'} = 1` is a point of the diagonal torus. -/
-lemma kills_wtTorusIdeal_of_diagonal (g : Matrix.GeneralLinearGroup (Fin n ⊕ Fin n) k)
+lemma kills_wtTorusIdeal_of_diagonal {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ}
+    (g : Matrix.GeneralLinearGroup (Fin n ⊕ Fin n) k)
     (hoff : ∀ a b, a ≠ b → (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) k) a b = 0)
     (hinv : ∀ i, (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) k) (Sum.inl i) (Sum.inl i) *
       (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) k) (Sum.inr i) (Sum.inr i) = 1) :
